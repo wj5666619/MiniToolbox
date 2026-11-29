@@ -25,6 +25,7 @@ namespace ShutdownTool
         const string MARK = "首次引导.txt";
         public static int StartStep = 0;
         int step = 0, pickSkin = 0, pickPack = 1;
+        int pickLevel = 0, pickGoal = 0, pickPain = 3;
         bool soundOn = true;
         readonly Panel[] pages = new Panel[3];
         readonly Label[] dots = new Label[3];
@@ -63,10 +64,17 @@ namespace ShutdownTool
             pickSkin = UiKit.SkinIdx;
             soundOn = Sfx.On;
             pickPack = Sfx.Pack;
+            // v19.24：首屏三问读上次答案；没有就默认「完全新手 / 办公学习 / 先体检」。
+            pickLevel = BeginnerProfile.Level;
+            pickGoal = BeginnerProfile.Goal;
+            pickPain = BeginnerProfile.Pain;
+            if (pickLevel < 0 || pickLevel > 2) pickLevel = 0;
+            if (pickGoal < 0 || pickGoal > 3) pickGoal = 0;
+            if (pickPain < 0 || pickPain > 3) pickPain = 3;
 
             cap = new Label();
             cap.Text = "";
-            cap.ForeColor = UiKit.Txt(Color.White);
+            cap.ForeColor = UiKit.Paper ? Color.FromArgb(34, 30, 25) : Color.White;
             cap.Font = new Font(Ui2.FamilyName, 16F, FontStyle.Bold);
             cap.BackColor = Color.Transparent;
             cap.Location = new Point(32, 26);
@@ -128,7 +136,7 @@ namespace ShutdownTool
             bSkip.Font = new Font(Ui2.FamilyName, 9F);
             bSkip.Size = new Size(88, 36);
             bSkip.Location = new Point(ClientSize.Width - 260, 396);
-            bSkip.Click += delegate { Finish(true); };
+            bSkip.Click += delegate { Finish(false); };
             Controls.Add(bSkip);
 
             bNext = new RoundBtn(UiKit.A(30, 120, 106), Color.White);
@@ -145,7 +153,7 @@ namespace ShutdownTool
 
             KeyDown += delegate(object s, KeyEventArgs e)
             {
-                if (e.KeyCode == Keys.Escape) Finish(true);
+                if (e.KeyCode == Keys.Escape) Finish(false);
             };
             // 顶部留白可拖动
             MouseDown += delegate(object s, MouseEventArgs e)
@@ -242,23 +250,112 @@ namespace ShutdownTool
 
         readonly RoundBtn[] skinBtns = new RoundBtn[2];
 
+        readonly RoundBtn[] levelBtns = new RoundBtn[3];
+        readonly RoundBtn[] goalBtns = new RoundBtn[4];
+        readonly RoundBtn[] painBtns = new RoundBtn[4];
+
+        void MarkGroup(RoundBtn[] arr, int idx)
+        {
+            for (int i = 0; i < arr.Length; i++)
+            {
+                if (arr[i] == null) continue;
+                arr[i].Mark = (i == idx);
+                arr[i].Invalidate();
+            }
+        }
+
+        Label QLabel(Panel p, int y, string text)
+        {
+            Label q = new Label();
+            q.Text = text;
+            q.ForeColor = UiKit.Txt(Color.White);
+            q.Font = new Font(Ui2.FamilyName, 9.5F, FontStyle.Bold);
+            q.BackColor = Color.Transparent;
+            q.Location = new Point(0, y);
+            q.AutoSize = true;
+            p.Controls.Add(q);
+            return q;
+        }
+
+        RoundBtn QChoice(Panel p, string text, int x, int y, int w, bool mark, EventHandler click)
+        {
+            RoundBtn b = new RoundBtn(UiKit.A(38, 46, 58), Color.White);
+            b.Text = text;
+            b.Font = new Font(Ui2.FamilyName, 9F, FontStyle.Bold);
+            b.Size = new Size(w, 32);
+            b.Location = new Point(x, y);
+            b.Mark = mark;
+            b.Click += click;
+            p.Controls.Add(b);
+            return b;
+        }
+
         void BuildPage0()
         {
             Panel p = pages[0];
-            string[] ti = new string[]
+
+            QLabel(p, 0, Lang.T("1 · 你对电脑有多熟？", "1 · How comfortable are you with PCs?"));
+            string[] lv = new string[]
             {
-                Lang.T("9 个页面 + 16 个增强工具", "9 pages + 16 power tools"),
-                Lang.T("定时关机 / 清理 / 下载 / Steam 全在一个程序里", "Timers, cleanup, downloads, Steam — one app"),
-                Lang.T("关掉窗口只是进托盘，任务照跑", "Closing the window only hides it to the tray")
+                Lang.T("完全新手", "Just starting"),
+                Lang.T("会装软件", "Can install apps"),
+                Lang.T("能自己排障", "Can troubleshoot")
             };
-            string[] de = new string[]
+            for (int i = 0; i < 3; i++)
             {
-                Lang.T("工作台、定时关机、C 盘清理、Steam 成就、视频/音乐下载、拼图、水印、汇率、配置诊断。", "Workbench, timer, cleanup, Steam, downloads, puzzle, watermark, FX, diagnostics."),
-                Lang.T("不用再装一堆小软件；五套语言、两套界面风格、全程键盘可达。", "No more tool sprawl: 5 languages, 2 visual styles, full keyboard access."),
-                Lang.T("托盘图标右键可看倒计时、切风格、调音效；Alt+1…9 直接切页。", "Tray menu: countdown, style, sounds. Alt+1…9 switches pages.")
+                int vi = i;
+                levelBtns[i] = QChoice(p, lv[i], i * 184, 24, 176, i == pickLevel, delegate
+                {
+                    pickLevel = vi;
+                    MarkGroup(levelBtns, vi);
+                });
+            }
+
+            QLabel(p, 72, Lang.T("2 · 这台电脑主要用来做什么？", "2 · What do you mainly use this PC for?"));
+            string[] gl = new string[]
+            {
+                Lang.T("办公学习", "Work / study"),
+                Lang.T("游戏娱乐", "Gaming"),
+                Lang.T("家用共享", "Family use"),
+                Lang.T("电脑店 / 维护", "Repair shop")
             };
-            Color[] cs = new Color[] { UiKit.A(52, 200, 176), UiKit.A(70, 130, 220), UiKit.A(230, 168, 72) };
-            for (int i = 0; i < 3; i++) Line(p, 0, 6 + i * 78, 576, ti[i], de[i], cs[i]);
+            for (int i = 0; i < 4; i++)
+            {
+                int vi = i;
+                goalBtns[i] = QChoice(p, gl[i], i * 138, 96, 130, i == pickGoal, delegate
+                {
+                    pickGoal = vi;
+                    MarkGroup(goalBtns, vi);
+                });
+            }
+
+            QLabel(p, 144, Lang.T("3 · 现在最想先解决什么？", "3 · What should we tackle first?"));
+            string[] pl = new string[]
+            {
+                Lang.T("电脑卡 / 空间满", "Slow / low space"),
+                Lang.T("软件装不上", "App won't install"),
+                Lang.T("网络连不上", "Network trouble"),
+                Lang.T("先做一次体检", "Run a first check")
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                int vi = i;
+                painBtns[i] = QChoice(p, pl[i], i * 138, 168, 130, i == pickPain, delegate
+                {
+                    pickPain = vi;
+                    MarkGroup(painBtns, vi);
+                });
+            }
+
+            Label note = new Label();
+            note.Text = Lang.T("答案只保存在本机，用来决定首页先推荐哪张任务卡；之后可在设置里重做。",
+                "Answers stay on this PC and only decide which task card is shown first. You can redo it later.");
+            note.ForeColor = UiKit.A(120, 132, 150);
+            note.Font = new Font(Ui2.FamilyName, 8.5F);
+            note.BackColor = Color.Transparent;
+            note.Location = new Point(0, 212);
+            note.Size = new Size(560, 34);
+            p.Controls.Add(note);
         }
 
         void BuildPage1()
@@ -266,8 +363,8 @@ namespace ShutdownTool
             Panel p = pages[1];
             string[] desc = new string[]
             {
-                Lang.T("暖墨绿漆盒 + 青玉强调，安静、适合长时间盯屏", "Warm ink-green + jade, quiet for long sessions"),
-                Lang.T("米白纸底 + 暖墨线 + 黄铜，手账与便签的质感", "Cream paper + ink lines + brass, stationery feel")
+                Lang.T("暖墨绿底 · 青玉强调，久看不累", "Warm ink-green · jade accent, easy on the eyes"),
+                Lang.T("米白纸底 · 暖墨描边，手账质感", "Cream paper · ink lines, stationery feel")
             };
             Color[] cbg = new Color[] { UiKit.PaperCard, UiKit.PaperCard };
             Color[] cfg = new Color[] { UiKit.Ink, UiKit.Ink };
@@ -366,13 +463,13 @@ namespace ShutdownTool
             step = s;
             string[] caps = new string[]
             {
-                Lang.T("第一次用？三分钟就上手", "First time? Three quick steps"),
+                Lang.T("先回答三个问题", "Three quick questions"),
                 Lang.T("挑一个顺眼的界面风格", "Pick a look that fits you"),
                 Lang.T("音效，以及它的脾气", "Sounds, and how it behaves")
             };
             string[] subs = new string[]
             {
-                Lang.T("下面三步都可以跳过，之后在托盘菜单里随时改。", "You can skip any step; everything stays changeable in the tray menu."),
+                Lang.T("只用来给你排首页的任务卡，答案不会上传。", "Only used to order your task cards. Nothing is uploaded."),
                 Lang.T("两套整站皮肤，配色、圆角、强调色一起换。", "Two full skins: colors, radii and accent shift together."),
                 Lang.T("声音很轻，但关键时刻有存在感；夜间自动收敛。", "Soft by default, present when it matters, quiet at night.")
             };
@@ -395,6 +492,7 @@ namespace ShutdownTool
             {
                 if (apply)
                 {
+                    BeginnerProfile.Save(pickLevel, pickGoal, pickPain);
                     skinChanged = pickSkin != UiKit.SkinIdx;
                     if (skinChanged) UiKit.SetSkin(UiKit.SKIN_NAMES[pickSkin], true);
                     Sfx.SetOn(soundOn);

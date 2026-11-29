@@ -322,6 +322,8 @@ namespace ShutdownTool
                 if (forceGuide || (FirstRunForm.Needed() && !skipSplash))
                 {
                     using (FirstRunForm g = new FirstRunForm()) g.ShowDialog();
+                    // v19.24：三问答案可能改变场景卡顺序；只刷新卡片，不动整页状态。
+                    try { mf.RefreshBeginnerProfile(); } catch (Exception dg297_2) { Diag.Swallow("Program.cs:guideRefresh", dg297_2); }
                 }
             }
             catch (Exception dg297_1) { Diag.Error("首次引导异常", dg297_1); }
@@ -351,6 +353,31 @@ namespace ShutdownTool
                   };
                 st.Start();
             }
+            // v19.24 调试：/guideshot2 把首启第二页渲染成 PNG，验收皮肤卡排版
+            bool wantGuideShot = false;
+            for (int i = 1; i < av.Length; i++)
+            {
+                string gsa = (av[i] ?? "").Trim().ToLowerInvariant();
+                if (gsa == "/guideshot2") { wantGuideShot = true; FirstRunForm.StartStep = 1; }
+            }
+            if (wantGuideShot)
+            {
+                try
+                {
+                    using (FirstRunForm g = new FirstRunForm())
+                    {
+                        g.Show();
+                        Application.DoEvents();
+                        Bitmap bmp = new Bitmap(g.ClientSize.Width, g.ClientSize.Height);
+                        g.DrawToBitmap(bmp, new Rectangle(0, 0, bmp.Width, bmp.Height));
+                        bmp.Save(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "_guide2_shot.png"),
+                            System.Drawing.Imaging.ImageFormat.Png);
+                        bmp.Dispose();
+                        g.Close();
+                    }
+                }
+                catch (Exception ex) { CrashLog(ex); }
+            }
             // v18.7 调试：/about 自动打开「关于 · 软件更新」窗口，方便验收排版
             bool wantAbout = false;
             for (int i = 1; i < av.Length; i++)
@@ -372,6 +399,34 @@ namespace ShutdownTool
                     catch (Exception ex) { CrashLog(ex); }
                 };
                 abt.Start();
+            }
+            // v19.24 调试：/health 自动打开一键体检（/health1..3 指定专项），方便验收排版
+            bool wantHealth = false;
+            int healthFocus = -1;
+            for (int i = 1; i < av.Length; i++)
+            {
+                string ah = (av[i] ?? "").Trim().ToLowerInvariant();
+                if (ah == "/health") wantHealth = true;
+                else if (ah.StartsWith("/health") && ah.Length > 7)
+                {
+                    int hf = 0;
+                    if (int.TryParse(ah.Substring(7), out hf)) { wantHealth = true; healthFocus = hf; }
+                }
+            }
+            if (wantHealth)
+            {
+                System.Windows.Forms.Timer ht = new System.Windows.Forms.Timer();
+                ht.Interval = 1800;
+                ht.Tick += delegate
+                {
+                    try
+                    {
+                        ht.Stop(); ht.Dispose();
+                        using (BeginnerHealthForm hf = new BeginnerHealthForm(healthFocus)) hf.ShowDialog(mf);
+                    }
+                    catch (Exception ex) { CrashLog(ex); }
+                };
+                ht.Start();
             }
             // v19.14 调试：/ccshot 把控制中心自己渲染成 PNG，验收排版用
             bool wantCcShot = false;

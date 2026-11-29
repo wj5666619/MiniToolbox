@@ -25,10 +25,18 @@ namespace ShutdownTool
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            base.OnPaint(e);
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+
+            // 卡面固定用纸白：引导窗本身是深底，若跟着按钮主题走会变成深灰，
+            // 上面这行墨色标题就看不见了。
+            Rectangle rc = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (GraphicsPath path = UiKit.RoundedPath(rc, 16))
+            {
+                using (SolidBrush bg = new SolidBrush(Color.FromArgb(255, 252, 243))) g.FillPath(bg, path);
+                using (Pen edge = new Pen(Color.FromArgb(210, 198, 176), 1f)) g.DrawPath(edge, path);
+            }
 
             bool paper = skin == 1;
             Color titleColor = UiKit.Ink;

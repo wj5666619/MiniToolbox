@@ -35,6 +35,8 @@ namespace ShutdownTool
         long homeMemTotal, homeMemUsed, homeDiskTotal, homeDiskFree;
         Label homeClock;
         Panel homeRecent;          // v14.3：最近使用区容器
+        Panel homeScenarioHost;    // v19.24：四张新手场景任务卡
+        Label homeScenarioHint;    // v19.24：按三问答案解释排序
         // v17.9：chips 原来是子控件，动态壁纸每 80ms 重绘一次，它们没开双缓冲就一直闪；
         // 改成容器自绘（一次 blit，不再有子窗口重绘），悬停/点击用命中测试处理。
         System.Collections.Generic.List<string> homeRecentItems = new System.Collections.Generic.List<string>();
@@ -325,79 +327,57 @@ namespace ShutdownTool
                 homeSubs[i] = sm;
             }
 
-            // —— 快捷开始：四枚直接开倒计时的按钮 ——
-            Panel quick = new Panel();
-            quick.BackColor = Color.Transparent;
-            quick.Location = new Point(30, 208);
-            quick.Size = new Size(770, 92);
-            quick.Name = "homeQuick";
-            quick.Paint += (s, e) =>
+            // —— v19.24：新手任务区。四张场景卡替换原来的快捷关机条，关机仍在「关机」页 ——
+            Label scCap = new Label();
+            scCap.Text = T("新手任务", "Start here");
+            scCap.BackColor = Color.Transparent;
+            scCap.ForeColor = UiKit.Paper ? Color.FromArgb(40, 36, 30) : UiKit.A(166, 180, 200);
+            scCap.Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold);
+            scCap.Location = new Point(30, 195);
+            scCap.AutoSize = true;
+            if (UiKit.Paper) scCap.Visible = false;
+            pageHome.Controls.Add(scCap);
+
+            homeScenarioHint = new Label();
+            homeScenarioHint.Text = "";
+            homeScenarioHint.BackColor = Color.Transparent;
+            homeScenarioHint.ForeColor = UiKit.Paper ? Color.FromArgb(102, 92, 76) : UiKit.A(118, 132, 150);
+            homeScenarioHint.Font = new Font("Microsoft YaHei UI", 8F);
+            homeScenarioHint.Location = new Point(106, 198);
+            homeScenarioHint.Size = new Size(520, 18);
+            homeScenarioHint.AutoEllipsis = true;
+            pageHome.Controls.Add(homeScenarioHint);
+
+            RoundBtn checkBtn = new RoundBtn(UiKit.A(26, 104, 92), Color.White);
+            checkBtn.Text = T("一键体检", "Check-up");
+            checkBtn.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            checkBtn.Size = new Size(108, 26);
+            checkBtn.Location = new Point(692, 192);
+            checkBtn.Ghost = false;
+            checkBtn.Click += delegate
             {
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                Rectangle qr = new Rectangle(0, 0, quick.Width - 1, quick.Height - 1);
-                using (GraphicsPath path = UiKit.RoundedPath(qr, 12))
-                {
-                    e.Graphics.SetClip(path);
-                    if (UiKit.Paper)
-                    {
-                        using (LinearGradientBrush br = new LinearGradientBrush(qr,
-                            Color.FromArgb(255, 252, 243), Color.FromArgb(245, 239, 225), 90F))
-                            e.Graphics.FillRectangle(br, qr);
-                    }
-                    else
-                    {
-                        using (LinearGradientBrush br = new LinearGradientBrush(qr,
-                            UiKit.A(52, 60, 78), UiKit.A(33, 39, 51), 90F))
-                            e.Graphics.FillRectangle(br, qr);
-                    }
-                    e.Graphics.ResetClip();
-                    using (Pen pp = new Pen(UiKit.Paper ? Color.FromArgb(255, 190, 177, 151) : UiKit.AA(46, 255, 255, 255), 1f))
-                        e.Graphics.DrawPath(pp, path);
-                }
+                try { Sfx.Click(); } catch (Exception dgSc1) { Diag.Swallow("MainForm.HomeValue.cs:sc1", dgSc1); }
+                OpenBeginnerHealth(-1);
             };
-            pageHome.Controls.Add(quick);
+            pageHome.Controls.Add(checkBtn);
 
-            Label qCap = new Label();
-            qCap.Text = T("快捷开始", "Quick start");
-            qCap.BackColor = Color.Transparent;
-            qCap.ForeColor = UiKit.Paper ? Color.FromArgb(40, 36, 30) : UiKit.A(166, 180, 200);
-            qCap.Font = new Font("Microsoft YaHei UI", 8.5F);
-            qCap.Location = new Point(14, 8);
-            qCap.AutoSize = true;
-            quick.Controls.Add(qCap);
+            homeScenarioHost = new Panel();
+            homeScenarioHost.BackColor = Color.Transparent;
+            homeScenarioHost.Location = new Point(30, 220);
+            homeScenarioHost.Size = new Size(770, 78);
+            homeScenarioHost.Name = "homeScenarioHost";
+            pageHome.Controls.Add(homeScenarioHost);
+            BuildScenarioCards();
 
-            string[] qTxt = { "30 分钟后关机", "1 小时后关机", "今晚 22:00 关机", "取消当前任务" };
-            string[] qEn = { "Shut down in 30m", "Shut down in 1h", "Shut down at 22:00", "Cancel task" };
-            int[] qMin = { 30, 60, -1, -2 };
-            for (int i = 0; i < 4; i++)
+            if (UiKit.Paper)
             {
-                int qi = i;
-                Color qbg = i == 0 ? UiKit.A(26, 104, 92) : (i == 3 ? UiKit.A(34, 40, 52) : UiKit.A(40, 49, 66));
-                Color qfg = i == 3 ? UiKit.A(150, 162, 180) : Color.White;
-                Button qb = MakeBtn(T(qTxt[i], qEn[i]), qbg, qfg, 14 + i * 182, 34, 162, 40);
-                if (i == 3)
+                pageHome.Paint += delegate (object sSc, PaintEventArgs eSc)
                 {
-                    qbHomeCancel = qb;
-                    qbHomeCancelBg = qbg;
-                    qb.Enabled = taskActive;
-                }
-                else
-                {
-                    qbHomeQuick.Add(qb);
-                    qb.Enabled = !taskActive;
-                }
-                qb.Font = new Font("Microsoft YaHei UI", i == 3 ? 8.5F : 9F, FontStyle.Bold);
-                qb.Click += (s, e) =>
-                {
-                    try
-                    {
-                        if (qMin[qi] == -2) { CancelTask(); return; }
-                        if (qMin[qi] == -1) { if (dtpTime != null) dtpTime.Value = DateTime.Today.AddHours(22); rbDatetime.Checked = true; UpdateModeUI(); StartTask(); return; }
-                        PresetCountdown(qMin[qi]);
-                    }
-                    catch (Exception dg9883_1) { Diag.Swallow("MainForm.HomeValue.cs:266", dg9883_1); }
+                    eSc.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                    using (Font fc = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold))
+                    using (SolidBrush bc2 = new SolidBrush(UiKit.Ink))
+                        eSc.Graphics.DrawString(T("新手任务", "Start here"), fc, bc2, new PointF(30f, 193f));
                 };
-                quick.Controls.Add(qb);
             }
 
             // —— 全部功能：九宫格入口 ——
@@ -731,6 +711,157 @@ namespace ShutdownTool
             homeTimer.Tick += delegate { try { UpdateHomeStats(); } catch (Exception dg10039_1) { Diag.Swallow("MainForm.HomeValue.cs:422", dg10039_1); } };
             homeTimer.Start();
             UpdateHomeStats();
+        }
+
+        // v19.24：四张场景卡。卡片的顺序由首启三问里的“最想先解决”决定，
+        // 但所有卡片都只打开只读体检，不会自动清理、改设置或下载。
+        void BuildScenarioCards()
+        {
+            if (homeScenarioHost == null) return;
+            try
+            {
+                while (homeScenarioHost.Controls.Count > 0)
+                {
+                    Control old = homeScenarioHost.Controls[0];
+                    homeScenarioHost.Controls.RemoveAt(0);
+                    try { old.Dispose(); } catch (Exception dgSc2) { Diag.Swallow("MainForm.HomeValue.cs:sc2", dgSc2); }
+                }
+
+                string[] titles = new string[]
+                {
+                    T("新机开荒", "New PC setup"),
+                    T("C 盘满了", "C: is full"),
+                    T("软件装不上", "Install fails"),
+                    T("网络连不上", "No network")
+                };
+                string[] subs = new string[]
+                {
+                    T("系统、内存、驱动先看一遍", "OS, RAM and drivers"),
+                    T("缓存、临时文件、启动项", "Cache, temp and startup"),
+                    T("安装环境与下载链路", "Installer and downloads"),
+                    T("网卡、网关、DNS、代理", "Adapter, gateway, proxy")
+                };
+                Color[] cols = new Color[]
+                {
+                    UiKit.A(96, 165, 250),
+                    UiKit.A(249, 115, 22),
+                    UiKit.A(45, 212, 191),
+                    UiKit.A(168, 85, 247)
+                };
+
+                if (homeScenarioHint != null)
+                {
+                    homeScenarioHint.Text = BeginnerProfile.HasProfile
+                        ? T("已按「" + BeginnerProfile.PainLabel() + "」把相关卡片排到最前；可重新做三问。",
+                            "Ordered around “" + BeginnerProfile.PainLabel() + "”; you can redo the three questions.")
+                        : T("不确定从哪开始？先点右侧「一键体检」，只读检查，不改任何设置。",
+                            "Not sure where to start? Run the read-only check-up first.");
+                }
+
+                int[] order = BeginnerProfile.ScenarioOrder();
+                for (int k = 0; k < order.Length; k++)
+                {
+                    int scenario = order[k];
+                    int displayNo = k + 1;   // 捕获循环变量的副本，避免闭包读到循环结束后的值
+                    Panel card = new Panel();
+                    card.BackColor = Color.Transparent;
+                    card.Location = new Point(10 + k * 190, 2);
+                    card.Size = new Size(180, 74);
+                    card.Name = "homeScenario" + scenario;
+                    card.Cursor = Cursors.Hand;
+                    Color col = cols[scenario];
+                    card.Paint += delegate (object sCard, PaintEventArgs eCard)
+                    {
+                        Graphics g = eCard.Graphics;
+                        g.SmoothingMode = SmoothingMode.AntiAlias;
+                        float hk = TileHoverK(card);
+                        Rectangle cr = new Rectangle(0, 0, card.Width - 1, card.Height - 1);
+                        using (GraphicsPath path = UiKit.RoundedPath(cr, 10))
+                        {
+                            Color top = UiKit.Paper
+                                ? UiKit.Blend(Color.FromArgb(250, 245, 233), Color.FromArgb(255, 252, 243), hk)
+                                : UiKit.Blend(UiKit.A(43, 50, 65), UiKit.A(58, 68, 87), hk);
+                            Color bot = UiKit.Paper
+                                ? UiKit.Blend(Color.FromArgb(241, 234, 219), Color.FromArgb(247, 241, 228), hk)
+                                : UiKit.Blend(UiKit.A(30, 35, 46), UiKit.A(38, 45, 59), hk);
+                            using (LinearGradientBrush br = new LinearGradientBrush(cr, top, bot, 90F))
+                                g.FillPath(br, path);
+                            g.ResetClip();
+                            Color edge = UiKit.Paper
+                                ? UiKit.Blend(Color.FromArgb(190, 177, 151), col, hk)
+                                : Color.FromArgb((int)(44 + 126 * hk), col);
+                            using (Pen pp = new Pen(edge, 1f))
+                                g.DrawPath(pp, path);
+                        }
+                        Rectangle badge = new Rectangle(10, 12, 30, 30);
+                        using (GraphicsPath bp = UiKit.RoundedPath(badge, 8))
+                        using (LinearGradientBrush bb = new LinearGradientBrush(badge, UiKit.Lighten(col, 12), UiKit.Darken(col, 30), 90F))
+                            g.FillPath(bb, bp);
+                        using (Font nf = new Font(Ui2.FamilyName, 8.5F, FontStyle.Bold))
+                            TextRenderer.DrawText(g, displayNo.ToString("00"), nf, badge,
+                                Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                        using (StringFormat sf = new StringFormat(StringFormatFlags.NoWrap))
+                        {
+                            sf.Trimming = StringTrimming.EllipsisCharacter;
+                            sf.LineAlignment = StringAlignment.Near;
+                            using (Font tf = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold))
+                            using (SolidBrush tb = new SolidBrush(UiKit.Paper ? Color.FromArgb(34, 30, 25) : Color.White))
+                                g.DrawString(titles[scenario], tf, tb, new RectangleF(48f, 8f, 120f, 20f), sf);
+                            using (Font sf2 = new Font("Microsoft YaHei UI", 7.8F))
+                            using (SolidBrush sb = new SolidBrush(UiKit.Paper ? Color.FromArgb(96, 86, 71) : UiKit.A(146, 160, 180)))
+                                g.DrawString(subs[scenario], sf2, sb, new RectangleF(48f, 30f, 124f, 18f), sf);
+                        }
+                        using (Font ar = new Font(Ui2.FamilyName, 9F))
+                            TextRenderer.DrawText(g, "›", ar, new Rectangle(card.Width - 24, 40, 16, 22),
+                                UiKit.Paper ? UiKit.Darken(col, 40) : col,
+                                TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                    };
+                    EventHandler on = delegate { SetTileHover(card, true); };
+                    EventHandler off = TileHoverLeave(card);
+                    card.MouseEnter += on; card.MouseLeave += off;
+                    card.Click += delegate
+                    {
+                        try { Sfx.Click(); } catch (Exception dgSc3) { Diag.Swallow("MainForm.HomeValue.cs:sc3", dgSc3); }
+                        OpenBeginnerHealth(BeginnerProfile.FocusForScenario(scenario));
+                    };
+                    if (navTip != null)
+                    {
+                        string tip = T(titles[scenario] + "：" + subs[scenario] + "。点击做只读体检",
+                            titles[scenario] + ": " + subs[scenario] + ". Runs a read-only check.");
+                        navTip.SetToolTip(card, tip);
+                    }
+                    homeScenarioHost.Controls.Add(card);
+                }
+            }
+            catch (Exception dgSc4) { Diag.Warn("构建新手场景卡失败：" + dgSc4.Message); }
+        }
+
+        // 首启三问结束后由 Program.cs 调用：只重建卡片顺序，不重建整页，避免状态卡/计时器被复制。
+        public void RefreshBeginnerProfile()
+        {
+            try { BuildScenarioCards(); } catch (Exception dgSc5) { Diag.Swallow("MainForm.HomeValue.cs:sc5", dgSc5); }
+        }
+
+        void OpenBeginnerHealth(int focus)
+        {
+            string go = "";
+            try
+            {
+                using (BeginnerHealthForm hf = new BeginnerHealthForm(focus))
+                {
+                    hf.ShowDialog(this);
+                    go = hf.GoSlot;
+                }
+                if (go == "winget") { OpenWingetDialog(); return; }
+                if (go == "startup") { ShowStartupManager(); return; }
+                if (go.Length > 0) JumpToSlot(go);
+            }
+            catch (Exception dgSc6)
+            {
+                Diag.Warn("打开一键体检失败：" + dgSc6.Message);
+                Ui2.Toast(this, T("一键体检没有打开，已记录日志。", "The check-up could not open; logged."),
+                    Color.FromArgb(255, 120, 100), 3200);
+            }
         }
 
         // v14.3：首页「最近使用」——只读 指令历史.txt，不写任何东西；点击只把原话预填进指令舱，不自动执行

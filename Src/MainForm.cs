@@ -25,9 +25,7 @@ namespace ShutdownTool
         // 状态
         TaskCfg cfg = new TaskCfg();
         bool taskActive = false;
-        Button qbHomeCancel;   // 首页「取消当前任务」：无任务时必须禁用，而不是让用户点了才看到提示
-        Color qbHomeCancelBg;  // 空闲态要还原本色，不能用固定灰底
-        readonly System.Collections.Generic.List<Button> qbHomeQuick = new System.Collections.Generic.List<Button>();  // 首页三个快捷关机：任务中禁用，避免点了只弹警告
+        // v19.24：首页改成新手场景卡后，原来的快捷关机按钮已移除；定时关机仍在「关机」页。
         // v10.0：每次热键真的触发了记一笔时间，热键中心拿它显示"上次触发"
         Dictionary<string, DateTime> hkLastFire = new Dictionary<string, DateTime>();
         bool confirmShown = false;
@@ -551,7 +549,7 @@ namespace ShutdownTool
             try { UiKit.LoadSkin(BASE_DIR); } catch (Exception dg504_1) { Diag.Swallow("MainForm.cs:504", dg504_1); }
             LoadUiPrefs();
             curActionColor = ACTION_COLOR[0];
-            try { this.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception dg507_1) { Diag.Swallow("MainForm.cs:507", dg507_1); }
+            try { this.Icon = UiKit.AppIcon(); } catch (Exception dg507_1) { Diag.Swallow("MainForm.cs:507", dg507_1); }
             InitUI();
             BuildHubPage();
             // v8.1：窗口一建完先补一遍皮肤。启动过程中生成的深层控件（卡片内的说明字、提示字）
@@ -4072,27 +4070,6 @@ namespace ShutdownTool
         {
             try
             {
-                if (qbHomeCancel != null)
-                {
-                    qbHomeCancel.Enabled = taskActive;
-                    qbHomeCancel.Cursor = taskActive ? Cursors.Hand : Cursors.Default;
-                    qbHomeCancel.Text = taskActive
-                        ? T("取消当前任务", "Cancel task")
-                        : T("暂无进行中的任务", "No active task");
-                    qbHomeCancel.BackColor = taskActive
-                        ? qbHomeCancelBg
-                        : (UiKit.Paper ? Color.FromArgb(232, 224, 210) : Color.FromArgb(29, 35, 45));
-                    qbHomeCancel.ForeColor = taskActive
-                        ? (UiKit.Paper ? Color.FromArgb(96, 74, 48) : Color.White)
-                        : (UiKit.Paper ? Color.FromArgb(146, 132, 112) : Color.FromArgb(112, 126, 142));
-                }
-                for (int i = 0; i < qbHomeQuick.Count; i++)
-                {
-                    Button qb = qbHomeQuick[i];
-                    if (qb == null) continue;
-                    qb.Enabled = !taskActive;
-                    qb.Cursor = taskActive ? Cursors.Default : Cursors.Hand;
-                }
                 if (hbCancel1 != null)
                 {
                     hbCancel1.Enabled = taskActive;
