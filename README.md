@@ -33,8 +33,8 @@
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，3,387,792 字节 |
-| 压缩包 | [MiniToolbox_v19.20.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.20.7z) | 1,239,318 字节，含 exe、皮肤与说明 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，3,388,304 字节 |
+| 压缩包 | [MiniToolbox_v19.20.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.20.7z) | 1,239,069 字节，含 exe、皮肤与说明 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 22,709,509 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包与 ToolSite.zip 的 SHA256；SBOM/清单本身在 Release 页面单独核对 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
@@ -43,7 +43,7 @@
 校验（v19.20）：
 
 ```
-SHA256  4858208d6ebd336938f3f1f12f644df79f88a69f1a67f1c65440ec4117743d78
+SHA256  54ffe025c31c3b709127d8327be155f313b176f1e40e7beb591397503c602417
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -145,8 +145,9 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 纸感皮肤的 Steam 成就控制台恢复深墨底，标题、日志、空状态和进度条不再整块变白。
 - 保存纸感皮肤后重启，功能色块不再沿用便当冷色：纸感改暖铜 / 赭石 / 苔绿，便当改深青 / 钢蓝 / 紫。
 - 九个页面编号与侧栏顺序统一；音效关闭再开启可正常发声，“成功 / 完成”试听拆成两个事件；首页无任务时“取消当前任务”禁用并显示“暂无进行中的任务”。
-- 外观设置由五张缩略图收敛为两套，重排主题包与缩放区，去掉大片空白；官网皮肤网格同步改两列。
-- 主程序 3,387,792 字节，7z 包 1,239,318 字节；签名 Valid，SHA256 与更新清单已同步。
+- 空闲状态全页防误触：首页快捷关机、定时页开始 / 立即执行在任务中禁用，取消按钮在无任务时禁用；内存占比按已用 / 总量计算，避免 12.7 GB / 31.8 GB 却显示 39% 的口径不一致。
+- 外观设置由五张缩略图收敛为两套，重排主题包与缩放区，去掉大片空白；官网皮肤网格同步改两列，390px 移动端无横向溢出。
+- 主程序 3,388,304 字节，7z 包 1,239,069 字节；签名 Valid，SHA256 与更新清单已同步。
 ### v19.18 改动
 
 - 启动瞬间页头一道约 650ms 的柔光从左侧扫到右侧后收掉；不改变窗口透明度，亚克力、纸感与五套皮肤保持原样。
