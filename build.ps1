@@ -1,4 +1,4 @@
-﻿# 小工具箱构建脚本（源码按顶层类型拆到 Src\，必须多文件编译）
+# 小工具箱构建脚本（源码按顶层类型拆到 Src\，必须多文件编译）
 # 用法：右键“使用 PowerShell 运行”，或在 PowerShell 里执行  .\build.ps1
 # 可选参数：-NoSign  跳过签名；-NoPack  跳过 7z 打包
 
@@ -17,7 +17,9 @@ Write-Host "构建版本 v$ver" -ForegroundColor Cyan
 
 $asmVer = (Select-String -LiteralPath (Join-Path $root 'Src\AssemblyInfo.cs') -Pattern 'AssemblyFileVersion\("([\d.]+)"\)' |
           Select-Object -First 1).Matches[0].Groups[1].Value
-if ($asmVer -ne "$ver.0.0") { throw "版本不一致：UiKit VER=$ver，AssemblyFileVersion=$asmVer；先同步 Src\AssemblyInfo.cs" }
+$lvl = if ($ver.Split('.').Count -eq 2) { 2 } else { 1 }
+$expectAsm = if ($lvl -eq 2) { "$ver.0.0" } else { "$ver.0" }
+if ($asmVer -ne $expectAsm) { throw "版本不一致：UiKit VER=$ver，AssemblyFileVersion=$asmVer（应为 $expectAsm）；先同步 Src\AssemblyInfo.cs" }
 
 # 1) 关掉正在运行的实例，否则 exe 被占用
 Get-Process 小工具箱 -ErrorAction SilentlyContinue | Stop-Process -Force

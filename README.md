@@ -1,11 +1,11 @@
 # 小工具箱 · MiniToolbox
 
 <div align="center">
-  <img src="docs/assets/workbench_v1923.png" alt="小工具箱 v19.23 工作台总览" width="860">
+  <img src="docs/assets/workbench_v1923.png" alt="小工具箱工作台总览" width="860">
   <h3>一台电脑的小事，交给它。</h3>
-  <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 4.77 MB · 免安装 · 两套皮肤</b></p>
+  <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 4.83 MB · 免安装 · 两套皮肤</b></p>
   <p>
-    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.23</b></a>
+    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.23.1</b></a>
     ｜ <a href="https://github.com/wj5666619/MiniToolbox/releases">7z / 全部版本</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/">官网</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/trust.html">企业信任中心</a>
@@ -17,13 +17,13 @@
 [![Build](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml/badge.svg)](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml)
 [![Downloads](https://img.shields.io/github/downloads/wj5666619/MiniToolbox/total?color=5ad2ff)](https://github.com/wj5666619/MiniToolbox/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4)](#)
-[![Size](https://img.shields.io/badge/size-4.77%20MB-2ea043)](#)
+[![Size](https://img.shields.io/badge/size-4.83%20MB-2ea043)](#)
 [![License](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.23 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.23.1 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
-一台电脑的小事，交给它就行：定时关机、C 盘清理、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达与网卡体检……20+ 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.77 MB，双击就跑，不写注册表、不留后台服务，两套皮肤一键换。企业环境另有策略管控、审计日志、更新验签与部署脚本。
+一台电脑的小事，交给它就行：定时关机、C 盘清理、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达与网卡体检……20+ 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.83 MB，双击就跑，不写注册表、不留后台服务，两套皮肤一键换。企业环境另有策略管控、审计日志、更新验签与部署脚本。
 
 > 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 146 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
@@ -33,17 +33,17 @@
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，5,004,176 字节 |
-| 压缩包 | [MiniToolbox_v19.23.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.23.7z) | 2,626,172 字节，含 exe、皮肤与说明 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，5,060,496 字节 |
+| 压缩包 | [MiniToolbox_v19.23.1.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.23.1.7z) | 2,654,378 字节，含 exe、皮肤与说明 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 22,709,509 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包与 ToolSite.zip 的 SHA256；SBOM/清单本身在 Release 页面单独核对 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
 | 全部版本 | [Releases](https://github.com/wj5666619/MiniToolbox/releases) | 全部 tag，可回退旧版 |
 
-校验（v19.23）：
+校验（v19.23.1）：
 
 ```
-SHA256  0aa5739476ce501391946e80e4d465bfea99c7df693db6ce86a01df787649fb8
+SHA256  6671db60a0ea3f72b077f500fd3b541b9a4252697808547f2eb8fcad1e3670fc
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -142,11 +142,12 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 诊断包：关于页导出 zip（版本环境 + 最近日志 + 配置），不含聊天记录、密码库、剪贴板内容。
 - 明确边界：不声称 ISO 27001 / SOC 2 / 等保认证，不替代企业 EDR、DLP、网络准入或合同 SLA。
 
-## 本版改动（v19.23）
+## 本版改动（v19.23.1）
 - 应用图标改为“玄绿赤印”融合稿：墨绿底、朱砂圆印、象牙白龙环、暖金工具箱；生成 16–256 px 多尺寸 ICO，任务栏与资源管理器可读。
 - 官网图标统一为极简朱砂印：favicon.ico（16/24/32/48）、favicon-32、favicon-192/512、Apple Touch 180、PWA 192/512、品牌标 128；新增 `site.webmanifest`，OG 封面换成“单龙横贯”。
 - 启动画面改为“单龙横贯”：1200×720 背景嵌入 exe（`Src/SplashArt.jpg`），水墨龙从工具箱升起、穿金色龙门、尾部化星河；标题、进度与阶段文案仍由 `SplashForm` 实时绘制，保留淡入/停留/淡出。
-- 主程序 5,004,176 字节，7z 包 2,626,172 字节；签名 Valid，SHA256、SBOM 与更新清单已同步。
+- 图标去黑边：应用图标从黑色方形底改为透明圆形徽记，16–256 px 十档全部重做；桌面、任务栏、窗口与快捷方式统一为无黑边圆印。
+- 主程序 5,060,496 字节，7z 包 2,654,378 字节；签名 Valid，SHA256、SBOM 与更新清单已同步。
 
 ### v19.21 改动
 - 新增 09「资源中枢」：侧栏新增“资源”组，RELEASE 下载 / RADAR 雷达 / LINK 网卡 三页签收进一个原生页面，页面总数变为十页。
@@ -292,7 +293,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 .\build.ps1 -NoSign  # 跳过签名，适合本地验证
 ```
 
-> 仓库源码对应开发中的 v19.23 维护版；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
+> 仓库源码对应开发中的 v19.23.1 维护版；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
 
 只编 `定时关机.cs` 会缺类型，必须带 `Src\*.cs`：
 

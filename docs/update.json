@@ -1,13 +1,11 @@
 {
-  "version": "19.23",
-  "size": 5004176,
-  "sha256": "0aa5739476ce501391946e80e4d465bfea99c7df693db6ce86a01df787649fb8",
+  "version": "19.23.1",
+  "size": 5060496,
+  "sha256": "6671db60a0ea3f72b077f500fd3b541b9a4252697808547f2eb8fcad1e3670fc",
   "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
   "notes": [
-    "v19.23：启动画面从静态单帧升级为 30 帧动态龙，龙头、龙身、龙尾独立偏相游动，叠加龙门呼吸光、龙珠脉冲、龙眼微光、星点闪烁与上升金尘，15 fps、2 秒无缝循环。",
-    "启动时序调整为淡入 0.32 秒、停留 2.35 秒、淡出 0.35 秒；精灵表 6×5 嵌入 exe，静态图保留为回退，标题、进度与阶段文案仍由 SplashForm 实时绘制。",
-    "图标链路收敛：exe 同时以 /win32icon 与嵌入资源写入 MiniToolbox.ico；主窗、崩溃窗、日志窗、更新窗统一走 UiKit.AppIcon()，不再依赖系统图标缓存。",
-    "桌面快捷方式显式写入 IconLocation，并执行 ie4uinit -show 与 SHChangeNotify；实机确认桌面、任务栏、窗口均为“玄绿赤印”。",
-    "最终构建：exe 5,004,176 字节 / 7z 2,626,172 字节，签名 Valid；官网、README、CHANGELOG、SBOM、SHA256SUMS 全部同步为 v19.23。"
+    "v19.23.1：应用图标去掉黑色方形底，改为透明圆形徽记；16–256 px 十档全部重做，桌面、任务栏、窗口与快捷方式不再出现黑边。",
+    "启动画面继续保留 30 帧动态龙：龙头、龙身、龙尾独立偏相，15 fps、2 秒无缝循环；淡入 0.32 秒、停留 2.35 秒、淡出 0.35 秒。",
+    "exe 5,060,496 字节 / 7z 2,654,378 字节，签名 Valid；SHA256 与官网、README、CHANGELOG、SBOM 同步为 v19.23.1。"
   ]
 }
