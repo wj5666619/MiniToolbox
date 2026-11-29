@@ -445,7 +445,7 @@
   .skins-layout{display:grid; grid-template-columns:minmax(0,1fr) minmax(380px,600px); gap:clamp(36px,6vw,86px); align-items:center}
   .skins-copy h3{margin:0 0 14px; font-size:clamp(26px,3vw,40px); letter-spacing:-.035em; line-height:1.12}
   .skins-copy p{font-size:13px; line-height:1.85; opacity:.58; max-width:34em}
-  .skin-deck{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:clamp(34px,5vw,64px)}
+  .skin-deck{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:clamp(34px,5vw,64px)}
   .skin-card{border:1px solid rgba(238,234,225,.16); min-height:190px; position:relative; overflow:hidden; padding:12px; display:flex; flex-direction:column; justify-content:space-between; transition:transform .25s,border-color .25s; background:#101111}
   .skin-card:hover{transform:translateY(-6px); border-color:var(--ink)}
   .skin-card::before{content:""; position:absolute; left:0; right:0; top:0; height:68%; background:var(--sw); opacity:.88; transition:height .3s}
@@ -662,7 +662,7 @@
     .hero-inner{grid-template-columns:1fr .82fr}
     .sec-head{grid-template-columns:54px 1fr; gap:18px}
     .sec-head .lead{grid-column:2; margin-top:0}
-    .skin-deck{grid-template-columns:repeat(3,1fr)}
+    .skin-deck{grid-template-columns:repeat(2,1fr)}
     .hero h1{font-size:clamp(42px,5.2vw,72px)}
     .stage-tag.tl{left:6px}
     .stage-tag.br{right:6px}
