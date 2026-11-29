@@ -34,7 +34,7 @@
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
 | 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，3,387,792 字节 |
-| 压缩包 | [MiniToolbox_v19.20.7z](https://github.com/wj5666619/MiniToolbox/releases) | 1,239,318 字节，含 exe、皮肤与说明 |
+| 压缩包 | [MiniToolbox_v19.20.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.20.7z) | 1,239,318 字节，含 exe、皮肤与说明 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 22,709,509 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包与 ToolSite.zip 的 SHA256；SBOM/清单本身在 Release 页面单独核对 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
