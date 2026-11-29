@@ -1,5 +1,18 @@
 # 小工具箱 · MiniToolbox
 
+<div align="center">
+  <img src="docs/assets/workbench_v1913.png" alt="小工具箱工作台：系统概况、快捷开始与全部功能" width="860">
+  <h3>一台电脑的小事，交给它。</h3>
+  <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 3.38 MB · 免安装 · 五套皮肤</b></p>
+  <p>
+    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.17</b></a>
+    ｜ <a href="https://github.com/wj5666619/MiniToolbox/releases">7z / 全部版本</a>
+    ｜ <a href="https://wj5666619.github.io/MiniToolbox/">官网</a>
+    ｜ <a href="https://wj5666619.github.io/MiniToolbox/trust.html">企业信任中心</a>
+  </p>
+</div>
+
+
 [![Release](https://img.shields.io/github/v/release/wj5666619/MiniToolbox?color=c8f751)](https://github.com/wj5666619/MiniToolbox/releases/latest)
 [![Build](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml/badge.svg)](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml)
 [![Downloads](https://img.shields.io/github/downloads/wj5666619/MiniToolbox/total?color=5ad2ff)](https://github.com/wj5666619/MiniToolbox/releases)
@@ -8,29 +21,29 @@
 [![License](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.16 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.17 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
 一台电脑的小事，交给它就行：定时关机、C 盘清理、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密……20+ 项日常工具，外加 88 个网页工具（首次打开按需下载离线包），主程序单文件 3.38 MB，双击就跑，不写注册表、不留后台服务，五套皮肤一键换。企业环境另有策略管控、审计日志、更新验签与部署脚本。
 
 > 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 143 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
-![小工具箱工作台](docs/assets/workbench.png)
-
 ## 下载
+
+> 第一次来：直接拿 EXE，双击即用。要拷进离线机器：选 7z。批量部署：先看企业信任中心。
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，3,377,552 字节 |
-| 压缩包 | [MiniToolbox_v19.16.7z](https://github.com/wj5666619/MiniToolbox/releases) | 1,236,862 字节，含 exe、皮肤与说明 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，3,380,112 字节 |
+| 压缩包 | [MiniToolbox_v19.17.7z](https://github.com/wj5666619/MiniToolbox/releases) | 1,237,252 字节，含 exe、皮肤与说明 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 22,709,509 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包与 ToolSite.zip 的 SHA256；SBOM/清单本身在 Release 页面单独核对 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
 | 全部版本 | [Releases](https://github.com/wj5666619/MiniToolbox/releases) | 全部 tag，可回退旧版 |
 
-校验（v19.16）：
+校验（v19.17）：
 
 ```
-SHA256  99631970a36f0b5138263b5b930ada2028d15fb118c95602ff33cb6ea569e5ea
+SHA256  793401c684a135b2902dee33d5e3559cf3410d67fd448bbe97c77c6b739e92cf
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -128,7 +141,14 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 诊断包：关于页导出 zip（版本环境 + 最近日志 + 配置），不含聊天记录、密码库、剪贴板内容。
 - 明确边界：不声称 ISO 27001 / SOC 2 / 等保认证，不替代企业 EDR、DLP、网络准入或合同 SLA。
 
-## 本版改动（v19.16）
+## 本版改动（v19.17）
+
+- 首页磁贴悬停改为 16ms 缓动：移入渐亮、移出渐暗，不再瞬间跳色；鼠标经过磁贴内的文字时不会误判为离开。
+- 页头按上午 / 下午 / 晚上显示问候，首次打开更像被接待；磁贴补上 `Alt+数字` 直达提示。
+- 只做交互质感升级，功能、五套皮肤、纸感与深色视觉语言不变。
+- 主程序 3,380,112 字节，7z 包 1,237,252 字节；更新清单、SHA256 与 SBOM 已同步。
+
+### v19.16 改动
 
 - 工作台移除「实用工具」磁贴与独立小窗，托盘移除「主题色」菜单；`主题色.txt` 的读取、保存与同步一并删除。
 - 工具站磁贴改为首页整行，避免左侧空洞；五套皮肤与皮肤色相联动保持原样。
@@ -243,7 +263,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 .\build.ps1 -NoSign  # 跳过签名，适合本地验证
 ```
 
-> 仓库源码对应开发中的 v19.16 维护版；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
+> 仓库源码对应开发中的 v19.17 维护版；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
 
 只编 `定时关机.cs` 会缺类型，必须带 `Src\*.cs`：
 
