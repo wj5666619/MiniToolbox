@@ -1,13 +1,13 @@
 {
-  "version": "19.21",
-  "size": 3443600,
-  "sha256": "ec7ccf2156edfc0aab9551f456f9a6799af3f13fef8566780e4e178c51a18974",
+  "version": "19.22",
+  "size": 3685776,
+  "sha256": "ef99b2a07a16bfd7b327ccb3f8f9ef6900c41765909db0c339acd1d89676ea4b",
   "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
   "notes": [
-    "v19.21：新增 09「资源中枢」——侧栏新增“资源”组，RELEASE 下载 / RADAR 雷达 / LINK 网卡 三页签收进一个原生页面，页面总数变为十页。",
-    "RELEASE 下载：扫描 owner/repo 公开 Release，按 Windows / macOS / Linux / Android / 其他归档；4/6/8 分片、.part 断点续传，直连失败自动切 gh-proxy.com / ghproxy.net / gh-proxy.org 镜像，Token 只存在进程内。",
-    "RADAR 雷达：Epic、GamerPower、CheapShark、GitHub、Steam 五源并行，规则分类 + 本地缓存，不依赖 AI、账号、Node 或 Docker。",
-    "LINK 网卡：枚举活动网卡，显示 IPv4、网关、速率并测网关 / 公网延迟；只检测本机 HypoMux 安装并提供启动 / 官网入口，不内置 Wintun 或 sing-box 内核。",
-    "最终构建：exe 3,443,600 字节 / 7z 1,255,856 字节，签名 Valid；官网、README、CHANGELOG、SBOM、SHA256SUMS 全部同步为 v19.21。"
+    "v19.22：龙主题视觉落地。应用图标、官网图标与启动画面统一换成龙主题，功能与页面结构不变。",
+    "应用图标：采用“玄绿赤印”融合稿——墨绿底、朱砂圆印、象牙白龙环、暖金工具箱；生成 16–256 px 多尺寸 ICO，任务栏与资源管理器可读。",
+    "官网图标：favicon.ico / favicon-32 / Apple Touch / PWA 192/512 / 品牌标统一为极简朱砂印；新增 site.webmanifest，OG 封面同步换成“单龙横贯”。",
+    "启动画面：改为“单龙横贯”1200×720 背景，水墨龙从工具箱升起、穿金色龙门、尾部化星河；标题、进度与阶段文案仍由 SplashForm 实时绘制，保留淡入/停留/淡出。",
+    "最终构建：exe 3,685,776 字节 / 7z 1,501,454 字节，签名 Valid；官网、README、CHANGELOG、SBOM、SHA256SUMS 全部同步为 v19.22。"
   ]
 }

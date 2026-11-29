@@ -2,6 +2,16 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.22 · 龙主题视觉（2026-11-29）
+
+本次只换品牌视觉，不改功能、页面结构与交互；主程序仍是单文件 WinForms。
+
+- 应用图标：从 01+02 融合稿选定“玄绿赤印”——墨绿底、朱砂圆印、象牙白龙环、暖金工具箱；生成 `MiniToolbox.ico` 的 16/20/24/32/40/48/64/96/128/256 px 十档，`build.ps1` 改用该图标。
+- 启动画面：选定“单龙横贯”1200×720 背景，压缩为 `Src/SplashArt.jpg` 并作为 `ShutdownTool.SplashArt.jpg` 嵌入 exe；`SplashForm` 改为读取嵌入图，标题、金线、进度、阶段文案与版本页脚实时绘制，保留淡入 / 停留 / 淡出和 `/splash`、`/nosplash` 开关；移除旧六边形宝石、闪电、旋转弧与 HUD 绘制。
+- 官网图标：favicon.ico（16/24/32/48）、favicon-32、favicon-192/512、Apple Touch 180、PWA 192/512、品牌标 128 全部换成极简朱砂印；新增 `site.webmanifest`，三页与 404 补齐 icon / apple-touch / manifest 引用；`.brand-mark` 改为 34 px 透明印章图，移除旧方框伪元素。
+- 官网视觉：`og-1200x630.png` 与 `workbench_v1922.png` 换成龙主题；官网版本、体积、SHA256、更新日志同步到 v19.22。
+- 主程序 3,685,776 字节，7z 1,501,454 字节；签名 Valid，SHA256 `ef99b2a0…76ea4b` 与 SBOM 已同步。
+
 ## v19.21 · 资源中枢（2026-11-29）
 
 本次新增 09「资源中枢」，主程序仍为单文件 WinForms，不引入 Node、Docker、Go、Wintun 或 sing-box 运行时，也不复制任何三方项目代码。

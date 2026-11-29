@@ -15,6 +15,10 @@ $ver = (Select-String -LiteralPath (Join-Path $root 'Src\UiKit.cs') -Pattern 'VE
         Select-Object -First 1).Matches[0].Groups[1].Value
 Write-Host "构建版本 v$ver" -ForegroundColor Cyan
 
+$asmVer = (Select-String -LiteralPath (Join-Path $root 'Src\AssemblyInfo.cs') -Pattern 'AssemblyFileVersion\("([\d.]+)"\)' |
+          Select-Object -First 1).Matches[0].Groups[1].Value
+if ($asmVer -ne "$ver.0.0") { throw "版本不一致：UiKit VER=$ver，AssemblyFileVersion=$asmVer；先同步 Src\AssemblyInfo.cs" }
+
 # 1) 关掉正在运行的实例，否则 exe 被占用
 Get-Process 小工具箱 -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Seconds 2
@@ -29,7 +33,8 @@ $cscArgs = @(
     "/r:$f\WPF\UIAutomationTypes.dll", "/r:$f\WPF\WindowsBase.dll",
     "/r:$f\WPF\System.Speech.dll", '/r:System.Security.dll', '/r:Microsoft.VisualBasic.dll',
     "/r:$root\refs\WV2Core.dll", "/r:$root\refs\WV2WinForms.dll",
-    "/win32icon:$root\定时关机.ico",
+    "/win32icon:$root\MiniToolbox.ico",
+    "/resource:$root\Src\SplashArt.jpg,ShutdownTool.SplashArt.jpg",
     "/resource:$root\sam_tool.zip,SamZip",
     "/resource:$root\clean_tool.zip,CleanZip",
     "/resource:$root\refs\WV2Core.dll,WV2Core",

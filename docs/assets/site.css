@@ -65,11 +65,10 @@
   }
   .brand{display:flex; align-items:center; gap:12px; flex:0 0 auto}
   .brand-mark{
-    width:34px; height:34px; border:1px solid currentColor; position:relative;
-    display:grid; place-items:center; flex:0 0 auto;
+    width:34px; height:34px; border:0; position:relative;
+    display:block; flex:0 0 auto;
+    background:url("brand-mark.png") center/contain no-repeat;
   }
-  .brand-mark::before{content:""; position:absolute; inset:5px; border:1px solid currentColor; opacity:.35}
-  .brand-mark::after{content:""; width:11px; height:11px; background:var(--ink); display:block}
   .brand-txt{display:flex; flex-direction:column; line-height:1}
   .brand-txt b{font-size:17px; letter-spacing:.02em; font-weight:800}
   .brand-txt small{font-family:var(--mono); font-size:8px; letter-spacing:.18em; opacity:.55; margin-top:5px}
