@@ -136,7 +136,8 @@
   .dot-entry .ar{color:var(--ink)}
   .btn-ghost:hover{background:currentColor; color:var(--bone)}
   .s-dark .btn-ghost:hover{background:#ece8de; color:#0a0b0a}
-  .btn .ar{font-size:14px; line-height:1}
+  .btn .ar{font-size:14px; line-height:1; transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+  .btn:hover .ar{transform:translateX(3px)}
   .tagline{font-family:var(--mono); font-size:9px; letter-spacing:.18em; opacity:.55}
   .figure{position:relative; margin:0 0 0 auto; width:100%; max-width:600px; background:#050606; border:1px solid rgba(255,255,255,.18); padding:8px; box-shadow:0 30px 70px rgba(0,0,0,.28)}
   .figure::before,.figure::after{content:""; position:absolute; width:20px; height:20px; border-color:var(--ink); border-style:solid; pointer-events:none}
@@ -191,6 +192,10 @@
   }
   .hero-lead{max-width:38em; margin:20px 0 0; font-size:15px; line-height:1.85; color:rgba(11,12,11,.70)}
   .hero-actions{display:flex; gap:12px; margin-top:30px; flex-wrap:wrap}
+  /* v19.17：下载决策提示。第一次来的人常在三颗按钮前停住，直接用一句话替他决定。 */
+  .hero-pick{display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:16px; font-family:var(--mono); font-size:8px; letter-spacing:.08em; color:rgba(11,12,11,.50)}
+  .hero-pick span{display:inline-flex; align-items:baseline; gap:5px; padding-bottom:2px; border-bottom:1px solid rgba(11,12,11,.12)}
+  .hero-pick b{color:var(--ink); font-weight:700}
   .hero-meta{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:24px; font-family:var(--mono); font-size:8px; letter-spacing:.1em; color:rgba(11,12,11,.48)}
   .hero-meta b{color:var(--ink); font-weight:600}
   .hero-stage{position:relative; justify-self:end; width:100%; max-width:600px}
@@ -477,6 +482,9 @@
   .download-card h2{margin:0 0 12px; font-size:clamp(32px,3.6vw,50px); line-height:1.02; letter-spacing:-.045em}
   .download-card p{font-size:13px; line-height:1.8; color:rgba(11,12,11,.62); max-width:36em}
   .download-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:22px}
+  .dl-pick{margin:14px 0 0!important; padding:11px 13px; border-left:2px solid var(--ink); background:rgba(11,12,11,.035); font-size:12px!important; line-height:1.7!important; color:rgba(11,12,11,.64)!important}
+  .dl-pick b{color:var(--ink)}
+  .dl-pick a{color:var(--ink); text-decoration:underline; text-underline-offset:2px}
   .download-actions .btn-primary{color:#fff}
   .dl-meta{margin-top:28px; border-top:1px solid var(--line)}
   .dl-row{display:grid; grid-template-columns:92px 1fr; gap:12px; border-bottom:1px solid var(--line); padding:9px 0; font-family:var(--mono); font-size:9px}
@@ -729,6 +737,7 @@
     .hero h1{font-size:42px}
     .hotspot{width:21px; height:21px; font-size:7px}
     .hero-actions .btn{width:100%; justify-content:space-between}
+    .hero-pick{font-size:8px; gap:6px 10px; margin-top:14px}
     .hero-meta{display:none}
     .brand-txt small{display:none}
     .hero-stats{grid-template-columns:1fr 1fr}
