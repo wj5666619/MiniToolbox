@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>发布台 Release Desk · 小工具箱 MiniToolbox</title>
+<meta name="description" content="小工具箱发布台：粘贴多个 GitHub 仓库，扫描公开 Release，按 Windows、macOS、Linux、Android 筛选附件，勾选后批量下载，或复制 aria2 命令、导出 PowerShell 归档脚本。" />
+<meta name="author" content="wj5666619" />
+<meta name="robots" content="index,follow" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; media-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<link rel="canonical" href="https://wj5666619.github.io/MiniToolbox/release.html" />
+<link rel="license" href="https://github.com/wj5666619/MiniToolbox/blob/main/LICENSE" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b0c0b'/%3E%3Crect x='10' y='10' width='44' height='44' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Crect x='24' y='24' width='16' height='16' fill='%23d9d6ce'/%3E%3C/svg%3E" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:site_name" content="小工具箱 · MiniToolbox" />
+<meta property="og:title" content="发布台 Release Desk · 把 GitHub Release 收成一张清单" />
+<meta property="og:description" content="扫描多个 GitHub 仓库，按平台筛选 Release 附件，批量下载，或导出 aria2 命令与 PowerShell 归档脚本。" />
+<meta property="og:url" content="https://wj5666619.github.io/MiniToolbox/release.html" />
+<meta property="og:image" content="https://wj5666619.github.io/MiniToolbox/assets/og-1200x630.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="小工具箱发布台 Release Desk" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="发布台 Release Desk · 小工具箱" />
+<meta name="twitter:description" content="扫描 GitHub Release，按平台筛选，批量下载或导出归档脚本。" />
+<meta name="twitter:image" content="https://wj5666619.github.io/MiniToolbox/assets/og-1200x630.png" />
+<meta name="theme-color" content="#d9d6ce" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "发布台 Release Desk",
+  "url": "https://wj5666619.github.io/MiniToolbox/release.html",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isAccessibleForFree": true,
+  "isPartOf": { "@type": "WebSite", "name": "小工具箱 MiniToolbox", "url": "https://wj5666619.github.io/MiniToolbox/" },
+  "description": "扫描多个 GitHub 公开仓库的 Release，按平台筛选附件，批量下载或导出 PowerShell、aria2 归档命令。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+}
+</script>
+<link rel="stylesheet" href="assets/site.css" />
+<link rel="stylesheet" href="assets/release.css" />
+</head>
+<body class="rd-page" data-theme="light">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="noise" aria-hidden="true"></div>
+<div class="progress" id="progress"></div>
+
+<header class="site-header" id="siteHeader">
+  <a class="brand" href="index.html" aria-label="小工具箱首页">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-txt"><b>小工具箱</b><small>MINI TOOLBOX / MT</small></span>
+  </a>
+  <nav class="navlinks" aria-label="主导航">
+    <a href="index.html#system">02 系统</a>
+    <a href="index.html#matrix">03 能力</a>
+    <a href="index.html#station">04 工具站</a>
+    <a href="index.html#skins">05 皮肤</a>
+    <a href="index.html#enterprise">06 企业</a>
+    <a href="index.html#community">07 开源</a>
+    <a href="index.html#download">08 下载</a>
+    <a href="release.html" class="active" aria-current="page">09 发布台</a>
+  </nav>
+  <button class="sfx-btn" id="sfxBtn" type="button" aria-pressed="false" aria-label="开启界面音效"><i aria-hidden="true"></i><span>SFX</span></button>
+  <a class="hdr-cta" href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe" data-download-link data-track="download">下载 v<span data-ver>19.18</span></a>
+  <button class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="index.html#system"><small>02</small>系统</a>
+  <a href="index.html#matrix"><small>03</small>能力矩阵</a>
+  <a href="index.html#station"><small>04</small>工具站 88</a>
+  <a href="index.html#skins"><small>05</small>皮肤</a>
+  <a href="index.html#enterprise"><small>06</small>企业管控</a>
+  <a href="index.html#community"><small>07</small>开源与安全</a>
+  <a href="index.html#download"><small>08</small>下载与部署</a>
+  <a href="release.html"><small>09</small>发布台</a>
+</div>
+
+<main id="main" class="rd-main">
+  <canvas id="dust" aria-hidden="true" hidden></canvas>
+  <div class="rd-wrap">
+
+    <section class="rd-hero" id="desk" aria-labelledby="rdTitle">
+      <div class="rd-breadcrumb">
+        <a href="index.html">INDEX</a>
+        <span aria-hidden="true">/</span>
+        <span>WEB MODULE 09</span>
+        <span class="rd-crumb-live">● RELEASE DESK</span>
+      </div>
+
+      <div class="rd-hero-inner">
+        <div>
+          <p class="rd-kicker">GITHUB RELEASE / BATCH DESK</p>
+          <h1 class="rd-title" id="rdTitle"><span>RELEASE</span><span class="rd-outline">DESK</span></h1>
+          <p class="rd-title-cn">发布台</p>
+        </div>
+        <div class="rd-hero-copy">
+          <p class="rd-overline">ONE LIST / ALL ASSETS</p>
+          <h2>把散落在<br>Release 页面的附件，<br>收成一张清单。</h2>
+          <p>粘贴仓库，扫描公开版本；按平台筛选，勾选需要的文件，一次提交下载。也可以把清单变成 aria2 命令或 PowerShell 归档脚本，带走慢慢下。</p>
+          <div class="rd-hero-links">
+            <a class="rd-hero-link" href="#console">开始扫描 <span aria-hidden="true">↓</span></a>
+            <a class="rd-hero-link" href="https://github.com/wj5666619/MiniToolbox" target="_blank" rel="noopener noreferrer">源码仓库 <small>↗</small></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="rd-hero-stats" aria-label="发布台状态概览">
+        <div class="rd-hero-stat">
+          <small>SOURCES / 数据源</small>
+          <b><span id="rdSourceCount">0</span><em>REPOS</em></b>
+          <span>公开 GitHub 仓库</span>
+        </div>
+        <div class="rd-hero-stat">
+          <small>RELEASES / 版本</small>
+          <b><span id="rdReleaseCount">0</span><em>TAGS</em></b>
+          <span>本次扫描命中</span>
+        </div>
+        <div class="rd-hero-stat">
+          <small>ASSETS / 附件</small>
+          <b><span id="rdAssetCount">0</span><em>FILES</em></b>
+          <span>可下载的资源</span>
+        </div>
+        <div class="rd-hero-stat">
+          <small>SELECTED / 已选</small>
+          <b><span id="rdSelectedMetric">0 B</span><em>CACHE</em></b>
+          <span>当前勾选体积</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="rd-console" id="console" aria-labelledby="rdConsoleTitle">
+      <div class="rd-shell">
+        <div class="rd-shell-head">
+          <div class="rd-shell-id"><i aria-hidden="true"></i><span id="rdConsoleTitle">MT / RELEASE DESK<span class="rd-shell-suffix"> · MODULE 09</span></span></div>
+          <div class="rd-shell-status" id="rdShellStatus" role="status" aria-live="polite">
+            <span class="rd-status-dot" aria-hidden="true"></span><span id="rdStatusText">READY / 0 SOURCES</span>
+          </div>
+        </div>
+
+        <div class="rd-layout">
+          <aside class="rd-source" aria-label="仓库来源设置">
+            <label class="rd-label" for="rdRepoInput">仓库信号 <span>OWNER / REPO</span></label>
+            <textarea id="rdRepoInput" spellcheck="false" autocomplete="off" placeholder="wj5666619/MiniToolbox
+Hypostasis-Cat/HypoMux
+ziyuanhuishequ/release-downloader"></textarea>
+            <p class="rd-help">每行一个 <b>owner/repo</b>；也识别完整的 GitHub 链接。一次最多 6 个，Ctrl + Enter 可直接扫描。</p>
+
+            <div class="rd-options">
+              <label class="rd-opt"><input type="checkbox" id="rdLatestOnly" checked /> 每个仓库只取最新版本</label>
+              <label class="rd-opt"><input type="checkbox" id="rdStableOnly" checked /> 只收正式版，跳过 Pre-release</label>
+            </div>
+
+            <div class="rd-source-actions">
+              <button class="rd-scan" id="rdScan" type="button">扫描 Release</button>
+              <button class="rd-clear" id="rdClear" type="button">清空</button>
+            </div>
+
+            <p class="rd-source-note" id="rdApiRate">API 限额将在首次扫描后显示。匿名请求约 60 次 / 小时，每次扫描按仓库数消耗。</p>
+          </aside>
+
+          <div class="rd-stage">
+            <div class="rd-telemetry" aria-label="当前清单统计">
+              <div class="rd-cell">
+                <small>SOURCES</small>
+                <b><span id="rdTelemetrySources">0</span><em>REPOS</em></b>
+              </div>
+              <div class="rd-cell">
+                <small>RELEASES</small>
+                <b><span id="rdTelemetryReleases">0</span><em>TAGS</em></b>
+              </div>
+              <div class="rd-cell">
+                <small>ASSETS</small>
+                <b><span id="rdTelemetryAssets">0</span><em>FILES</em></b>
+              </div>
+              <div class="rd-cell -accent">
+                <small>SELECTED</small>
+                <b><span id="rdTelemetrySelected">0 B</span><em>SIZE</em></b>
+              </div>
+            </div>
+
+            <div class="rd-toolbar">
+              <div class="rd-tabs" id="rdTabs" role="group" aria-label="按平台筛选"></div>
+              <div class="rd-toolrow">
+                <label class="rd-search-wrap" for="rdSearch">
+                  <span class="rd-sr">筛选资源</span>
+                  <input class="rd-search" id="rdSearch" type="search" placeholder="过滤文件名 / 仓库 / 标签" autocomplete="off" />
+                </label>
+                <button class="rd-tool-btn" id="rdSelectVisible" type="button">全选当前</button>
+                <button class="rd-tool-btn" id="rdSelectNone" type="button">清空选择</button>
+              </div>
+            </div>
+
+            <div class="rd-loading" id="rdLoading" aria-live="polite">
+              <div class="rd-load-bars" aria-hidden="true">
+                <div class="rd-load-bar"></div>
+                <div class="rd-load-bar"></div>
+                <div class="rd-load-bar"></div>
+                <div class="rd-load-bar"></div>
+              </div>
+              <p id="rdLoadingText">正在连接 GitHub API…</p>
+            </div>
+
+            <div class="rd-table-wrap" id="rdTableWrap" hidden>
+              <table class="rd-table" id="rdTable" hidden>
+                <thead>
+                  <tr>
+                    <th scope="col"><span class="rd-sr">选择</span></th>
+                    <th scope="col">资源 / RELEASE</th>
+                    <th scope="col">平台</th>
+                    <th scope="col">体积</th>
+                    <th scope="col">直链</th>
+                  </tr>
+                </thead>
+                <tbody id="rdRows"></tbody>
+              </table>
+            </div>
+
+            <div class="rd-empty" id="rdEmpty">
+              <div class="rd-empty-mark" aria-hidden="true"><span>◇</span></div>
+              <h3 id="rdEmptyTitle">还没有扫描</h3>
+              <p id="rdEmptyCopy">左侧填入 GitHub 仓库，或载入三个参考项目。扫描后在这里勾选资源、批量下载或导出归档脚本。</p>
+              <button class="rd-demo" id="rdEmptyAction" type="button" data-mode="demo">载入参考仓库</button>
+            </div>
+
+            <div class="rd-actionbar">
+              <div class="rd-selection">已选 <b id="rdSelCount">0</b> 项 / <span id="rdSelSize">0 B</span></div>
+              <div class="rd-actionbar-btns">
+                <button class="rd-act -primary" id="rdDownload" type="button" disabled>下载所选</button>
+                <button class="rd-act -copy" id="rdAria" type="button" disabled>复制 aria2</button>
+                <button class="rd-act" id="rdScript" type="button" disabled>导出归档脚本</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rd-lineage" aria-labelledby="rdLineageTitle">
+      <div class="rd-lineage-head">
+        <div>
+          <p class="rd-overline">DESIGN LINEAGE / 三种参考，一套秩序</p>
+          <h2 id="rdLineageTitle">不是换皮，<br>是把好用的部分留下。</h2>
+        </div>
+        <p>HypoMux 的状态优先、Resource Radar 的信息密度与频道筛选、Release Downloader 的批量闭环，被拆成三块能力；界面仍沿用骨白、黑墨、硬线和等宽标签，不搬运任何参考站素材。</p>
+      </div>
+
+      <div class="rd-lineage-grid">
+        <article class="rd-lineage-card">
+          <span class="rd-num">01 / HYPO MUX</span>
+          <h3>状态先于操作</h3>
+          <p class="rd-from">把“现在能不能用”放在按钮之前，而不是藏在提示里。</p>
+          <p>页面顶部先给出数据源、版本、附件与已选体积；扫描时状态灯与计数同步变化，失败时说清是 404、限流还是断网。</p>
+          <ul>
+            <li>状态条常驻，不弹窗打断</li>
+            <li>API 限额与扫描进度可见</li>
+            <li>错误分型，不把失败写成空表</li>
+          </ul>
+        </article>
+
+        <article class="rd-lineage-card">
+          <span class="rd-num">02 / RESOURCE RADAR</span>
+          <h3>密度，但要可筛</h3>
+          <p class="rd-from">信息可以密，前提是每一层都能被快速收窄。</p>
+          <p>平台标签自带数量，搜索同时匹配文件名、仓库与版本；表格保留直链和体积，手机端收成更窄的三列，不靠横向滚动猜内容。</p>
+          <ul>
+            <li>平台频道 + 实时计数</li>
+            <li>一框搜索跨字段命中</li>
+            <li>表格与空状态都不浪费高度</li>
+          </ul>
+        </article>
+
+        <article class="rd-lineage-card">
+          <span class="rd-num">03 / RELEASE DOWNLOADER</span>
+          <h3>扫描到归档，闭环</h3>
+          <p class="rd-from">不是列出一堆链接，而是把“勾选—下载—归档”连起来。</p>
+          <p>勾选后统计体积，批量提交浏览器下载；需要更稳的长任务时，复制 aria2 命令或导出 PowerShell 脚本，按“仓库/平台/”目录落盘。</p>
+          <ul>
+            <li>全选当前筛选结果</li>
+            <li>aria2 分片命令可复制</li>
+            <li>PS1 按仓库与平台归档</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="rd-merge">
+        <span class="rd-merge-tag">MERGE / 本页结论</span>
+        <p>把状态、筛选与归档并入小工具箱的编辑式界面：不新增渐变与像素装饰，只新增一层可验证的发布工作台。</p>
+        <a href="#console">回到清单 ↑</a>
+      </div>
+    </section>
+
+    <section class="rd-howto" aria-labelledby="rdHowtoTitle">
+      <div class="rd-howto-head">
+        <h2 id="rdHowtoTitle">三步，把发布页收干净。</h2>
+        <span>NO INSTALL / STATIC WEB TOOL</span>
+      </div>
+      <div class="rd-steps">
+        <div class="rd-step">
+          <b>01</b>
+          <h3>粘贴仓库</h3>
+          <p>每行一个 owner/repo，或直接贴 GitHub 链接。默认只取每个仓库的最新正式版。</p>
+        </div>
+        <div class="rd-step">
+          <b>02</b>
+          <h3>筛选与勾选</h3>
+          <p>按 Windows、macOS、Linux、Android 收窄，搜索目标文件，勾选后看总体积。</p>
+        </div>
+        <div class="rd-step">
+          <b>03</b>
+          <h3>下载或带走</h3>
+          <p>直接批量下载；或用 aria2、PowerShell 归档脚本接管长任务，按目录落盘。</p>
+        </div>
+      </div>
+      <p class="rd-help rd-boundary">能力边界：本页是静态网页，只调用 GitHub 公开 API 并触发浏览器下载；不提供自建线路池、服务端分片或断点续传，也不会伪造测速。遇到 API 限流，可稍后重试或改用已导出的脚本。</p>
+    </section>
+
+  </div>
+</main>
+
+<div class="rd-toast" id="rdToast" role="status" aria-live="polite"></div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="查看截图">
+  <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+  <img id="lbImg" alt="" />
+</div>
+
+<footer class="site-footer" data-theme="dark">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="index.html" aria-label="回到首页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-txt"><b>小工具箱</b><small>MINI TOOLBOX / MT</small></span>
+      </a>
+      <p>一台电脑的小事，交给它就行。20+ 项原生工具，88 个网页工具按需加载，一个 3.4 MB 的 exe。</p>
+    </div>
+    <nav class="foot-nav" aria-label="页脚导航">
+      <a href="index.html#system">系统</a><a href="index.html#matrix">能力</a><a href="index.html#station">工具站</a><a href="index.html#skins">皮肤</a><a href="index.html#enterprise">企业</a><a href="trust.html">信任中心</a><a href="index.html#community">开源</a><a href="index.html#download">下载</a><a href="release.html">发布台</a>
+    </nav>
+  </div>
+  <div class="foot-legal">
+    <span>© 2026 MINI TOOLBOX / WINDOWS 10–11 / V<span data-ver>19.18</span> / MIT</span>
+    <span>独立作品 · 与腾讯无关 · 视觉语言参考工业游戏站点，未使用其素材</span>
+  </div>
+</footer>
+
+<script src="assets/app.js?v=duel2"></script>
+<script src="assets/release.js?v=09"></script>
+</body>
+</html>
