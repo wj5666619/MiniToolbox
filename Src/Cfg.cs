@@ -24,7 +24,6 @@ namespace ShutdownTool
         static readonly string[,] LEGACY = new string[,]
         {
             { "皮肤.txt", "skin" },
-            { "主题色.txt", "accent" },
             { "音效.txt", "sound" },
             { "音效音量.txt", "volume" },
             { "音效音色.txt", "tone" },

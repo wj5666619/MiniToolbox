@@ -163,6 +163,11 @@ namespace ShutdownTool
             {
                 Filter();
                 box.Focus();
+                if (ph != null)
+                {
+                    ph.Visible = (box.TextLength == 0);
+                    ph.BringToFront();
+                }
                 Sfx.Click();
             };
         }
@@ -171,6 +176,12 @@ namespace ShutdownTool
         static int FuzzySeq(string hay, string q)
         {
             if (q.Length == 0) return 0;
+            // 单字查询交给子串匹配；两字以内也不做子序列，否则「zz」「ab」这类
+            // 任意字母组合都会把整个命令库翻出来，属于企业级搜索不该有的噪声。
+            if (q.Length < 3) return -1;
+            int same = 0;
+            for (int k = 0; k < q.Length; k++) if (q[k] == q[0]) same++;
+            if (same == q.Length) return -1;
             int i = 0, gaps = 0, last = -1;
             for (int k = 0; k < q.Length; k++)
             {
@@ -181,12 +192,18 @@ namespace ShutdownTool
                 i = p + 1;
             }
             int sc = 34 - Math.Min(30, gaps) - Math.Min(12, last - q.Length);
-            return sc < 1 ? 1 : sc;
+            // 字母散得太开、或者只在末尾勉强凑齐，不应当作为「命中」展示。
+            return sc < 8 ? -1 : sc;
         }
 
         // ---------- 过滤：意图条目置顶 → 最近用过 → 常规匹配（多词“与”匹配） ----------
         void Filter()
         {
+            if (ph != null)
+            {
+                ph.Visible = (box.TextLength == 0);
+                if (ph.Visible) ph.BringToFront();
+            }
             string raw = box.Text.Trim();
             string mode = "";
             if (raw.Length > 0 && (raw[0] == '>' || raw[0] == '/'))

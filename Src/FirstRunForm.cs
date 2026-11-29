@@ -24,7 +24,7 @@ namespace ShutdownTool
     {
         const string MARK = "首次引导.txt";
         public static int StartStep = 0;
-        int step = 0, pickSkin = 3, pickPack = 1;
+        int step = 0, pickSkin = 0, pickPack = 1;
         bool soundOn = true;
         readonly Panel[] pages = new Panel[3];
         readonly Label[] dots = new Label[3];
@@ -185,11 +185,12 @@ namespace ShutdownTool
             Graphics g = e.Graphics;
             Rectangle rc = ClientRectangle;
             using (System.Drawing.Drawing2D.LinearGradientBrush br = new System.Drawing.Drawing2D.LinearGradientBrush(
-                rc, UiKit.A(24, 30, 40), UiKit.A(14, 18, 24), 90f))
+                rc, UiKit.Paper ? UiKit.PaperBg : UiKit.A(24, 30, 40),
+                UiKit.Paper ? Color.FromArgb(232, 222, 203) : UiKit.A(14, 18, 24), 90f))
                 g.FillRectangle(br, rc);
-            using (Pen edge = new Pen(UiKit.A(70, 88, 112), 1f))
+            using (Pen edge = new Pen(UiKit.Paper ? Color.FromArgb(203, 192, 171) : UiKit.A(70, 88, 112), 1f))
                 g.DrawRectangle(edge, 0, 0, rc.Width - 1, rc.Height - 1);
-            using (SolidBrush ac = new SolidBrush(UiKit.A(52, 200, 176)))
+            using (SolidBrush ac = new SolidBrush(UiKit.Paper ? Color.FromArgb(196, 145, 62) : UiKit.A(52, 200, 176)))
                 g.FillRectangle(ac, 32, 88, 56, 3);
             base.OnPaint(e);
         }
@@ -239,7 +240,7 @@ namespace ShutdownTool
             return d;
         }
 
-        readonly RoundBtn[] skinBtns = new RoundBtn[4];
+        readonly RoundBtn[] skinBtns = new RoundBtn[2];
 
         void BuildPage0()
         {
@@ -253,7 +254,7 @@ namespace ShutdownTool
             string[] de = new string[]
             {
                 Lang.T("工作台、定时关机、C 盘清理、Steam 成就、视频/音乐下载、拼图、水印、汇率、配置诊断。", "Workbench, timer, cleanup, Steam, downloads, puzzle, watermark, FX, diagnostics."),
-                Lang.T("不用再装一堆小软件；五套语言、四套界面风格、全程键盘可达。", "No more tool sprawl: 5 languages, 4 visual styles, full keyboard access."),
+                Lang.T("不用再装一堆小软件；五套语言、两套界面风格、全程键盘可达。", "No more tool sprawl: 5 languages, 2 visual styles, full keyboard access."),
                 Lang.T("托盘图标右键可看倒计时、切风格、调音效；Alt+1…9 直接切页。", "Tray menu: countdown, style, sounds. Alt+1…9 switches pages.")
             };
             Color[] cs = new Color[] { UiKit.A(52, 200, 176), UiKit.A(70, 130, 220), UiKit.A(230, 168, 72) };
@@ -265,27 +266,27 @@ namespace ShutdownTool
             Panel p = pages[1];
             string[] desc = new string[]
             {
-                Lang.T("纯黑 + 亮黄，直角硬边", "Black + yellow, hard edges"),
-                Lang.T("近黑 + 青洋红霓虹", "Near-black + cyan neon"),
-                Lang.T("紫调 + 超大圆角", "Violet + huge radii"),
-                Lang.T("深中性 + 青绿（推荐）", "Neutral + teal (recommended)")
+                Lang.T("暖墨绿漆盒 + 青玉强调，安静、适合长时间盯屏", "Warm ink-green + jade, quiet for long sessions"),
+                Lang.T("米白纸底 + 暖墨线 + 黄铜，手账与便签的质感", "Cream paper + ink lines + brass, stationery feel")
             };
-            for (int i = 0; i < 4; i++)
+            Color[] cbg = new Color[] { UiKit.PaperCard, UiKit.PaperCard };
+            Color[] cfg = new Color[] { UiKit.Ink, UiKit.Ink };
+            for (int i = 0; i < 2; i++)
             {
                 int si = i;
                 int x = (i % 2) * 288, y = (i / 2) * 122;
-                RoundBtn b = new RoundBtn(UiKit.A(30, 38, 48), Color.White);
-                b.Text = UiKit.SKIN_NAMES[i] + "\r\n" + desc[i];
+                RoundBtn b = new SkinCard(cbg[i], cfg[i], i, UiKit.SKIN_NAMES[i], desc[i]);
                 b.Font = new Font(Ui2.FamilyName, 9.5F, FontStyle.Bold);
-                b.Size = new Size(276, 108);
+                b.Size = new Size(276, 138);
                 b.Location = new Point(x, y);
                 b.Mark = (i == pickSkin);
                 b.TextAlign = ContentAlignment.MiddleCenter;
                 b.Click += delegate
                 {
                     pickSkin = si;
-                    for (int k = 0; k < 4; k++) skinBtns[k].Mark = (k == si);
-                    for (int k = 0; k < 4; k++) skinBtns[k].Invalidate();
+                    pickPack = si == 0 ? 1 : 2;
+                    for (int k = 0; k < 2; k++) skinBtns[k].Mark = (k == si);
+                    for (int k = 0; k < 2; k++) skinBtns[k].Invalidate();
                 };
                 skinBtns[i] = b;
                 p.Controls.Add(b);
@@ -295,7 +296,7 @@ namespace ShutdownTool
             note.ForeColor = UiKit.A(120, 132, 150);
             note.Font = new Font(Ui2.FamilyName, 8.5F);
             note.BackColor = Color.Transparent;
-            note.Location = new Point(0, 248);
+            note.Location = new Point(0, 156);
             note.Size = new Size(560, 20);
             p.Controls.Add(note);
         }
@@ -372,7 +373,7 @@ namespace ShutdownTool
             string[] subs = new string[]
             {
                 Lang.T("下面三步都可以跳过，之后在托盘菜单里随时改。", "You can skip any step; everything stays changeable in the tray menu."),
-                Lang.T("四套整站皮肤，配色、圆角、强调色一起换。", "Four full skins: colors, radii and accent shift together."),
+                Lang.T("两套整站皮肤，配色、圆角、强调色一起换。", "Two full skins: colors, radii and accent shift together."),
                 Lang.T("声音很轻，但关键时刻有存在感；夜间自动收敛。", "Soft by default, present when it matters, quiet at night.")
             };
             cap.Text = caps[s];

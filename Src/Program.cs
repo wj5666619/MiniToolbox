@@ -143,7 +143,7 @@ namespace ShutdownTool
 
         public static Mutex mutex;
         static readonly Stopwatch runClock = new Stopwatch();
-        static bool exitingLogged = false;
+        // 退出日志由 ApplicationExit 统一写入，避免重复标记
         [STAThread]
         static void Main()
         {
@@ -197,7 +197,7 @@ namespace ShutdownTool
             Application.ThreadException += (s, e) => CrashLog(e.Exception);
             AppDomain.CurrentDomain.UnhandledException += (s, e) => CrashLog(e.ExceptionObject as Exception);
             // v19.7：正常退出也留一行，日志首尾完整才好判断「是崩了还是关了」
-            Application.ApplicationExit += delegate (object s, EventArgs e) { Diag.Shutdown("正常退出", runClock.ElapsedMilliseconds); exitingLogged = true; try { Audit.Write("退出", "运行 " + (int)(runClock.ElapsedMilliseconds / 1000) + " 秒"); } catch (Exception dg200a_1) { Diag.Swallow("Program.cs:exit", dg200a_1); } };
+            Application.ApplicationExit += delegate (object s, EventArgs e) { Diag.Shutdown("正常退出", runClock.ElapsedMilliseconds); try { Audit.Write("退出", "运行 " + (int)(runClock.ElapsedMilliseconds / 1000) + " 秒"); } catch (Exception dg200a_1) { Diag.Swallow("Program.cs:exit", dg200a_1); } };
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             // v19.13：内置工具站用的 WebView2 托管程序集随 exe 一起打包，启动时先挂程序集解析
@@ -260,7 +260,11 @@ namespace ShutdownTool
                 if (sa.StartsWith("/skin"))
                 {
                     int si = 0;
-                    if (int.TryParse(sa.Substring(5), out si)) { try { UiKit.ApplySkin(si, false); } catch (Exception dg237_1) { Diag.Swallow("Program.cs:237", dg237_1); } }
+                    if (int.TryParse(sa.Substring(5), out si))
+                    {
+                        UiKit.LaunchSkinOverride = true;
+                        try { UiKit.ApplySkin(si, false); } catch (Exception dg237_1) { Diag.Swallow("Program.cs:237", dg237_1); }
+                    }
                 }
             }
             MainForm mf = new MainForm();
@@ -320,7 +324,7 @@ namespace ShutdownTool
                     using (FirstRunForm g = new FirstRunForm()) g.ShowDialog();
                 }
             }
-            catch (Exception dg297_1) { Diag.Swallow("Program.cs:297", dg297_1); }
+            catch (Exception dg297_1) { Diag.Error("首次引导异常", dg297_1); }
             // 自检截图通道：/shot 把窗口自己渲染成 PNG（不依赖屏幕抓取，取证更可靠）
             bool wantShot = false;
             for (int i = 1; i < av.Length; i++)
@@ -405,6 +409,40 @@ namespace ShutdownTool
                     catch (Exception ex) { CrashLog(ex); }
                 };
                 cct.Start();
+            }
+            // v19.20 调试：/appshot 渲染外观设置窗口，供官网皮肤图更新
+            bool wantAppShot = false;
+            for (int i = 1; i < av.Length; i++)
+            {
+                string al = (av[i] ?? "").Trim().ToLowerInvariant();
+                if (al == "/appshot") wantAppShot = true;
+            }
+            if (wantAppShot)
+            {
+                System.Windows.Forms.Timer ast = new System.Windows.Forms.Timer();
+                ast.Interval = 3000;
+                ast.Tick += delegate
+                {
+                    try
+                    {
+                        ast.Stop(); ast.Dispose();
+                        AppearanceForm af = new AppearanceForm();
+                        af.Text = "外观与缩放";
+                        af.StartPosition = FormStartPosition.Manual;
+                        af.Location = new Point(0, 0);
+                        af.TopMost = true;
+                        af.Show();
+                        af.BringToFront();
+                        Application.DoEvents();
+                        Bitmap bmp = new Bitmap(af.Width, af.Height);
+                        af.DrawToBitmap(bmp, new Rectangle(0, 0, af.Width, af.Height));
+                        bmp.Save(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "_appearance.png"),
+                            System.Drawing.Imaging.ImageFormat.Png);
+                        bmp.Dispose();
+                    }
+                    catch (Exception ex) { CrashLog(ex); }
+                };
+                ast.Start();
             }
             if (skipSplash)
             {

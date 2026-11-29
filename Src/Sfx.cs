@@ -252,8 +252,18 @@ namespace ShutdownTool
             pDone = Player(VoiceDone());
         }
 
-        public static void Toggle() { on = !on; Persist(); }
-        public static void SetOn(bool v) { on = v; Persist(); }
+        public static void Toggle() { SetOn(!on); }
+        public static void SetOn(bool v)
+        {
+            on = v;
+            Persist();
+            // v19.20：从静音/首次启动关闭状态重新打开时，必须补建播放器；
+            // 否则 SetOn(true) 只改标志位，pClick 仍为 null，整轮会话都没有声音。
+            if (on && pClick == null)
+            {
+                try { BuildPlayers(); } catch (Exception dg182_2) { Diag.Swallow("Sfx.cs:182b", dg182_2); }
+            }
+        }
         static void Persist()
         {
             try { if (storePath != null && storePath.Length > 0) File.WriteAllText(storePath, on ? "on" : "off", new UTF8Encoding(false)); }
@@ -294,6 +304,7 @@ namespace ShutdownTool
                 case 9: sp = pAlarm; break;
                 case 10: sp = pStop; break;
                 case 11: sp = pLaunch; break;
+                case 12: sp = pOk; break;
             }
             if (sp != null) { try { sp.Play(); } catch (Exception dg220_1) { Diag.Swallow("Sfx.cs:220", dg220_1); } }
         }

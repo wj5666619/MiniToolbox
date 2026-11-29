@@ -53,6 +53,16 @@ namespace ShutdownTool
             c.HandleCreated += delegate { noH.Add(c.Handle); try { ShowScrollBar(c.Handle, 0, false); } catch (Exception dg53_1) { Diag.Swallow("DarkScrollBar.cs:53", dg53_1); } };
         }
 
+        // 部分 Win11 主题下系统浅色滚动槽压不住，直接隐藏原生竖条，由调用方画自绘轨道
+        public static void HideVert(Control c)
+        {
+            if (c == null) return;
+            EventHandler hide = delegate(object s, EventArgs e) { try { ShowScrollBar(c.Handle, 1, false); } catch (Exception dgHV) { Diag.Swallow("DarkScrollBar.cs:vert", dgHV); } };
+            if (c.IsHandleCreated) hide(null, EventArgs.Empty);
+            c.HandleCreated += hide;
+            c.SizeChanged += hide;
+        }
+
         const int WM_NCPAINT = 0x0085, WM_NCCALCSIZE = 0x0083, WM_VSCROLL = 0x0115, WM_HSCROLL = 0x0114,
             WM_MOUSEWHEEL = 0x020A, WM_SIZE = 0x0005, WM_NCLBUTTONDOWN = 0x00A1, WM_NCLBUTTONUP = 0x00A2,
             WM_NCMOUSEMOVE = 0x00A0;
@@ -138,9 +148,10 @@ namespace ShutdownTool
             bool dis0 = got && (sbi.st0 & ST_UNAVAILABLE) != 0;
 
             bool dis = dis0;
-            Color track = UiKit.A(22, 27, 34);
+            bool paper = UiKit.Paper;
+            Color track = paper ? Color.FromArgb(245, 239, 226) : UiKit.A(16, 23, 19);
             using (SolidBrush b = new SolidBrush(track)) { if (gutter.Width > 0) g.FillRectangle(b, gutter); g.FillRectangle(b, rb); }
-            using (Pen p = new Pen(UiKit.A(44, 52, 66), 1f))
+            using (Pen p = new Pen(paper ? Color.FromArgb(203, 192, 171) : UiKit.AA(36, 63, 183, 154), 1f))
             {
                 if (vertical) g.DrawLine(p, rb.Left, rb.Top, rb.Left, rb.Bottom - 1);
                 else g.DrawLine(p, rb.Left, rb.Top, rb.Right - 1, rb.Top);
@@ -171,9 +182,9 @@ namespace ShutdownTool
             int travel = trackLen - thumbLen;
             int off = (int)Math.Round((double)travel * pos / maxPos);
 
-            Color thumbTop = dis ? UiKit.A(48, 56, 68) : UiKit.A(80, 94, 114);
-            Color thumbBot = dis ? UiKit.A(38, 44, 56) : UiKit.A(58, 68, 84);
-            Color edge = dis ? UiKit.A(60, 68, 82) : UiKit.A(104, 120, 142);
+            Color thumbTop = paper ? Color.FromArgb(206, 194, 173) : UiKit.A(42, 67, 56);
+            Color thumbBot = paper ? Color.FromArgb(176, 162, 139) : UiKit.A(28, 44, 37);
+            Color edge = paper ? Color.FromArgb(150, 132, 105) : UiKit.AA(80, 63, 183, 154);
 
             Rectangle th = vertical
                 ? new Rectangle(rb.Left + 1, rb.Top + arrow + off, rb.Width - 2, thumbLen)
@@ -191,7 +202,7 @@ namespace ShutdownTool
             // 两枚箭头（只画外观，点击仍落在系统箭头上）
             if (arrow > 0)
             {
-                Color ac = dis ? UiKit.A(70, 78, 92) : UiKit.A(150, 164, 184);
+                Color ac = dis ? (paper ? Color.FromArgb(190, 178, 157) : UiKit.A(40, 60, 50)) : (paper ? Color.FromArgb(96, 82, 62) : UiKit.A(120, 176, 154));
                 using (SolidBrush b = new SolidBrush(ac))
                 {
                     if (vertical)

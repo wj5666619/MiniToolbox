@@ -44,8 +44,8 @@ namespace ShutdownTool
 
             Controls.Add(V71Ui.Title(V71Ui.TT(en, "音频工具", "Audio tools"), 20, 14));
             Controls.Add(V71Ui.Note(V71Ui.TT(en,
-                "批量转码、响度归一（LUFS 可选 -14 / -16 / -20）、简易降噪、去静音、多段合并。结果存成 _转码 / _归一 / _降噪 / _去静音 副本，原文件不动。",
-                "Batch convert, loudness normalize (LUFS -14/-16/-20), denoise, silence trim, merge. Outputs are copies; originals untouched."), 20, 48, 860, 24));
+                "批量转码、响度归一（LUFS 可选 -14 / -16 / -20）、简易降噪、去静音、多段合并。结果存到「转码」「归一」「降噪」「去静音」副本，原文件不动。",
+                "Batch convert, loudness normalize (LUFS -14/-16/-20), denoise, silence trim, merge. Outputs go to “Convert” / “Normalize” / “Denoise” / “Trim” subfolders; originals stay untouched."), 20, 48, 860, 24));
 
             Label lff = V71Ui.Note("", 20, 88, 860, 22);
             string ff = VideoProCore.Ffmpeg(dir);
@@ -69,6 +69,19 @@ namespace ShutdownTool
             Button bClear = V71Ui.Btn(V71Ui.TT(en, "清空", "Clear"), UiKit.A(52, 58, 70), 694, 144, 110, 32);
             Controls.Add(bAdd); Controls.Add(bClear);
 
+            Label phAudio = new Label();
+            phAudio.Text = V71Ui.TT(en, "点击右侧「添加音频」导入文件\n支持 mp3 / wav / m4a / flac 等", "Click Add on the right to import files");
+            phAudio.ForeColor = V71Ui.SUB;
+            phAudio.BackColor = V71Ui.INPUT;
+            phAudio.TextAlign = ContentAlignment.MiddleCenter;
+            phAudio.Font = new Font("Microsoft YaHei UI", 9F);
+            phAudio.Location = new Point(20, 144);
+            phAudio.Size = new Size(520, 380);
+            Controls.Add(phAudio);
+            phAudio.Visible = lbox.Items.Count == 0;
+            phAudio.BringToFront();
+            bClear.Click += delegate { phAudio.Visible = lbox.Items.Count == 0; phAudio.BringToFront(); };
+
             Controls.Add(V71Ui.Text(V71Ui.TT(en, "目标格式", "Format"), 556, 192, 120, 22, 9F, V71Ui.SUB));
             cbFmt = V71Ui.Combo(new string[] { "mp3", "m4a", "wav", "flac" }, 556, 216, 100);
             Controls.Add(cbFmt);
@@ -78,7 +91,7 @@ namespace ShutdownTool
             Controls.Add(cbBr);
 
             Button bConv = V71Ui.Btn(V71Ui.TT(en, "批量转码", "Convert"), UiKit.A(34, 197, 94), 556, 258, 212, 34);
-            Button bNorm = V71Ui.Btn(V71Ui.TT(en, "音量归一 (-16 LUFS)", "Normalize"), UiKit.A(14, 165, 233), 556, 300, 212, 34);
+            Button bNorm = V71Ui.Btn(V71Ui.TT(en, "音量归一（按下方目标响度）", "Normalize (target below)"), UiKit.A(14, 165, 233), 556, 300, 212, 34);
             Button bDen = V71Ui.Btn(V71Ui.TT(en, "简易降噪", "Denoise"), UiKit.A(250, 190, 90), 556, 342, 212, 34);
             Button bMrg = V71Ui.Btn(V71Ui.TT(en, "合并所选（按顺序）", "Merge selected"), UiKit.A(139, 92, 246), 556, 384, 212, 34);
             Button bTrim = V71Ui.Btn(V71Ui.TT(en, "去静音（掐头去尾 + 压中段空白）", "Trim silence"), UiKit.A(14, 116, 144), 556, 426, 212, 34);
@@ -103,6 +116,7 @@ namespace ShutdownTool
                 od.Multiselect = true;
                 if (od.ShowDialog(this) != DialogResult.OK) return;
                 foreach (string p in od.FileNames) lbox.Items.Add(p);
+                phAudio.Visible = lbox.Items.Count == 0;
             };
             bClear.Click += delegate { lbox.Items.Clear(); };
 

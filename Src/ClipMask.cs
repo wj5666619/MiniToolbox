@@ -44,6 +44,16 @@ namespace ShutdownTool
             return t;
         }
 
+        // 列表/预览专用：验证码类条目整条隐藏，避免在列表里直接暴露一次性口令。
+        public static string ForPreview(string s, string kind, int max)
+        {
+            if (kind == "otp") return "••••（验证码已隐藏）";
+            string t = Text(s == null ? "" : s.Replace("\r", " ").Replace("\n", " ").Replace("\t", " "));
+            while (t.IndexOf("  ") >= 0) t = t.Replace("  ", " ");
+            if (max > 0 && t.Length > max) t = t.Substring(0, max) + "…";
+            return t;
+        }
+
         // 命中了几类（给界面显示"共打码 N 处"）
         public static int Hits(string s)
         {

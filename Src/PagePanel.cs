@@ -125,6 +125,31 @@ namespace ShutdownTool
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
                 | ControlStyles.SupportsTransparentBackColor, true);   // v16.0：让直属 Label 真正透出自绘底色
             BackColor = Color.Transparent;
+            AutoScroll = true;   // v19.16：高 DPI / 小屏下页面内容超出时，底部提示可滚动到
+        }
+
+        // v19.17：自定义壁纸统一压深。左侧栏 BgPanel 一直是 205 的暗色遮罩，
+        // 主内容区原来只按 WallAlpha 给 120 左右，白墙/白衣服会直接透成“白色块”。
+        // 这里把主内容区也拉到同一量级，并叠一层主题冷色，保证所有页面同一套观感。
+        static int WallScrimAlpha()
+        {
+            int a = WallAlpha;
+            if (a < 0) a = 0;
+            if (a > 100) a = 100;
+            return 250 + (100 - a) * 4 / 100;   // 99%+：壁纸只做极淡的暖绿底纹，不让人脸透出来
+        }
+
+        static void PaintWallVeil(Graphics g, Rectangle rc)
+        {
+            if (rc.Width <= 0 || rc.Height <= 0) return;
+            int top = WallScrimAlpha() - 2;
+            int bottom = Math.Min(255, WallScrimAlpha() + 3);
+            Color veil = Color.FromArgb(9, 14, 11);   // 便当：把壁纸压成几乎看不见的暖墨绿影子
+            using (LinearGradientBrush b = new LinearGradientBrush(rc,
+                Color.FromArgb(top, veil), Color.FromArgb(bottom, veil), 90f))
+                g.FillRectangle(b, rc);
+            using (Brush t = new SolidBrush(Color.FromArgb(22, 40, 34, 27)))
+                g.FillRectangle(t, rc);
         }
 
         // v17.9：动态壁纸帧按时间取图，只保留当前这一张，内存不会随帧数膨胀
@@ -147,9 +172,7 @@ namespace ShutdownTool
                 float s = Math.Max((float)rc.Width / dynImg.Width, (float)rc.Height / dynImg.Height);
                 int w = (int)(dynImg.Width * s), h = (int)(dynImg.Height * s);
                 g.DrawImage(dynImg, rc.X + (rc.Width - w) / 2, rc.Y + (rc.Height - h) / 2, w, h);
-                int mv = 205 - Math.Min(180, Math.Max(0, WallAlpha));
-                using (Brush b = new SolidBrush(Color.FromArgb(mv, 12, 16, 22)))
-                    g.FillRectangle(b, rc);
+                PaintWallVeil(g, rc);
             }
             catch (Exception dg154_1) { Diag.Swallow("PagePanel.cs:154", dg154_1); }
         }
@@ -163,10 +186,10 @@ namespace ShutdownTool
             if (t < 0) t = 0;
             if (t > 1) t = 1;
             if (UiKit.Paper) return UiKit.PaperBg;
-            int r = (int)Math.Round(25 + (9 - 25) * t);
-            int g2 = (int)Math.Round(32 + (12 - 32) * t);
-            int b2 = (int)Math.Round(45 + (17 - 45) * t);
-            return Color.FromArgb(r, g2, b2);
+            int r = (int)Math.Round(23 + (10 - 23) * t);
+            int g2 = (int)Math.Round(30 + (14 - 30) * t);
+            int b2 = (int)Math.Round(27 + (12 - 27) * t);
+            return UiKit.A(r, g2, b2);
         }
 
         // 静态壁纸（含强度遮罩）合成到一张位图缓存里，尺寸/图片/强度/皮肤任一变化才重做。
@@ -187,16 +210,14 @@ namespace ShutdownTool
                 using (Graphics bgg = Graphics.FromImage(bmp))
                 {
                     using (System.Drawing.Drawing2D.LinearGradientBrush gb = new System.Drawing.Drawing2D.LinearGradientBrush(
-                        new Rectangle(0, 0, rc.Width, rc.Height), UiKit.A(25, 32, 45), UiKit.A(9, 12, 17), 90f))
+                        new Rectangle(0, 0, rc.Width, rc.Height), UiKit.A(24, 31, 27), UiKit.A(10, 14, 12), 90f))
                         bgg.FillRectangle(gb, 0, 0, rc.Width, rc.Height);
                     if (Wall != null)
                     {
                         float sc = Math.Max((float)rc.Width / Wall.Width, (float)rc.Height / Wall.Height);
                         int w = (int)(Wall.Width * sc), h = (int)(Wall.Height * sc);
                         bgg.DrawImage(Wall, (rc.Width - w) / 2, (rc.Height - h) / 2, w, h);
-                        int mv = 205 - Math.Min(180, Math.Max(0, WallAlpha));
-                        using (Brush b = new SolidBrush(Color.FromArgb(mv, 12, 16, 22)))
-                            bgg.FillRectangle(b, 0, 0, rc.Width, rc.Height);
+                        PaintWallVeil(bgg, new Rectangle(0, 0, rc.Width, rc.Height));
                     }
                 }
                 bgCacheImg = bmp;
@@ -211,19 +232,6 @@ namespace ShutdownTool
             Rectangle rc = ClientRectangle;
             if (Environment.GetEnvironmentVariable("TB_PROBE") == "1") { using (Brush mb = new SolidBrush(Color.Magenta)) e.Graphics.FillRectangle(mb, rc); return; }
             if (rc.Width <= 0 || rc.Height <= 0) return;
-            if (UiKit.SkinIdx == 0)
-            {
-                // 新粗野：纯黑底 + 深灰网格，壁纸与动效一律不画，避免画面花
-                using (Brush pb = new SolidBrush(Color.FromArgb(8, 8, 8)))
-                    e.Graphics.FillRectangle(pb, rc);
-                using (Pen gp = new Pen(Color.FromArgb(18, 28, 28, 26), 1f))
-                {
-                    for (int gx = 0; gx < rc.Width; gx += 32) e.Graphics.DrawLine(gp, gx, 0, gx, rc.Height);
-                    for (int gy = 0; gy < rc.Height; gy += 32) e.Graphics.DrawLine(gp, 0, gy, rc.Width, gy);
-                }
-                DrawPageAccent(e.Graphics, rc);
-                return;
-            }
             if (UiKit.Paper)
             {
                 // v19.16 纸感手绘：米白纸底 + 更淡的方格，避免网格抢正文
@@ -242,7 +250,7 @@ namespace ShutdownTool
                 return;
             }
             using (System.Drawing.Drawing2D.LinearGradientBrush gb = new System.Drawing.Drawing2D.LinearGradientBrush(
-                rc, UiKit.A(25, 32, 45), UiKit.A(9, 12, 17), 90f))
+                rc, UiKit.A(24, 31, 27), UiKit.A(10, 14, 12), 90f))
                 e.Graphics.FillRectangle(gb, rc);
             if (DynFrames != null && DynFrames.Length > 0)
             {
@@ -262,20 +270,20 @@ namespace ShutdownTool
                 {
                     using (System.Drawing.Drawing2D.LinearGradientBrush fb = new System.Drawing.Drawing2D.LinearGradientBrush(
                         new Rectangle(rc.X, fadeY, rc.Width, rc.Height - fadeY),
-                        Color.FromArgb(0, 9, 12, 18), Color.FromArgb(232, 9, 12, 18), 90f))
+                        Color.FromArgb(0, 10, 15, 12), Color.FromArgb(232, 10, 15, 12), 90f))
                         e.Graphics.FillRectangle(fb, rc.X, fadeY, rc.Width, rc.Height - fadeY);
                 }
             }
-            if (UiKit.SkinIdx == 1)
+            // 便当：几乎不可见的漆器分格线 + 右上角一层青玉柔光，让大片留白有质感但不抢内容
+            using (Pen gp = new Pen(Color.FromArgb(5, 150, 180, 163), 1f))
             {
-                using (Pen gp = new Pen(Color.FromArgb(26, 34, 211, 238), 1f))
-                {
-                    for (int gx = 0; gx < rc.Width; gx += 32) e.Graphics.DrawLine(gp, gx, 0, gx, rc.Height);
-                    for (int gy = 0; gy < rc.Height; gy += 32) e.Graphics.DrawLine(gp, 0, gy, rc.Width, gy);
-                }
-                using (Pen sp = new Pen(Color.FromArgb(18, 244, 114, 182), 1f))
-                    for (int gy = 0; gy < rc.Height; gy += 8) e.Graphics.DrawLine(sp, 0, gy, rc.Width, gy);
+                for (int gx = 0; gx < rc.Width; gx += 40) e.Graphics.DrawLine(gp, gx, 0, gx, rc.Height);
+                for (int gy = 0; gy < rc.Height; gy += 40) e.Graphics.DrawLine(gp, 0, gy, rc.Width, gy);
             }
+            using (LinearGradientBrush bg = new LinearGradientBrush(
+                new Rectangle(rc.Right - Math.Min(460, rc.Width), 0, Math.Min(460, rc.Width), Math.Min(270, rc.Height)),
+                Color.FromArgb(0, 48, 120, 98), Color.FromArgb(20, 48, 120, 98), 135f))
+                e.Graphics.FillRectangle(bg, rc.Right - Math.Min(460, rc.Width), 0, Math.Min(460, rc.Width), Math.Min(270, rc.Height));
             DrawPageAccent(e.Graphics, rc);
             // v16.0 Hero 带：顶部 88px 深青渐变，下缘 22px 渐隐收回页面底色，
             // 再压一道极淡的青绿分隔光。页面标题就落在这条带子里。
@@ -302,10 +310,10 @@ namespace ShutdownTool
             try
             {
                 if (rc.Width < 60 || rc.Height < 70) return;
-                Color ac = UiKit.Paper ? Color.FromArgb(214, 176, 86) : UiKit.A(45, 212, 191);
+                Color ac = UiKit.Paper ? Color.FromArgb(196, 145, 62) : UiKit.A(63, 183, 154);
                 using (Pen p = new Pen(ac, 3f))
                     g.DrawLine(p, 18, 29, 18, 51);
-                using (Pen p2 = new Pen(UiKit.Paper ? Color.FromArgb(120, 214, 176, 86) : UiKit.AA(100, 45, 212, 191), 1f))
+                using (Pen p2 = new Pen(UiKit.Paper ? Color.FromArgb(120, 196, 145, 62) : UiKit.AA(100, 63, 183, 154), 1f))
                     g.DrawLine(p2, 22, 40, 27, 40);
             }
             catch { }

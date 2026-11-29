@@ -295,7 +295,7 @@ namespace ShutdownTool
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 Rectangle r = new Rectangle(0, 0, 33, 33);
                 bool over = p.Tag != null;
-                bool disabled = p.Tag == "off";
+                bool disabled = "off".Equals(p.Tag);
                 Color fill = disabled ? UiKit.A(26, 21, 16) : (over ? UiKit.A(92, 63, 28) : UiKit.A(39, 31, 23));
                 if (p.Name == "close" && over) fill = UiKit.A(160, 54, 62);
                 using (GraphicsPath path = UiKit.RoundedPath(r, 8))
@@ -304,9 +304,9 @@ namespace ShutdownTool
                     r, disabled ? UiKit.A(92, 78, 62) : TEXT,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             };
-            p.MouseEnter += delegate { if (p.Tag != "off") { p.Tag = "1"; p.Invalidate(); } };
-            p.MouseLeave += delegate { if (p.Tag != "off") { p.Tag = null; p.Invalidate(); } };
-            p.Click += delegate { if (p.Tag != "off") act(); };
+            p.MouseEnter += delegate { if (!"off".Equals(p.Tag)) { p.Tag = "1"; p.Invalidate(); } };
+            p.MouseLeave += delegate { if (!"off".Equals(p.Tag)) { p.Tag = null; p.Invalidate(); } };
+            p.Click += delegate { if (!"off".Equals(p.Tag)) act(); };
             tips.SetToolTip(p, tip);
             top.Controls.Add(p);
             return p;

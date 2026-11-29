@@ -248,7 +248,7 @@ class RoundBtn : Button
                     // 在这套自绘环境里 alpha 叠加不可靠（会把系统白底透出来，成了一颗白按钮）。
                     // 观感仍是草稿里的「深底 + 一道亮描边」，和整页底色融为一体。
                     int fa2 = !Enabled ? 8 : (down_ ? 22 : (hover_ ? 46 : 34));
-                    Color gfill = UiKit.Composite(UiKit.AA(fa2, 255, 255, 255), UiKit.A(30, 40, 52));
+                    Color gfill = UiKit.Composite(UiKit.AA(fa2, 255, 255, 255), UiKit.A(18, 26, 22));
                     using (SolidBrush gb = new SolidBrush(gfill))
                         g.FillPath(gb, path);
                 }

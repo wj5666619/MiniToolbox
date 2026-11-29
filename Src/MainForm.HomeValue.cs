@@ -31,6 +31,7 @@ namespace ShutdownTool
         List<double>[] homeHist = new List<double>[] { new List<double>(), new List<double>(), new List<double>() };
         ulong homePrevIdle, homePrevKernel, homePrevUser;
         bool homePrevInit = false;
+        bool homeCpuReady = false;
         long homeMemTotal, homeMemUsed, homeDiskTotal, homeDiskFree;
         Label homeClock;
         Panel homeRecent;          // v14.3：最近使用区容器
@@ -40,6 +41,64 @@ namespace ShutdownTool
         int homeRecentHover = -1;
         Panel homeTaskChip;        // v14.4：标题行任务胶囊
         System.Windows.Forms.Timer homeTimer;
+        // v19.17：磁贴悬停改为缓动过渡（0–1 的浮点值存在 Tag 里），
+        // 不再让渐变/描边在 MouseEnter 那一刻硬切，视觉上更顺。
+        Dictionary<Control, float> homeHoverTarget = new Dictionary<Control, float>();
+        System.Windows.Forms.Timer homeHoverTimer;
+
+        float TileHoverK(Control c)
+        {
+            try { return (c != null && c.Tag is float) ? (float)c.Tag : 0f; }
+            catch { return 0f; }
+        }
+
+        void SetTileHover(Control c, bool on)
+        {
+            if (c == null) return;
+            try
+            {
+                homeHoverTarget[c] = on ? 1f : 0f;
+                if (homeHoverTimer == null)
+                {
+                    homeHoverTimer = new System.Windows.Forms.Timer();
+                    homeHoverTimer.Interval = 16;
+                    homeHoverTimer.Tick += delegate
+                    {
+                        bool alive = false;
+                        foreach (KeyValuePair<Control, float> kv in homeHoverTarget)
+                        {
+                            Control cc = kv.Key;
+                            if (cc == null || cc.IsDisposed) continue;
+                            float cur = TileHoverK(cc);
+                            float target = kv.Value;
+                            float next = cur + (target - cur) * 0.22f;
+                            if (Math.Abs(target - next) < 0.012f) next = target;
+                            else alive = true;
+                            cc.Tag = next;
+                            cc.Invalidate();
+                        }
+                        if (!alive) homeHoverTimer.Stop();
+                    };
+                }
+                if (Math.Abs(TileHoverK(c) - (on ? 1f : 0f)) > 0.001f && !homeHoverTimer.Enabled)
+                    homeHoverTimer.Start();
+            }
+            catch (Exception dgHov1) { Diag.Swallow("MainForm.HomeValue.cs:hover", dgHov1); }
+        }
+
+        // 鼠标从磁贴移到磁贴内的文字时，父容器也会收到 MouseLeave；先确认指针确实离开了整块磁贴。
+        EventHandler TileHoverLeave(Control tile)
+        {
+            return delegate
+            {
+                try
+                {
+                    if (!tile.ClientRectangle.Contains(tile.PointToClient(Cursor.Position)))
+                        SetTileHover(tile, false);
+                }
+                catch { SetTileHover(tile, false); }
+            };
+        }
 
         void BuildHomePage()
         {
@@ -225,8 +284,8 @@ namespace ShutdownTool
                 vv.BackColor = Color.Transparent;
                 vv.ForeColor = UiKit.Paper ? Color.FromArgb(34, 31, 26) : UiKit.A(238, 244, 255);
                 vv.Font = new Font("Microsoft YaHei UI", 17F, FontStyle.Bold);
-                vv.Location = new Point(13, 26);
-                vv.Size = new Size(150, 30);
+                vv.Location = new Point(13, 30);
+                vv.Size = new Size(150, 28);
                 cd.Controls.Add(vv);
                 Label sm = new Label();
                 sm.Text = T("采样中", "sampling");
@@ -316,6 +375,17 @@ namespace ShutdownTool
                 Color qbg = i == 0 ? UiKit.A(26, 104, 92) : (i == 3 ? UiKit.A(34, 40, 52) : UiKit.A(40, 49, 66));
                 Color qfg = i == 3 ? UiKit.A(150, 162, 180) : Color.White;
                 Button qb = MakeBtn(T(qTxt[i], qEn[i]), qbg, qfg, 14 + i * 182, 34, 162, 40);
+                if (i == 3)
+                {
+                    qbHomeCancel = qb;
+                    qbHomeCancelBg = qbg;
+                    qb.Enabled = taskActive;
+                }
+                else
+                {
+                    qbHomeQuick.Add(qb);
+                    qb.Enabled = !taskActive;
+                }
                 qb.Font = new Font("Microsoft YaHei UI", i == 3 ? 8.5F : 9F, FontStyle.Bold);
                 qb.Click += (s, e) =>
                 {
@@ -369,7 +439,14 @@ namespace ShutdownTool
                 {
                     e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                     Rectangle wr = new Rectangle(0, 0, tile.Width - 1, tile.Height - 1);
-                    bool over = tile.Tag != null;
+                    float hk = TileHoverK(tile);
+                    bool over = hk > 0.45f;
+                    Color topFill = UiKit.Paper
+                        ? UiKit.Blend(Color.FromArgb(250, 245, 233), Color.FromArgb(255, 252, 243), hk)
+                        : UiKit.Blend(UiKit.A(46, 53, 68), UiKit.A(62, 72, 92), hk);
+                    Color botFill = UiKit.Paper
+                        ? UiKit.Blend(Color.FromArgb(242, 235, 220), Color.FromArgb(247, 241, 228), hk)
+                        : UiKit.Blend(UiKit.A(31, 36, 47), UiKit.A(40, 47, 61), hk);
                     using (GraphicsPath path = UiKit.RoundedPath(wr, 11))
                     {
                         if (UiKit.Paper)
@@ -380,22 +457,14 @@ namespace ShutdownTool
                                 e.Graphics.FillPath(sb, sp);
                         }
                         e.Graphics.SetClip(path);
-                        if (UiKit.Paper)
-                        {
-                            using (LinearGradientBrush br = new LinearGradientBrush(wr,
-                                over ? Color.FromArgb(255, 252, 243) : Color.FromArgb(250, 245, 233),
-                                over ? Color.FromArgb(247, 241, 228) : Color.FromArgb(242, 235, 220), 90F))
-                                e.Graphics.FillRectangle(br, wr);
-                        }
-                        else
-                        {
-                            using (LinearGradientBrush br = new LinearGradientBrush(wr,
-                                over ? UiKit.A(62, 72, 92) : UiKit.A(46, 53, 68),
-                                over ? UiKit.A(40, 47, 61) : UiKit.A(31, 36, 47), 90F))
-                                e.Graphics.FillRectangle(br, wr);
-                        }
+                        using (LinearGradientBrush br = new LinearGradientBrush(wr, topFill, botFill, 90F))
+                            e.Graphics.FillRectangle(br, wr);
                         e.Graphics.ResetClip();
-                        using (Pen pp = new Pen(UiKit.Paper ? (over ? Color.FromArgb(190, tc) : Color.FromArgb(255, 190, 177, 151)) : (over ? Color.FromArgb(150, tc) : UiKit.AA(44, 255, 255, 255)), 1f))
+                        Color edge = UiKit.Paper
+                            ? UiKit.Blend(Color.FromArgb(190, 177, 151), tc, hk)
+                            : UiKit.Blend(Color.FromArgb(255, 255, 255), tc, hk);
+                        int ea = UiKit.Paper ? (int)(255 + (190 - 255) * hk) : (int)(44 + (150 - 44) * hk);
+                        using (Pen pp = new Pen(Color.FromArgb(ea, edge), 1f))
                             e.Graphics.DrawPath(pp, path);
                     }
                     Rectangle ar = new Rectangle(12, 15, 34, 34);
@@ -453,127 +522,42 @@ namespace ShutdownTool
                 tile.Click += go;
                 tl.Click += go;
                 tsub.Click += go;
-                tile.MouseEnter += delegate { tile.Tag = "1"; tile.Invalidate(); };
-                tile.MouseLeave += delegate { tile.Tag = null; tile.Invalidate(); };
+                EventHandler hoverOn = delegate { SetTileHover(tile, true); };
+                EventHandler hoverOff = TileHoverLeave(tile);
+                tile.MouseEnter += hoverOn; tile.MouseLeave += hoverOff;
+                tl.MouseEnter += hoverOn; tl.MouseLeave += hoverOff;
+                tsub.MouseEnter += hoverOn; tsub.MouseLeave += hoverOff;
+                if (navTip != null)
+                {
+                    string tip = T(ACTIONS[i] + "，" + ACTION_SUB[i] + "。点击进入",
+                        ACTIONS[i] + " — " + ACTION_SUB[i] + ". Click to open");
+                    navTip.SetToolTip(tile, tip + "\nAlt+" + (i + 1) + T(" 直达", " to jump"));
+                    navTip.SetToolTip(tl, tip);
+                    navTip.SetToolTip(tsub, tip);
+                }
                 pageHome.Controls.Add(tile);
             }
-
-            // v19.11：新增「实用工具」磁贴（不进侧栏，点开独立小窗：哈希 / 取色 / 印章 / Base64 / 时间戳 / 密码）
-            Panel utilTile = new Panel();
-            utilTile.BackColor = Color.Transparent;
-            utilTile.Location = new Point(30, 344 + 2 * 74);
-            utilTile.Size = new Size(244, 64);
-            utilTile.Name = "homeWide0";
-            utilTile.Cursor = Cursors.Hand;
-            utilTile.Paint += (s, e) =>
-            {
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                Rectangle wr = new Rectangle(0, 0, utilTile.Width - 1, utilTile.Height - 1);
-                bool over = utilTile.Tag != null;
-                Color tc = UiKit.A(45, 212, 191);
-                using (GraphicsPath path = UiKit.RoundedPath(wr, 11))
-                {
-                    if (UiKit.Paper)
-                    {
-                        Rectangle sh = new Rectangle(2, 3, utilTile.Width - 2, utilTile.Height - 2);
-                        using (GraphicsPath sp = UiKit.RoundedPath(sh, 11))
-                        using (SolidBrush sb = new SolidBrush(Color.FromArgb(16, 96, 78, 54)))
-                            e.Graphics.FillPath(sb, sp);
-                    }
-                    e.Graphics.SetClip(path);
-                    if (UiKit.Paper)
-                    {
-                        using (LinearGradientBrush br = new LinearGradientBrush(wr,
-                            over ? Color.FromArgb(255, 252, 243) : Color.FromArgb(250, 245, 233),
-                            over ? Color.FromArgb(247, 241, 228) : Color.FromArgb(242, 235, 220), 90F))
-                            e.Graphics.FillRectangle(br, wr);
-                    }
-                    else
-                    {
-                        using (LinearGradientBrush br = new LinearGradientBrush(wr,
-                            over ? UiKit.A(62, 72, 92) : UiKit.A(46, 53, 68),
-                            over ? UiKit.A(40, 47, 61) : UiKit.A(31, 36, 47), 90F))
-                            e.Graphics.FillRectangle(br, wr);
-                    }
-                    e.Graphics.ResetClip();
-                    using (Pen pp = new Pen(UiKit.Paper ? (over ? Color.FromArgb(190, tc) : Color.FromArgb(255, 190, 177, 151)) : (over ? Color.FromArgb(150, tc) : UiKit.AA(44, 255, 255, 255)), 1f))
-                        e.Graphics.DrawPath(pp, path);
-                }
-                Rectangle ar = new Rectangle(12, 16, 32, 32);
-                using (GraphicsPath ap = UiKit.RoundedPath(ar, 9))
-                using (LinearGradientBrush ab = new LinearGradientBrush(ar, UiKit.Lighten(tc, 18), UiKit.Darken(tc, 46), 90F))
-                    e.Graphics.FillPath(ab, ap);
-                Color[] gc = { UiKit.A(56, 189, 248), UiKit.A(45, 212, 191), Color.FromArgb(198, 32, 40), UiKit.A(129, 140, 248) };
-                for (int q = 0; q < 4; q++)
-                {
-                    Rectangle qr = new Rectangle(ar.X + 6 + (q % 2) * 10, ar.Y + 6 + (q / 2) * 10, 8, 8);
-                    using (GraphicsPath qp = UiKit.RoundedPath(qr, 2))
-                    using (SolidBrush qb = new SolidBrush(gc[q]))
-                        e.Graphics.FillPath(qb, qp);
-                }
-                if (over)
-                {
-                    using (Font fu = new Font(Ui2.FamilyName, 9F))
-                        TextRenderer.DrawText(e.Graphics, "›", fu, new Rectangle(utilTile.Width - 28, 16, 18, 28),
-                            Color.FromArgb(220, tc), TextFormatFlags.NoPadding | TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
-                }
-                if (UiKit.Paper)
-                {
-                    e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                    using (Font ft = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold))
-                    using (SolidBrush tb = new SolidBrush(Color.FromArgb(36, 32, 27)))
-                        e.Graphics.DrawString(T("实用工具", "Utilities"), ft, tb, new PointF(56f, 12f));
-                    using (Font fs = new Font("Microsoft YaHei UI", 8F))
-                    using (SolidBrush sb2 = new SolidBrush(Color.FromArgb(82, 73, 60)))
-                        e.Graphics.DrawString(T("哈希 · 取色 · 印章 · 编码", "Hash, color, seal, code"), fs, sb2, new PointF(56f, 36f));
-                }
-            };
-            Label utl = new Label();
-            utl.Text = T("实用工具", "Utilities");
-            utl.BackColor = Color.Transparent;
-            utl.ForeColor = UiKit.Paper ? Color.FromArgb(36, 32, 27) : C_TEXT;
-            utl.Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold);
-            utl.Location = new Point(54, 15);
-            utl.AutoSize = true;
-            utl.Cursor = Cursors.Hand;
-            if (UiKit.Paper) utl.Visible = false;
-            utilTile.Controls.Add(utl);
-            Label usub = new Label();
-            usub.Text = T("哈希 · 取色 · 印章 · 编码", "Hash, color, seal, code");
-            usub.BackColor = Color.Transparent;
-            usub.ForeColor = UiKit.Paper ? Color.FromArgb(98, 88, 73) : C_SUB;
-            usub.Font = new Font("Microsoft YaHei UI", 8F);
-            usub.Location = new Point(54, 37);
-            usub.Size = new Size(320, 16);
-            usub.AutoEllipsis = true;
-            usub.Cursor = Cursors.Hand;
-            if (UiKit.Paper) usub.Visible = false;
-            utilTile.Controls.Add(usub);
-            EventHandler utilGo = delegate
-            {
-                try { Sfx.Click(); } catch (Exception dgUtil1) { Diag.Swallow("MainForm.HomeValue.cs:util1", dgUtil1); }
-                try { ShowUtilTools(); } catch (Exception dgUtil2) { Diag.Swallow("MainForm.HomeValue.cs:util2", dgUtil2); }
-            };
-            utilTile.Click += utilGo;
-            utl.Click += utilGo;
-            usub.Click += utilGo;
-            utilTile.MouseEnter += delegate { utilTile.Tag = "1"; utilTile.Invalidate(); };
-            utilTile.MouseLeave += delegate { utilTile.Tag = null; utilTile.Invalidate(); };
-            pageHome.Controls.Add(utilTile);
 
             // v19.13：新增「工具站」磁贴——整站 88 个开源工具，独立窗口打开（v19.15 起改为离线包按需加载）
             Panel siteTile = new Panel();
             siteTile.BackColor = Color.Transparent;
-            siteTile.Location = new Point(288, 344 + 2 * 74);
+            siteTile.Location = new Point(30, 344 + 2 * 74);
             siteTile.Size = new Size(244, 64);
-            siteTile.Name = "homeWide1";
+            siteTile.Name = "homeWideFull";
             siteTile.Cursor = Cursors.Hand;
             siteTile.Paint += (s, e) =>
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 Rectangle wr = new Rectangle(0, 0, siteTile.Width - 1, siteTile.Height - 1);
-                bool over = siteTile.Tag != null;
+                float hk = TileHoverK(siteTile);
+                bool over = hk > 0.45f;
                 Color tc = UiKit.A(245, 158, 11);
+                Color topFill = UiKit.Paper
+                    ? UiKit.Blend(Color.FromArgb(250, 245, 233), Color.FromArgb(255, 252, 243), hk)
+                    : UiKit.Blend(UiKit.A(48, 40, 30), UiKit.A(66, 55, 40), hk);
+                Color botFill = UiKit.Paper
+                    ? UiKit.Blend(Color.FromArgb(242, 235, 220), Color.FromArgb(247, 241, 228), hk)
+                    : UiKit.Blend(UiKit.A(33, 28, 21), UiKit.A(43, 35, 25), hk);
                 using (GraphicsPath path = UiKit.RoundedPath(wr, 11))
                 {
                     if (UiKit.Paper)
@@ -584,22 +568,14 @@ namespace ShutdownTool
                             e.Graphics.FillPath(sb, sp);
                     }
                     e.Graphics.SetClip(path);
-                    if (UiKit.Paper)
-                    {
-                        using (LinearGradientBrush br = new LinearGradientBrush(wr,
-                            over ? Color.FromArgb(255, 252, 243) : Color.FromArgb(250, 245, 233),
-                            over ? Color.FromArgb(247, 241, 228) : Color.FromArgb(242, 235, 220), 90F))
-                            e.Graphics.FillRectangle(br, wr);
-                    }
-                    else
-                    {
-                        using (LinearGradientBrush br = new LinearGradientBrush(wr,
-                            over ? UiKit.A(66, 55, 40) : UiKit.A(48, 40, 30),
-                            over ? UiKit.A(43, 35, 25) : UiKit.A(33, 28, 21), 90F))
-                            e.Graphics.FillRectangle(br, wr);
-                    }
+                    using (LinearGradientBrush br = new LinearGradientBrush(wr, topFill, botFill, 90F))
+                        e.Graphics.FillRectangle(br, wr);
                     e.Graphics.ResetClip();
-                    using (Pen pp = new Pen(over ? Color.FromArgb(UiKit.Paper ? 190 : 170, tc) : (UiKit.Paper ? Color.FromArgb(255, 190, 177, 151) : UiKit.AA(52, 245, 158, 11)), 1f))
+                    Color edge = UiKit.Paper
+                        ? UiKit.Blend(Color.FromArgb(190, 177, 151), tc, hk)
+                        : UiKit.Blend(Color.FromArgb(245, 158, 11), tc, hk);
+                    int ea = UiKit.Paper ? (int)(255 + (190 - 255) * hk) : (int)(52 + (170 - 52) * hk);
+                    using (Pen pp = new Pen(Color.FromArgb(ea, edge), 1f))
                         e.Graphics.DrawPath(pp, path);
                 }
                 Rectangle ar = new Rectangle(12, 16, 32, 32);
@@ -654,8 +630,19 @@ namespace ShutdownTool
             siteTile.Click += siteGo;
             stl.Click += siteGo;
             ssub.Click += siteGo;
-            siteTile.MouseEnter += delegate { siteTile.Tag = "1"; siteTile.Invalidate(); };
-            siteTile.MouseLeave += delegate { siteTile.Tag = null; siteTile.Invalidate(); };
+            EventHandler siteHoverOn = delegate { SetTileHover(siteTile, true); };
+            EventHandler siteHoverOff = TileHoverLeave(siteTile);
+            siteTile.MouseEnter += siteHoverOn; siteTile.MouseLeave += siteHoverOff;
+            stl.MouseEnter += siteHoverOn; stl.MouseLeave += siteHoverOff;
+            ssub.MouseEnter += siteHoverOn; ssub.MouseLeave += siteHoverOff;
+            if (navTip != null)
+            {
+                string siteTip = T("工具站：88 个开源小工具，首次打开时按需加载。点击打开",
+                    "Tool station: 88 open-source utilities, loaded on first open. Click to open");
+                navTip.SetToolTip(siteTile, siteTip);
+                navTip.SetToolTip(stl, siteTip);
+                navTip.SetToolTip(ssub, siteTip);
+            }
             pageHome.Controls.Add(siteTile);
 
             // —— v14.3：最近使用（读 指令历史.txt，点一下把原话送回指令舱）——
@@ -946,6 +933,7 @@ namespace ShutdownTool
                             double busy = 1.0 - (double)dIdle / dTotal;
                             if (busy < 0) busy = 0; if (busy > 1) busy = 1;
                             homePct[0] = busy * 100.0;
+                            homeCpuReady = true;
                         }
                     }
                     homePrevIdle = i2; homePrevKernel = k2; homePrevUser = u2; homePrevInit = true;
@@ -955,22 +943,24 @@ namespace ShutdownTool
                 {
                     homeMemTotal = (long)ms.ullTotalPhys;
                     homeMemUsed = (long)(ms.ullTotalPhys - ms.ullAvailPhys);
-                    homePct[1] = ms.dwMemoryLoad;
+                    // 用「已用/总量」算百分比，避免系统 dwMemoryLoad 取整后出现 12.7 GB / 31.8 GB 却显示 39% 的口径不一致
+                    homePct[1] = homeMemTotal > 0 ? 100.0 * homeMemUsed / homeMemTotal : 0;
                 }
                 DriveInfo di = new DriveInfo("C");
                 homeDiskTotal = di.TotalSize;
                 homeDiskFree = di.TotalFreeSpace;
                 homePct[2] = homeDiskTotal > 0 ? 100.0 * (homeDiskTotal - homeDiskFree) / homeDiskTotal : 0;
 
-                if (homeVals != null && homeVals[0] != null) homeVals[0].Text = homePct[0].ToString("0.0") + "%";
+                if (homeVals != null && homeVals[0] != null) homeVals[0].Text = homeCpuReady ? homePct[0].ToString("0.0") + "%" : T("采样中", "Sampling");
                 if (homeVals != null && homeVals[1] != null) homeVals[1].Text = (homeMemUsed / 1073741824.0).ToString("0.0") + " GB";
                 if (homeVals != null && homeVals[2] != null) homeVals[2].Text = (homeDiskFree / 1073741824.0).ToString("0.0") + " GB";
                 if (homeSubs != null && homeSubs[0] != null) homeSubs[0].Text = T("每 2 秒实时采样", "sampled every 2s");
-                if (homeSubs != null && homeSubs[1] != null) homeSubs[1].Text = T("共 ", "of ") + (homeMemTotal / 1073741824.0).ToString("0.0") + " GB · " + T("占用 ", "used ") + homePct[1].ToString("0") + "%";
+                if (homeSubs != null && homeSubs[1] != null) homeSubs[1].Text = T("共 ", "of ") + (homeMemTotal / 1073741824.0).ToString("0.0") + " GB · " + T("占用 ", "used ") + homePct[1].ToString("0.0") + "%";
                 if (homeSubs != null && homeSubs[2] != null) homeSubs[2].Text = T("已用 ", "used ") + homePct[2].ToString("0.0") + "% · " + T("共 ", "of ") + (homeDiskTotal / 1073741824.0).ToString("0.0") + " GB";
                 if (homeCards != null) for (int i = 0; i < homeCards.Length; i++) if (homeCards[i] != null) homeCards[i].Invalidate();
                 for (int i = 0; i < 3; i++)
                 {
+                    if (i == 0 && !homeCpuReady) continue;
                     homeHist[i].Add(homePct[i]);
                     while (homeHist[i].Count > 30) homeHist[i].RemoveAt(0);
                 }
@@ -1011,6 +1001,7 @@ namespace ShutdownTool
             if (pageWatermark != null && pageWatermark != except) pageWatermark.Visible = false;
             if (pageValue != null && pageValue != except) pageValue.Visible = false;
             if (pageSys != null && pageSys != except) pageSys.Visible = false;
+            if (pageHub != null && pageHub != except) pageHub.Visible = false;
             SyncHeader(except);
         }
 

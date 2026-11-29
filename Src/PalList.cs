@@ -102,6 +102,7 @@ namespace ShutdownTool
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
+            bool light = UiKit.Paper || UiKit.Lum(BackColor) > 0.5;
             using (SolidBrush bg = new SolidBrush(BackColor)) g.FillRectangle(bg, ClientRectangle);
 
             if (items.Count == 0)
@@ -111,8 +112,8 @@ namespace ShutdownTool
                 string t2 = en ? "try:  screenshot  ·  clean C  ·  shutdown 30" : "试试「截图」「清理 C 盘」「关机 30」";
                 using (Font f1 = new Font("Microsoft YaHei UI", 13F))
                 using (Font f2 = new Font("Microsoft YaHei UI", 9F))
-                using (SolidBrush b1 = new SolidBrush(UiKit.A(150, 168, 190)))
-                using (SolidBrush b2 = new SolidBrush(UiKit.A(115, 130, 150)))
+                using (SolidBrush b1 = new SolidBrush(light ? Color.FromArgb(44, 38, 30) : UiKit.A(150, 168, 190)))
+                using (SolidBrush b2 = new SolidBrush(light ? Color.FromArgb(92, 80, 64) : UiKit.A(115, 130, 150)))
                 {
                     SizeF s1 = g.MeasureString(t1, f1);
                     SizeF s2 = g.MeasureString(t2, f2);
@@ -132,10 +133,10 @@ namespace ShutdownTool
                 PaletteItem it = items[i];
                 int y = (i - top) * RowH;
                 bool s2 = (i == sel);
-                Color bg2 = UiKit.A(26, 31, 39);
-                if (s2) bg2 = UiKit.A(52, 66, 86);
-                else if (it.Intent) bg2 = UiKit.A(32, 44, 60);
-                else if (it.Recent) bg2 = UiKit.A(29, 35, 44);
+                Color bg2 = light ? Color.FromArgb(242, 235, 220) : UiKit.A(26, 31, 39);
+                if (s2) bg2 = light ? Color.FromArgb(214, 198, 170) : UiKit.A(52, 66, 86);
+                else if (it.Intent) bg2 = light ? Color.FromArgb(228, 236, 244) : UiKit.A(32, 44, 60);
+                else if (it.Recent) bg2 = light ? Color.FromArgb(237, 231, 217) : UiKit.A(29, 35, 44);
                 using (SolidBrush bb = new SolidBrush(bg2)) g.FillRectangle(bb, 0, y, Width, RowH);
 
                 int tx = 10;
@@ -146,7 +147,9 @@ namespace ShutdownTool
                     tx = 14;
                 }
                 string title = en ? it.En : it.Zh;
-                Color fg = s2 ? Color.White : (it.Intent ? UiKit.A(150, 200, 255) : UiKit.A(210, 220, 234));
+                Color fg = light ? Color.FromArgb(32, 28, 24)
+                    : (s2 ? Color.White : (it.Intent ? UiKit.A(150, 200, 255) : UiKit.A(210, 220, 234)));
+                if (s2 && light) fg = Color.FromArgb(24, 20, 16);
                 int hi = -1;
                 if (query.Length > 0 && !it.Intent) hi = title.IndexOf(query, StringComparison.OrdinalIgnoreCase);
                 int drawY = y + 9;

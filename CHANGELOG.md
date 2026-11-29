@@ -2,6 +2,19 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.21 · 资源中枢（2026-11-29）
+
+本次新增 09「资源中枢」，主程序仍为单文件 WinForms，不引入 Node、Docker、Go、Wintun 或 sing-box 运行时，也不复制任何三方项目代码。
+
+- 侧栏新增“资源”组，槽位数组扩到 10 项：00 Dashboard、01 Timer、02 Clean、03 Watermark、04 Value、05 System、06 Video、07 Music、08 Steam、09 Hub；`NAV_GROUP_AT` 同步为 `{0,3,8,9}`，页头 `SyncHeader` 增加 `pageHub` 分支。
+- RELEASE 下载：调用 GitHub 公开 API 扫描 `owner/repo` 最新 Release 与全部资产，按仓库 / Windows / macOS / Linux / Android / 其他归档；4/6/8 分片、`.partN` / `.part.meta` 断点续传，直连失败切 `gh-proxy.com` / `ghproxy.net` / `gh-proxy.org`，无 Range 回退单连接；Token 只留在进程内。
+- 真实链路验证：扫描 `notepad-plus-plus/notepad-plus-plus` 得到 28 个资产；`npp.8.9.9.1.Installer.x64.msi` 分片拼接后 SHA256 与 GitHub `digest=sha256:e3b0607a…f61a80` 一致；主动停止后分片保留，再次开始可续传。
+- RADAR 雷达：Epic、GamerPower、CheapShark、GitHub、Steam 五源并行，规则分类，本地 `radar_cache.json` 缓存；修复 `JavaScriptSerializer` 嵌套数组返回 `object[]` 导致列表为 0，`HubList` 统一兼容 `ArrayList/object[]/IList` 后稳定 53 条 / 5 源。
+- LINK 网卡：枚举 Up、非 Loopback / Tunnel、含 IPv4 的活动网卡，显示 IPv4、网关、速率并 Ping 网关 / `223.5.5.5`；检测 `%ProgramFiles%`、`%ProgramFiles(x86)%`、`%LOCALAPPDATA%\Programs` 与 `where.exe` 中的 HypoMux，仅提供启动 / 官网入口。
+- 界面：三页签、自绘深色滚动轨、输入框占位 Label、`ListView` 顶行保持、纸感多行只读 `TextBox` 详情；修复 `Label.AutoEllipsis=true` + 透明背景造成的纸感白块。
+- 官网与仓库同步：新增资源矩阵、下载口径、发布台边界说明、README / CHANGELOG / SBOM / SHA256SUMS；Profile 截图更新为 09 资源中枢。
+- 主程序 3,443,600 字节，7z 1,255,856 字节；签名 Valid，SHA256 `ec7ccf21…a18974` 与 SBOM 已同步。
+
 ## v19.20 · 企业级界面与音效审计（2026-11-29）
 
 本次只修界面、音效、状态与发布口径，不新增功能；两套皮肤继续保留。
@@ -140,3 +153,4 @@
 ## 更早版本
 
 v18.x 及更早的版本记录、企业能力与皮肤演进，见 Git 历史和 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
+

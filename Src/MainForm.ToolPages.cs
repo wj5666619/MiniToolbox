@@ -53,7 +53,7 @@ namespace ShutdownTool
                 {
                     sysMemTotal = (long)ms.ullTotalPhys;
                     sysMemUsed = (long)(ms.ullTotalPhys - ms.ullAvailPhys);
-                    sysPct[1] = ms.dwMemoryLoad;
+                    sysPct[1] = sysMemTotal > 0 ? 100.0 * sysMemUsed / sysMemTotal : 0;
                 }
                 DriveInfo di = new DriveInfo("C");
                 sysDiskTotal = di.TotalSize;

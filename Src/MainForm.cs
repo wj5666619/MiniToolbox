@@ -25,6 +25,9 @@ namespace ShutdownTool
         // 状态
         TaskCfg cfg = new TaskCfg();
         bool taskActive = false;
+        Button qbHomeCancel;   // 首页「取消当前任务」：无任务时必须禁用，而不是让用户点了才看到提示
+        Color qbHomeCancelBg;  // 空闲态要还原本色，不能用固定灰底
+        readonly System.Collections.Generic.List<Button> qbHomeQuick = new System.Collections.Generic.List<Button>();  // 首页三个快捷关机：任务中禁用，避免点了只弹警告
         // v10.0：每次热键真的触发了记一笔时间，热键中心拿它显示"上次触发"
         Dictionary<string, DateTime> hkLastFire = new Dictionary<string, DateTime>();
         bool confirmShown = false;
@@ -54,9 +57,9 @@ namespace ShutdownTool
         Color C_BORDER { get { return UiKit.A(51, 59, 72); } }
         Color C_TEXT { get { return UiKit.Paper ? UiKit.Ink : UiKit.A(230, 233, 238); } }
         Color C_SUB { get { return UiKit.Paper ? Color.FromArgb(255, 58, 52, 43) : UiKit.A(138, 155, 176); } }
-        Color C_ACCENT { get { return UiKit.A(61, 126, 255); } }
-        Color C_ON { get { return UiKit.A(45, 212, 191); } }
-        Color C_SEL { get { return UiKit.A(40, 50, 74); } }
+        Color C_ACCENT { get { return UiKit.Paper ? Color.FromArgb(196, 145, 62) : UiKit.A(63, 183, 154); } }
+        Color C_ON { get { return UiKit.Paper ? Color.FromArgb(196, 145, 62) : UiKit.A(67, 196, 166); } }
+        Color C_SEL { get { return UiKit.Paper ? Color.FromArgb(233, 222, 199) : UiKit.A(28, 48, 41); } }
         // 输入框/列表底色
         Color C_INPUT { get { return UiKit.A(38, 45, 58); } }
         Color C_INPUT_TEXT { get { return UiKit.Paper ? UiKit.Ink : Color.White; } }
@@ -172,6 +175,10 @@ namespace ShutdownTool
             {
                 if (slot == null) return;
                 slot = slot.Trim().ToLowerInvariant();
+                int hubTab = -1;
+                if (slot == "hub.radar") { hubTab = 1; slot = "hub"; }
+                else if (slot == "hub.link") { hubTab = 2; slot = "hub"; }
+                else if (slot == "hub.release") { hubTab = 0; slot = "hub"; }
                 int idx = Array.IndexOf(SLOT, slot);
                 if (idx < 0)
                 {
@@ -183,13 +190,14 @@ namespace ShutdownTool
                 Diag.Info("跳页请求：" + slot + " → " + ACTIONS[fi]);
                 try { if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; } catch (Exception dg184_1) { Diag.Swallow("MainForm.cs:184", dg184_1); }
                 try { Show(); Activate(); } catch (Exception dg185_1) { Diag.Swallow("MainForm.cs:185", dg185_1); }
-                try { BeginInvoke(new MethodInvoker(delegate { try { SelectAction(fi); } catch (Exception dg186_1) { Diag.Swallow("MainForm.cs:186", dg186_1); } })); } catch (Exception dg186_2) { Diag.Swallow("MainForm.cs:186", dg186_2); }
+                try { BeginInvoke(new MethodInvoker(delegate { try { SelectAction(fi); if (hubTab >= 0) HubShowTab(hubTab); } catch (Exception dg186_1) { Diag.Swallow("MainForm.cs:186", dg186_1); } })); } catch (Exception dg186_2) { Diag.Swallow("MainForm.cs:186", dg186_2); }
             }
             catch (Exception dg188_1) { Diag.Swallow("MainForm.cs:188", dg188_1); }
         }
         Panel tCard1, tCard2, tCard3, tQuick;       // v17.9：定时页四张卡（宽度/右列跟随窗口自适应）
         bool shellLaid = false;                     // v17.9：LayoutShell 跑过一次后，页面尺寸才是真的
-        Button hbNews, hbBg, hbCmd, hbCenter;
+        string uiAuditFile = "_uiaudit.txt";        // v19.16：100% / 125% / 150% 审计分开落盘
+        Button hbBg, hbCmd, hbCenter;
         Control hbStart1, hbCancel1, hbImm1, hbEn;
         Button btnCond;
         Label sbSlogan1, sbSlogan2;                // v17.6：Header 右侧三个胶囊按钮
@@ -204,13 +212,16 @@ namespace ShutdownTool
         System.Windows.Forms.Timer navHovTimer;
         string lastPageSlot;
         ToolTip navTip;
-        Label lblPeer, lblStatus, lblDetail, lblTime, lblTimeSub, lblTyping, lblService, lblAbout;
+        Label lblPeer, lblStatus, lblDetail, lblTime, lblTimeSub, lblTyping, lblService;
         Panel ringPanel;
         // v9.1：侧栏位置指示条（一条在全栏滑动的竖条）+ 倒计时盘的呼吸动画
         double navY = 85.0;          // 指示针当前的纵向坐标（相对侧栏）
         double navTargetY = 85.0;    // 目标坐标
         System.Windows.Forms.Timer navSlideTimer;
         System.Windows.Forms.Timer breathTimer;
+        // v19.18：启动时页头一道很轻的边缘光扫过，随后收敛；不碰窗口透明度，避免破坏亚克力。
+        double bootLight;
+        System.Windows.Forms.Timer bootLightTimer;
         double breathPh;
         int lastTickBeep = 99;
         // v9.2：快捷预设按钮登记表（点过的那一颗留光环）
@@ -223,7 +234,7 @@ namespace ShutdownTool
         Panel pCountdown, pDatetime, pDaily, pWeekly;
         Button btnStart, btnCancel, btnImm, btnLog;
 
-        Panel pageTimer, pageReset, pageClean, pageSam, pageVideo, pageMusic, pageWatermark, pageValue, pageSys;
+        Panel pageTimer, pageReset, pageClean, pageSam, pageVideo, pageMusic, pageWatermark, pageValue, pageSys, pageHub;
         Panel pageHome;   // v14.2 工作台首页
 
         // ===== v7.9 投递舱：侧栏入口 + 全窗拖放 + 投递遮罩 =====
@@ -245,7 +256,7 @@ namespace ShutdownTool
         long cleanDiskTotal = 0, cleanDiskUsed = 0, cleanBigTotal = 0;
         long cleanFileCount = 0, cleanFileBytes = 0;
         bool cleanScanning = false, cleanStopFlag = false;
-        string taskCleanScan = "", taskVideoQueue = "";
+        string taskCleanScan = "";
         bool cleanAutoTest = false;
         int cleanHoverBlk = -1;
         Rectangle cleanLayoutRc = Rectangle.Empty;
@@ -265,6 +276,7 @@ namespace ShutdownTool
         Button btnUnlockDirect = null;      // 「一键全解锁（直接）」按钮，跑批时实时显示进度
         Panel samHost = null;
         TextBox samConsole = null;           // 一体式控制台：报告全文实时镜像（替代原来的汇总弹窗）
+        Label samEmpty = null;               // 控制台空态提示，必须盖在控制台之上
         Panel samBarTrack = null;            // 一体式进度条底槽
         Panel samBarFill = null;             // 一体式进度条填充
         Label lblSamState;
@@ -393,14 +405,14 @@ namespace ShutdownTool
         static extern bool GlobalMemoryStatusEx([In, Out] MEMORYSTATUSEX lpBuffer);
         bool sysAutoTest = false;
         // v4：侧栏顺序由 SLOT 决定，颜色/页面按 key 查找，重排顺序不再需要改索引
-        string[] SLOT = { "home", "power", "clean", "wm", "val", "sys", "video", "music", "sam" };
-        string[] ACTIONS_ZH = { "工作台", "关机", "C盘清理", "去水印", "Steam价值", "电脑配置", "视频下载", "音乐下载", "Steam成就" };
-        string[] ACTIONS_EN = { "Dashboard", "Shutdown", "Disk Clean", "Watermark", "Steam Value", "System", "Video", "Music", "Achievements" };
-        string[] ACTION_SUB_ZH = { "状态一览 · 常用入口", "关闭计算机", "清理系统缓存垃圾", "视频 / 图片去水印", "账号资产估价", "硬件配置一览", "全网视频一键下载", "网易云曲库在线下载", "全库一键解锁成就" };
-        string[] ACTION_SUB_EN = { "Overview & shortcuts", "Shut down computer", "Clean system cache & junk", "Remove watermark from video/image", "Account value estimate", "Hardware specs", "Download video from 1000+ sites", "NetEase music download", "Unlock whole library in one click" };
-        string[] ACTIONS_FR = { "Tableau de bord", "Arrêt", "Nettoyage C:", "Filigrane", "Valeur Steam", "Configuration", "Vidéos", "Musique", "Succès Steam" };
-        string[] ACTIONS_RU = { "Панель", "Завершение", "Очистка C:", "Водяной знак", "Цена Steam", "Конфигурация", "Видео", "Музыка", "Достижения Steam" };
-        string[] ACTIONS_ES = { "Panel", "Apagar", "Limpieza C:", "Marca de agua", "Valor Steam", "Hardware", "Vídeos", "Música", "Logros Steam" };
+        string[] SLOT = { "home", "power", "clean", "wm", "val", "sys", "video", "music", "sam", "hub" };
+        string[] ACTIONS_ZH = { "工作台", "关机", "C盘清理", "去水印", "Steam价值", "电脑配置", "视频下载", "音乐下载", "Steam成就", "资源中枢" };
+        string[] ACTIONS_EN = { "Dashboard", "Shutdown", "Disk Clean", "Watermark", "Steam Value", "System", "Video", "Music", "Achievements", "Resource Hub" };
+        string[] ACTION_SUB_ZH = { "状态一览 · 常用入口", "关闭计算机", "清理系统缓存垃圾", "视频 / 图片去水印", "账号资产估价", "硬件配置一览", "全网视频一键下载", "网易云曲库在线下载", "全库一键解锁成就", "发布下载 · 福利雷达 · 网卡体检" };
+        string[] ACTION_SUB_EN = { "Overview & shortcuts", "Shut down computer", "Clean system cache & junk", "Remove watermark from video/image", "Account value estimate", "Hardware specs", "Download video from 1000+ sites", "NetEase music download", "Unlock whole library in one click", "Releases · Radar · Network" };
+        string[] ACTIONS_FR = { "Tableau de bord", "Arrêt", "Nettoyage C:", "Filigrane", "Valeur Steam", "Configuration", "Vidéos", "Musique", "Succès Steam", "Ressources" };
+        string[] ACTIONS_RU = { "Панель", "Завершение", "Очистка C:", "Водяной знак", "Цена Steam", "Конфигурация", "Видео", "Музыка", "Достижения Steam", "Ресурсы" };
+        string[] ACTIONS_ES = { "Panel", "Apagar", "Limpieza C:", "Marca de agua", "Valor Steam", "Hardware", "Vídeos", "Música", "Logros Steam", "Recursos" };
         string[] ACTIONS
         {
             get
@@ -415,9 +427,9 @@ namespace ShutdownTool
                 }
             }
         }
-        string[] ACTION_SUB_FR = { "Aperçu et accès", "Éteindre le PC", "Nettoyer caches", "Retirer le filigrane", "Estimation du compte", "Aperçu matériel", "Vidéos, tous sites", "Musique NetEase", "Tous les succès" };
-        string[] ACTION_SUB_RU = { "Обзор и ярлыки", "Выключить ПК", "Кэш и мусор", "Убрать водяной знак", "Оценка аккаунта", "Обзор железа", "Видео с любых сайтов", "Музыка NetEase", "Все достижения" };
-        string[] ACTION_SUB_ES = { "Resumen y accesos", "Apagar el equipo", "Caché y basura", "Quitar marca de agua", "Valoración de cuenta", "Resumen hardware", "Vídeos, todo sitio", "Música de NetEase", "Todos los logros" };
+        string[] ACTION_SUB_FR = { "Aperçu et accès", "Éteindre le PC", "Nettoyer caches", "Retirer le filigrane", "Estimation du compte", "Aperçu matériel", "Vidéos, tous sites", "Musique NetEase", "Tous les succès", "Releases · Radar · Réseau" };
+        string[] ACTION_SUB_RU = { "Обзор и ярлыки", "Выключить ПК", "Кэш и мусор", "Убрать водяной знак", "Оценка аккаунта", "Обзор железа", "Видео с любых сайтов", "Музыка NetEase", "Все достижения", "Релизы · Радар · Сеть" };
+        string[] ACTION_SUB_ES = { "Resumen y accesos", "Apagar el equipo", "Caché y basura", "Quitar marca de agua", "Valoración de cuenta", "Resumen hardware", "Vídeos, todo sitio", "Música de NetEase", "Todos los logros", "Releases · Radar · Red" };
         string[] ACTION_SUB
         {
             get
@@ -439,11 +451,11 @@ namespace ShutdownTool
         {
             switch (Lang.Id)
             {
-                case Lang.EN: return new string[] { "Dashboard", "Scheduler", "Disk Clean", "Watermark", "Steam Value", "System", "Video", "Music", "Achievements" };
-                case Lang.FR: return new string[] { "Accueil", "Minuterie", "Nettoyage", "Filigrane", "Valeur", "Matériel", "Vidéos", "Musique", "Succès" };
-                case Lang.RU: return new string[] { "Панель", "Таймер", "Очистка", "Знак", "Цена", "Железо", "Видео", "Музыка", "Достиж." };
-                case Lang.ES: return new string[] { "Panel", "Temporizador", "Limpieza", "Marca", "Valor", "Hardware", "Vídeos", "Música", "Logros" };
-                default: return new string[] { "工作台", "定时关机", "C盘清理", "去水印", "Steam价值", "电脑配置", "视频下载", "音乐下载", "Steam成就" };
+                case Lang.EN: return new string[] { "Dashboard", "Scheduler", "Disk Clean", "Watermark", "Steam Value", "System", "Video", "Music", "Achievements", "Hub" };
+                case Lang.FR: return new string[] { "Accueil", "Minuterie", "Nettoyage", "Filigrane", "Valeur", "Matériel", "Vidéos", "Musique", "Succès", "Ressources" };
+                case Lang.RU: return new string[] { "Панель", "Таймер", "Очистка", "Знак", "Цена", "Железо", "Видео", "Музыка", "Достиж.", "Ресурсы" };
+                case Lang.ES: return new string[] { "Panel", "Temporizador", "Limpieza", "Marca", "Valor", "Hardware", "Vídeos", "Música", "Logros", "Recursos" };
+                default: return new string[] { "工作台", "定时关机", "C盘清理", "去水印", "Steam价值", "电脑配置", "视频下载", "音乐下载", "Steam成就", "资源中枢" };
             }
         }
 
@@ -451,19 +463,19 @@ namespace ShutdownTool
         {
             switch (Lang.Id)
             {
-                case Lang.EN: return new string[] { "Overview", "Timer", "Caches", "Media", "Value", "Specs", "Sites", "NetEase", "Games" };
-                case Lang.FR: return new string[] { "Aperçu", "Éteindre", "Caches", "Média", "Estimation", "Spécs", "Sites", "NetEase", "Jeux" };
-                case Lang.RU: return new string[] { "Обзор", "Выключение", "Кэш", "Медиа", "Оценка", "Железо", "Сайты", "NetEase", "Игры" };
-                case Lang.ES: return new string[] { "Resumen", "Apagar", "Caché", "Multimedia", "Valor", "Equipo", "Sitios", "NetEase", "Juegos" };
-                default: return new string[] { "状态一览", "到点提醒", "清理缓存垃圾", "视频 / 图片", "账号资产估价", "硬件一览", "全网视频", "网易云曲库", "全库解锁" };
+                case Lang.EN: return new string[] { "Overview", "Timer", "Caches", "Media", "Value", "Specs", "Sites", "NetEase", "Games", "Radar" };
+                case Lang.FR: return new string[] { "Aperçu", "Éteindre", "Caches", "Média", "Estimation", "Spécs", "Sites", "NetEase", "Jeux", "Radar" };
+                case Lang.RU: return new string[] { "Обзор", "Выключение", "Кэш", "Медиа", "Оценка", "Железо", "Сайты", "NetEase", "Игры", "Радар" };
+                case Lang.ES: return new string[] { "Resumen", "Apagar", "Caché", "Multimedia", "Valor", "Equipo", "Sitios", "NetEase", "Juegos", "Radar" };
+                default: return new string[] { "状态一览", "到点提醒", "清理缓存垃圾", "视频 / 图片", "账号资产估价", "硬件一览", "全网视频", "网易云曲库", "全库解锁", "下载 · 雷达" };
             }
         }
 
-        string[] NAV_GROUP_ZH = { "常用", "工具", "系统" };
-        string[] NAV_GROUP_EN = { "CORE", "TOOLS", "SYSTEM" };
-        string[] NAV_GROUP_FR = { "ESSENTIEL", "OUTILS", "SYSTÈME" };
-        string[] NAV_GROUP_RU = { "ОСНОВНОЕ", "ИНСТРУМЕНТЫ", "СИСТЕМА" };
-        string[] NAV_GROUP_ES = { "ESENCIAL", "HERRAMIENTAS", "SISTEMA" };
+        string[] NAV_GROUP_ZH = { "常用", "工具", "系统", "资源" };
+        string[] NAV_GROUP_EN = { "CORE", "TOOLS", "SYSTEM", "RESOURCES" };
+        string[] NAV_GROUP_FR = { "ESSENTIEL", "OUTILS", "SYSTÈME", "RESSOURCES" };
+        string[] NAV_GROUP_RU = { "ОСНОВНОЕ", "ИНСТРУМЕНТЫ", "СИСТЕМА", "РЕСУРСЫ" };
+        string[] NAV_GROUP_ES = { "ESENCIAL", "HERRAMIENTAS", "SISTEMA", "RECURSOS" };
         string[] NAV_GROUP
         {
             get
@@ -478,20 +490,54 @@ namespace ShutdownTool
                 }
             }
         }
-        int[] NAV_GROUP_AT = { 0, 3, 8 };   // 常用 0-2 / 工具 3-7 / 系统 8-9
-        // v19.5：九项功能统一到冷色系（青绿 → 青 → 蓝 → 灰蓝），只靠深浅与色相微差区分，
-        // 不再是红黄粉紫大杂烩；主色取青绿 (45,212,191)，与 Header / 主按钮同一支。
-        Color[] ACTION_COLOR = {
-            UiKit.A(94, 234, 212),   // home  mint
-            UiKit.A(56, 189, 248),   // power  sky
-            UiKit.A(45, 212, 191),   // clean  teal
-            UiKit.A(125, 211, 252),  // wm     light-sky
-            UiKit.A(96, 165, 250),   // val    blue
-            UiKit.A(148, 163, 184),  // sys    slate
-            UiKit.A(34, 211, 238),   // video  cyan
-            UiKit.A(20, 184, 166),   // music  emerald
-            UiKit.A(129, 140, 248)   // sam    indigo
-        };
+        int[] NAV_GROUP_AT = { 0, 3, 8, 9 };   // 常用 0-2 / 工具 3-7 / 系统 8 / 资源 9
+        // v19.20：功能色板改为按当前皮肤即时构建，避免保存的纸感皮肤重启后
+        // 仍沿用便当皮肤初始化时的冷色（表现为青色/近白色块与纸感金色页头打架）。
+        // 便当用更深、更分得开的冷色；纸感用暖铜、赭石、苔绿等低饱和色。
+        Color[] actionCache;
+        int actionCacheSkin = -1;
+        Color[] ACTION_COLOR
+        {
+            get
+            {
+                if (actionCache == null || actionCacheSkin != UiKit.SkinIdx)
+                {
+                    actionCache = BuildActionColors();
+                    actionCacheSkin = UiKit.SkinIdx;
+                }
+                return actionCache;
+            }
+        }
+        Color[] BuildActionColors()
+        {
+            if (UiKit.Paper)
+            {
+                return new Color[] {
+                    Color.FromArgb(196, 145, 62),   // home  brass
+                    Color.FromArgb(180, 122, 60),   // power copper
+                    Color.FromArgb(154, 138, 68),   // clean olive
+                    Color.FromArgb(176, 128, 80),   // wm    umber
+                    Color.FromArgb(192, 138, 52),   // val   ochre
+                    Color.FromArgb(128, 118, 101),  // sys   warm slate
+                    Color.FromArgb(181, 106, 70),   // video terracotta
+                    Color.FromArgb(125, 138, 82),   // music moss
+                    Color.FromArgb(165, 106, 80),   // sam   burgundy
+                    Color.FromArgb(158, 126, 74)    // hub   bronze
+                };
+            }
+            return new Color[] {
+                Color.FromArgb(55, 184, 158),   // home  deep teal
+                Color.FromArgb(59, 130, 196),   // power steel blue
+                Color.FromArgb(46, 154, 134),   // clean emerald
+                Color.FromArgb(74, 154, 184),   // wm    ocean
+                Color.FromArgb(123, 123, 200),  // val   periwinkle
+                Color.FromArgb(122, 135, 155),  // sys   slate
+                Color.FromArgb(47, 166, 194),   // video cyan
+                Color.FromArgb(76, 154, 112),   // music leaf
+                Color.FromArgb(139, 111, 196),  // sam   violet
+                Color.FromArgb(188, 92, 116)    // hub   rose
+            };
+        }
         Color ActCol(string k)
         {
             int i = Array.IndexOf(SLOT, k);
@@ -502,18 +548,18 @@ namespace ShutdownTool
         public MainForm()
         {
             logFile = Path.Combine(BASE_DIR, "shutdown_history.log");
-            // v10.0：主题色必须在 InitUI 之前定下来，否则界面是用上一套色相建的
-            try { UiKit.LoadTheme(BASE_DIR); } catch (Exception dg503_1) { Diag.Swallow("MainForm.cs:503", dg503_1); }
             try { UiKit.LoadSkin(BASE_DIR); } catch (Exception dg504_1) { Diag.Swallow("MainForm.cs:504", dg504_1); }
             LoadUiPrefs();
             curActionColor = ACTION_COLOR[0];
             try { this.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception dg507_1) { Diag.Swallow("MainForm.cs:507", dg507_1); }
             InitUI();
+            BuildHubPage();
             // v8.1：窗口一建完先补一遍皮肤。启动过程中生成的深层控件（卡片内的说明字、提示字）
             // 第一遍巡检可能还没轮到，这里在上屏前统一收口，字号与可读性都在此刻定型。
             this.Shown += delegate
             {
                 Ui2.Polish(this);
+                SyncHomeCancel();
             };
             // v14.2：上屏后默认落在工作台首页（装饰层由 VisibleChanged 自动补上）
             // v18.2：记住上次停在哪一页；键盘 Alt+1…9 / Ctrl+Tab 也能直接换页
@@ -531,6 +577,8 @@ namespace ShutdownTool
             };
             // v19.6：记住上次停的位置（尺寸固定，只记 x/y 与最大化状态）
             this.Shown += delegate { LoadWindowGeometry(); };
+            // v19.18：几何落定后再起一道启动边缘光，避免跟着首帧布局一起闪。
+            this.Shown += delegate { StartBootLight(); };
             this.FormClosing += delegate { SaveWindowGeometry(); };
             // v19.6：Esc 逐级退出 —— 先关指令舱，再回工作台
             this.KeyDown += delegate (object sEsc, KeyEventArgs eEsc)
@@ -595,7 +643,17 @@ namespace ShutdownTool
             InitState();
             // v10.0：用量统计与动作链配置（纯文件，缺了就当默认）
             try { UsageStats.Init(BASE_DIR); } catch (Exception dg591_1) { Diag.Swallow("MainForm.cs:591", dg591_1); }
-            try { CleanHistory.Init(BASE_DIR); } catch (Exception dg592_1) { Diag.Swallow("MainForm.cs:592", dg592_1); }
+            try
+            {
+                CleanHistory.Init(BASE_DIR);
+                if (lblCleanScan != null && CleanHistory.Count > 0)
+                {
+                    int last = CleanHistory.Count - 1;
+                    lblCleanScan.Text = T("上次扫描 " + CleanHistory.WhenAt(last) + " · 当时已用 " + FmtSize(CleanHistory.At(last))
+                        + " · 点「扫描空间」刷新", "Last scan " + CleanHistory.WhenAt(last) + " · was " + FmtSize(CleanHistory.At(last)));
+                }
+            }
+            catch (Exception dg592_1) { Diag.Swallow("MainForm.cs:592", dg592_1); }
             try { TaskHub.Init(BASE_DIR); } catch (Exception dg592a_1) { Diag.Swallow("MainForm.cs:592a", dg592a_1); }
             try { ChainCfg.Init(BASE_DIR); } catch (Exception dg593_1) { Diag.Swallow("MainForm.cs:593", dg593_1); }
             try { FileIndex.Init(BASE_DIR); } catch (Exception dg594_1) { Diag.Swallow("MainForm.cs:594", dg594_1); }
@@ -1009,9 +1067,23 @@ namespace ShutdownTool
                         {
                             this.Shown += delegate { WishTest(); };
                         }
+                        else if (arg != null && arg == "/uiaudit125")
+                        {
+                            uiAuditFile = "_uiaudit125.txt";
+                            this.Shown += delegate { UiAuditScaled(1.25f); };
+                        }
+                        else if (arg != null && arg == "/uiaudit150")
+                        {
+                            uiAuditFile = "_uiaudit150.txt";
+                            this.Shown += delegate { UiAuditScaled(1.50f); };
+                        }
                         else if (arg != null && arg.StartsWith("/uiaudit"))
                         {
                             this.Shown += delegate { UiAudit(); };
+                        }
+                        else if (arg != null && arg.StartsWith("/formaudit"))
+                        {
+                            this.Shown += delegate { FormAuditRun(); };
                         }
                         else if (arg != null && arg.StartsWith("/uitype"))
                         {
@@ -1226,7 +1298,7 @@ namespace ShutdownTool
         Panel VisiblePage()
         {
             Panel[] list = new Panel[] { pageHome, pageTimer, pageReset, pageClean, pageSam,
-                pageVideo, pageMusic, pageWatermark, pageValue, pageSys };
+                pageVideo, pageMusic, pageWatermark, pageValue, pageSys, pageHub };
             foreach (Panel p in list) if (p != null && p.Visible) return p;
             return null;
         }
@@ -1420,30 +1492,7 @@ namespace ShutdownTool
             trayMenu.Items.Add(T("音效设置…", "Sound settings…"), null, (s2, e2) => ShowSfxPanel());
             trayMenu.Items.Add(T("外观设置…", "Appearance…"), null, (s2, e2) => { using (AppearanceForm af = new AppearanceForm()) af.ShowDialog(this); });
 
-            // ===== v10.0 新增：主题色 / 迷你倒计时 / 今日概览 / 智能口令 / 插件命令 =====
-            ToolStripMenuItem miTheme = new ToolStripMenuItem(langEn ? "Theme color" : "主题色");
-            ToolStripMenuItem[] thItems = new ToolStripMenuItem[UiKit.THEME_NAMES.Length];
-            for (int ti = 0; ti < UiKit.THEME_NAMES.Length; ti++)
-            {
-                int ii = ti;
-                ToolStripMenuItem mt = new ToolStripMenuItem(UiKit.THEME_NAMES[ti]);
-                mt.Checked = (UiKit.ThemeIndex() == ti);
-                mt.Click += delegate
-                {
-                    UiKit.ApplyTheme(ii, true);
-                    for (int k = 0; k < thItems.Length; k++) thItems[k].Checked = (k == ii);
-                    Sfx.Save();
-                    if (MessageBox.Show(T("主题色已切换为「" + UiKit.THEME_NAMES[ii] + "」。\n整套强调色要重新着色一次才能生效，现在重启应用吗？",
-                                          "Theme set to " + UiKit.THEME_NAMES[ii] + ". Restart the app now to repaint everything?"),
-                        T("重启生效", "Restart"), MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK)
-                        RestartApp();
-                };
-                thItems[ti] = mt;
-                miTheme.DropDownItems.Add(mt);
-            }
-            trayMenu.Items.Add(miTheme);
-
-            // v18.4：四套界面风格，整站一起换（颜色 + 圆角比例），和主题色一样重启生效
+            // v18.4：四套界面风格，整站一起换（颜色 + 圆角比例），重启生效
             ToolStripMenuItem miSkin = new ToolStripMenuItem(langEn ? "Interface style" : "界面风格");
             ToolStripMenuItem[] skItems = new ToolStripMenuItem[UiKit.SKIN_NAMES.Length];
             for (int si = 0; si < UiKit.SKIN_NAMES.Length; si++)
@@ -2013,8 +2062,8 @@ namespace ShutdownTool
             f.Controls.Add(tb);
 
             Label eg = new Label();
-            eg.Text = T("例：30分钟后关机 · 1小时30分后重启 · 45秒后睡眠 · 打开音乐下载 · 清理C盘 · 截图 · 静音 · 取消任务",
-                "e.g. shutdown in 30m · restart in 1h30m · sleep in 45s · open music · clean C · screenshot · mute · cancel");
+            eg.Text = T("例：30分钟后关机 · 1小时后重启 · 45秒后睡眠\n　　打开音乐下载 · 清理C盘 · 截图 · 取消任务",
+                "e.g. shutdown in 30m · restart in 1h · sleep in 45s\nopen music · clean C · screenshot · cancel");
             eg.ForeColor = UiKit.A(120, 132, 148);
             eg.Font = new Font("Microsoft YaHei UI", 8F);
             eg.Location = new Point(20, 116);
@@ -3361,6 +3410,67 @@ namespace ShutdownTool
             lblPeer.ForeColor = curActionColor;
         }
 
+        // v19.18：启动边缘光。只在 header 上画 3px 高的柔光带，约 650ms 扫过后消失；
+        // 不动 Form.Opacity，因此亚克力、纸感、五套皮肤都不受影响。
+        void StartBootLight()
+        {
+            try
+            {
+                if (bootLightTimer == null)
+                {
+                    bootLightTimer = new System.Windows.Forms.Timer();
+                    bootLightTimer.Interval = 16;
+                    bootLightTimer.Tick += delegate
+                    {
+                        bootLight += 0.045;
+                        if (header != null) header.Invalidate();
+                        if (bootLight >= 1.0)
+                        {
+                            bootLight = 0;
+                            bootLightTimer.Stop();
+                            if (header != null) header.Invalidate();
+                        }
+                    };
+                }
+                bootLight = 0.001;
+                bootLightTimer.Start();
+            }
+            catch (Exception dgBoot) { Diag.Swallow("MainForm.cs:bootlight", dgBoot); }
+        }
+
+        // 页头自绘用：启动光带。位置从左侧外到右侧外，透明度低，读完就收。
+        void DrawBootLight(Graphics g, Rectangle hr)
+        {
+            if (g == null || hr.Width < 80 || bootLight <= 0 || bootLight >= 1) return;
+            try
+            {
+                float p = (float)bootLight;
+                int band = Math.Max(110, hr.Width / 5);
+                int x = (int)(-band + p * (hr.Width + band * 2));
+                Rectangle strip = new Rectangle(x, 0, band, Math.Min(3, hr.Height));
+                Color c = UiKit.Paper ? Color.FromArgb(214, 176, 86) : Color.FromArgb(45, 212, 191);
+                ColorBlend cb = new ColorBlend(3);
+                cb.Positions = new float[] { 0f, 0.5f, 1f };
+                cb.Colors = new Color[] { Color.FromArgb(0, c), Color.FromArgb(150, c), Color.FromArgb(0, c) };
+                using (LinearGradientBrush lb = new LinearGradientBrush(strip, c, c, 0f))
+                {
+                    lb.InterpolationColors = cb;
+                    g.FillRectangle(lb, strip);
+                }
+                // 极淡的竖向余光，让扫光不只是一条硬线
+                Rectangle wash = new Rectangle(x, 0, band, hr.Height);
+                ColorBlend cb2 = new ColorBlend(3);
+                cb2.Positions = new float[] { 0f, 0.5f, 1f };
+                cb2.Colors = new Color[] { Color.FromArgb(0, c), Color.FromArgb(18, c), Color.FromArgb(0, c) };
+                using (LinearGradientBrush lb2 = new LinearGradientBrush(wash, c, c, 0f))
+                {
+                    lb2.InterpolationColors = cb2;
+                    g.FillRectangle(lb2, wash);
+                }
+            }
+            catch (Exception dgBoot2) { Diag.Swallow("MainForm.cs:bootlight-paint", dgBoot2); }
+        }
+
         // 页面切换动效：页面变为可见时做一次轻微上滑淡入（临时解除 Dock，用 SetBounds 做动画）
         void HookPageAnim()
         {
@@ -3475,6 +3585,9 @@ namespace ShutdownTool
             sb.AppendLine(pad + ch.GetType().Name + " [" + ch.Bounds.X + "," + ch.Bounds.Y + " "
                 + ch.Bounds.Width + "x" + ch.Bounds.Height + "]"
                 + (ch.Visible ? "" : " HIDDEN")
+                + (ch.Enabled ? "" : " DISABLED")
+                + " back=" + ch.BackColor.A + "/" + ch.BackColor.R + "," + ch.BackColor.G + "," + ch.BackColor.B
+                + " fore=" + ch.ForeColor.A + "/" + ch.ForeColor.R + "," + ch.ForeColor.G + "," + ch.ForeColor.B
                 + " bottom=" + (ch.Bounds.Y + ch.Bounds.Height)
                 + " \"" + txt + "\"");
             if (depth < 2)
@@ -3487,14 +3600,19 @@ namespace ShutdownTool
             try
             {
                 ShowSamPage(true);
+                try { this.WindowState = FormWindowState.Normal; this.TopMost = true; this.Activate(); this.BringToFront(); } catch { }
                 Application.DoEvents();
-                System.Threading.Thread.Sleep(350);
+                System.Threading.Thread.Sleep(500);
                 Application.DoEvents();
                 if (pageSam != null && pageSam.Width > 0)
                 {
-                    using (Bitmap bmp = new Bitmap(pageSam.Width, pageSam.Height))
+                    // DrawToBitmap 无法正确渲染 RichTextBox 的客户区，会截出白块；
+                    // 这里改为从屏幕真实像素抓取，验收图和用户肉眼看到的一致。
+                    Rectangle r = pageSam.RectangleToScreen(pageSam.ClientRectangle);
+                    using (Bitmap bmp = new Bitmap(r.Width, r.Height))
+                    using (Graphics g = Graphics.FromImage(bmp))
                     {
-                        pageSam.DrawToBitmap(bmp, new Rectangle(0, 0, pageSam.Width, pageSam.Height));
+                        g.CopyFromScreen(r.Location, Point.Empty, r.Size);
                         bmp.Save(Path.Combine(BASE_DIR, "_samshot.png"), System.Drawing.Imaging.ImageFormat.Png);
                     }
                 }
@@ -3767,6 +3885,7 @@ namespace ShutdownTool
             if (k == "sys") return pageSys;
             if (k == "video") return pageVideo;
             if (k == "music") return pageMusic;
+            if (k == "hub") return pageHub;
             return pageTimer;
         }
 
@@ -3795,6 +3914,7 @@ namespace ShutdownTool
             else if (k == "sys") ShowSysPage(true);
             else if (k == "video") ShowVideoPage(true);
             else if (k == "music") ShowMusicPage(true);
+            else if (k == "hub") ShowHubPage(true);
             else
             {
                 pageTimer.Visible = true;
@@ -3815,6 +3935,7 @@ namespace ShutdownTool
             // 其它页走 ShowXxxPage 都不刷，标题就一直停在「工作台」。
             SyncHeader(pg);
             SavePagePref();
+            ApplyDarkScrollTheme(this);
             FocusFirstInput(pg);
         }
 
@@ -3894,6 +4015,7 @@ namespace ShutdownTool
             }
 
             taskActive = true;
+            SyncHomeCancel();
             endTime = target;
             totalSec = total;
             curDesc = desc;
@@ -3946,10 +4068,47 @@ namespace ShutdownTool
             return t;
         }
 
+        void SyncHomeCancel()
+        {
+            try
+            {
+                if (qbHomeCancel != null)
+                {
+                    qbHomeCancel.Enabled = taskActive;
+                    qbHomeCancel.Cursor = taskActive ? Cursors.Hand : Cursors.Default;
+                    qbHomeCancel.Text = taskActive
+                        ? T("取消当前任务", "Cancel task")
+                        : T("暂无进行中的任务", "No active task");
+                    qbHomeCancel.BackColor = taskActive
+                        ? qbHomeCancelBg
+                        : (UiKit.Paper ? Color.FromArgb(232, 224, 210) : Color.FromArgb(29, 35, 45));
+                    qbHomeCancel.ForeColor = taskActive
+                        ? (UiKit.Paper ? Color.FromArgb(96, 74, 48) : Color.White)
+                        : (UiKit.Paper ? Color.FromArgb(146, 132, 112) : Color.FromArgb(112, 126, 142));
+                }
+                for (int i = 0; i < qbHomeQuick.Count; i++)
+                {
+                    Button qb = qbHomeQuick[i];
+                    if (qb == null) continue;
+                    qb.Enabled = !taskActive;
+                    qb.Cursor = taskActive ? Cursors.Default : Cursors.Hand;
+                }
+                if (hbCancel1 != null)
+                {
+                    hbCancel1.Enabled = taskActive;
+                    hbCancel1.Cursor = taskActive ? Cursors.Hand : Cursors.Default;
+                }
+                if (hbStart1 != null) hbStart1.Enabled = !taskActive;
+                if (hbImm1 != null) hbImm1.Enabled = !taskActive;
+            }
+            catch (Exception dgSyncCancel_1) { Diag.Swallow("MainForm.cs:SyncHomeCancel", dgSyncCancel_1); }
+        }
+
         void CancelTask()
         {
             if (!taskActive) { MessageBox.Show(T("当前没有进行中的任务。", "No task is currently running."), T("提示", "Notice"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
             taskActive = false;
+            SyncHomeCancel();
             totalSec = 0;
             curDesc = "";
             confirmShown = false;
@@ -4001,6 +4160,7 @@ namespace ShutdownTool
                 else
                 {
                     taskActive = false;
+                    SyncHomeCancel();
                     if (cfg.NeedConfirm && !confirmShown)
                     {
                         confirmShown = true;
@@ -4051,6 +4211,7 @@ namespace ShutdownTool
                     else
                     {
                         taskActive = false;
+                        SyncHomeCancel();
                         totalSec = 0;
                         curDesc = "";
                         confirmShown = false;
@@ -4330,7 +4491,7 @@ namespace ShutdownTool
             // 配置同步：打包 → base64 → 还原，验证条目一致
             try
             {
-                string[] files = new string[] { "config.txt", "hotkeys.json", "主题色.txt", "动作链.txt", "每日一句.txt", "便签.dat" };
+                string[] files = new string[] { "config.txt", "hotkeys.json", "动作链.txt", "每日一句.txt", "便签.dat" };
                 using (MemoryStream ms = new MemoryStream())
                 {
                     int put = 0;
@@ -4732,6 +4893,7 @@ namespace ShutdownTool
             box.BorderStyle = BorderStyle.None;
             box.Font = new Font("Microsoft YaHei UI", 10.5F);
             pane.Controls.Add(box);
+            Ui2.Cue(box, T("输入文件名或路径关键词，回车搜索", "Search name or path, press Enter"));
 
             Label st = new Label();
             st.Text = "";
@@ -5403,6 +5565,25 @@ namespace ShutdownTool
             string queueFile = Path.Combine(BASE_DIR, "视频队列.txt");
             try { if (File.Exists(queueFile)) tb.Text = File.ReadAllText(queueFile, Encoding.UTF8); } catch (Exception dgQ1) { Diag.Swallow("MainForm.videoQueueLoad", dgQ1); }
 
+            Label phQ = new Label();
+            phQ.Text = T("在这里粘贴视频 / 音乐链接，一行一条；也可以先把失败项放回来重试",
+                "Paste one link per line; failed items can be put back here to retry");
+            phQ.ForeColor = UiKit.A(128, 140, 160);
+            phQ.BackColor = UiKit.A(30, 36, 46);
+            phQ.Font = new Font("Microsoft YaHei UI", 9F);
+            phQ.TextAlign = ContentAlignment.MiddleLeft;
+            phQ.Padding = new Padding(4, 0, 4, 0);
+            phQ.Location = new Point(9, 6);
+            phQ.Size = new Size(684, 56);
+            phQ.Cursor = Cursors.IBeam;
+            phQ.Tag = "placeholder";
+            phQ.Click += delegate { tb.Focus(); };
+            paneIn.Controls.Add(phQ);
+            phQ.Visible = tb.TextLength == 0;
+            phQ.BringToFront();
+            tb.TextChanged += delegate { phQ.Visible = tb.TextLength == 0; if (phQ.Visible) phQ.BringToFront(); };
+            tb.GotFocus += delegate { if (tb.TextLength == 0) { phQ.Visible = true; phQ.BringToFront(); } };
+
             ListView lv = MakeDarkList(new string[] { T("链接", "Link"), T("状态", "State"), T("进度", "Progress"), T("保存文件", "File") },
                 new int[] { 330, 110, 80, 210 }, 20, 228, 720, 236);
             f.Controls.Add(lv);
@@ -5845,7 +6026,7 @@ namespace ShutdownTool
 
         void ShowSyncCfg()
         {
-            string[] files = new string[] { "config.txt", "hotkeys.json", "主题色.txt", "动作链.txt", "每日一句.txt", "便签.dat" };
+            string[] files = new string[] { "config.txt", "hotkeys.json", "动作链.txt", "每日一句.txt", "便签.dat" };
             Form f = new Form();
             f.Text = T("配置同步 · 小工具箱", "Config Sync · Mini Toolbox");
             f.BackColor = UiKit.A(20, 24, 30);
@@ -5863,8 +6044,8 @@ namespace ShutdownTool
             f.Controls.Add(ttl);
 
             Label sub = new Label();
-            sub.Text = T("把 配置 / 热键 / 主题色 / 动作链 / 每日一句 / 便签 打包成一段同步码；换机器粘过去就能复刻。",
-                        "Bundle config, hotkeys, theme, action chain, quotes and notes into one sync code — paste it on another machine.");
+            sub.Text = T("把 配置 / 热键 / 动作链 / 每日一句 / 便签 打包成一段同步码；换机器粘过去就能复刻。",
+                        "Bundle config, hotkeys, action chain, quotes and notes into one sync code — paste it on another machine.");
             sub.ForeColor = C_SUB;
             sub.Font = new Font("Microsoft YaHei UI", 8.5F);
             sub.Location = new Point(20, 46);
@@ -8266,7 +8447,12 @@ namespace ShutdownTool
             phSearch.Tag = "placeholder";
             phSearch.Click += delegate { tbSearch.Focus(); };
             tbSearch.TextChanged += delegate { phSearch.Visible = (tbSearch.TextLength == 0); };
-            tbSearch.GotFocus += delegate { phSearch.Visible = false; };
+            // 搜索框聚焦时也要保留空态提示：原来一聚焦就把 hint 隐藏，空框看起来像没地方输入。
+            tbSearch.GotFocus += delegate
+            {
+                phSearch.Visible = (tbSearch.TextLength == 0);
+                if (phSearch.Visible) phSearch.BringToFront();
+            };
             tbSearch.LostFocus += delegate { phSearch.Visible = (tbSearch.TextLength == 0); };
             sbSearch.Controls.Add(phSearch);
             phSearch.BringToFront();
@@ -8285,15 +8471,21 @@ namespace ShutdownTool
 
             // v14.0：复制时脱敏（手机号 / 身份证 / 卡号 / 邮箱 / IP），开关落盘
             RoundCheck chkMask = new RoundCheck();
-            chkMask.Text = T("复制时脱敏（手机号 / 身份证 / 卡号 / 邮箱 / IP）", "Mask on copy (phone / ID / card / email / IP)");
+            chkMask.Text = T("列表与复制脱敏（手机号/身份证/卡号/邮箱/IP/验证码）",
+                "Mask list & copy (phone / ID / card / email / IP / OTP)");
             chkMask.ForeColor = UiKit.A(186, 196, 210);
             chkMask.Font = new Font("Microsoft YaHei UI", 8.5F);
             chkMask.AutoSize = false;
             chkMask.Location = new Point(104, 426);
-            chkMask.Size = new Size(330, 20);
+            chkMask.Size = new Size(760, 20);
             f.Controls.Add(chkMask);
             string maskFile = Path.Combine(BASE_DIR, "脱敏复制.txt");
-            try { chkMask.Checked = File.Exists(maskFile) && File.ReadAllText(maskFile).Trim() == "1"; } catch (Exception dg18978_1) { Diag.Swallow("MainForm.cs:8189", dg18978_1); }
+            try
+            {
+                // 企业默认：从未设置过的新用户直接开启；已有明确 0/1 的沿用用户选择。
+                chkMask.Checked = !File.Exists(maskFile) || File.ReadAllText(maskFile).Trim() != "0";
+            }
+            catch (Exception dg18978_1) { Diag.Swallow("MainForm.cs:8189", dg18978_1); }
             chkMask.CheckedChanged += delegate
             {
                 try { File.WriteAllText(maskFile, chkMask.Checked ? "1" : "0"); } catch (Exception dg18981_1) { Diag.Swallow("MainForm.cs:8192", dg18981_1); }
@@ -8404,7 +8596,8 @@ namespace ShutdownTool
                     if (kw.Length > 0 && e.Text.IndexOf(kw, StringComparison.OrdinalIgnoreCase) < 0) continue;
                     ListViewItem li = new ListViewItem(new string[] { e.Time,
                         kd == "img" ? T("图片", "Image") : ClipKind.Label(kd, langEn),
-                        ClipHistStore.Preview(e.Text, 110), e.Pinned ? "★" : "" });
+                        chkMask.Checked && kd != "img" ? ClipMask.ForPreview(e.Text, kd, 110) : ClipHistStore.Preview(e.Text, 110),
+                        e.Pinned ? "★" : "" });
                     li.SubItems[1].ForeColor = (kd == "img") ? UiKit.A(140, 210, 255) : ClipKind.Tint(kd);
                     li.Tag = i;
                     if (e.Pinned) li.ForeColor = UiKit.A(250, 190, 90);
@@ -8439,6 +8632,7 @@ namespace ShutdownTool
             };
 
             tbSearch.TextChanged += delegate { refresh(); };
+            chkMask.CheckedChanged += delegate { refresh(); };
             // v11.0：类型筛选胶囊（全部 / 链接 / 代码 / 路径）+ 一键复制所有链接
             string[] kk = new string[] { "", "link", "code", "img", "path" };
             string[] kz = new string[] { T("全部", "All"), T("链接", "Links"), T("代码", "Code"), T("图片", "Image"), T("路径", "Paths") };
@@ -8618,16 +8812,12 @@ namespace ShutdownTool
                 ClipHistStore.Entry se = clipHist.Items[idx];
                 if (se.Kind == "i")
                 {
-                    string sf = clipHist.ImgFull(se);
                     Image old = pimg.Image;
                     pimg.Image = null;
                     try { if (old != null) old.Dispose(); } catch (Exception dg19306_1) { Diag.Swallow("MainForm.cs:8517", dg19306_1); }
                     try
                     {
-                        if (File.Exists(sf))
-                            using (FileStream fs2 = new FileStream(sf, FileMode.Open, FileAccess.Read))
-                            using (Image im2 = Image.FromStream(fs2))
-                                pimg.Image = new Bitmap(im2);
+                        pimg.Image = clipHist.ImgLoad(se);
                     }
                     catch (Exception dg19314_1) { Diag.Swallow("MainForm.cs:8525", dg19314_1); }
                     pimg.Visible = true;
@@ -8646,13 +8836,13 @@ namespace ShutdownTool
             {
                 if (e.Kind == "i")
                 {
-                    string f2 = clipHist.ImgFull(e);
-                    if (!File.Exists(f2)) { st.Text = T("图片文件已丢失（可能被清理）", "Image file is gone"); return; }
                     try
                     {
-                        using (FileStream fs3 = new FileStream(f2, FileMode.Open, FileAccess.Read))
-                        using (Image im3 = Image.FromStream(fs3))
+                        using (Image im3 = clipHist.ImgLoad(e))
+                        {
+                            if (im3 == null) { st.Text = T("图片文件已丢失（可能被清理）", "Image file is gone"); return; }
                             Clipboard.SetImage(new Bitmap(im3));
+                        }
                         st.Text = T("已复制图片到剪贴板", "Image copied");
                         Sfx.Copy();
                     }
@@ -8663,9 +8853,17 @@ namespace ShutdownTool
                 {
                     string outText = e.Text;
                     int hits = 0;
-                    if (chkMask.Checked) { outText = ClipMask.Text(e.Text); hits = ClipMask.Hits(e.Text); }
+                    bool otpHidden = false;
+                    if (chkMask.Checked)
+                    {
+                        string ck = ClipKind.Of(e.Text);
+                        if (ck == "otp") { outText = "••••（验证码已隐藏）"; otpHidden = true; }
+                        else { outText = ClipMask.Text(e.Text); hits = ClipMask.Hits(e.Text); }
+                    }
                     Clipboard.SetText(outText);
-                    st.Text = hits > 0
+                    st.Text = otpHidden
+                        ? T("验证码已隐藏（取消勾选可复制原文）", "OTP hidden (uncheck to copy)")
+                        : hits > 0
                         ? T("已复制（脱敏 " + hits + " 处）", "Copied (" + hits + " masked)")
                         : T("已复制到剪贴板", "Copied to clipboard");
                     if (chkMask.Checked) { tbPrev.Text = outText; }
@@ -9527,6 +9725,24 @@ namespace ShutdownTool
                 if (s2.Items.Count > 0) sb.AppendLine("roundtrip_text=" + (s2.Items[0].Text == "第二段中文内容 line2" ? "ok" : "FAIL:" + s2.Items[0].Text));
                 if (s2.Items.Count > 1) sb.AppendLine("roundtrip_cn=" + (s2.Items[1].Text.IndexOf("中文") > 0 ? "ok" : "FAIL"));
                 sb.AppendLine("empty_capture=" + "skip");
+
+                // v19.16：图片文件也必须 DPAPI 加密，预览只从内存解密
+                string imgFile = V69Temp("chipimg.dat");
+                ClipHistStore si = new ClipHistStore(imgFile);
+                using (Bitmap bmp16 = new Bitmap(16, 16))
+                    si.AddImage(bmp16, 16, 16);
+                string imgPath = si.Items.Count > 0 ? si.ImgFull(si.Items[0]) : "";
+                sb.AppendLine("img_ext=" + (imgPath.Length > 0 ? Path.GetExtension(imgPath) : "none"));
+                bool imgOk = false;
+                if (si.Items.Count > 0) using (Image im0 = si.ImgLoad(si.Items[0])) imgOk = im0 != null;
+                sb.AppendLine("img_load=" + (imgOk ? "ok" : "FAIL"));
+                if (imgPath.Length > 0 && File.Exists(imgPath))
+                {
+                    byte[] ib = File.ReadAllBytes(imgPath);
+                    bool png = ib.Length > 8 && ib[0] == 0x89 && ib[1] == 0x50 && ib[2] == 0x4E && ib[3] == 0x47;
+                    sb.AppendLine("img_plain_png=" + png);
+                }
+                try { if (Directory.Exists(Path.Combine(Path.GetDirectoryName(imgFile), "剪贴板图片"))) Directory.Delete(Path.Combine(Path.GetDirectoryName(imgFile), "剪贴板图片"), true); } catch (Exception dg20071_1) { Diag.Swallow("MainForm.cs:9282", dg20071_1); }
             }
             catch (Exception ex) { sb.AppendLine("EX " + ex); }
             DumpTest("_chip_test.txt", sb.ToString());
@@ -9757,7 +9973,7 @@ namespace ShutdownTool
             PaletteItem it = new PaletteItem();
             it.Zh = zh;
             it.En = en;
-            it.Keys = keys;
+            it.Keys = (zh != null && zh.StartsWith("跳转：")) ? "" : keys;
             it.Hay = (zh + " " + en + " " + keys + " " + py).ToLower();
             it.Run = run;
             if (zh != null && zh.StartsWith("跳转：")) it.Kind = "page";
@@ -11399,6 +11615,24 @@ namespace ShutdownTool
             Application.Exit();
         }
 
+        // v19.16：125% / 150% 布局压力测试。不是改系统缩放，而是按同一比例缩放窗体，
+        // 用来提前暴露“固定坐标 + 字号放大”后的溢出/裁切。
+        void UiAuditScaled(float scale)
+        {
+            try
+            {
+                this.SuspendLayout();
+                this.Scale(new SizeF(scale, scale));
+                this.ResumeLayout(true);
+                this.PerformLayout();
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(300);
+                Application.DoEvents();
+            }
+            catch (Exception ex) { Diag.Swallow("MainForm.cs:uiaudit-scaled", ex); }
+            UiAudit();
+        }
+
         void UiAudit()
         {
             StringBuilder r = new StringBuilder();
@@ -11512,7 +11746,16 @@ namespace ShutdownTool
                 r.AppendLine("sfx=" + (Sfx.On ? "on" : "off") + "  toast=ready  focus_font=" + Ui2.FamilyName);
             }
             catch (Exception ex) { r.AppendLine("EX " + ex); }
-            DumpTest("_uiaudit.txt", r.ToString());
+            DumpTest(uiAuditFile, r.ToString());
+            Application.Exit();
+        }
+
+        void FormAuditRun()
+        {
+            string s = "";
+            try { s = FormAudit.RunAll(this); }
+            catch (Exception ex) { s = "EX " + ex; }
+            DumpTest("_formaudit.txt", s);
             Application.Exit();
         }
 
@@ -11535,6 +11778,7 @@ namespace ShutdownTool
                     double ratio = (hi + 0.05) / (lo + 0.05);
                     string t = la.Text.Replace("\n", " ");
                     if (t.Length > 14) t = t.Substring(0, 14);
+                    t = t + "@" + (la.Parent == null ? "?" : la.Parent.GetType().Name + ":" + la.Parent.Name) + ":" + la.Bounds.X + "," + la.Bounds.Y + ":" + la.Name + ":" + la.Visible + ":" + la.Tag;
                     worst.Add(new KeyValuePair<double, string>(ratio, t));
                 }
                 if (c.Controls.Count > 0) ContrastNode(c, worst, depth + 1);
@@ -11548,6 +11792,9 @@ namespace ShutdownTool
             for (int i = 0; i < parent.Controls.Count; i++)
             {
                 Control c = parent.Controls[i];
+                // 审计只应量用户看得到的控件；隐藏的旧 topbar / 已完成动画层不参与相交判定，
+                // 否则会把 Location=(0,2000) 的隐藏标签误报成遮挡。
+                if (!c.Visible) continue;
                 ctrl++;
                 string txt = c.Text == null ? "" : c.Text;
                 if (c.Font != null)
@@ -11586,7 +11833,9 @@ namespace ShutdownTool
                     else
                     {
                         Control pc = la.Parent;
-                        if (pc != null && (la.Right > pc.ClientSize.Width + 1 || la.Bottom > pc.ClientSize.Height + 1))
+                        ScrollableControl sc = pc as ScrollableControl;
+                        if (pc != null && (sc == null || !sc.AutoScroll)
+                            && (la.Right > pc.ClientSize.Width + 1 || la.Bottom > pc.ClientSize.Height + 1))
                             clp.Add(la.Parent.Name + "/" + Short(txt) + " at=" + la.Left + "," + la.Top + " " + la.Width + "x" + la.Height
                                 + " parent=" + pc.ClientSize.Width + "x" + pc.ClientSize.Height);
                     }
@@ -11860,6 +12109,7 @@ namespace ShutdownTool
                         HideAllPages(ps[i]);
                         ps[i].Visible = true;
                         ps[i].BringToFront();
+                        SyncHeader(ps[i]);
                         // v9.1：截图前把侧栏选中态同步到当前页，实拍图里"哪一页被选中"才对得上
                         try
                         {

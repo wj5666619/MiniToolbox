@@ -1,13 +1,13 @@
 {
-  "version": "19.20",
-  "size": 3388304,
-  "sha256": "54ffe025c31c3b709127d8327be155f313b176f1e40e7beb591397503c602417",
+  "version": "19.21",
+  "size": 3443600,
+  "sha256": "ec7ccf2156edfc0aab9551f456f9a6799af3f13fef8566780e4e178c51a18974",
   "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
   "notes": [
-    "v19.20：修复纸感皮肤 Steam 成就控制台整块变白，控制台恢复深墨底与暖墨字；修复保存纸感后功能色块沿用便当冷色，改为暖铜 / 赭石 / 苔绿。",
-    "九页编号与侧栏顺序统一：去水印 03、Steam价值 04、电脑配置 05、视频 06、音乐 07、Steam成就 08；首页无任务时“取消当前任务”禁用并显示明确空状态。",
-    "音效关闭再开启后恢复发声，“试听 成功 / 完成”拆成两个事件；外观设置收敛为两套皮肤并重排布局。",
-    "空闲状态整页禁用手误触：首页三个快捷关机、定时页开始/立即执行在任务中禁用，取消按钮在无任务时禁用；内存占比按已用 / 总量计算，避免 12.7 GB / 31.8 GB 却显示 39% 的口径不一致。",
-    "最终构建：exe 3,388,304 字节 / 7z 1,239,069 字节，签名 Valid；官网 390px 移动端无横向溢出。"
+    "v19.21：新增 09「资源中枢」——侧栏新增“资源”组，RELEASE 下载 / RADAR 雷达 / LINK 网卡 三页签收进一个原生页面，页面总数变为十页。",
+    "RELEASE 下载：扫描 owner/repo 公开 Release，按 Windows / macOS / Linux / Android / 其他归档；4/6/8 分片、.part 断点续传，直连失败自动切 gh-proxy.com / ghproxy.net / gh-proxy.org 镜像，Token 只存在进程内。",
+    "RADAR 雷达：Epic、GamerPower、CheapShark、GitHub、Steam 五源并行，规则分类 + 本地缓存，不依赖 AI、账号、Node 或 Docker。",
+    "LINK 网卡：枚举活动网卡，显示 IPv4、网关、速率并测网关 / 公网延迟；只检测本机 HypoMux 安装并提供启动 / 官网入口，不内置 Wintun 或 sing-box 内核。",
+    "最终构建：exe 3,443,600 字节 / 7z 1,255,856 字节，签名 Valid；官网、README、CHANGELOG、SBOM、SHA256SUMS 全部同步为 v19.21。"
   ]
 }

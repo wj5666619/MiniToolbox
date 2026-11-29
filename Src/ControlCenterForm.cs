@@ -318,6 +318,11 @@ namespace ShutdownTool
 
         ListView List(Control parent, int x, int y, int w, int h, string[] cols, int[] widths)
         {
+            int[] eff = new int[widths.Length];
+            int total = 0;
+            for (int i = 0; i < widths.Length; i++) total += widths[i];
+            for (int i = 0; i < widths.Length; i++)
+                eff[i] = (total > w && w > 0) ? Math.Max(40, (int)(widths[i] * (w / (float)total))) : widths[i];
             Panel head = new Panel();
             head.Location = new Point(x, y);
             head.Size = new Size(w, 24);
@@ -329,13 +334,13 @@ namespace ShutdownTool
                 Label l = new Label();
                 l.Text = cols[i];
                 l.Location = new Point(cx, 3);
-                l.Size = new Size(Math.Max(30, widths[i] - 4), 18);
+                l.Size = new Size(Math.Max(30, eff[i] - 4), 18);
                 l.Font = new Font("Microsoft YaHei UI", 7.8F, FontStyle.Bold);
                 l.ForeColor = SubText;
                 l.BackColor = Color.Transparent;
                 l.AutoEllipsis = true;
                 head.Controls.Add(l);
-                cx += widths[i];
+                cx += eff[i];
             }
 
             ListView lv = new ListView();
@@ -352,7 +357,7 @@ namespace ShutdownTool
             {
                 try { SetWindowTheme(lv.Handle, "DarkMode_Explorer", "DarkMode_Explorer"); } catch { }
             };
-            for (int i = 0; i < cols.Length; i++) lv.Columns.Add(cols[i], widths[i]);
+            for (int i = 0; i < cols.Length; i++) lv.Columns.Add(cols[i], eff[i]);
             parent.Controls.Add(lv);
             return lv;
         }
@@ -858,7 +863,7 @@ namespace ShutdownTool
             ckFocus = new RoundCheck(); ckFocus.Text = "专注模式（只留失败/警告/闹钟）"; ckFocus.Location = new Point(190, 150); ckFocus.AutoSize = true; ckFocus.ForeColor = MainText; ckFocus.BackColor = Color.Transparent; ckFocus.Checked = Sfx.Focus; ckFocus.CheckedChanged += delegate { try { Sfx.SetFocus(ckFocus.Checked); } catch { } }; c.Controls.Add(ckFocus);
 
             Btn(c, "试听 点击", 80, 184, 100, 30, UiKit.A(30, 39, 52), MainText, delegate { Sfx.Preview(0); });
-            Btn(c, "试听 成功", 190, 184, 100, 30, UiKit.A(30, 39, 52), MainText, delegate { Sfx.Preview(5); });
+            Btn(c, "试听 成功", 190, 184, 100, 30, UiKit.A(30, 39, 52), MainText, delegate { Sfx.Preview(12); });
             Btn(c, "试听 失败", 300, 184, 100, 30, UiKit.A(30, 39, 52), MainText, delegate { Sfx.Preview(8); });
             Btn(c, "试听 完成", 410, 184, 100, 30, UiKit.A(30, 39, 52), MainText, delegate { Sfx.Preview(5); });
             Btn(c, "恢复默认", 520, 184, 110, 30, UiKit.A(30, 39, 52), MainText, delegate

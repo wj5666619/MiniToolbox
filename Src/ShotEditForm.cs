@@ -65,7 +65,7 @@ namespace ShutdownTool
             Font = new Font("Microsoft YaHei UI", 9F);
             int vw = Math.Min(src.Width, 1280);
             int vh = Math.Min(src.Height, 780);
-            ClientSize = new Size(vw + 24, vh + 96);
+            ClientSize = new Size(Math.Max(820, vw + 24), vh + 96);
 
             Panel bar = new Panel();
             bar.Dock = DockStyle.Bottom;

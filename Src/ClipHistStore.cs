@@ -54,9 +54,29 @@ namespace ShutdownTool
             }
             catch
             {
-                try { return "P:" + Convert.ToBase64String(Encoding.UTF8.GetBytes(s)); }
-                catch { return ""; }
+                // 不再退化成 Base64 明文落盘；DPAPI 不可用时宁可不保存
+                return "";
             }
+        }
+
+        static byte[] ProtBytes(byte[] raw)
+        {
+            try
+            {
+                return System.Security.Cryptography.ProtectedData.Protect(
+                    raw, null, System.Security.Cryptography.DataProtectionScope.CurrentUser);
+            }
+            catch { return null; }
+        }
+
+        static byte[] UnprotBytes(byte[] enc)
+        {
+            try
+            {
+                return System.Security.Cryptography.ProtectedData.Unprotect(
+                    enc, null, System.Security.Cryptography.DataProtectionScope.CurrentUser);
+            }
+            catch { return null; }
         }
 
         public static string Unprot(string s)
@@ -121,15 +141,43 @@ namespace ShutdownTool
             return Path.Combine(ImgDir(), e.Img);
         }
 
+        // v19.16：图片文件也走 DPAPI；预览/复制只从内存解密，不再把明文 PNG 留在临时目录
+        public Image ImgLoad(Entry e)
+        {
+            string f = ImgFull(e);
+            if (f.Length == 0 || !File.Exists(f)) return null;
+            try
+            {
+                byte[] raw = File.ReadAllBytes(f);
+                if (e.Img.EndsWith(".bin", StringComparison.OrdinalIgnoreCase))
+                {
+                    byte[] dec = UnprotBytes(raw);
+                    if (dec == null || dec.Length == 0) return null;
+                    raw = dec;
+                }
+                using (MemoryStream ms = new MemoryStream(raw))
+                using (Image im = Image.FromStream(ms))
+                    return new Bitmap(im);
+            }
+            catch { return null; }
+        }
+
         public void AddImage(Image im, int w, int h)
         {
             try
             {
-                string name = "img_" + DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + ".png";
+                string name = "img_" + DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + ".bin";
                 string full = Path.Combine(ImgDir(), name);
-                im.Save(full, System.Drawing.Imaging.ImageFormat.Png);
-                long sz = 0;
-                try { sz = new FileInfo(full).Length; } catch (Exception dg132_1) { Diag.Swallow("ClipHistStore.cs:132", dg132_1); }
+                byte[] png;
+                using (MemoryStream ms = new MemoryStream())
+                {
+                    im.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                    png = ms.ToArray();
+                }
+                byte[] enc = ProtBytes(png);
+                if (enc == null || enc.Length == 0) return;   // DPAPI 失败不写明文
+                File.WriteAllBytes(full, enc);
+                long sz = png.Length;
                 Entry e = new Entry();
                 e.Time = DateTime.Now.ToString("MM-dd HH:mm:ss");
                 e.Kind = "i";
@@ -142,6 +190,34 @@ namespace ShutdownTool
             }
             catch (Exception dg143_1) { Diag.Swallow("ClipHistStore.cs:143", dg143_1); }
             finally { try { im.Dispose(); } catch (Exception dg144_1) { Diag.Swallow("ClipHistStore.cs:144", dg144_1); } }
+        }
+
+        // 旧版本的明文 PNG 在首次加载时迁移成 DPAPI .bin，迁移失败则保留旧图但不新增明文
+        bool MigratePlainImages()
+        {
+            bool changed = false;
+            for (int i = 0; i < Items.Count; i++)
+            {
+                Entry e = Items[i];
+                if (e == null || e.Kind != "i" || e.Img == null || e.Img.Length == 0) continue;
+                if (e.Img.EndsWith(".bin", StringComparison.OrdinalIgnoreCase)) continue;
+                string old = Path.Combine(ImgDir(), e.Img);
+                if (!File.Exists(old)) continue;
+                try
+                {
+                    byte[] png = File.ReadAllBytes(old);
+                    byte[] enc = ProtBytes(png);
+                    if (enc == null || enc.Length == 0) continue;
+                    string name = Path.GetFileNameWithoutExtension(e.Img) + ".bin";
+                    string neu = Path.Combine(ImgDir(), name);
+                    File.WriteAllBytes(neu, enc);
+                    e.Img = name;
+                    changed = true;
+                    try { File.Delete(old); } catch (Exception dg145_1) { Diag.Swallow("ClipHistStore.cs:145", dg145_1); }
+                }
+                catch (Exception dg146_1) { Diag.Swallow("ClipHistStore.cs:146", dg146_1); }
+            }
+            return changed;
         }
 
         // 图片最多留 30 张（磁盘友好），被挤出去的图片连文件一起删
@@ -194,7 +270,19 @@ namespace ShutdownTool
                       .Append(",\"k\":\"").Append(Items[i].Kind).Append("\",\"f\":\"").Append(Items[i].Img).Append("\"}");
                 }
                 sb.Append("]}");
-                File.WriteAllText(FilePath, sb.ToString(), new UTF8Encoding(false));
+                string payload = sb.ToString();
+                string enc = Prot(payload);
+                if (enc.Length == 0) return;   // DPAPI 失败时不写明文
+                string tmp = FilePath + ".tmp";
+                File.WriteAllText(tmp, "C1:" + enc, new UTF8Encoding(false));
+                try { if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null); else File.Move(tmp, FilePath); }
+                catch (Exception dg203_1)
+                {
+                    Diag.Swallow("ClipHistStore.cs:203", dg203_1);
+                    // File.Replace 在不支持的目标卷上会失败，退化为覆盖复制
+                    File.Copy(tmp, FilePath, true);
+                    try { File.Delete(tmp); } catch (Exception dg207_1) { Diag.Swallow("ClipHistStore.cs:207", dg207_1); }
+                }
             }
             catch (Exception dg199_1) { Diag.Swallow("ClipHistStore.cs:199", dg199_1); }
         }
@@ -206,6 +294,12 @@ namespace ShutdownTool
                 if (!File.Exists(FilePath)) return;
                 string raw = File.ReadAllText(FilePath, Encoding.UTF8);
                 if (raw.Length < 10) return;
+                if (raw.StartsWith("C1:", StringComparison.Ordinal))
+                {
+                    string js0 = Unprot(raw.Substring(3));
+                    if (js0.Length == 0) return;
+                    raw = js0;
+                }
                 JavaScriptSerializer js = new JavaScriptSerializer();
                 object root = js.DeserializeObject(raw);
                 System.Collections.Generic.IDictionary<string, object> rd = root as System.Collections.Generic.IDictionary<string, object>;
@@ -224,6 +318,7 @@ namespace ShutdownTool
                     if (d.ContainsKey("f")) e.Img = Convert.ToString(d["f"]);
                     if (e.Text.Length > 0) Items.Add(e);
                 }
+                if (MigratePlainImages()) Save();
             }
             catch
             {

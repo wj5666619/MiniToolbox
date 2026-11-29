@@ -427,14 +427,15 @@ namespace ShutdownTool
         {
             string t = title == null ? "" : title;
             if (t.IndexOf("工作台", StringComparison.Ordinal) >= 0 || t.IndexOf("dashboard", StringComparison.OrdinalIgnoreCase) >= 0) return "00 / DASHBOARD";
-            if (t.IndexOf("关机", StringComparison.Ordinal) >= 0 || t.IndexOf("shutdown", StringComparison.OrdinalIgnoreCase) >= 0) return "01 / SHUTDOWN";
+            if (t.IndexOf("关机", StringComparison.Ordinal) >= 0 || t.IndexOf("shutdown", StringComparison.OrdinalIgnoreCase) >= 0) return "01 / TIMER";
             if (t.IndexOf("清理", StringComparison.Ordinal) >= 0 || t.IndexOf("clean", StringComparison.OrdinalIgnoreCase) >= 0) return "02 / CLEAN";
-            if (t.IndexOf("成就", StringComparison.Ordinal) >= 0 || t.IndexOf("achiev", StringComparison.OrdinalIgnoreCase) >= 0) return "03 / STEAM";
-            if (t.IndexOf("视频", StringComparison.Ordinal) >= 0 || t.IndexOf("video", StringComparison.OrdinalIgnoreCase) >= 0) return "04 / VIDEO";
-            if (t.IndexOf("音乐", StringComparison.Ordinal) >= 0 || t.IndexOf("music", StringComparison.OrdinalIgnoreCase) >= 0) return "05 / MUSIC";
-            if (t.IndexOf("水印", StringComparison.Ordinal) >= 0 || t.IndexOf("watermark", StringComparison.OrdinalIgnoreCase) >= 0) return "06 / WATERMARK";
-            if (t.IndexOf("价值", StringComparison.Ordinal) >= 0 || t.IndexOf("value", StringComparison.OrdinalIgnoreCase) >= 0) return "07 / VALUE";
-            if (t.IndexOf("配置", StringComparison.Ordinal) >= 0 || t.IndexOf("system", StringComparison.OrdinalIgnoreCase) >= 0 || t.IndexOf("hardware", StringComparison.OrdinalIgnoreCase) >= 0) return "08 / SYSTEM";
+            if (t.IndexOf("水印", StringComparison.Ordinal) >= 0 || t.IndexOf("watermark", StringComparison.OrdinalIgnoreCase) >= 0) return "03 / WATERMARK";
+            if (t.IndexOf("价值", StringComparison.Ordinal) >= 0 || t.IndexOf("value", StringComparison.OrdinalIgnoreCase) >= 0) return "04 / VALUE";
+            if (t.IndexOf("配置", StringComparison.Ordinal) >= 0 || t.IndexOf("system", StringComparison.OrdinalIgnoreCase) >= 0 || t.IndexOf("hardware", StringComparison.OrdinalIgnoreCase) >= 0) return "05 / SYSTEM";
+            if (t.IndexOf("视频", StringComparison.Ordinal) >= 0 || t.IndexOf("video", StringComparison.OrdinalIgnoreCase) >= 0) return "06 / VIDEO";
+            if (t.IndexOf("音乐", StringComparison.Ordinal) >= 0 || t.IndexOf("music", StringComparison.OrdinalIgnoreCase) >= 0) return "07 / MUSIC";
+            if (t.IndexOf("成就", StringComparison.Ordinal) >= 0 || t.IndexOf("achiev", StringComparison.OrdinalIgnoreCase) >= 0) return "08 / STEAM";
+            if (t.IndexOf("资源", StringComparison.Ordinal) >= 0 || t.IndexOf("resource", StringComparison.OrdinalIgnoreCase) >= 0 || t.IndexOf("hub", StringComparison.OrdinalIgnoreCase) >= 0) return "09 / HUB";
             return "";
         }
 
@@ -608,13 +609,15 @@ namespace ShutdownTool
                 Control c = parent.Controls[i];
                 if (c is Label) PrepLabel((Label)c, tip);
                 else if (c is Button) PrepButton((Button)c);
+                // RichTextBox 必须在 TextBoxBase 之前判断：它也是 TextBoxBase 的子类。
+                // 否则纸感输入框的浅色底会盖到成就控制台上，只读日志整块变白。
+                else if (c is RichTextBox) PrepFontOnly(c);
                 else if (c is TextBoxBase) { PrepFontOnly(c); PrepInputLook((TextBoxBase)c); PrepInput((TextBoxBase)c); }
                 else if (c is ListBox) PrepFontOnly(c);
                 else if (c is ListView) PrepFontOnly(c);
                 else if (c is CheckBox) { PrepFontOnly(c); PrepCheck(c); }
                 else if (c is RadioButton) { PrepFontOnly(c); PrepCheck(c); }
                 else if (c is ComboBox) { PrepFontOnly(c); PrepCombo((ComboBox)c); }
-                else if (c is RichTextBox) PrepFontOnly(c);
                 else if (c is NumSpin) { PrepFontOnly(c); if (UiKit.Paper) ((NumSpin)c).ApplyPaper(); }
                 else if (c is Panel) PrepPanel((Panel)c);
                 PaperFix(c);
@@ -649,6 +652,7 @@ namespace ShutdownTool
         {
             if (!UiKit.Paper || c == null) return;   // v19.16 纸感 v2：纸白卡片 + 暖墨文字
             if (c.Tag is string && (string)c.Tag == "sidenav") return;   // 侧栏导航条本身保持暖墨
+            if (c.Tag is string && (string)c.Tag == "dark-surface") return; // 深色日志/预览块不参与纸白化
             try
             {
                 if (c is TextBoxBase || c is ComboBox || c is NumericUpDown || c is TrackBar || c is ProgressBar) return;
@@ -856,6 +860,9 @@ namespace ShutdownTool
                 l.Font = new Font("Consolas", 24F, FontStyle.Bold);
             }
             if (IsIconText(l.Text) || IsIconFont(l.Font)) return;
+            // 深色面板上的提示文字必须保留透明底，否则纸感 Label 会被铺成米白块，
+            // 把整块深色日志/预览区盖住。
+            if (l.Tag is string && ((string)l.Tag) == "dark-surface") return;
             // 纸感：PagePanel 内的透明 Label 在透明表面上做 GDI+ 合成会整体发白。
             // 给它铺一块与所在层级一致的纸面（页面=PaperBg，卡片=PaperCard），文字才真正落墨。
             if (UiKit.Paper && (l.BackColor.A < 200 || UiKit.Lum(l.BackColor) > 0.90))
@@ -1125,6 +1132,33 @@ namespace ShutdownTool
             try
             {
                 RoundBtn rb = b as RoundBtn;
+                if (rb != null && "drop".Equals(b.Tag as string))
+                {
+                    // 自绘下拉：纸感保持暖纸底 + 黄铜细边，不参与主行动/次行动的实心色块规则
+                    if (UiKit.Paper) { rb.Bg = UiKit.PaperCard; rb.Fg = UiKit.Ink; }
+                    return;
+                }
+                if (rb != null && UiKit.Paper)
+                {
+                    // 纸感按钮语义：危险→浅砖红，主行动→黄铜，其余（含顶栏入口/返回/打开）→暖纸描边。
+                    // 不再先把底色丢给 Tone()，否则暖纸底会被当成琥珀色再抬成一整排金色主按钮。
+                    string tx = b.Text ?? "";
+                    bool danger = tx.IndexOf("停止", StringComparison.Ordinal) >= 0 || tx.IndexOf("取消", StringComparison.Ordinal) >= 0
+                        || tx.IndexOf("删除", StringComparison.Ordinal) >= 0;
+                    bool action = tx.IndexOf("扫描", StringComparison.Ordinal) >= 0 || tx.IndexOf("开始", StringComparison.Ordinal) >= 0
+                        || tx.IndexOf("清理", StringComparison.Ordinal) >= 0 || tx.IndexOf("下载", StringComparison.Ordinal) >= 0
+                        || tx.IndexOf("搜索", StringComparison.Ordinal) >= 0 || tx.IndexOf("计算", StringComparison.Ordinal) >= 0
+                        || tx.IndexOf("应用", StringComparison.Ordinal) >= 0 || tx.IndexOf("确定", StringComparison.Ordinal) >= 0
+                        || tx.IndexOf("关机", StringComparison.Ordinal) >= 0 || tx.IndexOf("解析", StringComparison.Ordinal) >= 0
+                        || tx.IndexOf("检测", StringComparison.Ordinal) >= 0 || tx.IndexOf("全成就", StringComparison.Ordinal) >= 0
+                        || tx.IndexOf("处理", StringComparison.Ordinal) >= 0 || tx.IndexOf("更新", StringComparison.Ordinal) >= 0
+                        || tx.IndexOf("下一步", StringComparison.Ordinal) >= 0 || tx.IndexOf("完成", StringComparison.Ordinal) >= 0
+                        || tx.IndexOf("开始使用", StringComparison.Ordinal) >= 0;
+                    rb.Bg = danger ? Color.FromArgb(228, 186, 172)
+                        : (action ? Color.FromArgb(212, 176, 92) : UiKit.PaperCard);
+                    rb.Fg = UiKit.Ink;
+                    return;
+                }
                 if (rb != null)
                 {
                     Color t = Tone(rb.Bg);
@@ -1142,23 +1176,6 @@ namespace ShutdownTool
                 {
                     Color t = Tone(b.BackColor);
                     if (t != b.BackColor) b.BackColor = t;
-                }
-                if (rb != null && UiKit.Paper)
-                {
-                    string tx = b.Text ?? "";
-                    if (tx.IndexOf("停止", StringComparison.Ordinal) >= 0 || tx.IndexOf("取消", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("删除", StringComparison.Ordinal) >= 0)
-                        rb.Bg = Color.FromArgb(228, 186, 172);
-                    else if (tx.IndexOf("扫描", StringComparison.Ordinal) >= 0 || tx.IndexOf("开始", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("清理", StringComparison.Ordinal) >= 0 || tx.IndexOf("下载", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("搜索", StringComparison.Ordinal) >= 0 || tx.IndexOf("计算", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("应用", StringComparison.Ordinal) >= 0 || tx.IndexOf("确定", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("关机", StringComparison.Ordinal) >= 0)
-                        rb.Bg = Color.FromArgb(212, 176, 92);
-                    else if (rb.Bg.GetSaturation() < 0.28 && UiKit.Lum(rb.Bg) > 0.45 && UiKit.Lum(rb.Bg) < 0.94)
-                        rb.Bg = Color.FromArgb(250, 245, 233);
-                    Color pw = Color.FromArgb(246, 241, 229);
-                    rb.Fg = UiKit.ContrastRatio(UiKit.Ink, rb.Bg) >= UiKit.ContrastRatio(pw, rb.Bg) ? UiKit.Ink : pw;
                 }
                 if (UiKit.Paper && rb == null)
                 {
@@ -1416,6 +1433,20 @@ namespace ShutdownTool
 
         const int EM_SETCUEBANNER = 0x1501;
 
+        // 对外暴露的显式占位提示：没有“上方的标签”可自动推断时（文件秒搜、队列输入框等），
+        // 直接传一句用户能看懂的话，仍然走系统原生 cue banner，不额外占版面。
+        public static void Cue(TextBoxBase tb, string hint)
+        {
+            try
+            {
+                if (tb == null || tb.IsDisposed || tb.Multiline || string.IsNullOrEmpty(hint)) return;
+                IntPtr h = tb.Handle;
+                if (h == IntPtr.Zero) return;
+                SendMessageW(h, EM_SETCUEBANNER, (IntPtr)1, hint);
+            }
+            catch (Exception dg1450_1) { Diag.Swallow("Ui2.cs:1450", dg1450_1); }
+        }
+
         static void TryCue(TextBoxBase tb)
         {
             try
@@ -1466,6 +1497,7 @@ namespace ShutdownTool
             try
             {
                 if (tb == null || tb.IsDisposed) return;
+                if (tb.Tag is string && (string)tb.Tag == "dark-surface") return;
                 if (tb.Multiline)
                 {
                     // 纸感下多行框统一收成纸白面 + 暖墨字，和卡片同族，不再是一块深色墨块

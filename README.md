@@ -1,11 +1,11 @@
 # 小工具箱 · MiniToolbox
 
 <div align="center">
-  <img src="docs/assets/workbench_v1913.png" alt="小工具箱工作台：系统概况、快捷开始与全部功能" width="860">
+  <img src="docs/assets/workbench_v1921.png" alt="小工具箱 v19.21 09 资源中枢：GitHub Release 批量下载" width="860">
   <h3>一台电脑的小事，交给它。</h3>
-  <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 3.39 MB · 免安装 · 两套皮肤</b></p>
+  <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 3.44 MB · 免安装 · 两套皮肤</b></p>
   <p>
-    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.20</b></a>
+    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.21</b></a>
     ｜ <a href="https://github.com/wj5666619/MiniToolbox/releases">7z / 全部版本</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/">官网</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/trust.html">企业信任中心</a>
@@ -17,15 +17,15 @@
 [![Build](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml/badge.svg)](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml)
 [![Downloads](https://img.shields.io/github/downloads/wj5666619/MiniToolbox/total?color=5ad2ff)](https://github.com/wj5666619/MiniToolbox/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4)](#)
-[![Size](https://img.shields.io/badge/size-3.4%20MB-2ea043)](#)
+[![Size](https://img.shields.io/badge/size-3.44%20MB-2ea043)](#)
 [![License](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.20 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.21 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
-一台电脑的小事，交给它就行：定时关机、C 盘清理、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密……20+ 项日常工具，外加 88 个网页工具（首次打开按需下载离线包），主程序单文件 3.39 MB，双击就跑，不写注册表、不留后台服务，两套皮肤一键换。企业环境另有策略管控、审计日志、更新验签与部署脚本。
+一台电脑的小事，交给它就行：定时关机、C 盘清理、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达与网卡体检……20+ 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 3.44 MB，双击就跑，不写注册表、不留后台服务，两套皮肤一键换。企业环境另有策略管控、审计日志、更新验签与部署脚本。
 
-> 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 143 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
+> 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 146 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
 ## 下载
 
@@ -33,17 +33,17 @@
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，3,388,304 字节 |
-| 压缩包 | [MiniToolbox_v19.20.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.20.7z) | 1,239,069 字节，含 exe、皮肤与说明 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，3,443,600 字节 |
+| 压缩包 | [MiniToolbox_v19.21.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.21.7z) | 1,255,856 字节，含 exe、皮肤与说明 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 22,709,509 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包与 ToolSite.zip 的 SHA256；SBOM/清单本身在 Release 页面单独核对 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
 | 全部版本 | [Releases](https://github.com/wj5666619/MiniToolbox/releases) | 全部 tag，可回退旧版 |
 
-校验（v19.20）：
+校验（v19.21）：
 
 ```
-SHA256  54ffe025c31c3b709127d8327be155f313b176f1e40e7beb591397503c602417
+SHA256  ec7ccf2156edfc0aab9551f456f9a6799af3f13fef8566780e4e178c51a18974
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -68,6 +68,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 | 媒体 | 视频 / 音乐下载、去水印、录屏 / GIF 工坊、图片批量压缩 |
 | 文件 | 批量重命名与格式转换、重复文件清理、单文件加密（.mtbx） |
 | 效率 | 全局热键中心、局域网剪贴板、剪贴板历史、指令舱（Ctrl+K）、手机互传 |
+| 资源 | 09 资源中枢：GitHub Release 扫描 / 分片 / 断点续传 / 三路镜像；Epic、GamerPower、CheapShark、GitHub、Steam 五源福利雷达；活动网卡体检与 HypoMux 检测 |
 | 工具站 | 88 个开源工具：图像、文档、开发、媒体、办公、生活、设计、安全、数据、硬件、趣味 11 类，带搜索与分类；离线包按需加载 |
 | 扩展 | 插件仓库（内置示例 + 远程源 + 离线缓存） |
 
@@ -85,7 +86,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 
 | 入口 | 用途 |
 | --- | --- |
-| [源码目录](Src) | 143 个 C# 文件：主窗口、各功能页、皮肤、音效、配置、诊断、策略、审计、验签 |
+| [源码目录](Src) | 146 个 C# 文件：主窗口、各功能页、皮肤、音效、配置、诊断、策略、审计、验签 |
 | [build.ps1](build.ps1) | 一键编译、可选签名、计算 SHA256、写 update.json、7z 打包 |
 | [官网源码](docs/index.html) | GitHub Pages 静态站，含下载、功能矩阵、皮肤演示、企业说明、校验与 FAQ |
 | [CHANGELOG.md](CHANGELOG.md) | 按版本记录功能、修复与破坏性变更 |
@@ -141,7 +142,15 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 诊断包：关于页导出 zip（版本环境 + 最近日志 + 配置），不含聊天记录、密码库、剪贴板内容。
 - 明确边界：不声称 ISO 27001 / SOC 2 / 等保认证，不替代企业 EDR、DLP、网络准入或合同 SLA。
 
-## 本版改动（v19.20）
+## 本版改动（v19.21）
+- 新增 09「资源中枢」：侧栏新增“资源”组，RELEASE 下载 / RADAR 雷达 / LINK 网卡 三页签收进一个原生页面，页面总数变为十页。
+- RELEASE 下载：输入 `owner/repo` 扫描公开 Release 与全部资产，按 Windows / macOS / Linux / Android / 其他归档；4/6/8 分片、`.part` 断点续传，直连失败自动切 `gh-proxy.com` / `ghproxy.net` / `gh-proxy.org` 镜像，Token 只存在进程内。
+- RADAR 雷达：Epic、GamerPower、CheapShark、GitHub、Steam 五源并行采集，规则分类 + 本地 `radar_cache.json`；不依赖 AI、账号、Node 或 Docker。
+- LINK 网卡：枚举 Up、非 Loopback / Tunnel 的活动网卡，显示 IPv4、网关、速率并测网关 / 公网延迟；只检测本机 HypoMux 安装并提供启动 / 官网入口，不内置 Wintun 或 sing-box 内核。
+- 兼容性修复：`JavaScriptSerializer` 嵌套数组返回 `object[]` 时雷达列表为空，统一 `HubList` 兼容 `ArrayList/object[]/IList`；真实下载 `notepad-plus-plus` x64 MSI，分片拼接后 SHA256 与 GitHub digest 完全一致。
+- 主程序 3,443,600 字节，7z 包 1,255,856 字节；签名 Valid，SHA256、SBOM 与更新清单已同步。
+
+### v19.20 改动
 - 纸感皮肤的 Steam 成就控制台恢复深墨底，标题、日志、空状态和进度条不再整块变白。
 - 保存纸感皮肤后重启，功能色块不再沿用便当冷色：纸感改暖铜 / 赭石 / 苔绿，便当改深青 / 钢蓝 / 紫。
 - 九个页面编号与侧栏顺序统一；音效关闭再开启可正常发声，“成功 / 完成”试听拆成两个事件；首页无任务时“取消当前任务”禁用并显示“暂无进行中的任务”。
@@ -277,7 +286,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 .\build.ps1 -NoSign  # 跳过签名，适合本地验证
 ```
 
-> 仓库源码对应开发中的 v19.20 维护版；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
+> 仓库源码对应开发中的 v19.21 维护版；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
 
 只编 `定时关机.cs` 会缺类型，必须带 `Src\*.cs`：
 
@@ -290,7 +299,7 @@ csc.exe /nologo /target:winexe /optimize+ /codepage:65001 `
 
 ```
 定时关机.cs          入口、主窗口骨架、RoundBtn 自绘控件
-Src\               143 个源文件（各功能页、皮肤、音效、配置、诊断、策略、审计、验签）
+Src\               146 个源文件（各功能页、皮肤、音效、配置、诊断、策略、审计、验签）
 docs\              官方网站静态页（GitHub Pages 发布目录）
 refs\              WebView2 托管 DLL（编译引用 + 内嵌资源）
 发布\              本地发版工作区（不上传；根目录 update.json 才是线上清单）
@@ -325,3 +334,6 @@ THIRD-PARTY-NOTICES.md  第三方组件与许可说明
 - 企业管理指南：<https://github.com/wj5666619/MiniToolbox/blob/main/企业管理指南.md>
 - 部署脚本：<https://github.com/wj5666619/MiniToolbox/blob/main/部署.ps1>
 - 策略模板：<https://github.com/wj5666619/MiniToolbox/blob/main/策略示例.json>
+
+
+

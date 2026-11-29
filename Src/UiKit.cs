@@ -41,7 +41,7 @@ namespace ShutdownTool
             catch (Exception dg41_1) { Diag.Swallow("UiKit.cs:41", dg41_1); }
         }
         /// <summary>全程序唯一的版本号来源，改这里即可（侧栏、启动画面、更新公告、更新包清单同步）。</summary>
-        public const string VER = "19.15";
+        public const string VER = "19.21";
 
         public static GraphicsPath RoundedPath(Rectangle rc, int r)
         {
@@ -59,64 +59,43 @@ namespace ShutdownTool
             return p;
         }
 
-        // ============ v10.0 主题引擎 ============
-        // 全程序的"强调色"不再写死，改为按色相旋转到主题色：
-        //   只旋转 蓝/青 系（hue 180°~270°）、中高饱和、中高亮度的颜色；
-        //   近灰的底色、绿/红/橙/黄色的语义色、以及所有文字灰阶一律原样返回。
-        // 这样换主题=换一个色相，整套强调色（按钮、光效、图标、图表、进度条）一起变，不会花。
-        public static double ThemeHue = 218.0;     // 218 = 原来的品牌蓝
-        public static string ThemeName = "蓝";
+        // ============ 强调色 ============
+        // v19.16 移除主题色切换：不再单独保存/选择强调色，强调色随界面风格色相走。
+        public static double ThemeHue = 162.0;
         static readonly Dictionary<int, Color> acCache = new Dictionary<int, Color>();
-
-        public static readonly string[] THEME_NAMES = { "蓝", "青", "紫", "薄荷", "玫红" };
-        public static readonly double[] THEME_HUES = { 218.0, 190.0, 272.0, 158.0, 330.0 };
-        public static readonly int[] THEME_RGB = { 0x3B82F6, 0x0EA5E9, 0x8B5CF6, 0x10B981, 0xE11D48 };
 
         public static Color ThemeColor
         {
-            get
-            {
-                int v = THEME_RGB[ThemeIndex()];
-                return Color.FromArgb(255, (v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF);
-            }
+            get { return Color.FromArgb(255, 63, 183, 154); }
         }
 
-        public static int ThemeIndex()
-        {
-            for (int i = 0; i < THEME_HUES.Length; i++) if (Math.Abs(THEME_HUES[i] - ThemeHue) < 2.0) return i;
-            return 0;
-        }
-
-        // ============ v18.4 界面风格：四套皮肤，可在托盘里切换 ============
+        // ============ v19.19 界面风格：只保留两套，可在托盘里切换 ============
         // 做法：颜色全部走 UiKit.A/AA 这一层，所以"换皮肤"= 在色相映射之后再加一道色调变换 + 圆角比例。
-        //   0 新粗野  = 亮度反转成纸色 + 中线压黑 + 直角化 + 亮黄强调
-        //   1 赛博HUD = 暗部压到近黑 + 青色霓虹强调 + 小圆角
-        //   2 弹性色块 = 底色微提亮偏蓝 + 紫色强调 + 超大圆角
-        //   3 静谧便当 = 保留深中性底 + 青绿强调 + 原圆角（默认）
-        public static int SkinIdx = 3;
-        public static readonly string[] SKIN_NAMES = { "新粗野", "赛博HUD", "弹性色块", "静谧便当", "纸感手绘" };
-        public static readonly double[] SKIN_HUES = { 62.0, 190.0, 272.0, 172.0, 48.0 };
+        //   0 静谧便当 = 暖墨绿底 + 翡翠强调 + 饭盒式分区（默认）
+        //   1 纸感手绘 = 米白纸底 + 暖墨线 + 黄铜强调 + 手账圆角
+        public static int SkinIdx = 0;
+        public static bool LaunchSkinOverride;
+        public static readonly string[] SKIN_NAMES = { "静谧便当", "纸感手绘" };
+        public static readonly double[] SKIN_HUES = { 162.0, 40.0 };
         public static readonly string SKIN_FILE = "皮肤.txt";
 
         // v18.7 纸感手绘：米白纸底 + 墨黑描边 + 荧光马克笔色块（唯一一套浅色皮肤）
-        public static bool Paper { get { return SkinIdx == 4; } }
-        public static readonly Color Ink = Color.FromArgb(255, 24, 22, 20);
-        public static readonly Color PaperBg = Color.FromArgb(255, 246, 241, 229);
+        public static bool Paper { get { return SkinIdx == 1; } }
+        public static readonly Color Ink = Color.FromArgb(255, 30, 27, 22);
+        public static readonly Color PaperBg = Color.FromArgb(255, 245, 239, 226);
         public static readonly Color PaperCard = Color.FromArgb(255, 255, 252, 243);
-        public static readonly Color PaperLine = Color.FromArgb(255, 205, 196, 176);
+        public static readonly Color PaperLine = Color.FromArgb(255, 203, 192, 171);
 
         public static string SkinName { get { return SKIN_NAMES[Math.Max(0, Math.Min(SKIN_NAMES.Length - 1, SkinIdx))]; } }
 
         public static float SkinRadScale
         {
-            get
-            {
-                return SkinIdx == 0 ? 0.45f : (SkinIdx == 1 ? 0.80f : (SkinIdx == 2 ? 1.70f : (SkinIdx == 4 ? 0.28f : 1.00f)));
-            }
+            get { return Paper ? 0.28f : 0.72f; }
         }
 
         public static void LoadSkin(string baseDir)
         {
+            if (LaunchSkinOverride) return;   // /skinN 调试启动时不要被磁盘里的旧设置覆盖
             try
             {
                 string f = Path.Combine(baseDir, SKIN_FILE);
@@ -125,17 +104,31 @@ namespace ShutdownTool
             }
             catch (Exception dg126_1) { Diag.Swallow("UiKit.cs:126", dg126_1); }
         }
+
+        // 兼容旧配置：旧编号 3=静谧便当、4=纸感手绘；0/1/2 三套已删除，统一退回静谧便当。
+        static int LegacySkin(string name)
+        {
+            if (name == "3" || name == "静谧便当") return 0;
+            if (name == "4" || name == "纸感手绘") return 1;
+            if (name == "0" || name == "1" || name == "2") return 0;
+            if (name == "新粗野" || name == "赛博HUD" || name == "赛博霓虹" || name == "弹性色块") return 0;
+            return -1;
+        }
+
         public static void SetSkin(string name, bool save)
         {
-            for (int i = 0; i < SKIN_NAMES.Length; i++)
-                if (name == SKIN_NAMES[i] || name == i.ToString()) { ApplySkin(i, save); return; }
+            int si = LegacySkin((name ?? "").Trim());
+            if (si >= 0) ApplySkin(si, save);
         }
+
         public static void ApplySkin(int idx, bool save)
         {
-            if (idx < 0 || idx >= SKIN_NAMES.Length) idx = 3;
+            // /skin4 这类旧调试参数仍可用于纸感；旧 3 归到便当。
+            if (idx == 3) idx = 0;
+            else if (idx == 4) idx = 1;
+            if (idx < 0 || idx >= SKIN_NAMES.Length) idx = 0;
             SkinIdx = idx;
             ThemeHue = SKIN_HUES[idx];
-            ThemeName = SKIN_NAMES[idx];
             acCache.Clear();
             if (save)
             {
@@ -152,38 +145,22 @@ namespace ShutdownTool
             bool vivid = (s2 >= 0.30 && l >= 0.20);
             switch (SkinIdx)
             {
-                case 0:   // 新粗野：纯黑底 + 亮黄海报色 + 直角，白字保持满对比
-                    if (vivid) return HslToColor(62.0, Math.Min(1.0, s2 * 1.20), Math.Min(0.50, Math.Max(0.28, l)));
-                    if (l < 0.34) return Color.FromArgb(255, 6, 6, 6);            // 底色压成墨黑，边界更硬
-                    if (l < 0.62) return Color.FromArgb(255, 226, 226, 226);      // 次要字与描边提亮
-                    return Color.FromArgb(255, 252, 252, 250);                    // 正文纯白
-                case 1:   // 赛博HUD：暗部压到近黑，暖色改霓虹洋红，青蓝改霓虹青
+                case 0:   // 静谧便当：暖墨绿底、低饱和青玉强调，像深色漆器饭盒
+                    if (vivid)
+                        return HslToColor(h, Math.Min(1.0, s2 * 0.92), Math.Max(0.40, Math.Min(0.66, l)));
+                    if (l < 0.24) return HslToColor(158.0, 0.13, Math.Max(0.055, l * 0.80));
+                    if (l < 0.44) return HslToColor(38.0, 0.06, l * 0.92);
+                    return Color.FromArgb(255, r, g, b);
+                default:  // 纸感手绘：米白纸底 + 纸白卡片 + 暖墨文字
                     if (vivid)
                     {
-                        double nh = (h < 75.0 || h > 290.0) ? 322.0 : 190.0;
-                        return HslToColor(nh, Math.Min(1.0, s2 * 1.25), Math.Max(0.48, Math.Min(0.72, l)));
-                    }
-                    if (l < 0.40) return HslToColor(215.0, Math.Min(0.55, s2 + 0.10), l * 0.55);
-                    return HslToColor(h, s2, l * 0.97);
-                case 2:   // 弹性色块：底色微提亮偏蓝紫，暗部不死黑
-                    if (vivid) return HslToColor(272.0, Math.Min(1.0, s2 * 1.10), Math.Max(0.42, l));
-                    if (l < 0.26) return HslToColor(236.0, s2 * 1.1, l * 1.28);
-                    return Color.FromArgb(255, r, g, b);
-                default:  // 静谧便当：暗部略深，强调色转青绿，其余不动
-                    if (l < 0.26) return HslToColor(h, s2 * 0.92, l * 0.90);
-                    return Color.FromArgb(255, r, g, b);
-                case 4:   // 纸感手绘 v2：米白纸底 + 纸白卡片 + 暖墨文字，不再用整块黑卡压白纸
-                    if (vivid)
-                    {
-                        // 黄/青/粉：保留色相，压到马克笔那种偏亮、偏纯的亮度
-                        return HslToColor(h, Math.Min(1.0, Math.Max(0.62, s2)), 0.62);
+                        return HslToColor(ThemeHue, Math.Min(1.0, Math.Max(0.58, s2)), 0.59);
                     }
                     {
-                        // 深色→纸白卡，浅色→暖墨字；中间调留给描边和次级文字
-                        if (l < 0.16) return HslToColor(38.0, 0.16, 0.955);  // 纸白卡
-                        if (l < 0.34) return HslToColor(37.0, 0.13, 0.760);  // 暖灰描边
-                        if (l < 0.62) return HslToColor(36.0, 0.10, 0.420);  // 次级字
-                        return HslToColor(34.0, 0.09, 0.135);                 // 暖墨主文字
+                        if (l < 0.16) return HslToColor(38.0, 0.18, 0.965);  // 纸白卡
+                        if (l < 0.34) return HslToColor(37.0, 0.13, 0.735);  // 暖灰描边
+                        if (l < 0.62) return HslToColor(36.0, 0.10, 0.385);  // 次级字
+                        return HslToColor(34.0, 0.10, 0.125);                 // 暖墨主文字
                     }
             }
         }
@@ -200,7 +177,7 @@ namespace ShutdownTool
         public static Color AA(int a, int r, int g, int b)        {
             Color c = AMap(r, g, b);
             // 纸感皮肤：原来是"半透明白字"，反转成墨色后在纸底上会偏淡，这里把 alpha 提上来保住可读性
-            if (SkinIdx == 4 && r >= 225 && g >= 225 && b >= 225 && a > 0 && a < 255)
+            if (SkinIdx == 1 && r >= 225 && g >= 225 && b >= 225 && a > 0 && a < 255)
                 a = Math.Min(255, (int)(a * 1.55) + 12);
             return Color.FromArgb(a < 0 ? 0 : (a > 255 ? 255 : a), c.R, c.G, c.B);
         }
@@ -219,7 +196,7 @@ namespace ShutdownTool
             // 只动"强调色"：蓝青系 + 够饱和 + 够亮
             if (sa >= 0.35 && l >= 0.33 && h >= 180.0 && h <= 270.0)
                 res = HslToColor(ThemeHue, sa, l);
-            if (SkinIdx != 3) res = SkinTone(res.R, res.G, res.B);
+            res = SkinTone(res.R, res.G, res.B);
             if (acCache.Count > 6000) acCache.Clear();
             acCache[key] = res;
             return res;
@@ -257,38 +234,6 @@ namespace ShutdownTool
             int R = (int)Math.Round((r1 + m) * 255), G = (int)Math.Round((g1 + m) * 255), B = (int)Math.Round((b1 + m) * 255);
             R = R < 0 ? 0 : (R > 255 ? 255 : R); G = G < 0 ? 0 : (G > 255 ? 255 : G); B = B < 0 ? 0 : (B > 255 ? 255 : B);
             return Color.FromArgb(255, R, G, B);
-        }
-
-        // 主题落盘：主题色.txt 存一行名字（蓝/青/紫/薄荷/玫红），也接受序号 0..4
-        public static void LoadTheme(string baseDir)
-        {
-            try
-            {
-                string f = Path.Combine(baseDir, "主题色.txt");
-                if (!File.Exists(f)) return;
-                string t = File.ReadAllText(f).Trim();
-                SetTheme(t, false);
-            }
-            catch (Exception dg270_1) { Diag.Swallow("UiKit.cs:270", dg270_1); }
-        }
-        public static void SetTheme(string name, bool save)
-        {
-            for (int i = 0; i < THEME_NAMES.Length; i++)
-            {
-                if (name == THEME_NAMES[i] || name == i.ToString()) { ApplyTheme(i, save); return; }
-            }
-        }
-        public static void ApplyTheme(int idx, bool save)
-        {
-            if (idx < 0 || idx >= THEME_HUES.Length) idx = 0;
-            ThemeHue = THEME_HUES[idx];
-            ThemeName = THEME_NAMES[idx];
-            acCache.Clear();
-            if (save)
-            {
-                try { File.WriteAllText(Path.Combine(Application.StartupPath, "主题色.txt"), THEME_NAMES[idx], new UTF8Encoding(false)); }
-                catch (Exception dg288_1) { Diag.Swallow("UiKit.cs:288", dg288_1); }
-            }
         }
         /// <summary>v8.1：给卡片装一条统一的圆角描边（12 圆角 + 顶部一道微弱高光），
         /// 只画边框不填底，卡片原有的底色与子控件一概不动。</summary>
@@ -380,6 +325,17 @@ namespace ShutdownTool
                 (int)(fg.R * a + bg.R * (1 - a)),
                 (int)(fg.G * a + bg.G * (1 - a)),
                 (int)(fg.B * a + bg.B * (1 - a)));
+        }
+        /// <summary>v19.17：两色之间按 t（0–1）线性混合，用于悬停/进场的柔化过渡。</summary>
+        public static Color Blend(Color a, Color b, float t)
+        {
+            if (t <= 0f) return a;
+            if (t >= 1f) return b;
+            return Color.FromArgb(
+                (int)(a.A + (b.A - a.A) * t),
+                (int)(a.R + (b.R - a.R) * t),
+                (int)(a.G + (b.G - a.G) * t),
+                (int)(a.B + (b.B - a.B) * t));
         }
         // v8.2：自绘控件要跟卡片底色完全一致，就不能只拿父容器的 BackColor
         // （卡片是 Paint 里画的渐变，透明子控件只能取到父容器的纯色底）。

@@ -107,7 +107,7 @@ namespace ShutdownTool
             ar.ForeColor = UiKit.A(96, 108, 126);
             ar.Font = new Font("Segoe MDL2 Assets", 9F);
             ar.BackColor = Color.Transparent;
-            ar.Location = new Point(w - 30, 12);
+            ar.Location = new Point(w - 26, h - 24);
             ar.AutoSize = true;
             ar.Cursor = Cursors.Hand;
             ar.Click += onClick;
@@ -221,8 +221,8 @@ namespace ShutdownTool
             brand.Controls.Add(sg);
 
             Label ds = new Label();
-            ds.Text = T("20+ 个常用工具收在一个 exe：定时、清理、下载、去水印、Steam 成就；\n五套皮肤一键切换，双击即用。",
-                "20+ tools in one portable exe; five skins, no install.");
+            ds.Text = T("20+ 个常用工具收在一个 exe：定时、清理、下载、去水印、Steam 成就；\n两套皮肤一键切换，双击即用。",
+                "20+ tools in one portable exe; two skins, no install.");
             ds.ForeColor = UiKit.A(146, 158, 176);
             ds.Font = new Font("Microsoft YaHei UI", 8F);
             ds.BackColor = Color.Transparent;
@@ -261,7 +261,7 @@ namespace ShutdownTool
             vbox.Controls.Add(vnum);
 
             Label vcap = new Label();
-            vcap.Text = T("纸感手绘 · 五套皮肤", "Paper sketch · 5 skins");
+            vcap.Text = T("静谧便当 · 纸感手绘", "Quiet bento · Paper sketch");
             vcap.ForeColor = UiKit.A(140, 156, 178);
             vcap.Font = new Font("Microsoft YaHei UI", 7.5F);
             vcap.BackColor = Color.Transparent;
@@ -468,13 +468,13 @@ namespace ShutdownTool
 
             // ---- 四张入口卡片（v19.6 加官网）----
             Controls.Add(MakeLinkCard(T("官方网站", "Website"), T("截图与更新日志", "Shots & changelog"), "\uE774",
-                16, 422, 146, 76, (s2, e2) => { try { Process.Start("https://wj5666619.github.io/MiniToolbox/"); } catch (Exception dg469_1) { Diag.Swallow("UpdateForm.cs:469", dg469_1); } }));
+                16, 422, 152, 76, (s2, e2) => { try { Process.Start("https://wj5666619.github.io/MiniToolbox/"); } catch (Exception dg469_1) { Diag.Swallow("UpdateForm.cs:469", dg469_1); } }));
             Controls.Add(MakeLinkCard(T("打开目录", "Open folder"), T("程序文件与配置", "Program files"), "\uE8B7",
-                168, 422, 146, 76, (s2, e2) => { try { Process.Start("explorer.exe", Path.GetDirectoryName(Application.ExecutablePath)); } catch (Exception dg471_1) { Diag.Swallow("UpdateForm.cs:471", dg471_1); } }));
+                170, 422, 152, 76, (s2, e2) => { try { Process.Start("explorer.exe", Path.GetDirectoryName(Application.ExecutablePath)); } catch (Exception dg471_1) { Diag.Swallow("UpdateForm.cs:471", dg471_1); } }));
             Controls.Add(MakeLinkCard(T("源码与编译", "Source & build"), T("csc 编译说明", "Single-file csc"), "\uE943",
-                320, 422, 146, 76, (s2, e2) => ShowSourceInfo()));
+                324, 422, 152, 76, (s2, e2) => ShowSourceInfo()));
             Controls.Add(MakeLinkCard(T("反馈与建议", "Feedback"), T("诊断包发到我的邮箱", "Email diag bundle"), "\uE715",
-                472, 422, 146, 76, (s2, e2) => ExportInfo()));
+                478, 422, 152, 76, (s2, e2) => ExportInfo()));
 
             Label srcLbl = new Label();
             srcLbl.ForeColor = UiKit.Paper ? UiKit.Ink : UiKit.A(112, 124, 142);

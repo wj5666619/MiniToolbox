@@ -1,0 +1,777 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Text;
+using System.Threading;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+
+namespace ShutdownTool
+{
+    partial class MainForm
+    {
+        // ================= 09 资源中枢 =================
+        // 三个页签分别对应三类能力：GitHub Release 批量下载、公开福利/好价雷达、网卡链路体检。
+        // 全部为本地原生实现；HypoMux 只做检测与外链，不复制其内核，也不改系统网络设置。
+        Panel hubRelease, hubRadar, hubLink;
+        Button[] hubTabs = new Button[3];
+        int hubTabIdx = 0;
+
+        TextBox hubRepos, hubToken;
+        CheckBox hubLatestOnly, hubMirror;
+        ListView hubAssetList;
+        Label hubReleaseStatus, hubReleasePct;
+        Panel hubProgressBg, hubProgressFill;
+        Button hubScan, hubDownload, hubStop, hubChooseDir, hubOpenDir, hubSelectAll, hubInvert;
+        string hubSaveDir;
+        int hubSegments = 6;
+        bool hubBusy = false;
+        volatile bool hubStopFlag = false;
+        List<HubAsset> hubAssets = new List<HubAsset>();
+
+        ListView hubRadarList;
+        Label hubRadarStatus;
+        TextBox hubRadarDetail;
+        Button[] hubRadarFilters = new Button[4];
+        int hubRadarFilter = -1;
+        List<RadarItem> hubRadarItems = new List<RadarItem>();
+
+        ListView hubLinkList;
+        Label hubLinkStatus, hubHypoState;
+        Button hubHypoRun;
+        string hubHypoPath = "";
+
+        void BuildHubPage()
+        {
+            pageHub = new PagePanel();
+            pageHub.Dock = DockStyle.Fill;
+            pageHub.BackColor = Color.Transparent;
+            pageHub.Visible = false;
+            content.Controls.Add(pageHub);
+
+            Label cap = new Label();
+            cap.Text = T("资源中枢", "Resource Hub");
+            cap.ForeColor = C_TEXT;
+            cap.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Bold);
+            cap.Location = new Point(30, 20);
+            cap.AutoSize = true;
+            pageHub.Controls.Add(cap);
+
+            Label capSub = new Label();
+            capSub.Text = T("发布下载 · 福利雷达 · 网卡体检", "Releases · Freebie radar · Network check");
+            capSub.ForeColor = C_SUB;
+            capSub.Font = new Font("Microsoft YaHei UI", 8.5F);
+            capSub.Location = new Point(30, 44);
+            capSub.AutoSize = true;
+            pageHub.Controls.Add(capSub);
+
+            string[] tabText = new string[] {
+                T("RELEASE 下载", "RELEASE"),
+                T("RADAR 雷达", "RADAR"),
+                T("LINK 网卡", "LINK")
+            };
+            for (int i = 0; i < 3; i++)
+            {
+                Button b = MakeBtn(tabText[i], UiKit.A(38, 46, 60), Color.White, 30 + i * 122, 66, 114, 32);
+                b.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
+                int ti = i;
+                b.Click += delegate { Sfx.Switch(); HubShowTab(ti); };
+                pageHub.Controls.Add(b);
+                hubTabs[i] = b;
+            }
+            HubStyleTabs();
+
+            Label hint = new Label();
+            hint.Text = T("本地优先 · 不改系统网络 · 数据仅保存在本机", "Local first · no system network changes · data stays on this PC");
+            hint.ForeColor = C_SUB;
+            hint.Font = new Font("Microsoft YaHei UI", 8F);
+            hint.Location = new Point(404, 72);
+            hint.Size = new Size(350, 18);
+            hint.TextAlign = ContentAlignment.MiddleRight;
+            pageHub.Controls.Add(hint);
+
+            hubRelease = HubTabPanel();
+            hubRadar = HubTabPanel();
+            hubLink = HubTabPanel();
+            pageHub.Controls.Add(hubRelease);
+            pageHub.Controls.Add(hubRadar);
+            pageHub.Controls.Add(hubLink);
+
+            BuildHubRelease();
+            BuildHubRadar();
+            BuildHubLink();
+            HubShowTab(0);
+            HubLoadRadarCache();
+        }
+
+        Panel HubTabPanel()
+        {
+            Panel p = new Panel();
+            p.BackColor = Color.Transparent;
+            p.Location = new Point(30, 104);
+            p.Size = new Size(786, 584);
+            p.Visible = false;
+            return p;
+        }
+
+        Panel HubCard(int x, int y, int w, int h, Color accent)
+        {
+            Panel c = new Panel();
+            c.BackColor = UiKit.Paper ? Color.FromArgb(255, 252, 243) : C_BUBBLE;
+            c.Location = new Point(x, y);
+            c.Size = new Size(w, h);
+            UiKit.CardBorder(c, 12, accent);
+            return c;
+        }
+
+        Label HubText(string text, int x, int y, int w, int h, float size, bool bold, Color col)
+        {
+            Label l = new Label();
+            l.Text = text;
+            l.ForeColor = col;
+            l.Font = new Font("Microsoft YaHei UI", size, bold ? FontStyle.Bold : FontStyle.Regular);
+            l.BackColor = Color.Transparent;
+            l.Location = new Point(x, y);
+            l.Size = new Size(w, h);
+            return l;
+        }
+
+        TextBox HubInput(int x, int y, int w, int h, bool multi, string hint)
+        {
+            TextBox t = new TextBox();
+            t.Location = new Point(x, y);
+            t.Size = new Size(w, h);
+            t.Multiline = multi;
+            t.WordWrap = true;
+            t.ScrollBars = ScrollBars.None;
+            t.BorderStyle = BorderStyle.None;
+            t.BackColor = UiKit.Paper ? Color.FromArgb(245, 238, 223) : Color.FromArgb(14, 20, 17);
+            t.ForeColor = UiKit.Paper ? Color.FromArgb(18, 16, 14) : Color.White;
+            t.Font = new Font("Microsoft YaHei UI", 9F);
+            Ui2.PadTextBox(t, multi ? 5 : 7);
+            if (hint != null && hint.Length > 0) t.AccessibleDescription = hint;
+            return t;
+        }
+
+        // 占位提示：真实的输入框保持空白，避免把提示文案当成数据提交
+        void HubPlaceholder(TextBox tb, string hint, Control parent)
+        {
+            if (tb == null || parent == null || hint == null || hint.Length == 0) return;
+            Label ph = new Label();
+            ph.Text = hint;
+            ph.ForeColor = UiKit.Paper ? Color.FromArgb(126, 112, 92) : Color.FromArgb(112, 128, 145);
+            ph.BackColor = tb.BackColor;
+            ph.Font = new Font("Microsoft YaHei UI", 8.5F);
+            ph.AutoSize = false;
+            ph.Location = new Point(tb.Left + 4, tb.Top + 9);
+            ph.Size = new Size(Math.Max(20, tb.Width - 24), 18);
+            ph.TextAlign = ContentAlignment.MiddleLeft;
+            ph.Cursor = Cursors.IBeam;
+            ph.Click += delegate { try { tb.Focus(); } catch (Exception dgHubPh1) { Diag.Swallow("MainForm.Hub.cs:ph1", dgHubPh1); } };
+            tb.TextChanged += delegate { ph.Visible = (tb.TextLength == 0); };
+            tb.Leave += delegate { ph.Visible = (tb.TextLength == 0); };
+            parent.Controls.Add(ph);
+            ph.BringToFront();
+        }
+
+        // 列表表头右上角会被系统滚动条占出一块白斑；同时用深色轨道盖住系统白条，并画出可读的滚动位置
+        void HubScrollCorner(ListView lv, Control parent)
+        {
+            if (lv == null || parent == null) return;
+            try { DarkScrollBar.HideVert(lv); } catch (Exception dgHideV) { Diag.Swallow("MainForm.Hub.cs:hidevert", dgHideV); }
+            try { DarkScrollBar.HideHorz(lv); } catch (Exception dgHideH) { Diag.Swallow("MainForm.Hub.cs:hidehorz", dgHideH); }
+            Panel rail = new Panel();
+            rail.BackColor = UiKit.Paper ? Color.FromArgb(226, 218, 200) : Color.FromArgb(18, 22, 30);
+            rail.Location = new Point(lv.Left + lv.Width - 24, lv.Top + 28);
+            rail.Size = new Size(24, lv.Height - 30);
+            parent.Controls.Add(rail);
+            rail.BringToFront();
+
+            Panel thumb = new Panel();
+            thumb.BackColor = UiKit.Paper ? Color.FromArgb(154, 142, 118) : Color.FromArgb(92, 104, 122);
+            thumb.Size = new Size(6, 36);
+            thumb.Location = new Point(15, 0);
+            rail.Controls.Add(thumb);
+
+            EventHandler sync = delegate { try { HubSyncScroll(lv, rail, thumb); } catch (Exception dgSync) { Diag.Swallow("MainForm.Hub.cs:sync", dgSync); } };
+            lv.MouseWheel += delegate { try { BeginInvoke(new MethodInvoker(delegate { HubSyncScroll(lv, rail, thumb); })); } catch (Exception dgWheel) { Diag.Swallow("MainForm.Hub.cs:wheel", dgWheel); } };
+            lv.Resize += sync;
+            lv.KeyDown += delegate { try { HubSyncScroll(lv, rail, thumb); } catch (Exception dgKey) { Diag.Swallow("MainForm.Hub.cs:key", dgKey); } };
+            rail.MouseWheel += delegate(object s, MouseEventArgs e)
+            {
+                int step = e.Delta > 0 ? -3 : 3;
+                HubSetTopIndex(lv, HubTopIndex(lv) + step);
+                HubSyncScroll(lv, rail, thumb);
+            };
+
+            int dragTop = 0;
+            int dragY = 0;
+            bool drag = false;
+            thumb.MouseDown += delegate(object s, MouseEventArgs e) { drag = true; dragY = e.Y; dragTop = thumb.Top; thumb.Capture = true; };
+            thumb.MouseMove += delegate(object s, MouseEventArgs e)
+            {
+                if (!drag) return;
+                int railH = Math.Max(1, rail.ClientSize.Height);
+                int thumbH = Math.Max(24, thumb.Height);
+                int span = Math.Max(0, railH - thumbH);
+                int top = Math.Max(0, Math.Min(span, dragTop + e.Y - dragY));
+                int maxTop = Math.Max(0, lv.Items.Count - HubVisibleRows(lv));
+                if (span > 0) HubSetTopIndex(lv, (int)Math.Round((double)top / span * maxTop));
+                HubSyncScroll(lv, rail, thumb);
+            };
+            thumb.MouseUp += delegate { drag = false; thumb.Capture = false; };
+
+            HubSyncScroll(lv, rail, thumb);
+        }
+
+        int HubTopIndex(ListView lv)
+        {
+            if (lv == null || lv.Items.Count == 0) return 0;
+            try { return lv.TopItem == null ? 0 : lv.TopItem.Index; } catch (Exception dgTop) { Diag.Swallow("MainForm.Hub.cs:top", dgTop); return 0; }
+        }
+
+        void HubSetTopIndex(ListView lv, int index)
+        {
+            if (lv == null || lv.Items.Count == 0) return;
+            index = Math.Max(0, Math.Min(lv.Items.Count - 1, index));
+            try { lv.TopItem = lv.Items[index]; } catch (Exception dgSetTop) { Diag.Swallow("MainForm.Hub.cs:settop", dgSetTop); }
+        }
+
+        int HubVisibleRows(ListView lv)
+        {
+            int rowH = 24;
+            try { if (lv.Items.Count > 0) rowH = Math.Max(18, lv.GetItemRect(0).Height); } catch (Exception dgRow) { Diag.Swallow("MainForm.Hub.cs:row", dgRow); }
+            return Math.Max(1, (lv.ClientSize.Height - 26) / rowH);
+        }
+
+        void HubSyncScroll(ListView lv, Panel rail, Panel thumb)
+        {
+            if (lv == null || rail == null || thumb == null) return;
+            int railH = Math.Max(1, rail.ClientSize.Height);
+            int visible = HubVisibleRows(lv);
+            int total = Math.Max(0, lv.Items.Count);
+            int thumbH = total <= visible ? railH : Math.Max(24, (int)Math.Round((double)railH * visible / Math.Max(1, total)));
+            thumb.Height = Math.Min(railH, thumbH);
+            int maxTop = Math.Max(0, total - visible);
+            int span = Math.Max(0, railH - thumb.Height);
+            int top = maxTop <= 0 || span <= 0 ? 0 : (int)Math.Round((double)Math.Max(0, Math.Min(maxTop, HubTopIndex(lv))) / maxTop * span);
+            thumb.Top = Math.Max(0, Math.Min(span, top));
+            thumb.Visible = total > visible;
+        }
+
+        CheckBox HubCheck(string text, int x, int y, int w)        {
+            CheckBox c = new CheckBox();
+            c.Text = text;
+            c.ForeColor = C_TEXT;
+            c.BackColor = UiKit.Paper ? Color.FromArgb(240, 232, 216) : Color.Transparent;
+            c.Font = new Font("Microsoft YaHei UI", 8.5F);
+            c.FlatStyle = FlatStyle.Flat;
+            c.Location = new Point(x, y);
+            c.Size = new Size(w, 22);
+            c.Cursor = Cursors.Hand;
+            return c;
+        }
+
+        void HubStyleTabs()
+        {
+            for (int i = 0; i < hubTabs.Length; i++)
+            {
+                if (hubTabs[i] == null) continue;
+                bool on = (i == hubTabIdx);
+                RoundBtn b = hubTabs[i] as RoundBtn;
+                if (b != null)
+                {
+                    b.Bg = on ? UiKit.ThemeColor : (UiKit.Paper ? Color.FromArgb(232, 223, 207) : UiKit.A(38, 46, 60));
+                    b.Fg = on ? Color.White : C_TEXT;
+                    b.Ghost = !on;
+                    b.Mark = on;
+                }
+                hubTabs[i].ForeColor = on ? Color.White : C_TEXT;
+                hubTabs[i].Invalidate();
+            }
+        }
+
+        void HubShowTab(int i)
+        {
+            if (i < 0 || i > 2) i = 0;
+            hubTabIdx = i;
+            if (hubRelease != null) hubRelease.Visible = (i == 0);
+            if (hubRadar != null) hubRadar.Visible = (i == 1);
+            if (hubLink != null) hubLink.Visible = (i == 2);
+            HubStyleTabs();
+        }
+
+        void ShowHubPage(bool show)
+        {
+            if (pageHub == null) return;
+            if (!show)
+            {
+                pageHub.Visible = false;
+                return;
+            }
+            pageHub.Visible = true;
+            pageHub.BringToFront();
+            try { ApplyDarkScrollTheme(pageHub); } catch (Exception dgHubTheme) { Diag.Swallow("MainForm.Hub.cs:theme", dgHubTheme); }
+            try { BeginInvoke(new MethodInvoker(delegate { try { ApplyDarkScrollTheme(pageHub); } catch (Exception dgHubTheme2) { Diag.Swallow("MainForm.Hub.cs:theme2", dgHubTheme2); } })); } catch (Exception dgHubTheme3) { Diag.Swallow("MainForm.Hub.cs:theme3", dgHubTheme3); }
+            curAction = ACTIONS[9];
+            curActionColor = ACTION_COLOR[9];
+            lblPeer.Text = ACTIONS[9];
+            lblPeer.ForeColor = curActionColor;
+            if (!taskActive) { lblStatus.Text = T("状态：空闲", "Status: Idle"); lblStatus.ForeColor = C_SUB; }
+            if (hubLinkList != null && hubLinkList.Items.Count == 0) HubRefreshLinks();
+        }
+
+        // ---------- RELEASE ----------
+        void BuildHubRelease()
+        {
+            Panel card = HubCard(0, 0, 786, 140, ActCol("hub"));
+            hubRelease.Controls.Add(card);
+
+            card.Controls.Add(HubText(T("GitHub Release 批量下载", "Batch GitHub releases"), 18, 10, 420, 24, 11F, true, C_TEXT));
+            card.Controls.Add(HubText(T("一行一个 owner/repo；扫描后勾选资产，按仓库 / 平台自动归档。分片默认 6 路，支持断点续传与镜像回退。",
+                "One owner/repo per line. Pick assets after scanning; archive by repo/platform. Six segments by default; resume and mirror fallback supported."),
+                18, 30, 660, 18, 8F, false, C_SUB));
+
+            hubRepos = HubInput(18, 50, 560, 48, true, T("owner/repo", "owner/repo"));
+            card.Controls.Add(hubRepos);
+            HubPlaceholder(hubRepos, T("owner/repo，每行一个，例如 microsoft/vscode", "owner/repo, one per line, e.g. microsoft/vscode"), card);
+
+            hubScan = MakeBtn(T("扫描 Release", "Scan releases"), UiKit.ThemeColor, Color.White, 596, 50, 172, 48);
+            hubScan.Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold);
+            hubScan.Click += delegate { HubScanReleases(); };
+            card.Controls.Add(hubScan);
+
+            hubToken = HubInput(62, 106, 516, 24, false, T("GitHub Token（可选）", "GitHub token (optional)"));
+            card.Controls.Add(hubToken);
+            HubPlaceholder(hubToken, T("可选，提高 API 限额", "Optional, raises API limit"), card);
+            card.Controls.Add(HubText("Token", 18, 110, 40, 16, 8F, false, C_SUB));
+
+            hubLatestOnly = HubCheck(T("仅最新版", "Latest only"), 596, 106, 92);
+            hubLatestOnly.Checked = true;
+            card.Controls.Add(hubLatestOnly);
+
+            hubMirror = HubCheck(T("镜像回退", "Mirror fallback"), 686, 106, 90);
+            hubMirror.Checked = true;
+            card.Controls.Add(hubMirror);
+
+            hubAssetList = MakeDarkList(
+                new string[] { T("仓库", "Repo"), T("版本", "Tag"), T("文件", "Asset"), T("平台", "Platform"), T("大小", "Size"), T("状态", "Status") },
+                new int[] { 120, 84, 330, 58, 68, 120 }, 0, 150, 786, 256);
+            hubAssetList.CheckBoxes = true;
+            hubAssetList.DoubleClick += delegate { HubOpenSelectedAsset(); };
+            hubRelease.Controls.Add(hubAssetList);
+            HubScrollCorner(hubAssetList, hubRelease);
+
+            hubReleaseStatus = HubText(T("等待扫描。输入仓库后点「扫描 Release」。", "Ready. Enter repos and press Scan releases."),
+                0, 412, 786, 26, 8.5F, false, C_SUB);
+            hubRelease.Controls.Add(hubReleaseStatus);
+
+            hubProgressBg = new Panel();
+            hubProgressBg.BackColor = UiKit.Paper ? Color.FromArgb(226, 216, 196) : UiKit.A(31, 40, 52);
+            hubProgressBg.Location = new Point(0, 454);
+            hubProgressBg.Size = new Size(550, 7);
+            hubRelease.Controls.Add(hubProgressBg);
+
+            hubProgressFill = new Panel();
+            hubProgressFill.BackColor = UiKit.ThemeColor;
+            hubProgressFill.Location = new Point(0, 0);
+            hubProgressFill.Size = new Size(0, 7);
+            hubProgressBg.Controls.Add(hubProgressFill);
+
+            hubReleasePct = HubText("0%", 560, 446, 72, 20, 8F, true, C_SUB);
+            hubRelease.Controls.Add(hubReleasePct);
+
+            hubChooseDir = MakeBtn(T("保存目录", "Folder"), UiKit.A(38, 46, 60), Color.White, 0, 468, 112, 34);
+            hubChooseDir.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            hubChooseDir.Click += delegate { HubChooseFolder(); };
+            hubRelease.Controls.Add(hubChooseDir);
+
+            hubOpenDir = MakeBtn(T("打开目录", "Open"), UiKit.A(38, 46, 60), Color.White, 120, 468, 104, 34);
+            hubOpenDir.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            hubOpenDir.Click += delegate { HubOpenFolder(); };
+            hubRelease.Controls.Add(hubOpenDir);
+
+            hubSelectAll = MakeBtn(T("全选", "All"), UiKit.A(38, 46, 60), Color.White, 232, 468, 78, 34);
+            hubSelectAll.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            hubSelectAll.Click += delegate { HubCheckAll(true); };
+            hubRelease.Controls.Add(hubSelectAll);
+
+            hubInvert = MakeBtn(T("清空", "Clear"), UiKit.A(38, 46, 60), Color.White, 318, 468, 78, 34);
+            hubInvert.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            hubInvert.Click += delegate { HubCheckAll(false); };
+            hubRelease.Controls.Add(hubInvert);
+
+            hubDownload = MakeBtn(T("开始下载", "Download"), UiKit.ThemeColor, Color.White, 560, 468, 118, 34);
+            hubDownload.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
+            hubDownload.Click += delegate { HubStartDownload(); };
+            hubRelease.Controls.Add(hubDownload);
+
+            hubStop = MakeBtn(T("停止", "Stop"), UiKit.A(92, 47, 54), Color.White, 686, 468, 100, 34);
+            hubStop.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            hubStop.Enabled = false;
+            hubStop.Click += delegate { hubStopFlag = true; HubReleaseStatus(T("正在停止，已下分片会保留…", "Stopping; downloaded parts are kept…"), C_SUB); };
+            hubRelease.Controls.Add(hubStop);
+
+            Panel note = new Panel();
+            note.BackColor = Color.Transparent;
+            note.Location = new Point(0, 510);
+            note.Size = new Size(786, 52);
+            hubRelease.Controls.Add(note);
+            note.Controls.Add(HubText(T("下载源：GitHub 官方地址；镜像仅在直连失败时回退。Token 只保存在当前进程内，不落盘。",
+                "Source: GitHub. Mirrors are tried only after direct failure. Token stays in memory and is never written to disk."),
+                0, 0, 786, 18, 8F, false, C_SUB));
+            note.Controls.Add(HubText(T("断点文件保存在目标目录旁的 .partN / .part.meta；取消或失败不会删除已下分片。",
+                "Resume parts live beside the target as .partN / .part.meta; cancel or failure keeps downloaded parts."),
+                0, 20, 786, 18, 8F, false, C_SUB));
+
+            hubSaveDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "MiniToolbox", "Releases");
+            try { if (!Directory.Exists(hubSaveDir)) Directory.CreateDirectory(hubSaveDir); } catch (Exception dgHubDir) { Diag.Swallow("MainForm.Hub.cs:saveDir", dgHubDir); }
+            HubUpdateDirLabel();
+        }
+
+        void HubUpdateDirLabel()
+        {
+            if (hubRelease == null) return;
+            string p = hubSaveDir;
+            if (p != null && p.Length > 70) p = p.Substring(0, 28) + "…" + p.Substring(p.Length - 36);
+            // 目录提示复用状态行上方的一行小字，避免再加控件打乱版面
+            if (hubReleaseStatus != null && hubAssets.Count == 0 && !hubBusy)
+                hubReleaseStatus.Text = T("保存到：", "Save to: ") + p + T("　·　等待扫描", "  ·  Ready");
+        }
+
+        // ---------- RADAR ----------
+        void BuildHubRadar()
+        {
+            Panel card = HubCard(0, 0, 786, 80, ActCol("hub"));
+            hubRadar.Controls.Add(card);
+            card.Controls.Add(HubText(T("福利 / 好价 / 开源雷达", "Freebies · deals · open source"), 18, 10, 430, 24, 11F, true, C_TEXT));
+            card.Controls.Add(HubText(T("规则分类，不依赖 AI；公开源失败会降级为本地缓存，不影响其它源。",
+                "Rule-based, no AI dependency. Failed sources fall back to local cache without blocking the rest."),
+                18, 30, 580, 16, 8F, false, C_SUB));
+
+            string[] fs = new string[] { T("全部", "All"), T("免费", "Free"), T("好价", "Deals"), T("开源", "OSS") };
+            for (int i = 0; i < 4; i++)
+            {
+                Button b = MakeBtn(fs[i], UiKit.A(38, 46, 60), Color.White, 18 + i * 78, 48, 70, 26);
+                b.Font = new Font("Microsoft YaHei UI", 8F, FontStyle.Bold);
+                int fi = i;
+                b.Click += delegate { hubRadarFilter = (fi == 0 ? -1 : fi - 1); HubRadarFill(); };
+                card.Controls.Add(b);
+                hubRadarFilters[i] = b;
+            }
+            Button refresh = MakeBtn(T("刷新雷达", "Refresh"), UiKit.ThemeColor, Color.White, 656, 46, 112, 28);
+            refresh.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            refresh.Click += delegate { HubRadarRefresh(); };
+            card.Controls.Add(refresh);
+
+            hubRadarList = MakeDarkList(
+                new string[] { T("类型", "Type"), T("标题", "Title"), T("来源", "Source"), T("截止 / 价值", "Ends / Worth") },
+                new int[] { 62, 460, 110, 154 }, 0, 88, 786, 300);
+            hubRadarList.SelectedIndexChanged += delegate { HubRadarDetailShow(); };
+            hubRadarList.DoubleClick += delegate { HubRadarOpen(); };
+            hubRadar.Controls.Add(hubRadarList);
+            HubScrollCorner(hubRadarList, hubRadar);
+
+            Panel detail = HubCard(0, 396, 786, 104, UiKit.Paper ? Color.FromArgb(205, 196, 176) : UiKit.A(74, 86, 106));
+            hubRadar.Controls.Add(detail);
+            detail.Controls.Add(HubText(T("条目详情", "Details"), 18, 8, 120, 18, 8.5F, true, C_TEXT));
+            hubRadarDetail = new TextBox();
+            hubRadarDetail.Multiline = true;
+            hubRadarDetail.ReadOnly = true;
+            hubRadarDetail.BorderStyle = BorderStyle.None;
+            hubRadarDetail.WordWrap = true;
+            hubRadarDetail.ScrollBars = ScrollBars.None;
+            hubRadarDetail.BackColor = UiKit.Paper ? Color.FromArgb(255, 252, 243) : C_BUBBLE;
+            hubRadarDetail.ForeColor = C_SUB;
+            hubRadarDetail.Font = new Font("Microsoft YaHei UI", 8.5F);
+            hubRadarDetail.Location = new Point(18, 28);
+            hubRadarDetail.Size = new Size(626, 64);
+            hubRadarDetail.Text = T("选中一条查看来源、截止时间和获取方式。", "Select an item to see source, deadline and how to claim.");
+            detail.Controls.Add(hubRadarDetail);
+
+            Button open = MakeBtn(T("打开链接", "Open link"), UiKit.ThemeColor, Color.White, 652, 50, 116, 32);
+            open.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            open.Click += delegate { HubRadarOpen(); };
+            detail.Controls.Add(open);
+
+            hubRadarStatus = HubText(T("尚未刷新。点「刷新雷达」拉取公开源。", "Not refreshed. Press Refresh to fetch public sources."),
+                0, 510, 786, 20, 8F, false, C_SUB);
+            hubRadar.Controls.Add(hubRadarStatus);
+        }
+
+        // ---------- LINK ----------
+        void BuildHubLink()
+        {
+            Panel card = HubCard(0, 0, 786, 104, ActCol("hub"));
+            hubLink.Controls.Add(card);
+            card.Controls.Add(HubText(T("网卡链路体检", "Network link check"), 18, 10, 420, 24, 11F, true, C_TEXT));
+            card.Controls.Add(HubText(T("列出活动网卡、IPv4、网关与速率；体检只发 ICMP，不修改路由、代理或防火墙。",
+                "Lists active adapters, IPv4, gateway and speed. The probe only sends ICMP and changes no routes, proxy or firewall."),
+                18, 30, 660, 18, 8F, false, C_SUB));
+
+            Button refresh = MakeBtn(T("刷新网卡", "Refresh"), UiKit.A(38, 46, 60), Color.White, 530, 54, 112, 32);
+            refresh.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            refresh.Click += delegate { HubRefreshLinks(); };
+            card.Controls.Add(refresh);
+            Button probe = MakeBtn(T("链路体检", "Probe links"), UiKit.ThemeColor, Color.White, 652, 54, 116, 32);
+            probe.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            probe.Click += delegate { HubProbeLinks(); };
+            card.Controls.Add(probe);
+
+            hubLinkList = MakeDarkList(
+                new string[] { T("网卡", "Adapter"), T("类型", "Type"), T("速率", "Speed"), T("IPv4", "IPv4"), T("网关", "Gateway"), T("延迟", "Latency") },
+                new int[] { 200, 64, 84, 136, 136, 188 }, 0, 112, 786, 156);
+            hubLinkList.DoubleClick += delegate { try { Process.Start("ms-settings:network-status"); } catch (Exception dgHubNet) { Diag.Swallow("MainForm.Hub.cs:net", dgHubNet); } };
+            hubLink.Controls.Add(hubLinkList);
+            HubScrollCorner(hubLinkList, hubLink);
+
+            Panel seg = HubCard(0, 280, 380, 190, UiKit.ThemeColor);
+            hubLink.Controls.Add(seg);
+            seg.Controls.Add(HubText(T("下载分片", "Download segments"), 18, 10, 300, 22, 10F, true, C_TEXT));
+            seg.Controls.Add(HubText(T("只影响本页 Release 下载；分片越多越吃带宽与磁盘，不稳定线路建议 4 路。",
+                "Only affects Release downloads here. More segments use more bandwidth and disk; use 4 on unstable links."),
+                18, 34, 340, 40, 8F, false, C_SUB));
+            string[] segs = new string[] { "4", "6", "8" };
+            for (int i = 0; i < 3; i++)
+            {
+                int n = 4 + i * 2;
+                Button b = MakeBtn(segs[i], UiKit.A(38, 46, 60), Color.White, 18 + i * 84, 84, 72, 34);
+                b.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
+                b.Click += delegate { hubSegments = n; HubStyleSegs(); HubReleaseStatus(T("下载并发已设为 ", "Segments set to ") + n + T(" 路", ""), C_SUB); };
+                b.Tag = n;
+                seg.Controls.Add(b);
+            }
+            seg.Controls.Add(HubText(T("当前：6 路 · 支持 Range 时并发，服务器不支持则自动回退单连接。",
+                "Current: 6 · parallel when Range is supported, otherwise single-stream fallback."),
+                18, 130, 310, 40, 8F, false, C_SUB));
+            HubStyleSegs();
+
+            Panel hypo = HubCard(406, 280, 380, 190, UiKit.Paper ? Color.FromArgb(196, 145, 62) : UiKit.A(63, 183, 154));
+            hubLink.Controls.Add(hypo);
+            hypo.Controls.Add(HubText(T("HypoMux 多网卡聚合", "HypoMux multi-NIC"), 18, 10, 300, 22, 10F, true, C_TEXT));
+            hypo.Controls.Add(HubText(T("外部开源工具（AGPL-3.0）。本工具只负责检测与启动，不内置 Wintun / sing-box 内核。",
+                "External open-source tool (AGPL-3.0). This app only detects and launches it; no Wintun / sing-box kernel is bundled."),
+                18, 34, 344, 40, 8F, false, C_SUB));
+            hubHypoState = HubText(T("尚未检测", "Not checked"), 18, 80, 344, 18, 8.5F, true, C_SUB);
+            hypo.Controls.Add(hubHypoState);
+
+            Button check = MakeBtn(T("检测安装", "Detect"), UiKit.A(38, 46, 60), Color.White, 18, 108, 96, 32);
+            check.Font = new Font("Microsoft YaHei UI", 8F, FontStyle.Bold);
+            check.Click += delegate { HubDetectHypoMux(true); };
+            hypo.Controls.Add(check);
+
+            Button site = MakeBtn(T("打开官网", "Website"), UiKit.A(38, 46, 60), Color.White, 122, 108, 96, 32);
+            site.Font = new Font("Microsoft YaHei UI", 8F, FontStyle.Bold);
+            site.Click += delegate { try { Process.Start("https://hypomux.com"); } catch (Exception dgHubSite) { Diag.Swallow("MainForm.Hub.cs:site", dgHubSite); } };
+            hypo.Controls.Add(site);
+
+            hubHypoRun = MakeBtn(T("启动", "Launch"), UiKit.ThemeColor, Color.White, 226, 108, 106, 32);
+            hubHypoRun.Font = new Font("Microsoft YaHei UI", 8F, FontStyle.Bold);
+            hubHypoRun.Enabled = false;
+            hubHypoRun.Click += delegate { HubLaunchHypoMux(); };
+            hypo.Controls.Add(hubHypoRun);
+
+            hubLinkStatus = HubText(T("未刷新。点「刷新网卡」查看活动链路。", "Not refreshed. Press Refresh to list active links."),
+                0, 484, 786, 20, 8F, false, C_SUB);
+            hubLink.Controls.Add(hubLinkStatus);
+            HubDetectHypoMux(false);
+        }
+
+        void HubStyleSegs()
+        {
+            if (hubLink == null) return;
+            foreach (Control c in hubLink.Controls)
+            {
+                if (!(c is Panel)) continue;
+                foreach (Control b in c.Controls)
+                {
+                    if (!(b is Button) || b.Tag == null) continue;
+                    int n = 0;
+                    try { n = Convert.ToInt32(b.Tag); } catch (Exception dgHubSeg) { Diag.Swallow("MainForm.Hub.cs:seg", dgHubSeg); }
+                    if (n != 4 && n != 6 && n != 8) continue;
+                    RoundBtn rb = b as RoundBtn;
+                    bool on = (n == hubSegments);
+                    if (rb != null)
+                    {
+                        rb.Bg = on ? UiKit.ThemeColor : (UiKit.Paper ? Color.FromArgb(232, 223, 207) : UiKit.A(38, 46, 60));
+                        rb.Fg = on ? Color.White : C_TEXT;
+                        rb.Mark = on;
+                        rb.Ghost = !on;
+                    }
+                    b.Invalidate();
+                }
+            }
+        }
+
+        // ---------- 通用 UI 状态 ----------
+        void HubReleaseStatus(string text, Color col)
+        {
+            if (hubReleaseStatus == null) return;
+            hubReleaseStatus.Text = text;
+            hubReleaseStatus.ForeColor = col;
+        }
+
+        void HubSetBusy(bool busy)
+        {
+            hubBusy = busy;
+            if (hubScan != null) hubScan.Enabled = !busy;
+            if (hubDownload != null) hubDownload.Enabled = !busy;
+            if (hubStop != null) hubStop.Enabled = busy;
+            if (hubChooseDir != null) hubChooseDir.Enabled = !busy;
+        }
+
+        void HubProgress(long done, long total)
+        {
+            if (hubProgressFill == null) return;
+            int w = 0;
+            if (total > 0) w = (int)Math.Min(550, Math.Max(0, done * 550 / total));
+            hubProgressFill.Width = w;
+            if (hubReleasePct != null)
+                hubReleasePct.Text = (total > 0 ? Math.Min(100, Math.Max(0, done * 100 / total)) : 0) + "%";
+        }
+
+        void HubChooseFolder()
+        {
+            using (FolderBrowserDialog fd = new FolderBrowserDialog())
+            {
+                fd.Description = T("选择 Release 保存目录", "Choose release folder");
+                fd.SelectedPath = hubSaveDir;
+                if (fd.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(fd.SelectedPath))
+                {
+                    hubSaveDir = fd.SelectedPath;
+                    HubUpdateDirLabel();
+                }
+            }
+        }
+
+        void HubOpenFolder()
+        {
+            try
+            {
+                if (!Directory.Exists(hubSaveDir)) Directory.CreateDirectory(hubSaveDir);
+                Process.Start("explorer.exe", "\"" + hubSaveDir + "\"");
+            }
+            catch (Exception ex) { HubReleaseStatus(T("打开目录失败：", "Open folder failed: ") + ex.Message, HubErr()); }
+        }
+
+        void HubCheckAll(bool on)
+        {
+            for (int i = 0; i < hubAssetList.Items.Count; i++) hubAssetList.Items[i].Checked = on;
+        }
+
+        void HubOpenSelectedAsset()
+        {
+            if (hubAssetList.SelectedItems.Count == 0) return;
+            HubAsset a = hubAssetList.SelectedItems[0].Tag as HubAsset;
+            if (a == null) return;
+            try { Process.Start(a.Url); } catch (Exception ex) { HubReleaseStatus(T("打开链接失败：", "Open failed: ") + ex.Message, HubErr()); }
+        }
+
+        // ---------- RELEASE 扫描 ----------
+        void HubScanReleases()
+        {
+            if (hubBusy) return;
+            string raw = hubRepos.Text == null ? "" : hubRepos.Text;
+            List<string> repos = new List<string>();
+            string[] lines = raw.Replace("\r", "\n").Split(new char[] { '\n' });
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string s = lines[i].Trim();
+                if (s.Length == 0) continue;
+                s = s.Replace("https://github.com/", "").Replace("http://github.com/", "").Trim('/');
+                if (s.EndsWith(".git")) s = s.Substring(0, s.Length - 4);
+                string[] parts = s.Split('/');
+                if (parts.Length >= 2 && parts[0].Length > 0 && parts[1].Length > 0)
+                {
+                    string repo = parts[0] + "/" + parts[1];
+                    if (!repos.Contains(repo)) repos.Add(repo);
+                }
+            }
+            if (repos.Count == 0)
+            {
+                HubReleaseStatus(T("请先输入至少一个 owner/repo，一行一个。", "Enter at least one owner/repo, one per line."), HubErr());
+                return;
+            }
+            string token = hubToken.Text == null ? "" : hubToken.Text.Trim();
+            bool latest = hubLatestOnly.Checked;
+            HubSetBusy(true);
+            hubAssetList.Items.Clear();
+            hubAssets.Clear();
+            HubReleaseStatus(T("正在扫描 ", "Scanning ") + repos.Count + T(" 个仓库…", " repos…"), C_SUB);
+            HubProgress(0, 100);
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                List<HubAsset> got = new List<HubAsset>();
+                List<string> errors = new List<string>();
+                for (int i = 0; i < repos.Count; i++)
+                {
+                    try
+                    {
+                        List<HubReleaseInfo> rels = HubFetchReleases(repos[i], token, latest);
+                        if (rels.Count == 0) { errors.Add(repos[i] + "：无 Release"); continue; }
+                        for (int r = 0; r < rels.Count; r++)
+                        {
+                            HubReleaseInfo rel = rels[r];
+                            for (int a = 0; a < rel.Assets.Count; a++)
+                            {
+                                HubAsset asset = rel.Assets[a];
+                                asset.Repo = repos[i];
+                                asset.Tag = rel.Tag;
+                                got.Add(asset);
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        errors.Add(repos[i] + "：" + HubShortError(ex));
+                    }
+                }
+                HubUi(delegate
+                {
+                    hubAssets = got;
+                    hubAssetList.BeginUpdate();
+                    for (int i = 0; i < got.Count; i++)
+                    {
+                        HubAsset a = got[i];
+                        ListViewItem li = new ListViewItem(new string[] {
+                            a.Repo, a.Tag, a.Name, a.Platform, HubFmtSize(a.Size), T("待下载", "Ready")
+                        });
+                        li.Tag = a;
+                        li.Checked = true;
+                        hubAssetList.Items.Add(li);
+                    }
+                    hubAssetList.EndUpdate();
+                    HubSetBusy(false);
+                    HubProgress(0, 100);
+                    string sum = T("扫描完成：", "Scan done: ") + got.Count + T(" 个资产", " assets");
+                    if (errors.Count > 0) sum += T("；", "; ") + errors.Count + T(" 个仓库失败", " repos failed");
+                    HubReleaseStatus(sum, errors.Count > 0 ? HubWarn() : C_SUB);
+                });
+            });
+        }
+
+        string HubShortError(Exception ex)
+        {
+            if (ex == null) return T("未知错误", "unknown");
+            string s = ex.Message;
+            if (s.Length > 120) s = s.Substring(0, 120) + "…";
+            return s;
+        }
+
+        void HubUi(MethodInvoker act)
+        {
+            try
+            {
+                if (IsDisposed || !IsHandleCreated) return;
+                BeginInvoke(act);
+            }
+            catch (Exception dgHubUi) { Diag.Swallow("MainForm.Hub.cs:ui", dgHubUi); }
+        }
+    }
+}
+
+

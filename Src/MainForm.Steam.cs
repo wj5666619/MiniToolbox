@@ -36,7 +36,7 @@ namespace ShutdownTool
                     {
                         samConsole.Text = text == null ? "" : text;
                         samConsole.SelectionStart = samConsole.TextLength;
-                        samConsole.ScrollToCaret();
+                        SamRefreshConsoleView();
                     }
                     catch (Exception dg7564_1) { Diag.Swallow("MainForm.Steam.cs:41", dg7564_1); }
                 };
@@ -44,6 +44,23 @@ namespace ShutdownTool
                 else act();
             }
             catch (Exception dg7569_1) { Diag.Swallow("MainForm.Steam.cs:46", dg7569_1); }
+        }
+
+        // 控制台用不透明深色 Label 承载，避免 RichTextBox/TextBox 在纸感主题下被系统画成灰白块。
+        // 日志仍完整保存在 samConsole.Text，「打开上次报告」可取全文；页内只显示尾部 2200 字。
+        void SamRefreshConsoleView()
+        {
+            if (samHost == null) return;
+            string full = samConsole == null ? "" : (samConsole.Text ?? "");
+            bool empty = full.Length == 0;
+            string shown = empty ? T("控制台就绪 · 点上方「一键全成就」后，进度与逐款结果会实时打在这里",
+                "Console ready · press Unlock all, progress streams here") : full;
+            if (shown.Length > 2200) shown = shown.Substring(shown.Length - 2200);
+            samHost.Tag = "dark-surface";
+            samHost.BackColor = Color.FromArgb(24, 20, 16);
+            samHost.Visible = true;
+            samHost.BringToFront();
+            samHost.Invalidate();
         }
 
         // 进度条：0~100 按已处理款数推进，跑完自动满格
@@ -73,14 +90,28 @@ namespace ShutdownTool
         // 默认形态：控制台在上，SAM 宿主收起（一体式不需要成就管理器窗口）
         void SamShowConsoleMode()
         {
-            if (samConsole != null) { samConsole.Visible = true; samConsole.BringToFront(); }
-            if (samHost != null) samHost.Visible = false;
+            if (samConsole != null)
+            {
+                // 控制台正文改由不透明 Label 呈现；原生控件只做数据源并保持隐藏，
+                // 不再让系统主题把它的客户区画成灰白块。
+                samConsole.BackColor = UiKit.Paper ? Color.FromArgb(40, 37, 32) : UiKit.A(20, 24, 30);
+                samConsole.ForeColor = UiKit.Paper ? Color.FromArgb(224, 218, 203) : UiKit.A(206, 222, 238);
+                samConsole.Visible = false;
+            }
+            if (samEmpty != null) samEmpty.Visible = false;
+            SamRefreshConsoleView();
+            if (samHost != null)
+            {
+                samHost.Tag = "dark-surface";
+                samHost.BackColor = UiKit.Paper ? Color.FromArgb(40, 37, 32) : Color.FromArgb(24, 20, 16);
+            }
         }
 
         // 旧路径形态：把 SAM 窗口嵌进来，控制台暂时让位
         void SamShowHostMode()
         {
             if (samConsole != null) samConsole.Visible = false;
+            if (samEmpty != null) samEmpty.Visible = false;
             if (samHost != null) { samHost.Visible = true; samHost.BringToFront(); }
         }
 
