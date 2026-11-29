@@ -590,6 +590,7 @@ body.rd-page{
   font-family:var(--rd-mono); font-size:8px; letter-spacing:.07em;
   color:#696a61;
 }
+.rd-lineage-card .rd-from a{color:inherit; text-decoration:underline; text-underline-offset:2px}
 .rd-lineage-card p{
   margin:0 0 15px;
   font-family:var(--rd-sans); font-size:11px; line-height:1.85; color:#44453e;
