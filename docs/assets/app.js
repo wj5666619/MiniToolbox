@@ -350,7 +350,7 @@
       if(size){
         document.querySelectorAll('[data-size]').forEach(el => { el.textContent = nfmt(size) + ' 字节'; });
         document.querySelectorAll('[data-size-bytes]').forEach(el => { el.textContent = nfmt(size) + ' BYTES'; });
-        document.querySelectorAll('[data-size-mb]').forEach(el => { el.textContent = (size / 1000000).toFixed(1) + ' MB'; });
+        document.querySelectorAll('[data-size-mb]').forEach(el => { el.textContent = (size / 1000000).toFixed(2) + ' MB'; });
       }
       if(sha){
         document.querySelectorAll('[data-sha]').forEach(el => { el.textContent = sha; });
@@ -759,92 +759,123 @@
     const bigZhEl = document.getElementById('duelBigZh');
     const comboEl = document.getElementById('duelCombo');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const DURATION = 8.4;
+    // 八招按“蓄力—命中—停顿—收招”排布；e:'in' 用于攻击段，'out' 用于回收。
+    const DURATION = 9.8;
     const HITS = [
       {t:1.18, s:'L', part:'head', power:1, limb:'handF', word:'JAB', zh:'刺拳'},
-      {t:2.05, s:'R', part:'head', power:1, limb:'handF', word:'CROSS', zh:'直拳'},
-      {t:3.26, s:'L', part:'legF', power:.9, limb:'footF', word:'SWEEP', zh:'扫腿'},
-      {t:4.35, s:'L', part:'armB', power:.95, limb:'handF', word:'HOOK', zh:'勾拳'},
-      {t:4.95, s:'R', part:'head', power:1.1, limb:'handF', word:'UPPER', zh:'上勾'},
-      {t:5.85, s:'both', part:'head', power:1.3, limb:'handF', word:'CLASH', zh:'对撞'},
-      {t:6.78, s:'L', part:'legB', power:.9, limb:'footF', word:'LOW', zh:'低扫'},
-      {t:7.35, s:'L', part:'head', power:1.15, limb:'footF', word:'KICK', zh:'飞踢'}
+      {t:2.25, s:'R', part:'head', power:1, limb:'handF', word:'CROSS', zh:'直拳'},
+      {t:3.55, s:'L', part:'legF', power:.9, limb:'footF', word:'SWEEP', zh:'扫腿'},
+      {t:4.55, s:'L', part:'body', power:.95, limb:'handF', word:'HOOK', zh:'勾拳'},
+      {t:5.35, s:'R', part:'head', power:1.1, limb:'handF', word:'UPPER', zh:'上勾'},
+      {t:6.55, s:'both', part:'head', power:1.3, limb:'handF', word:'CLASH', zh:'对撞'},
+      {t:7.45, s:'L', part:'legB', power:.9, limb:'footF', word:'LOW', zh:'低扫'},
+      {t:8.55, s:'L', part:'head', power:1.15, limb:'footF', word:'KICK', zh:'飞踢'}
     ];
     const MOVES = [
       {t:0.00, label:'GUARD / 对峙'},
-      {t:0.82, label:'JAB / 刺拳'},
-      {t:1.95, label:'CROSS / 直拳'},
-      {t:2.85, label:'SWEEP / 扫腿'},
-      {t:4.08, label:'HOOK / 勾拳'},
-      {t:4.60, label:'UPPERCUT / 上勾'},
-      {t:5.55, label:'CLASH / 对撞'},
-      {t:6.68, label:'LOW SWEEP / 低扫'},
-      {t:7.05, label:'JUMP KICK / 飞踢'},
-      {t:7.90, label:'RESET / 归位'}
+      {t:0.86, label:'JAB / 刺拳'},
+      {t:1.93, label:'CROSS / 直拳'},
+      {t:3.23, label:'SWEEP / 扫腿'},
+      {t:4.20, label:'HOOK / 勾拳'},
+      {t:5.03, label:'UPPER / 上勾'},
+      {t:6.20, label:'CLASH / 对撞'},
+      {t:7.13, label:'LOW SWEEP / 低扫'},
+      {t:8.23, label:'JUMP KICK / 飞踢'},
+      {t:9.30, label:'RESET / 归位'}
     ];
     const basePose = {
       lean:0, crouch:0, shift:0, tilt:0, lift:0,
-      handF:[28,-88], handB:[8,-74], footF:[16,80], footB:[-22,80]
+      handF:[22,-78], handB:[8,-70], footF:[14,80], footB:[-18,80]
     };
     const mk = o => Object.assign({}, basePose, o);
     const POSES = {
-      guard: mk({lean:.02, crouch:0, handF:[18,-94], handB:[2,-66]}),
-      block: mk({lean:-.08, crouch:.14, shift:-2, handF:[20,-102], handB:[12,-90], footF:[14,80], footB:[-18,80]}),
-      jab: mk({lean:.16, crouch:0, shift:16, tilt:.05, handF:[80,-92], handB:[8,-78], footF:[26,80], footB:[-16,80]}),
-      cross: mk({lean:.12, crouch:0, shift:14, tilt:.02, handF:[74,-98], handB:[20,-86], footF:[22,80], footB:[-14,80]}),
-      kick: mk({lean:-.2, crouch:0, shift:18, tilt:-.06, handF:[18,-96], handB:[0,-80], footF:[72,-42], footB:[-6,80]}),
-      duck: mk({lean:-.08, crouch:.75, shift:-4, tilt:.02, handF:[20,-86], handB:[8,-78], footF:[18,80], footB:[-20,80]}),
-      recoil: mk({lean:-.22, crouch:.08, shift:-10, tilt:-.04, handF:[14,-98], handB:[2,-84], footF:[8,80], footB:[-28,80]}),
-      clash: mk({lean:.10, crouch:.03, shift:10, tilt:.03, handF:[72,-90], handB:[30,-84], footF:[-2,80], footB:[-30,80]}),
-      sweep: mk({lean:-.12, crouch:.48, shift:20, tilt:-.04, handF:[30,-70], handB:[-18,-58], footF:[80,66], footB:[-14,80]}),
-      sweepReach: mk({lean:-.16, crouch:.55, shift:24, tilt:-.06, handF:[38,-64], handB:[-24,-52], footF:[58,62], footB:[-10,80]}),
-      hop: mk({lift:50, crouch:.15, shift:-2, lean:-.05, handF:[20,-86], handB:[2,-72], footF:[18,-16], footB:[-12,-20]}),
-      land: mk({lift:6, crouch:.38, shift:4, lean:.02, handF:[26,-78], handB:[8,-68], footF:[24,72], footB:[-18,72]}),
-      dash: mk({lean:.32, crouch:.12, shift:26, tilt:.04, handF:[52,-62], handB:[18,-80], footF:[32,80], footB:[-8,80]}),
-      hook: mk({lean:.26, crouch:.14, shift:24, tilt:.10, handF:[84,-38], handB:[22,-82], footF:[30,80], footB:[-10,80]}),
-      guardLow: mk({lean:.02, crouch:.34, shift:0, handF:[14,-62], handB:[4,-54], footF:[16,80], footB:[-20,80]}),
-      uppercutPrep: mk({lean:-.12, crouch:.62, shift:6, handF:[24,-84], handB:[10,-46], footF:[18,80], footB:[-22,80]}),
-      uppercut: mk({lean:-.02, crouch:.25, shift:28, tilt:-.10, handF:[84,-104], handB:[18,-76], footF:[26,80], footB:[-12,80]}),
-      knee: mk({lean:.18, crouch:.28, shift:20, handF:[40,-104], handB:[8,-76], footF:[46,-26], footB:[-8,80]}),
-      guardHigh: mk({lean:.06, crouch:.12, shift:0, handF:[26,-116], handB:[14,-106], footF:[16,80], footB:[-20,80]}),
-      launch: mk({lean:-.10, crouch:.64, shift:6, handF:[20,-58], handB:[0,-62], footF:[18,80], footB:[-24,80]}),
-      jumpKick: mk({lift:52, lean:-.28, crouch:.18, shift:30, tilt:-.12, handF:[24,-102], handB:[0,-82], footF:[92,-66], footB:[-6,40]}),
-      recoilBody: mk({lean:-.32, crouch:.38, shift:-18, tilt:-.05, handF:[18,-70], handB:[0,-62], footF:[10,80], footB:[-30,80]})
+      guard: mk({lean:.02, crouch:0, handF:[22,-78], handB:[8,-70], footF:[15,80], footB:[-18,80]}),
+      block: mk({lean:-.10, crouch:.12, shift:-2, handF:[18,-94], handB:[10,-86], footF:[14,80], footB:[-20,80]}),
+      guardHigh: mk({lean:.06, crouch:.12, shift:0, handF:[20,-98], handB:[12,-92], footF:[16,80], footB:[-20,80]}),
+      guardLow: mk({lean:.04, crouch:.30, shift:0, handF:[14,-46], handB:[4,-38], footF:[18,80], footB:[-22,80]}),
+      blockBreak: mk({lean:-.02, crouch:.20, shift:-4, handF:[12,-66], handB:[2,-58], footF:[12,80], footB:[-26,80]}),
+      recoil: mk({lean:-.25, crouch:.10, shift:-18, tilt:-.05, handF:[14,-84], handB:[2,-74], footF:[8,80], footB:[-30,80]}),
+      recoilBody: mk({lean:-.32, crouch:.40, shift:-24, tilt:-.04, handF:[18,-64], handB:[0,-56], footF:[10,80], footB:[-34,80]}),
+      headSnap: mk({lean:-.38, crouch:.12, shift:-22, tilt:-.17, handF:[8,-72], handB:[0,-62], footF:[12,80], footB:[-32,80]}),
+      legSnap: mk({lean:.12, crouch:.32, shift:-14, tilt:.05, handF:[16,-76], handB:[4,-68], footF:[32,78], footB:[-8,64]}),
+      airHit: mk({lean:-.40, crouch:.28, lift:20, shift:-30, tilt:-.18, handF:[10,-78], handB:[0,-68], footF:[28,42], footB:[-10,36]}),
+      jabPrep: mk({lean:-.08, crouch:.16, shift:-10, tilt:-.02, handF:[34,-66], handB:[6,-74], footF:[18,80], footB:[-26,80]}),
+      jab: mk({lean:.20, crouch:.02, shift:62, tilt:.05, handF:[98,-84], handB:[10,-76], footF:[30,80], footB:[-36,66]}),
+      jabHold: mk({lean:.22, crouch:.02, shift:68, tilt:.05, handF:[102,-86], handB:[10,-76], footF:[32,80], footB:[-38,64]}),
+      crossPrep: mk({lean:-.06, crouch:.14, shift:-8, tilt:-.02, handF:[26,-74], handB:[12,-60], footF:[18,80], footB:[-24,80]}),
+      cross: mk({lean:.16, crouch:.02, shift:64, tilt:.03, handF:[96,-88], handB:[18,-78], footF:[28,80], footB:[-34,66]}),
+      crossHold: mk({lean:.18, crouch:.02, shift:70, tilt:.03, handF:[100,-90], handB:[18,-78], footF:[30,80], footB:[-36,64]}),
+      sweepPrep: mk({lean:-.10, crouch:.42, shift:-6, tilt:-.03, handF:[30,-82], handB:[-8,-66], footF:[28,76], footB:[-20,80]}),
+      sweep: mk({lean:-.18, crouch:.38, shift:64, tilt:-.06, handF:[28,-64], handB:[-18,-52], footF:[104,58], footB:[-10,80]}),
+      sweepHold: mk({lean:-.20, crouch:.38, shift:70, tilt:-.06, handF:[28,-64], handB:[-18,-52], footF:[96,62], footB:[-10,80]}),
+      hop: mk({lift:42, crouch:.16, shift:-8, lean:-.08, handF:[18,-86], handB:[4,-74], footF:[14,-12], footB:[-10,-16]}),
+      land: mk({lift:4, crouch:.42, shift:6, lean:.06, handF:[24,-78], handB:[6,-70], footF:[24,72], footB:[-18,72]}),
+      hookPrep: mk({lean:-.06, crouch:.18, shift:-12, tilt:-.04, handF:[38,-70], handB:[10,-80], footF:[20,80], footB:[-24,80]}),
+      hook: mk({lean:.18, crouch:.25, shift:74, tilt:.06, handF:[74,-48], handB:[22,-78], footF:[30,80], footB:[-30,64]}),
+      hookHold: mk({lean:.20, crouch:.25, shift:80, tilt:.06, handF:[78,-48], handB:[22,-78], footF:[32,80], footB:[-32,62]}),
+      uppercutPrep: mk({lean:-.18, crouch:.68, shift:-8, tilt:.02, handF:[32,-58], handB:[10,-76], footF:[20,80], footB:[-28,80]}),
+      uppercut: mk({lean:-.02, crouch:.18, shift:66, tilt:-.14, handF:[88,-92], handB:[16,-76], footF:[28,80], footB:[-30,62]}),
+      uppercutHold: mk({lean:-.04, crouch:.18, shift:68, tilt:-.14, handF:[96,-110], handB:[16,-76], footF:[30,80], footB:[-32,60]}),
+      clashPrep: mk({lean:-.22, crouch:.30, shift:-14, tilt:-.04, handF:[34,-82], handB:[6,-76], footF:[24,80], footB:[-24,80]}),
+      dash: mk({lean:.34, crouch:.08, shift:26, tilt:.03, handF:[58,-84], handB:[12,-78], footF:[30,80], footB:[-20,80]}),
+      clash: mk({lean:.10, crouch:.03, shift:26, tilt:.03, handF:[46,-88], handB:[22,-80], footF:[8,80], footB:[-26,80]}),
+      launch: mk({lean:-.08, crouch:.66, shift:12, tilt:.02, handF:[24,-64], handB:[2,-62], footF:[20,80], footB:[-26,80]}),
+      jumpKick: mk({lift:32, lean:-.34, crouch:.18, shift:76, tilt:-.10, handF:[24,-74], handB:[2,-66], footF:[70,-56], footB:[-8,36]}),
+      jumpLand: mk({lift:6, lean:-.05, crouch:.42, shift:30, tilt:.02, handF:[20,-80], handB:[2,-70], footF:[28,72], footB:[-12,74]}),
+      lowPrep: mk({lean:-.08, crouch:.40, shift:-6, tilt:-.02, handF:[24,-74], handB:[2,-66], footF:[26,78], footB:[-22,80]}),
+      lowSweep: mk({lean:-.14, crouch:.62, shift:58, tilt:-.05, handF:[32,-60], handB:[-12,-54], footF:[94,72], footB:[-12,80]})
     };
     const KEYS = [
       {t:0.00, L:'guard', R:'guard', round:1},
-      {t:0.55, L:'guard', R:'guard'},
-      {t:0.82, L:'jab',   R:'block'},
-      {t:1.14, L:'jab',   R:'block'},
-      {t:1.55, L:'guard', R:'guard'},
-      {t:1.95, L:'block', R:'cross'},
-      {t:2.35, L:'block', R:'cross'},
-      {t:2.62, L:'guard', R:'guard'},
-      {t:2.85, L:'sweep', R:'hop'},
-      {t:3.08, L:'sweepReach', R:'land'},
-      {t:3.26, L:'sweepReach', R:'land'},
-      {t:3.45, L:'guard', R:'recoil'},
-      {t:3.78, L:'guard', R:'guard', round:2},
-      {t:4.08, L:'dash',  R:'guardLow'},
-      {t:4.28, L:'hook',  R:'guardLow'},
-      {t:4.62, L:'guard', R:'uppercutPrep'},
-      {t:4.88, L:'block', R:'uppercut'},
-      {t:5.18, L:'guard', R:'guard'},
-      {t:5.55, L:'guard', R:'guard', round:3},
-      {t:5.70, L:'dash',  R:'dash'},
-      {t:5.85, L:'clash', R:'clash'},
-      {t:6.10, L:'recoil', R:'recoil'},
-      {t:6.45, L:'guard', R:'guard'},
-      {t:6.68, L:'sweep', R:'land'},
-      {t:6.98, L:'guard', R:'recoil'},
-      {t:7.05, L:'launch', R:'guardHigh'},
-      {t:7.22, L:'jumpKick', R:'guardHigh'},
-      {t:7.58, L:'land', R:'recoil'},
-      {t:7.90, L:'guard', R:'guard'},
-      {t:8.20, L:'guard', R:'guard'},
-      {t:8.40, L:'guard', R:'guard'}
+      {t:0.45, L:'guard', R:'guard'},
+      {t:0.82, L:'jabPrep', R:'guard', e:'out'},
+      {t:1.18, L:'jab',    R:'block', eL:'in', eR:'out'},
+      {t:1.26, L:'jabHold',R:'block', e:'out'},
+      {t:1.44, L:'guard',  R:'recoil', e:'out'},
+      {t:1.70, L:'guard',  R:'guard', e:'out'},
+      {t:1.82, L:'guard', R:'crossPrep', e:'out'},
+      {t:2.25, L:'block', R:'cross', eL:'out', eR:'in'},
+      {t:2.34, L:'block', R:'crossHold', e:'out'},
+      {t:2.54, L:'headSnap', R:'guard', e:'out'},
+      {t:2.82, L:'guard', R:'guard', e:'out'},
+      {t:3.10, L:'sweepPrep', R:'guard', e:'out'},
+      {t:3.32, L:'sweep',  R:'hop', eL:'out', eR:'out'},
+      {t:3.55, L:'sweep',  R:'land', eL:'in', eR:'in'},
+      {t:3.66, L:'sweepHold', R:'legSnap', e:'out'},
+      {t:3.92, L:'guard',  R:'recoil', e:'out', round:2},
+      {t:4.18, L:'hookPrep', R:'guardLow', e:'out'},
+      {t:4.55, L:'hook',   R:'guardLow', eL:'in', eR:'out'},
+      {t:4.64, L:'hookHold', R:'recoilBody', e:'out'},
+      {t:4.88, L:'guard',  R:'guard', e:'out'},
+      {t:5.02, L:'guardLow', R:'uppercutPrep', e:'out'},
+      {t:5.35, L:'blockBreak', R:'uppercut', eL:'out', eR:'in'},
+      {t:5.43, L:'airHit', R:'uppercutHold', e:'out'},
+      {t:5.70, L:'land', R:'guard', e:'out'},
+      {t:5.96, L:'guard',  R:'guard', e:'out'},
+      {t:6.20, L:'guard',  R:'guard', e:'out', round:3},
+      {t:6.32, L:'clashPrep', R:'clashPrep', e:'out'},
+      {t:6.44, L:'dash',   R:'dash', e:'in'},
+      {t:6.55, L:'clash',  R:'clash', e:'in'},
+      {t:6.70, L:'recoil', R:'recoil', e:'out'},
+      {t:6.98, L:'guard',  R:'guard', e:'out'},
+      {t:7.13, L:'lowPrep', R:'guardLow', e:'out'},
+      {t:7.45, L:'lowSweep', R:'guardLow', eL:'in', eR:'out'},
+      {t:7.58, L:'sweepHold', R:'legSnap', e:'out'},
+      {t:7.84, L:'guard',  R:'recoil', e:'out'},
+      {t:8.18, L:'launch', R:'guardHigh', e:'out'},
+      {t:8.55, L:'jumpKick', R:'guardHigh', eL:'in', eR:'out'},
+      {t:8.64, L:'jumpKick', R:'airHit', e:'out'},
+      {t:8.92, L:'jumpLand', R:'land', e:'out'},
+      {t:9.10, L:'guard',  R:'headSnap', e:'out'},
+      {t:9.38, L:'guard',  R:'guard', e:'out'},
+      {t:9.55, L:'guard',  R:'guard'},
+      {t:9.80, L:'guard',  R:'guard'}
     ];
     let W=0, H=0, DPR=1, SCALE=1, GROUND=0;
+    function stageSep(){
+      // 保证命中帧两人仍有清晰轮廓，不叠成一团。
+      return Math.min(W * .44, Math.max(140, 145 * SCALE));
+    }
     const previewT = parseFloat(new URLSearchParams(location.search).get('t'));
     const previewMode = !reduce && Number.isFinite(previewT) && previewT >= 0 && previewT <= DURATION;
     let t0=performance.now(), offset=previewMode ? previewT : (reduce?.65:0), playing=!reduce && !previewMode, visible=false, raf=0;
@@ -860,7 +891,7 @@
       const list=[{t:0, z:1, x:0, y:0}];
       HITS.forEach(hit=>{
         const clash = hit.s === 'both';
-        const leg = hit.part === 'legF' || hit.part === 'legB';
+        const leg = hit.part === 'legF' || hit.part === 'legB' || hit.limb === 'footF' || hit.limb === 'footB';
         const side = clash ? 0 : (hit.s === 'L' ? 1 : -1);
         const x = side * (leg ? 20 : 28);
         const y = clash ? 0 : (leg ? 18 : -13);
@@ -1008,7 +1039,12 @@
       while(i < KEYS.length - 1 && KEYS[i+1].t <= time) i++;
       const a = KEYS[i], b = KEYS[Math.min(i + 1, KEYS.length - 1)];
       const u = b.t > a.t ? (time - a.t) / (b.t - a.t) : 0;
-      return mixPose(POSES[a[side]], POSES[b[side]], u * u * (3 - 2 * u));
+      const ease = b['e' + side] || b.e || 'smooth';
+      let v;
+      if(ease === 'in') v = u * u * u;
+      else if(ease === 'out') v = 1 - Math.pow(1 - u, 3);
+      else v = u * u * (3 - 2 * u);
+      return mixPose(POSES[a[side]], POSES[b[side]], v);
     }
     function roundAt(time){
       let r = 1;
@@ -1220,10 +1256,11 @@
           const cx = W * .5 + (side === 'L' ? -1 : 1) * sep / 2;
           const dir = side === 'L' ? 1 : -1;
           const seed = side === 'L' ? 4 : 9;
-          for(const off of [.04, .075, .11]){
+          const offs = W < 560 ? [.09] : [.055, .11];
+          for(const off of offs){
             const pt = hit.t - off;
             ghostMode = true;
-            figAlpha = .13;
+            figAlpha = .12;
             figure(cx, dir, poseAt(side, pt), seed, side, time);
           }
         }
@@ -1359,7 +1396,8 @@
     }
     function syncSound(time){
       if(!soundOn || !audio) return;
-      if(time >= 5.52 && time < 5.80 && !riserDone){
+      const clash = HITS.find(h => h.s === 'both');
+      if(clash && time >= clash.t - .34 && time < clash.t - .02 && !riserDone){
         riserDone = true;
         playRiser();
       }
@@ -1379,7 +1417,7 @@
     function limbWorld(side, time, limb){
       const pose = poseAt(side, time);
       const dir = side === 'L' ? 1 : -1;
-      const cx = W * .5 + (side === 'L' ? -1 : 1) * Math.max(120, 100 * SCALE) / 2;
+      const cx = W * .5 + (side === 'L' ? -1 : 1) * stageSep() / 2;
       const point = pose[limb];
       return [cx + dir * (pose.shift + point[0]) * SCALE, GROUND - (80 + pose.lift) * SCALE + point[1] * SCALE];
     }
@@ -1390,6 +1428,12 @@
       if(hit.part === 'armB') return limbWorld(target, time, 'handB');
       if(hit.part === 'legF') return limbWorld(target, time, 'footF');
       if(hit.part === 'legB') return limbWorld(target, time, 'footB');
+      if(hit.part === 'body'){
+        const dir = target === 'L' ? 1 : -1;
+        const pose = poseAt(target, time);
+        const cx = W * .5 + (target === 'L' ? -1 : 1) * sep / 2;
+        return [cx + dir * (pose.shift + Math.sin(pose.lean) * 16) * SCALE, GROUND - (80 + pose.lift) * SCALE - 58 * SCALE];
+      }
       const dir = target === 'L' ? 1 : -1;
       const pose = poseAt(target, time);
       const cx = W * .5 + (target === 'L' ? -1 : 1) * sep / 2;
@@ -1494,7 +1538,7 @@
           ctx.fill();
         }
       }
-      const sep = Math.max(120, 100 * SCALE);
+      const sep = stageSep();
       const poseTime = poseClock(time);
       sceneFx(time, sep);
       ghostFigures(poseTime, sep);
@@ -1537,7 +1581,7 @@
       dc.width = Math.floor(W * DPR);
       dc.height = Math.floor(H * DPR);
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      SCALE = Math.min(H * .66 / 190, W * .34 / 130);
+      SCALE = Math.min(H * .68 / 190, W * .31 / 130);
       GROUND = H * .82;
       drawFrame(playing ? timeNow(performance.now()) : offset);
     }
@@ -1643,3 +1687,9 @@
     }
   })();
 })();
+
+
+
+
+
+
