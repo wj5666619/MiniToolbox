@@ -193,8 +193,9 @@
   .hero-lead{max-width:38em; margin:20px 0 0; font-size:15px; line-height:1.85; color:rgba(11,12,11,.70)}
   .hero-actions{display:flex; gap:12px; margin-top:30px; flex-wrap:wrap}
   /* v19.17：下载决策提示。第一次来的人常在三颗按钮前停住，直接用一句话替他决定。 */
-  .hero-pick{display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:16px; font-family:var(--mono); font-size:8px; letter-spacing:.08em; color:rgba(11,12,11,.50)}
-  .hero-pick span{display:inline-flex; align-items:baseline; gap:5px; padding-bottom:2px; border-bottom:1px solid rgba(11,12,11,.12)}
+  .hero-pick{display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:16px; font-family:var(--mono); font-size:9px; letter-spacing:.06em; color:rgba(11,12,11,.55)}
+  .hero-pick span{display:inline-flex; align-items:baseline; gap:5px; padding-bottom:2px; border-bottom:1px solid rgba(11,12,11,.14); transition:color .2s,border-color .2s}
+  .hero-pick span:hover{color:var(--ink); border-bottom-color:var(--ink)}
   .hero-pick b{color:var(--ink); font-weight:700}
   .hero-meta{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:24px; font-family:var(--mono); font-size:8px; letter-spacing:.1em; color:rgba(11,12,11,.48)}
   .hero-meta b{color:var(--ink); font-weight:600}
