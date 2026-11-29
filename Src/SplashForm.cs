@@ -25,12 +25,15 @@ namespace ShutdownTool
         System.Windows.Forms.Timer tm;
         System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
         bool finished;
+        static Image splashFrames;
         static Image splashArt;
         static bool splashLoaded;
         public Action OnDone;
 
         const int W = 600, H = 360;
-        const double T_IN_END = 0.24, T_HOLD = 1.28, T_OUT = 0.30;
+        const int FrameCols = 6, FrameRows = 5, FrameW = 600, FrameH = 360;
+        const double FrameFps = 15.0;
+        const double T_IN_END = 0.32, T_HOLD = 2.35, T_OUT = 0.35;
 
         public SplashForm()
         {
@@ -129,10 +132,20 @@ namespace ShutdownTool
             Invalidate();
         }
 
-        static Image GetSplashArt()
+        static void LoadSplash()
         {
-            if (splashLoaded) return splashArt;
+            if (splashLoaded) return;
             splashLoaded = true;
+            try
+            {
+                using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("ShutdownTool.SplashFrames.jpg"))
+                {
+                    if (s != null)
+                        using (Image tmp = Image.FromStream(s))
+                            splashFrames = new Bitmap(tmp);
+                }
+            }
+            catch (Exception dgFrames) { Diag.Swallow("SplashForm.cs:frames", dgFrames); }
             try
             {
                 using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("ShutdownTool.SplashArt.jpg"))
@@ -143,7 +156,6 @@ namespace ShutdownTool
                 }
             }
             catch (Exception dgArt) { Diag.Swallow("SplashForm.cs:art", dgArt); }
-            return splashArt;
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -156,8 +168,16 @@ namespace ShutdownTool
             double T = sw.Elapsed.TotalSeconds;
             int cx = W / 2;
 
-            Image art = GetSplashArt();
-            if (art != null) g.DrawImage(art, rc);
+            LoadSplash();
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            if (splashFrames != null)
+            {
+                int total = FrameCols * FrameRows;
+                int fi = ((int)(T * FrameFps)) % total;
+                Rectangle src = new Rectangle((fi % FrameCols) * FrameW, (fi / FrameCols) * FrameH, FrameW, FrameH);
+                g.DrawImage(splashFrames, rc, src, GraphicsUnit.Pixel);
+            }
+            else if (splashArt != null) g.DrawImage(splashArt, rc);
             else
             {
                 using (LinearGradientBrush lb = new LinearGradientBrush(rc, UiKit.A(18, 27, 23), UiKit.A(5, 7, 7), 90f))
@@ -167,7 +187,7 @@ namespace ShutdownTool
             // 底部极轻压暗，保证文字在 125%/150% DPI 下仍可读
             int scrimY = (int)(H * 0.64);
             using (LinearGradientBrush sb = new LinearGradientBrush(
-                new Rectangle(0, scrimY, W, H - scrimY), Color.FromArgb(0, 0, 0, 0), Color.FromArgb(38, 0, 0, 0), 90f))
+                new Rectangle(0, scrimY, W, H - scrimY), Color.FromArgb(0, 0, 0, 0), Color.FromArgb(26, 0, 0, 0), 90f))
                 g.FillRectangle(sb, 0, scrimY, W, H - scrimY);
 
             double inK = Math.Min(1.0, T / 0.46);
@@ -189,7 +209,7 @@ namespace ShutdownTool
             using (SolidBrush db = new SolidBrush(Color.FromArgb((int)(aIn * 0.9), 198, 166, 96)))
                 g.FillRectangle(db, cx - 30, dy, 60, 2);
 
-            double p = Math.Max(0, Math.Min(1, (T - 1.06) / 1.30));
+            double p = Math.Max(0, Math.Min(1, (T - 0.50) / 1.82));
             string step = p < 0.24 ? "正在唤醒工具集…"
                 : p < 0.52 ? "正在加载界面偏好…"
                 : p < 0.82 ? "正在校验本地组件…"

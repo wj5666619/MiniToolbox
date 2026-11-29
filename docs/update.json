@@ -1,13 +1,13 @@
 {
-  "version": "19.22",
-  "size": 3685776,
-  "sha256": "ef99b2a07a16bfd7b327ccb3f8f9ef6900c41765909db0c339acd1d89676ea4b",
+  "version": "19.23",
+  "size": 5004176,
+  "sha256": "0aa5739476ce501391946e80e4d465bfea99c7df693db6ce86a01df787649fb8",
   "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
   "notes": [
-    "v19.22：龙主题视觉落地。应用图标、官网图标与启动画面统一换成龙主题，功能与页面结构不变。",
-    "应用图标：采用“玄绿赤印”融合稿——墨绿底、朱砂圆印、象牙白龙环、暖金工具箱；生成 16–256 px 多尺寸 ICO，任务栏与资源管理器可读。",
-    "官网图标：favicon.ico / favicon-32 / Apple Touch / PWA 192/512 / 品牌标统一为极简朱砂印；新增 site.webmanifest，OG 封面同步换成“单龙横贯”。",
-    "启动画面：改为“单龙横贯”1200×720 背景，水墨龙从工具箱升起、穿金色龙门、尾部化星河；标题、进度与阶段文案仍由 SplashForm 实时绘制，保留淡入/停留/淡出。",
-    "最终构建：exe 3,685,776 字节 / 7z 1,501,454 字节，签名 Valid；官网、README、CHANGELOG、SBOM、SHA256SUMS 全部同步为 v19.22。"
+    "v19.23：启动画面从静态单帧升级为 30 帧动态龙，龙头、龙身、龙尾独立偏相游动，叠加龙门呼吸光、龙珠脉冲、龙眼微光、星点闪烁与上升金尘，15 fps、2 秒无缝循环。",
+    "启动时序调整为淡入 0.32 秒、停留 2.35 秒、淡出 0.35 秒；精灵表 6×5 嵌入 exe，静态图保留为回退，标题、进度与阶段文案仍由 SplashForm 实时绘制。",
+    "图标链路收敛：exe 同时以 /win32icon 与嵌入资源写入 MiniToolbox.ico；主窗、崩溃窗、日志窗、更新窗统一走 UiKit.AppIcon()，不再依赖系统图标缓存。",
+    "桌面快捷方式显式写入 IconLocation，并执行 ie4uinit -show 与 SHChangeNotify；实机确认桌面、任务栏、窗口均为“玄绿赤印”。",
+    "最终构建：exe 5,004,176 字节 / 7z 2,626,172 字节，签名 Valid；官网、README、CHANGELOG、SBOM、SHA256SUMS 全部同步为 v19.23。"
   ]
 }

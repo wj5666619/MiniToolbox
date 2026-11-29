@@ -41,7 +41,26 @@ namespace ShutdownTool
             catch (Exception dg41_1) { Diag.Swallow("UiKit.cs:41", dg41_1); }
         }
         /// <summary>全程序唯一的版本号来源，改这里即可（侧栏、启动画面、更新公告、更新包清单同步）。</summary>
-        public const string VER = "19.22";
+        public const string VER = "19.23";
+
+        static Icon appIcon;
+        /// <summary>应用图标统一从嵌入的 MiniToolbox.ico 读取，避免 Windows 图标缓存或外部 ico 影响窗口/托盘。</summary>
+        public static Icon AppIcon()
+        {
+            if (appIcon != null) return appIcon;
+            try
+            {
+                using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("ShutdownTool.AppIcon.ico"))
+                    if (s != null) appIcon = new Icon(s);
+            }
+            catch (Exception dgIcon) { Diag.Swallow("UiKit.cs:icon", dgIcon); }
+            if (appIcon == null)
+            {
+                try { appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
+                catch (Exception dgIcon2) { Diag.Swallow("UiKit.cs:icon2", dgIcon2); }
+            }
+            return appIcon;
+        }
 
         public static GraphicsPath RoundedPath(Rectangle rc, int r)
         {

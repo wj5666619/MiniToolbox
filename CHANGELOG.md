@@ -2,6 +2,17 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.23 · 动态龙启动与图标链路（2026-11-29）
+
+本次把启动画面从静态单帧升级为真正会动的龙，并把图标从“编译进 exe”补到“Shell 可见”；功能与页面结构不变。
+
+- 动态启动：以 `Src/SplashArt.jpg` 为源，纯 Pillow 生成 30 帧、600×360、15 fps、2 秒无缝循环；龙头、龙身、龙尾独立偏相游动，叠加龙门呼吸光、龙珠脉冲、龙眼微光、星点相位闪烁与 72 颗上升金尘；文字区固定压暗，不产生生成漂移。
+- 精灵表：6×5 共 30 帧合成 `Src/SplashFrames.jpg`（3600×1800），作为 `ShutdownTool.SplashFrames.jpg` 嵌入 exe；`SplashForm` 按 `T` 取帧绘制，静态 `SplashArt.jpg` 保留为解码失败回退。
+- 启动时序：淡入 0.32 秒、停留 2.35 秒、淡出 0.35 秒；进度条从 0.50 秒走到 2.32 秒，完整展示一轮动态。
+- 图标链路：exe 同时用 `/win32icon` 与嵌入资源 `ShutdownTool.AppIcon.ico` 写入 `MiniToolbox.ico`；`UiKit.AppIcon()` 统一供主窗、崩溃窗、日志窗、更新窗使用，不再依赖 `Icon.ExtractAssociatedIcon`。
+- 快捷方式：桌面 `小工具箱.exe - 快捷方式.lnk` 显式写入 `IconLocation = D:\myq\A1\小工具箱.exe,0`，执行 `ie4uinit -show` 与 `SHChangeNotify`；实机确认桌面、任务栏、窗口均显示“玄绿赤印”。
+- 主程序 5,004,176 字节，7z 2,626,172 字节；签名 Valid，SHA256 `0aa57394…649fb8` 与 SBOM 已同步。
+
 ## v19.22 · 龙主题视觉（2026-11-29）
 
 本次只换品牌视觉，不改功能、页面结构与交互；主程序仍是单文件 WinForms。
