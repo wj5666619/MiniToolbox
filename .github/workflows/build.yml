@@ -202,6 +202,11 @@ jobs:
 
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
+            $existing = gh release view $tag --json assets | ConvertFrom-Json
+            if (@($existing.assets).name -contains 'MiniToolbox.exe') {
+              Write-Host "Release $tag 已存在 canonical MiniToolbox.exe；CI 跳过上传，避免未签名构建覆盖签名资产。"
+              exit 0
+            }
             gh release upload $tag @files --clobber
             if ($LASTEXITCODE -ne 0) { throw "Release 资产上传失败" }
             gh release edit $tag --title $title

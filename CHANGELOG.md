@@ -13,6 +13,7 @@
 - LINK 网卡：枚举 Up、非 Loopback / Tunnel、含 IPv4 的活动网卡，显示 IPv4、网关、速率并 Ping 网关 / `223.5.5.5`；检测 `%ProgramFiles%`、`%ProgramFiles(x86)%`、`%LOCALAPPDATA%\Programs` 与 `where.exe` 中的 HypoMux，仅提供启动 / 官网入口。
 - 界面：三页签、自绘深色滚动轨、输入框占位 Label、`ListView` 顶行保持、纸感多行只读 `TextBox` 详情；修复 `Label.AutoEllipsis=true` + 透明背景造成的纸感白块。
 - 官网与仓库同步：新增资源矩阵、下载口径、发布台边界说明、README / CHANGELOG / SBOM / SHA256SUMS；Profile 截图更新为 09 资源中枢。
+- 发布链路：tag CI 检测到已有签名 `MiniToolbox.exe` 时跳过资产上传，避免未签名构建覆盖 canonical 资产；清理 `Src/MainForm.UtilBox.cs`、`Src/UtilToolbox.cs` 两个废弃源文件，`Src` 的 C# 计数回归 146。
 - 主程序 3,443,600 字节，7z 1,255,856 字节；签名 Valid，SHA256 `ec7ccf21…a18974` 与 SBOM 已同步。
 
 ## v19.20 · 企业级界面与音效审计（2026-11-29）
