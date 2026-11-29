@@ -111,15 +111,14 @@ jobs:
           Copy-Item -LiteralPath 'dist\小工具箱.exe' -Destination 'dist\MiniToolbox.exe' -Force
           "RELEASE_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8NoBOM -Append
 
-      - name: Sign (optional)
+      - name: Sign (required for release)
         shell: pwsh
         env:
           CERT_PFX_BASE64: ${{ secrets.CERT_PFX_BASE64 }}
           CERT_PASS: ${{ secrets.CERT_PASS }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:CERT_PFX_BASE64)) {
-            Write-Warning "未配置 CERT_PFX_BASE64，发布包未签名；企业分发前请用可信证书重签。"
-            exit 0
+            throw "未配置 CERT_PFX_BASE64：拒绝发布未签名资产；请用带证书的本地 build.ps1 手工发布，或配置签名密钥后重跑。"
           }
           $pfx = Join-Path $env:RUNNER_TEMP 'cert.pfx'
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT_PFX_BASE64))

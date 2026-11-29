@@ -99,7 +99,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 | [企业信任中心](https://wj5666619.github.io/MiniToolbox/trust.html) | 治理、控制面、可核验入口、供应链与采购边界 |
 | [LICENSE](LICENSE) | MIT；第三方组件许可见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 | [Issues](https://github.com/wj5666619/MiniToolbox/issues) | Bug 报告与功能建议，附模板与日志要求 |
-| [Actions](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml) | Windows CI：每次 push / tag 编译并留存构建产物；tag 发布若检测到已有签名 `MiniToolbox.exe`，跳过上传，避免覆盖 canonical 资产 |
+| [Actions](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml) | Windows CI：每次 push / tag 编译并留存构建产物；tag 发布必须配置 `CERT_PFX_BASE64`，否则 CI 拒绝上传，避免未签名构建覆盖 canonical 资产 |
 
 > 源码可读、可改、可自行构建；发布版二进制以 Releases 资产为准。构建需要 .NET Framework 4.x 自带的 `csc.exe`，不依赖 Visual Studio 或 NuGet。
 
