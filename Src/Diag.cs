@@ -34,7 +34,7 @@ namespace ShutdownTool
                     Directory.CreateDirectory(app);
                     Dir = app;
                 }
-                FilePath = Path.Combine(Dir, "小工具箱.log");
+                FilePath = Path.Combine(Dir, "栖岚匣.log");
                 ready = true;
             }
             catch { ready = false; }
@@ -50,7 +50,7 @@ namespace ShutdownTool
                 if (!CanWrite(dir)) return;
                 if (string.Equals(dir, Dir, StringComparison.OrdinalIgnoreCase)) return;
                 string old = FilePath;
-                lock (gate) { Dir = dir; FilePath = Path.Combine(dir, "小工具箱.log"); }
+                lock (gate) { Dir = dir; FilePath = Path.Combine(dir, "栖岚匣.log"); }
                 Info("日志目录切换到 " + FilePath);
                 if (File.Exists(old)) { try { File.AppendAllText(FilePath, File.ReadAllText(old, Encoding.UTF8), new UTF8Encoding(false)); File.Delete(old); } catch { } }
             }
@@ -218,7 +218,7 @@ namespace ShutdownTool
             StringBuilder sb = new StringBuilder();
             try
             {
-                sb.AppendLine("小工具箱 v" + UiKit.VER);
+                sb.AppendLine("栖岚匣 v" + UiKit.VER);
                 sb.AppendLine("时间: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
                 sb.AppendLine("程序: " + Application.ExecutablePath);
                 sb.AppendLine("系统: " + Environment.OSVersion.VersionString + " / " + (Environment.Is64BitProcess ? "x64" : "x86"));

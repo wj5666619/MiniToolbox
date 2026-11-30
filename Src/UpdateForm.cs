@@ -189,11 +189,11 @@ namespace ShutdownTool
             logo.Size = new Size(54, 54);
             logo.SizeMode = PictureBoxSizeMode.Zoom;
             logo.BackColor = Color.Transparent;
-            try { logo.Image = Icon.ExtractAssociatedIcon(Application.ExecutablePath).ToBitmap(); } catch (Exception dg190_1) { Diag.Swallow("UpdateForm.cs:190", dg190_1); }
+            try { Icon ai = UiKit.AppIcon(); if (ai != null) logo.Image = ai.ToBitmap(); } catch (Exception dg190_1) { Diag.Swallow("UpdateForm.cs:190", dg190_1); }
             brand.Controls.Add(logo);
 
             Label nm = new Label();
-            nm.Text = T("小工具箱", "Mini Toolbox");
+            nm.Text = T("栖岚匣", "PerchMist");
             nm.ForeColor = UiKit.A(242, 246, 252);
             nm.Font = new Font("Microsoft YaHei UI", 17F, FontStyle.Bold);
             nm.BackColor = Color.Transparent;
@@ -416,7 +416,7 @@ namespace ShutdownTool
             btnCopy.Size = new Size(118, 28);
             btnCopy.Click += (s2, e2) =>
             {
-                try { Clipboard.SetText(T("小工具箱 v" + APP_VER, "Mini Toolbox v" + APP_VER)); } catch (Exception dg417_1) { Diag.Swallow("UpdateForm.cs:417", dg417_1); }
+                try { Clipboard.SetText(T("栖岚匣 v" + APP_VER, "PerchMist v" + APP_VER)); } catch (Exception dg417_1) { Diag.Swallow("UpdateForm.cs:417", dg417_1); }
                 btnCopy.Text = T("已复制", "Copied");
                 System.Windows.Forms.Timer t1 = new System.Windows.Forms.Timer();
                 t1.Interval = 1400;
@@ -498,8 +498,8 @@ namespace ShutdownTool
             Controls.Add(srcSet);
 
             Label foot = new Label();
-            foot.Text = T("小工具箱 v" + APP_VER + " · 单文件绿软 · 无需安装即可运行 · 自签名证书",
-                "Mini Toolbox v" + APP_VER + " · portable · self-signed");
+            foot.Text = T("栖岚匣 v" + APP_VER + " · 单文件绿软 · 无需安装即可运行 · 自签名证书",
+                "PerchMist v" + APP_VER + " · portable · self-signed");
             foot.ForeColor = UiKit.Paper ? UiKit.Ink : UiKit.A(96, 106, 122);
             foot.Font = new Font("Microsoft YaHei UI", 7.5F);
             foot.BackColor = Color.Transparent;
@@ -1396,7 +1396,7 @@ namespace ShutdownTool
                 "  if ((Test-Path -LiteralPath $old) -and (-not (Test-Path -LiteralPath $target))) { Move-Item -LiteralPath $old -Destination $target -Force -ErrorAction SilentlyContinue }\r\n" +
                 "  Start-Process -FilePath $target\r\n" +
                 "  Log '更新失败，已回滚到原版本'\r\n" +
-                "  try { Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show('自动更新失败，已回滚到原版本。' + [Environment]::NewLine + '日志: ' + $log, '小工具箱更新') } catch {}\r\n" +
+                "  try { Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show('自动更新失败，已回滚到原版本。' + [Environment]::NewLine + '日志: ' + $log, '栖岚匣更新') } catch {}\r\n" +
                 "}\r\n" +
                 "Remove-Item -LiteralPath '" + ps1 + "' -Force -ErrorAction SilentlyContinue\r\n";
             try
@@ -1690,7 +1690,7 @@ namespace ShutdownTool
         {
             if (en)
             {
-                return "Mini Toolbox v" + APP_VER + "\r\n\r\n"
+                return "PerchMist v" + APP_VER + "\r\n\r\n"
                     + "【v7.9 · Unified look / drop port / homemade sounds】\r\n"
                     + "· The whole interface got one careful pass instead of a rewrite: every form already uses Microsoft YaHei UI, so the sweep keeps that family, protects the icon font (Segoe MDL2 Assets) and the monospaced one (Consolas) that depend on glyph width, and only rides in on new windows as they appear (Ui2.StartWatch hooks Application.Idle, so future tools inherit the treatment automatically)\r\n"
                     + "· No label is allowed to cut its text any more: non-auto-size labels get AutoEllipsis and a hover tooltip carrying the full text, buttons get the same treatment plus a hover/down tint on flat buttons, and page titles are marked by a 4px gradient bar painted in the parent container background, so it can never sit on top of a glyph\r\n"
@@ -1833,7 +1833,7 @@ namespace ShutdownTool
                     + "· Video / music download pages; pure dark theme; 14-ish modules in one window\r\n\r\n"
                     + "Tip: power actions can interrupt unsaved work — keep the confirm popup on.";
             }
-            return "小工具箱 v" + APP_VER + "\r\n\r\n"
+            return "栖岚匣 v" + APP_VER + "\r\n\r\n"
                 + "【v7.9 本次更新 · 界面统一美化 / 拖放投递舱 / 自研音效】\r\n"
                 + "· 全程序界面只做增量升级，不重写：字体本来就是微软雅黑 UI 一族，所以升级点放在「统一族 + 保护图标字体与等宽字体 + 文字绝不裁切」；新增的皮肤巡检挂 Application.Idle，任何新窗体一出现就自动套用，以后新加的功能窗口不用再逐个改\r\n"
                 + "· 文字防裁切：不自适应的 Label 一律给省略号，真的装不下才挂悬浮提示显示全文；扁平按钮补上悬浮/按下变色；页面大标题左侧加 4px 渐变强调条，画在父容器背景层，永远压不到字\r\n"
@@ -1986,7 +1986,7 @@ namespace ShutdownTool
 
         void ShowSourceInfo()
         {
-            string s = T("小工具箱是 C# WinForms 程序，源码公开在 GitHub：\n"
+            string s = T("栖岚匣是 C# WinForms 程序，源码公开在 GitHub：\n"
                 + "https://github.com/wj5666619/MiniToolbox\n\n"
                 + "官方网站（下载 / 截图 / 更新日志）：\n"
                 + "https://wj5666619.github.io/MiniToolbox/\n\n"
@@ -2002,7 +2002,7 @@ namespace ShutdownTool
                 + "    /resource:sam_tool.zip,SamZip /resource:clean_tool.zip,CleanZip\n"
                 + "    /out:小工具箱.exe 定时关机.cs Src\\*.cs\n\n"
                 + "欢迎读、改、提 Issue；自行构建的版本请自己签名。",
-                "Mini Toolbox is a C# WinForms app with public source:\n"
+                "PerchMist is a C# WinForms app with public source:\n"
                 + "https://github.com/wj5666619/MiniToolbox\n\n"
                 + "Official site (downloads, screenshots, changelog):\n"
                 + "https://wj5666619.github.io/MiniToolbox/\n\n"
@@ -2037,7 +2037,7 @@ namespace ShutdownTool
                     dir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
                 string zip = Path.Combine(dir, "诊断_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".zip");
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("小工具箱 v" + APP_VER);
+                sb.AppendLine("栖岚匣 v" + APP_VER);
                 sb.AppendLine("程序: " + Application.ExecutablePath);
                 sb.AppendLine("系统: " + Environment.OSVersion.VersionString + " / " + (Environment.Is64BitProcess ? "x64" : "x86"));
                 sb.AppendLine(".NET: " + Environment.Version);
@@ -2061,7 +2061,7 @@ namespace ShutdownTool
                 {
                     AddTextEntry(za, "版本与环境.txt", sb.ToString());
                     if (Diag.FilePath.Length > 0 && File.Exists(Diag.FilePath))
-                        za.CreateEntryFromFile(Diag.FilePath, "日志/小工具箱.log", CompressionLevel.Optimal);
+                        za.CreateEntryFromFile(Diag.FilePath, "日志/栖岚匣.log", CompressionLevel.Optimal);
                     if (Cfg.FilePath.Length > 0 && File.Exists(Cfg.FilePath))
                         za.CreateEntryFromFile(Cfg.FilePath, "配置.json", CompressionLevel.Optimal);
                 }
@@ -2082,7 +2082,7 @@ namespace ShutdownTool
         // v19.12：优先调系统邮件应用；没有桌面邮件应用时，复制邮件内容并打开 163 网页邮箱
         void OpenFeedbackMail(string zip)
         {
-            string subject = "小工具箱 v" + APP_VER + " 反馈";
+            string subject = "栖岚匣 v" + APP_VER + " 反馈";
             string body = "版本：v" + APP_VER + "\r\n"
                 + "系统：" + OSName() + " / " + (Environment.Is64BitOperatingSystem ? "x64" : "x86") + "\r\n"
                 + "诊断包：" + zip + "\r\n\r\n"

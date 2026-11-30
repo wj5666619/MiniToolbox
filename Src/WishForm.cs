@@ -33,7 +33,7 @@ namespace ShutdownTool
         public WishForm(bool eng, string baseDir)
         {
             en = eng; dir = baseDir;
-            Text = en ? "Wishlist price watch · Mini Toolbox" : "愿望单降价监控 · 小工具箱";
+            Text = en ? "Wishlist price watch · PerchMist" : "愿望单降价监控 · 栖岚匣";
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(1000, 680);

@@ -34,7 +34,7 @@ namespace ShutdownTool
         public LibHealthForm(bool eng, string baseDir)
         {
             en = eng; dir = baseDir;
-            Text = en ? "Library health · Mini Toolbox" : "游戏库体检 · 小工具箱";
+            Text = en ? "Library health · PerchMist" : "游戏库体检 · 栖岚匣";
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(1000, 680);

@@ -42,7 +42,7 @@ namespace ShutdownTool
         {
             en = eng;
             dir = baseDir;
-            Text = V71Ui.TT(en, "高清录屏 · 小工具箱", "Screen Recorder · Mini Toolbox");
+            Text = V71Ui.TT(en, "高清录屏 · 栖岚匣", "Screen Recorder · PerchMist");
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(840, 600);

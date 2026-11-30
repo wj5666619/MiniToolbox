@@ -345,7 +345,7 @@ namespace ShutdownTool
             StringBuilder sb = new StringBuilder();
             sb.Append("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">");
             sb.Append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
-            sb.Append("<title>小工具箱 · 局域网剪贴板</title><style>");
+            sb.Append("<title>栖岚匣 · 局域网剪贴板</title><style>");
             sb.Append("body{background:#14181f;color:#e6ecf5;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;margin:0;padding:18px}");
             sb.Append("h1{font-size:20px;margin:0 0 6px}small{color:#8b98ab}");
             sb.Append(".card{background:#1d232c;border-radius:14px;padding:16px;margin:14px 0}");
@@ -353,7 +353,7 @@ namespace ShutdownTool
             sb.Append("button{background:#0ea5e9;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;width:100%;margin-top:10px}");
             sb.Append("a{color:#7dd3fc;text-decoration:none}");
             sb.Append("</style></head><body>");
-            sb.Append("<h1>小工具箱 · 局域网剪贴板</h1><small>电脑与手机之间直接传一段文字，不用再发微信</small>");
+            sb.Append("<h1>栖岚匣 · 局域网剪贴板</h1><small>电脑与手机之间直接传一段文字，不用再发微信</small>");
             if (msg != null && msg.Length > 0) sb.Append("<div class=\"card\" style=\"border-left:4px solid #22c55e\"><b>").Append(HtmlEsc(msg)).Append("</b></div>");
             sb.Append("<div class=\"card\"><b>电脑剪贴板当前内容</b>");
             sb.Append("<form method=\"post\" action=\"/clip\"><textarea name=\"text\">").Append(HtmlEsc(text)).Append("</textarea>");
@@ -369,7 +369,7 @@ namespace ShutdownTool
             StringBuilder sb = new StringBuilder();
             sb.Append("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">");
             sb.Append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
-            sb.Append("<title>小工具箱 · 手机互传</title><style>");
+            sb.Append("<title>栖岚匣 · 手机互传</title><style>");
             sb.Append("body{background:#14181f;color:#e6ecf5;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;margin:0;padding:18px}");
             sb.Append("h1{font-size:20px;margin:0 0 6px}small{color:#8b98ab}");
             sb.Append(".card{background:#1d232c;border-radius:14px;padding:16px;margin:14px 0}");
@@ -378,7 +378,7 @@ namespace ShutdownTool
             sb.Append("a{color:#7dd3fc;text-decoration:none}li{padding:8px 0;border-bottom:1px solid #2b323d;list-style:none}");
             sb.Append("ul{padding:0;margin:0}");
             sb.Append("</style></head><body>");
-            sb.Append("<h1>小工具箱 · 手机互传</h1><small>同一 WiFi 下用手机浏览器打开本页面即可收发文件</small>");
+            sb.Append("<h1>栖岚匣 · 手机互传</h1><small>同一 WiFi 下用手机浏览器打开本页面即可收发文件</small>");
             if (msg != null && msg.Length > 0) sb.Append("<div class=\"card\" style=\"border-left:4px solid #22c55e\"><b>").Append(msg).Append("</b></div>");
             sb.Append("<div class=\"card\"><b>传文件到电脑</b>");
             sb.Append("<form method=\"post\" action=\"/up\" enctype=\"multipart/form-data\"><input type=\"file\" name=\"f\" multiple><button type=\"submit\">上传</button></form></div>");

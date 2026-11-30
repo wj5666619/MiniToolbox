@@ -32,7 +32,7 @@ namespace ShutdownTool
         {
             en = eng;
             dir = baseDir;
-            Text = V71Ui.TT(en, "代理节点管理 · 小工具箱", "Proxy nodes · Mini Toolbox");
+            Text = V71Ui.TT(en, "代理节点管理 · 栖岚匣", "Proxy nodes · PerchMist");
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(1000, 680);

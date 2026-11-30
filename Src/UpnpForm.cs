@@ -42,7 +42,7 @@ namespace ShutdownTool
         public UpnpForm(bool eng, string baseDir)
         {
             en = eng;
-            Text = V71Ui.TT(en, "端口映射 / 开服助手 · 小工具箱", "UPnP port mapping · Mini Toolbox");
+            Text = V71Ui.TT(en, "端口映射 / 开服助手 · 栖岚匣", "UPnP port mapping · PerchMist");
             BackColor = V71Ui.BG;
             ClientSize = new Size(980, 660);
             MinimumSize = new Size(980, 660);
@@ -83,7 +83,7 @@ namespace ShutdownTool
             cbProto = V71Ui.Combo(new string[] { "TCP", "UDP" }, 122, 282, 80);
             Controls.Add(cbProto);
             Controls.Add(V71Ui.Note(V71Ui.TT(en, "描述", "Description"), 214, 264, 120, 18));
-            tbDesc = V71Ui.Box(V71Ui.TT(en, "小工具箱开服", "MiniToolbox server"), 214, 282, 180, 26);
+            tbDesc = V71Ui.Box(V71Ui.TT(en, "栖岚匣开服", "PerchMist server"), 214, 282, 180, 26);
             Controls.Add(tbDesc);
             Controls.Add(V71Ui.Note(V71Ui.TT(en, "本机 IPv4", "Local IPv4"), 406, 264, 120, 18));
             tbIp = V71Ui.Box(UpnpCore.LocalIp(), 406, 282, 130, 26);

@@ -47,20 +47,20 @@ namespace ShutdownTool
         bool langEn = Lang.Id == Lang.EN;
         string T(string zh, string en) { return Lang.T(zh, en); }
 
-        // 配色（仅黑色天蓝主题）
-        Color C_BG { get { return UiKit.A(31, 35, 41); } }
-        Color C_SIDE { get { return UiKit.A(9, 13, 19); } }
-        Color C_MAIN { get { return UiKit.A(13, 19, 28); } }
-        Color C_BUBBLE { get { return UiKit.A(19, 30, 42); } }
-        Color C_BORDER { get { return UiKit.A(51, 59, 72); } }
-        Color C_TEXT { get { return UiKit.Paper ? UiKit.Ink : UiKit.A(230, 233, 238); } }
-        Color C_SUB { get { return UiKit.Paper ? Color.FromArgb(255, 58, 52, 43) : UiKit.A(138, 155, 176); } }
-        Color C_ACCENT { get { return UiKit.Paper ? Color.FromArgb(196, 145, 62) : UiKit.A(63, 183, 154); } }
-        Color C_ON { get { return UiKit.Paper ? Color.FromArgb(196, 145, 62) : UiKit.A(67, 196, 166); } }
-        Color C_SEL { get { return UiKit.Paper ? Color.FromArgb(233, 222, 199) : UiKit.A(28, 48, 41); } }
+        // 配色：统一走 DesignTokens 语义层，页面不再各自拼色
+        Color C_BG { get { return DesignTokens.ChromeBg; } }
+        Color C_SIDE { get { return DesignTokens.SidebarBg; } }
+        Color C_MAIN { get { return DesignTokens.CanvasBg; } }
+        Color C_BUBBLE { get { return DesignTokens.Surface; } }
+        Color C_BORDER { get { return DesignTokens.Border; } }
+        Color C_TEXT { get { return DesignTokens.Ink; } }
+        Color C_SUB { get { return DesignTokens.Ink2; } }
+        Color C_ACCENT { get { return DesignTokens.Accent; } }
+        Color C_ON { get { return DesignTokens.Accent; } }
+        Color C_SEL { get { return DesignTokens.AccentSoft; } }
         // 输入框/列表底色
-        Color C_INPUT { get { return UiKit.A(38, 45, 58); } }
-        Color C_INPUT_TEXT { get { return UiKit.Paper ? UiKit.Ink : Color.White; } }
+        Color C_INPUT { get { return DesignTokens.InputBg; } }
+        Color C_INPUT_TEXT { get { return DesignTokens.Ink; } }
 
         // 控件
         Panel sidebar, mainArea, content, header, statusbar;
@@ -768,7 +768,7 @@ namespace ShutdownTool
                                 try
                                 {
                                     try { File.WriteAllText(Path.Combine(BASE_DIR, "_clean_start.txt"), "shown " + DateTime.Now.ToString("HH:mm:ss.fff"), Encoding.UTF8); } catch (Exception dg707_1) { Diag.Swallow("MainForm.cs:707", dg707_1); }
-                                    this.Text = "小工具箱 - CLEANTEST";
+                                    this.Text = "栖岚匣 - CLEANTEST";
                                     cleanAutoTest = true;
                                     SelectAction(Array.IndexOf(SLOT, "clean"));
                                     CleanScanStart();
@@ -841,7 +841,7 @@ namespace ShutdownTool
                                     try
                                     {
                                         StringBuilder br = new StringBuilder();
-                                        GrabAnyForm("_bootscan.png", "启动项体检 · 小工具箱", br);
+                                        GrabAnyForm("_bootscan.png", "启动项体检 · 栖岚匣", br);
                                         File.WriteAllText(Path.Combine(BASE_DIR, "_bootscan.txt"), br.ToString(), new UTF8Encoding(false));
                                     }
                                     catch (Exception dg784_1) { Diag.Swallow("MainForm.cs:784", dg784_1); }
@@ -1205,7 +1205,7 @@ namespace ShutdownTool
                         }
                         else if (arg == "/systest")
                         {
-                            this.Shown += delegate { this.Text = "小工具箱 - SYSTEST"; SelectAction(Array.IndexOf(SLOT, "sys")); sysAutoTest = true; SysStartScan(); };
+                            this.Shown += delegate { this.Text = "栖岚匣 - SYSTEST"; SelectAction(Array.IndexOf(SLOT, "sys")); sysAutoTest = true; SysStartScan(); };
                         }
                         else if (arg == "/about")
                         {
@@ -1230,7 +1230,7 @@ namespace ShutdownTool
                         {
                             this.Shown += delegate
                             {
-                                this.Text = "小工具箱 - CONDTEST";
+                                this.Text = "栖岚匣 - CONDTEST";
                                 SelectAction(Array.IndexOf(SLOT, "power"));
                                 CondForm cf = new CondForm(langEn, RunAnyAction);
                                 cf.Show(this);
@@ -1297,7 +1297,13 @@ namespace ShutdownTool
         {
             Panel[] list = new Panel[] { pageHome, pageTimer, pageReset, pageClean, pageSam,
                 pageVideo, pageMusic, pageWatermark, pageValue, pageSys, pageHub };
-            foreach (Panel p in list) if (p != null && p.Visible) return p;
+            foreach (Panel p in list)
+                if (p != null && p.Visible)
+                {
+                    try { Ui2.HideNativeScrollbars(p); } catch (Exception dgVp) { Diag.Swallow("MainForm.cs:visible-page", dgVp); }
+                    try { DarkScrollBar.HideVert(p); } catch (Exception dgVp2) { Diag.Swallow("MainForm.cs:visible-page2", dgVp2); }
+                    return p;
+                }
             return null;
         }
 
@@ -1460,7 +1466,7 @@ namespace ShutdownTool
         {
             trayIcon = new NotifyIcon();
             try { trayIcon.Icon = this.Icon; } catch (Exception dg5633_1) { Diag.Swallow("MainForm.cs:1385", dg5633_1); }
-            trayIcon.Text = "小工具箱";
+            trayIcon.Text = "栖岚匣";
             trayMenu = new ContextMenuStrip();
             trayMenu.Items.Add(T("显示主窗口", "Show Main Window"), null, (s, e) => ShowMain());
             trayMenu.Items.Add(T("控制中心…", "Control center…"), null, (s, e) => OpenControlCenter());
@@ -1683,7 +1689,7 @@ namespace ShutdownTool
         void ShowToday()
         {
             Form f = new Form();
-            f.Text = T("今日概览 · 小工具箱", "Today · Mini Toolbox");
+            f.Text = T("今日概览 · 栖岚匣", "Today · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(640, 430);
@@ -1830,7 +1836,7 @@ namespace ShutdownTool
         void ShowChainDlg()
         {
             Form f = new Form();
-            f.Text = T("完成动作 · 小工具箱", "Action Chain · Mini Toolbox");
+            f.Text = T("完成动作 · 栖岚匣", "Action Chain · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(560, 430);
@@ -1970,7 +1976,7 @@ namespace ShutdownTool
             if (ChainCfg.Mute) { try { MuteNow(); lg.Append("mute "); } catch (Exception dg6163_1) { Diag.Swallow("MainForm.cs:1915", dg6163_1); } }
             if (ChainCfg.Notify)
             {
-                try { trayIcon.ShowBalloonTip(2600, "小工具箱", T("即将执行：" + curAction, "About to run: " + curAction), ToolTipIcon.Info); lg.Append("notify "); }
+                try { trayIcon.ShowBalloonTip(2600, "栖岚匣", T("即将执行：" + curAction, "About to run: " + curAction), ToolTipIcon.Info); lg.Append("notify "); }
                 catch (Exception dg6167_1) { Diag.Swallow("MainForm.cs:1919", dg6167_1); }
                 System.Threading.Thread.Sleep(500);
             }
@@ -2023,7 +2029,7 @@ namespace ShutdownTool
         void ShowVoiceCmd()
         {
             Form f = new Form();
-            f.Text = T("智能口令 · 小工具箱", "Smart Command · Mini Toolbox");
+            f.Text = T("智能口令 · 栖岚匣", "Smart Command · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(560, 306);
@@ -2184,7 +2190,7 @@ namespace ShutdownTool
                 Process.Start(psi);
                 Sfx.Save();
                 Log("[插件] " + name + " -> " + cmd);
-                try { trayIcon.ShowBalloonTip(1200, "小工具箱", T("已执行插件：", "Plugin run: ") + name, ToolTipIcon.Info); } catch (Exception dg6380_1) { Diag.Swallow("MainForm.cs:2132", dg6380_1); }
+                try { trayIcon.ShowBalloonTip(1200, "栖岚匣", T("已执行插件：", "Plugin run: ") + name, ToolTipIcon.Info); } catch (Exception dg6380_1) { Diag.Swallow("MainForm.cs:2132", dg6380_1); }
             }
             catch (Exception ex)
             {
@@ -2244,7 +2250,7 @@ namespace ShutdownTool
                 }
                 catch (Exception dg6438_1) { Diag.Swallow("MainForm.cs:2190", dg6438_1); }
                 tag = new Label();
-                tag.Text = "小工具箱 · " + (en ? "mini" : "迷你");
+                tag.Text = "栖岚匣 · " + (en ? "mini" : "迷你");
                 tag.ForeColor = UiKit.A(108, 120, 136);
                 tag.Font = new Font("Microsoft YaHei UI", 7.5F);
                 tag.Location = new Point(14, 8);
@@ -2405,7 +2411,7 @@ namespace ShutdownTool
             {
                 e.Cancel = true;
                 Hide();
-                trayIcon.ShowBalloonTip(2000, "小工具箱", "任务进行中，已最小化到托盘，到点仍会执行。", ToolTipIcon.Info);
+                trayIcon.ShowBalloonTip(2000, "栖岚匣", "任务进行中，已最小化到托盘，到点仍会执行。", ToolTipIcon.Info);
                 return;
             }
             trayIcon.Visible = false;
@@ -3018,7 +3024,7 @@ namespace ShutdownTool
                     return;
                 }
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("小工具箱 · C盘清理报告");
+                sb.AppendLine("栖岚匣 · C盘清理报告");
                 sb.AppendLine("生成时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
                 sb.AppendLine("C 盘已用 / 总计：" + FmtSize(cleanDiskUsed) + " / " + FmtSize(cleanDiskTotal)
                     + "（" + (cleanDiskTotal > 0 ? Math.Round((double)cleanDiskUsed * 100 / cleanDiskTotal) : 0) + "% 已用）");
@@ -3360,7 +3366,7 @@ namespace ShutdownTool
                     return;
                 }
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("\"小工具箱 · Steam 全库清单\"");
+                sb.AppendLine("\"栖岚匣 · Steam 全库清单\"");
                 sb.AppendLine("\"导出时间\",\"" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\"");
                 sb.AppendLine("\"游戏总数\",\"" + games.Count + "\"");
                 sb.AppendLine("");
@@ -3699,7 +3705,7 @@ namespace ShutdownTool
             try
             {
                 string log = Path.Combine(BASE_DIR, "重装环境检测_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".txt");
-                File.WriteAllText(log, "小工具箱 · Windows 恢复环境检测\n时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\n\n结论：\n" + verdict + "\n\nreagentc /info 原始输出：\n" + all, new UTF8Encoding(true));
+                File.WriteAllText(log, "栖岚匣 · Windows 恢复环境检测\n时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\n\n结论：\n" + verdict + "\n\nreagentc /info 原始输出：\n" + all, new UTF8Encoding(true));
                 Log("[重装] 环境检测：" + verdict);
                 Clipboard.SetText(verdict + "\n\n" + all);
                 MessageBox.Show(verdict + "\n\n（完整输出已复制到剪贴板，并存到 " + log + "）", T("恢复环境检测", "WinRE check"), MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -3929,6 +3935,8 @@ namespace ShutdownTool
                 lblPeer.ForeColor = curActionColor;
                 if (!taskActive) { lblStatus.Text = T("状态：空闲", "Status: Idle"); lblStatus.ForeColor = C_SUB; }
             }
+            FitPageScrolling();
+            if (pg != null) Ui2.RefreshPaperInputs(pg);
             // v17.9：页面换了，Header 必须跟着换。原先只有定时页自己刷，
             // 其它页走 ShowXxxPage 都不刷，标题就一直停在「工作台」。
             SyncHeader(pg);
@@ -4830,7 +4838,7 @@ namespace ShutdownTool
         void ShowFileSearch()
         {
             Form f = new Form();
-            f.Text = T("文件秒搜 · 小工具箱", "File search · Mini Toolbox");
+            f.Text = T("文件秒搜 · 栖岚匣", "File search · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(1060, 664);
@@ -5037,7 +5045,7 @@ namespace ShutdownTool
         void EditTriggerDlg(TriggerCfg.Trig src, bool isNew, Form owner)
         {
             Form d = new Form();
-            d.Text = T(isNew ? "新增触发器 · 小工具箱" : "编辑触发器 · 小工具箱", "Trigger · Mini Toolbox");
+            d.Text = T(isNew ? "新增触发器 · 栖岚匣" : "编辑触发器 · 栖岚匣", "Trigger · PerchMist");
             d.BackColor = UiKit.A(20, 24, 30);
             d.StartPosition = FormStartPosition.CenterParent;
             d.ClientSize = new Size(560, 344);
@@ -5115,7 +5123,7 @@ namespace ShutdownTool
         void ShowTriggers()
         {
             Form f = new Form();
-            f.Text = T("自动化触发器 · 小工具箱", "Triggers · Mini Toolbox");
+            f.Text = T("自动化触发器 · 栖岚匣", "Triggers · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(920, 592);
@@ -5292,7 +5300,7 @@ namespace ShutdownTool
                 else if (k == "mute") MuteNow();
                 else if (k == "notify")
                 {
-                    try { trayIcon.ShowBalloonTip(2600, "小工具箱", T("触发器：" + name, "Trigger: " + name), ToolTipIcon.Info); } catch (Exception dg15872_1) { Diag.Swallow("MainForm.cs:5083", dg15872_1); }
+                    try { trayIcon.ShowBalloonTip(2600, "栖岚匣", T("触发器：" + name, "Trigger: " + name), ToolTipIcon.Info); } catch (Exception dg15872_1) { Diag.Swallow("MainForm.cs:5083", dg15872_1); }
                 }
                 else if (k == "temp")
                 {
@@ -5415,7 +5423,7 @@ namespace ShutdownTool
         void ShowPowerPlan()
         {
             Form f = new Form();
-            f.Text = T("电源方案 · 小工具箱", "Power plan · Mini Toolbox");
+            f.Text = T("电源方案 · 栖岚匣", "Power plan · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(560, 316);
@@ -5499,7 +5507,7 @@ namespace ShutdownTool
         void ShowVideoQueue()
         {
             Form f = new Form();
-            f.Text = T("任务队列 · 小工具箱", "Batch Queue · Mini Toolbox");
+            f.Text = T("任务队列 · 栖岚匣", "Batch Queue · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(760, 520);
@@ -5838,7 +5846,7 @@ namespace ShutdownTool
         void ShowPhoneRemote()
         {
             Form f = new Form();
-            f.Text = T("手机遥控 · 小工具箱", "Phone Remote · Mini Toolbox");
+            f.Text = T("手机遥控 · 栖岚匣", "Phone Remote · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(560, 396);
@@ -6005,7 +6013,7 @@ namespace ShutdownTool
         {
             string[] files = new string[] { "config.txt", "hotkeys.json", "动作链.txt", "每日一句.txt", "便签.dat" };
             Form f = new Form();
-            f.Text = T("配置同步 · 小工具箱", "Config Sync · Mini Toolbox");
+            f.Text = T("配置同步 · 栖岚匣", "Config Sync · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(700, 432);
@@ -6550,7 +6558,7 @@ namespace ShutdownTool
         void ShowPluginStore()
         {
             Form f = new Form();
-            f.Text = T("插件仓库 · 小工具箱", "Plugin Store · Mini Toolbox");
+            f.Text = T("插件仓库 · 栖岚匣", "Plugin Store · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(920, 620);
@@ -7025,7 +7033,7 @@ namespace ShutdownTool
         void ShowPlusCenter()
         {
             Form f = new Form();
-            f.Text = T("增强工具中心 · 小工具箱", "Power Tools · Mini Toolbox");
+            f.Text = T("增强工具中心 · 栖岚匣", "Power Tools · PerchMist");
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(1184, 660);
             f.MinimumSize = new Size(1184, 660);
@@ -7312,7 +7320,7 @@ namespace ShutdownTool
         void ShowHotkeys()
         {
             Form f = new Form();
-            f.Text = T("全局热键 · 小工具箱", "Global Hotkeys · Mini Toolbox");
+            f.Text = T("全局热键 · 栖岚匣", "Global Hotkeys · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(760, 520);
@@ -7478,7 +7486,7 @@ namespace ShutdownTool
         void ShowGameBoost()
         {
             Form f = new Form();
-            f.Text = T("一键游戏加速 · 小工具箱", "Game Boost · Mini Toolbox");
+            f.Text = T("一键游戏加速 · 栖岚匣", "Game Boost · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(900, 640);
@@ -7672,7 +7680,7 @@ namespace ShutdownTool
         void ShowDeskSort()
         {
             Form f = new Form();
-            f.Text = T("桌面自动整理 · 小工具箱", "Desktop Tidy · Mini Toolbox");
+            f.Text = T("桌面自动整理 · 栖岚匣", "Desktop Tidy · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(900, 620);
@@ -7770,7 +7778,7 @@ namespace ShutdownTool
                 if (plan.Count == 0) scan();
                 if (plan.Count == 0) { st.Text = T("没有可整理的文件。", "Nothing to tidy."); return; }
                 if (MessageBox.Show(f, T("将把 ", "Move ") + plan.Count + T(" 个文件移到「整理-XX」子文件夹，随时可撤销。继续？", " files into 整理-XX folders (reversible). Continue?"),
-                    "小工具箱", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+                    "栖岚匣", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
                 string rep = DeskSortCore.Execute(plan, recDir, false);
                 st.ForeColor = UiKit.A(120, 220, 160);
                 st.Text = rep.Replace("\r\n", "  ");
@@ -7812,7 +7820,7 @@ namespace ShutdownTool
         void ShowDupClean()
         {
             Form f = new Form();
-            f.Text = T("重复文件清理 · 小工具箱", "Duplicate Finder · Mini Toolbox");
+            f.Text = T("重复文件清理 · 栖岚匣", "Duplicate Finder · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(900, 640);
@@ -7989,7 +7997,7 @@ namespace ShutdownTool
                 }
                 if (sel.Count == 0) { st.ForeColor = UiKit.A(249, 115, 22); st.Text = T("没有勾选任何文件。", "Nothing ticked."); return; }
                 if (MessageBox.Show(f, T("将把 ", "Move ") + sel.Count + T(" 个文件（", " files (") + FmtSize(total) + T("）移入回收站，可在回收站还原。继续？", ") to the Recycle Bin. Continue?"),
-                    "小工具箱", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
+                    "栖岚匣", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
 
                 int ok = 0, bad = 0;
                 StringBuilder rec = new StringBuilder();
@@ -8149,7 +8157,7 @@ namespace ShutdownTool
                 sb.AppendLine("--- dry run ---");
                 sb.AppendLine(rep);
                 string bkTest = Path.Combine(BASE_DIR, "_boost_bk_test.tsv");
-                File.WriteAllText(bkTest, "# test\r\nPOWER\t381b4222-f694-41f0-9685-ff5bb260df2e\r\nLOW\t" + Process.GetCurrentProcess().Id + "\t小工具箱\r\nSVC\tWSearch\tauto\r\n", Encoding.UTF8);
+                File.WriteAllText(bkTest, "# test\r\nPOWER\t381b4222-f694-41f0-9685-ff5bb260df2e\r\nLOW\t" + Process.GetCurrentProcess().Id + "\t栖岚匣\r\nSVC\tWSearch\tauto\r\n", Encoding.UTF8);
                 sb.AppendLine("--- restore parse (dry) ---");
                 sb.AppendLine(BoostCore.Restore(bkTest, true));
                 File.Delete(bkTest);
@@ -8347,7 +8355,7 @@ namespace ShutdownTool
         {
             StartClipCapture();
             Form f = new Form();
-            f.Text = T("剪贴板历史 · 小工具箱", "Clipboard History · Mini Toolbox");
+            f.Text = T("剪贴板历史 · 栖岚匣", "Clipboard History · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(900, 682);
@@ -8895,7 +8903,7 @@ namespace ShutdownTool
             Button bClear = MakeBtn(T("清空未钉住", "Clear unpinned"), C_BUBBLE_ALT(), Color.White, 350, 576, 130, 34);
             bClear.Click += delegate
             {
-                if (MessageBox.Show(f, T("清空所有没钉住的记录？", "Clear all unpinned entries?"), "小工具箱",
+                if (MessageBox.Show(f, T("清空所有没钉住的记录？", "Clear all unpinned entries?"), "栖岚匣",
                     MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
                 clipHist.ClearUnpinned();
                 tbPrev.Text = "";
@@ -8943,7 +8951,7 @@ namespace ShutdownTool
             if (!File.Exists(ff))
             {
                 MessageBox.Show(this, T("没找到 ffmpeg.exe，请先在「视频下载」页点一次「部署 FFmpeg」。", "ffmpeg.exe not found. Deploy FFmpeg on the Video page first."),
-                    "小工具箱", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             Rectangle scr = SystemInformation.VirtualScreen;
@@ -8978,7 +8986,7 @@ namespace ShutdownTool
         void ShowRecorder()
         {
             Form f = new Form();
-            f.Text = T("录屏 / GIF 工坊 · 小工具箱", "Screen Recorder / GIF · Mini Toolbox");
+            f.Text = T("录屏 / GIF 工坊 · 栖岚匣", "Screen Recorder / GIF · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(900, 660);
@@ -9228,7 +9236,7 @@ namespace ShutdownTool
         void ShowBackup()
         {
             Form f = new Form();
-            f.Text = T("配置备份 / 还原 · 小工具箱", "Backup & Restore · Mini Toolbox");
+            f.Text = T("配置备份 / 还原 · 栖岚匣", "Backup & Restore · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(900, 600);
@@ -9341,7 +9349,7 @@ namespace ShutdownTool
                 if (od.ShowDialog(f) != DialogResult.OK) return;
                 if (MessageBox.Show(f, T("还原会用备份里的内容覆盖当前配置（旧的会自动留 .bak 副本）。继续？",
                     "Restore overwrites current config (old files are kept as .bak). Continue?"),
-                    "小工具箱", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
+                    "栖岚匣", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
                 string err = "";
                 string report = "";
                 if (BackupCore.Restore(od.FileName, BASE_DIR, out err, out report))
@@ -9389,7 +9397,7 @@ namespace ShutdownTool
         void ShowFileCrypto()
         {
             Form f = new Form();
-            f.Text = T("单文件加密 / 解密 · 小工具箱", "File Encrypt / Decrypt · Mini Toolbox");
+            f.Text = T("单文件加密 / 解密 · 栖岚匣", "File Encrypt / Decrypt · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(900, 600);
@@ -9545,7 +9553,7 @@ namespace ShutdownTool
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, T("打开更新窗口失败：", "Failed to open updater: ") + ex.Message, "小工具箱", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, T("打开更新窗口失败：", "Failed to open updater: ") + ex.Message, "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -9563,7 +9571,7 @@ namespace ShutdownTool
             catch (Exception ex)
             {
                 Diag.Warn("打开控制中心失败：" + ex.Message);
-                MessageBox.Show(this, "打开控制中心失败：" + ex.Message, "小工具箱", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, "打开控制中心失败：" + ex.Message, "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -10730,7 +10738,7 @@ namespace ShutdownTool
         void ShowV71Center()
         {
             Form f = new Form();
-            f.Text = T("v7.1 新工具 · 小工具箱", "v7.1 New Tools · Mini Toolbox");
+            f.Text = T("v7.1 新工具 · 栖岚匣", "v7.1 New Tools · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(1140, 470);
@@ -10918,7 +10926,7 @@ namespace ShutdownTool
                 ImgQrCore.Job j = ImgQrCore.CompressOne(Path.Combine(tmpDir, "t1.png"), outDir, 100, 1080, "jpg", true);
                 sb.AppendLine("compress_ok=" + j.Ok + " before=" + j.Before + " after=" + j.After + " msg=" + j.Msg);
                 sb.AppendLine("qr_max_capacity=" + QrCore.MaxCapacity());
-                foreach (string s in new string[] { "HELLO MTB 123", "小工具箱 v7.1", ImgQrCore.WifiPayload("MyWiFi", "12345678", "WPA") })
+                foreach (string s in new string[] { "HELLO MTB 123", "栖岚匣 v7.1", ImgQrCore.WifiPayload("MyWiFi", "12345678", "WPA") })
                 {
                     string err = "";
                     int ver = 0;
@@ -11014,7 +11022,7 @@ namespace ShutdownTool
         void ShowV72Center()
         {
             Form f = new Form();
-            f.Text = T("v7.2 新工具 · 小工具箱", "v7.2 New Tools · Mini Toolbox");
+            f.Text = T("v7.2 新工具 · 栖岚匣", "v7.2 New Tools · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(1140, 400);
@@ -12462,7 +12470,7 @@ namespace ShutdownTool
         void ShowCheckup()
         {
             Form f = new Form();
-            f.Text = T("一键体检 · 小工具箱", "Checkup · Mini Toolbox");
+            f.Text = T("一键体检 · 栖岚匣", "Checkup · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(800, 600);
@@ -12694,7 +12702,7 @@ namespace ShutdownTool
             {
                 if (fixable.Count == 0)
                 {
-                    MessageBox.Show(f, T("没有需要修复的项目。", "Nothing to repair."), "小工具箱", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(f, T("没有需要修复的项目。", "Nothing to repair."), "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 System.Collections.Generic.List<string> todo = new System.Collections.Generic.List<string>();
@@ -12707,7 +12715,7 @@ namespace ShutdownTool
                 }
                 if (MessageBox.Show(f, T("将修复以下项目：\n\n", "Will repair:\n\n") + names + T("\n\n缺失的组件会重新部署（内嵌→同目录 zip→在线下载）。继续？",
                         "\n\nMissing components get redeployed (embedded → local zip → online). Continue?"),
-                        "小工具箱", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                        "栖岚匣", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                 btnFix.Enabled = false;
                 System.Threading.Thread th = new System.Threading.Thread(delegate ()
                 {
@@ -12740,7 +12748,7 @@ namespace ShutdownTool
             btnExp.Click += (s, e) =>
             {
                 System.Text.StringBuilder sb = new System.Text.StringBuilder();
-                sb.AppendLine(T("小工具箱 v", "Mini Toolbox v") + UiKit.VER + T(" 体检报告  ", " checkup  ") + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                sb.AppendLine(T("栖岚匣 v", "PerchMist v") + UiKit.VER + T(" 体检报告  ", " checkup  ") + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
                 sb.AppendLine(new string('-', 60));
                 foreach (ListViewItem it in lv.Items)
                 {
@@ -12750,7 +12758,7 @@ namespace ShutdownTool
                 {
                     string p = Path.Combine(BASE_DIR, "体检报告_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".txt");
                     File.WriteAllText(p, sb.ToString(), Encoding.UTF8);
-                    MessageBox.Show(f, T("已导出：\n", "Saved:\n") + p, "小工具箱", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(f, T("已导出：\n", "Saved:\n") + p, "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex) { MessageBox.Show(f, ex.Message); }
             };
@@ -12763,7 +12771,7 @@ namespace ShutdownTool
                 try
                 {
                     StringBuilder hb = new StringBuilder();
-                    hb.Append("<!DOCTYPE html><html lang=\"zh\"><head><meta charset=\"utf-8\"><title>小工具箱 体检报告</title>");
+                    hb.Append("<!DOCTYPE html><html lang=\"zh\"><head><meta charset=\"utf-8\"><title>栖岚匣 体检报告</title>");
                     hb.Append("<style>body{margin:0;background:#12161c;color:#dbe3ee;font-family:'Microsoft YaHei UI',system-ui,sans-serif}");
                     hb.Append(".w{max-width:820px;margin:0 auto;padding:34px 28px}h1{font-size:20px;margin:0 0 6px}");
                     hb.Append(".s{color:#8b98ab;font-size:12.5px;margin-bottom:22px}");
@@ -12773,7 +12781,7 @@ namespace ShutdownTool
                     hb.Append("td{padding:10px 14px;border-top:1px solid rgba(255,255,255,.05)}");
                     hb.Append(".g{color:#22c55e}.b{color:#ef4444}.y{color:#f59e0b}");
                     hb.Append("footer{margin-top:18px;color:#6b7789;font-size:11.5px}</style></head><body><div class=\"w\">");
-                    hb.Append("<h1>小工具箱 体检报告</h1><div class=\"s\">v" + UiKit.VER + " &nbsp;·&nbsp; " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "</div>");
+                    hb.Append("<h1>栖岚匣 体检报告</h1><div class=\"s\">v" + UiKit.VER + " &nbsp;·&nbsp; " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "</div>");
                     hb.Append("<div class=\"c\"><table><tr><th>检查项</th><th>结果</th><th>说明</th></tr>");
                     for (int i = 0; i < lv.Items.Count; i++)
                     {
@@ -12785,11 +12793,11 @@ namespace ShutdownTool
                                    : (b0.IndexOf("异常") >= 0 || b0.IndexOf("失败") >= 0 || b0.IndexOf("缺失") >= 0 ? "b" : "y");
                         hb.Append("<tr><td>" + a0.Replace("<", "&lt;") + "</td><td class=\"" + cls + "\">" + b0.Replace("<", "&lt;") + "</td><td>" + c0.Replace("<", "&lt;") + "</td></tr>");
                     }
-                    hb.Append("</table></div><footer>本报告由小工具箱生成，只读检查项不写入任何系统设置。</footer></div></body></html>");
+                    hb.Append("</table></div><footer>本报告由栖岚匣生成，只读检查项不写入任何系统设置。</footer></div></body></html>");
                     string hp = Path.Combine(BASE_DIR, "体检报告_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".html");
                     File.WriteAllText(hp, hb.ToString(), new UTF8Encoding(false));
                     try { Process.Start(new ProcessStartInfo(hp) { UseShellExecute = true }); } catch (Exception dg23124_1) { Diag.Swallow("MainForm.cs:12335", dg23124_1); }
-                    MessageBox.Show(f, T("已导出网页报告：\n", "Saved web report:\n") + hp, "小工具箱", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(f, T("已导出网页报告：\n", "Saved web report:\n") + hp, "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex) { MessageBox.Show(f, ex.Message); }
             };
@@ -12823,7 +12831,7 @@ namespace ShutdownTool
         void ShowStartupManager()
         {
             Form f = new Form();
-            f.Text = T("开机启动管理 · 小工具箱", "Startup Manager · Mini Toolbox");
+            f.Text = T("开机启动管理 · 栖岚匣", "Startup Manager · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(900, 580);
@@ -12910,9 +12918,9 @@ namespace ShutdownTool
                 if (lv.SelectedItems.Count == 0) { MessageBox.Show(f, T("请先在列表里选中要禁用的项。", "Select an item first.")); return; }
                 StartupEntry en = (StartupEntry)lv.SelectedItems[0].Tag;
                 if (MessageBox.Show(f, T("禁用「", "Disable \"") + en.Name + T("」？\n\n", "\"?\n\n") + T("会先备份，之后可用「恢复禁用」还原。", "A backup is kept; you can restore it later."),
-                        "小工具箱", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                        "栖岚匣", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
                 string err = DisableStartup(en);
-                if (err != null) MessageBox.Show(f, T("禁用失败：\n", "Failed:\n") + err, "小工具箱", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (err != null) MessageBox.Show(f, T("禁用失败：\n", "Failed:\n") + err, "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 reload();
             };
             f.Controls.Add(btnDisable);
@@ -12922,7 +12930,7 @@ namespace ShutdownTool
             {
                 int n = RestoreStartupAll();
                 MessageBox.Show(f, n > 0 ? T("已恢复 ", "Restored ") + n + T(" 项。", " item(s).") : T("没有需要恢复的项目。", "Nothing to restore."),
-                    "小工具箱", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 reload();
             };
             f.Controls.Add(btnRestore);
@@ -13045,7 +13053,7 @@ namespace ShutdownTool
                 rep.AppendLine(T("结论：未发现异常，启动项整体健康。", "Conclusion: nothing suspicious found."));
 
             Form cf = new Form();
-            cf.Text = T("启动项体检 · 小工具箱", "Startup Health · Mini Toolbox");
+            cf.Text = T("启动项体检 · 栖岚匣", "Startup Health · PerchMist");
             cf.BackColor = UiKit.A(20, 24, 30);
             cf.StartPosition = FormStartPosition.CenterParent;
             cf.ClientSize = new Size(700, 480);
@@ -13108,9 +13116,9 @@ namespace ShutdownTool
                 {
                     string pf = Path.Combine(BASE_DIR, "启动项体检_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".txt");
                     File.WriteAllText(pf, rep.ToString(), new UTF8Encoding(false));
-                    MessageBox.Show(cf, T("已保存：", "Saved: ") + pf, "小工具箱", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(cf, T("已保存：", "Saved: ") + pf, "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-                catch (Exception ex) { MessageBox.Show(cf, ex.Message, "小工具箱", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                catch (Exception ex) { MessageBox.Show(cf, ex.Message, "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             };
             cf.Controls.Add(cSave);
 
@@ -13333,7 +13341,7 @@ namespace ShutdownTool
             };
 
             Form f = new Form();
-            f.Text = T("手机互传 · 小工具箱", "Phone Transfer · Mini Toolbox");
+            f.Text = T("手机互传 · 栖岚匣", "Phone Transfer · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(800, 560);
@@ -13424,7 +13432,7 @@ namespace ShutdownTool
             btnStart.Click += (s, e) =>
             {
                 string err = srv.Start();
-                if (err != null) { MessageBox.Show(f, T("启动失败：\n", "Start failed:\n") + err, "小工具箱", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                if (err != null) { MessageBox.Show(f, T("启动失败：\n", "Start failed:\n") + err, "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
                 url.Text = string.Join("   ", srv.Urls());
                 btnStart.Enabled = false;
                 btnStop.Enabled = true;

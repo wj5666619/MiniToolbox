@@ -108,9 +108,15 @@ namespace ShutdownTool
                 }
                 else if (mode == 5)
                 {
+                    // v19.24.2：切回动态壁纸时 bgDyn 还是 false，ApplyDynWall 会直接清空帧序列，
+                    // 于是每次都误判“没有动态壁纸”再弹文件框；取消就看起来完全切不过去。
+                    // 先临时置 true 让帧序列真正加载，失败再恢复原状态。
+                    bool wasDyn = bgDyn;
+                    bgDyn = true;
                     ApplyDynWall(false);
                     if (PagePanel.DynFrames == null)
                     {
+                        bgDyn = wasDyn;
                         if (!PickDynWall()) return;
                     }
                     bgOn = false; bgStyle = 0; bgDyn = true;
@@ -259,7 +265,7 @@ namespace ShutdownTool
             }
             if (!File.Exists(ff))
             {
-                MessageBox.Show(this, T("导入视频壁纸需要 FFmpeg，但本机组件缺失。请重新安装小工具箱后再试。",
+                MessageBox.Show(this, T("导入视频壁纸需要 FFmpeg，但本机组件缺失。请重新安装栖岚匣后再试。",
                     "FFmpeg is required to import a video wallpaper."),
                     T("动态壁纸", "Animated wallpaper"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;

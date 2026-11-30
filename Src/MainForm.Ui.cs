@@ -27,7 +27,7 @@ namespace ShutdownTool
         void InitUI()
         {
             try { UiType.SetLanguage(langEn); } catch (Exception dg1383_1) { Diag.Swallow("MainForm.Ui.cs:29", dg1383_1); }
-            Text = "小工具箱";
+            Text = "栖岚匣";
             // 宽度必须给足 960，C盘清理页右侧两张卡片才不会贴边被裁；
             // 高度给 661 是历史版面调好的实际可视高度，多给会在页面底部留一条空带。
             ClientSize = new Size(1120, 815);   // v17.6：加高，容下顶部 Header 与底部状态条
@@ -238,7 +238,7 @@ namespace ShutdownTool
                 catch (Exception dg1567_1) { Diag.Swallow("MainForm.Ui.cs:213", dg1567_1); }
             };
             Label stVer = new Label();
-            stVer.Text = "小工具箱 v" + UiKit.VER;
+            stVer.Text = "栖岚匣 v" + UiKit.VER;
             stVer.ForeColor = UiKit.Paper ? Color.FromArgb(204, 193, 172) : UiKit.A(120, 134, 152);
             stVer.Font = new Font("Microsoft YaHei UI", 7.5F);
             stVer.Location = new Point(26, 7);
@@ -371,7 +371,7 @@ namespace ShutdownTool
             sbCard.Controls.Add(sbLogo);
 
             Label sbName = new Label();
-            sbName.Text = "小工具箱";
+            sbName.Text = "栖岚匣";
             sbName.ForeColor = UiKit.Txt(Color.White);
             sbName.Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold);
             sbName.BackColor = Color.Transparent;
@@ -522,7 +522,7 @@ namespace ShutdownTool
             // v17.9：这些区域留白最多，整块都能拖窗口
             AttachWindowDrag(header);
             Label meName = new Label();
-            meName.Text = "小工具箱";
+            meName.Text = "栖岚匣";
             meName.ForeColor = UiKit.Txt(Color.White);
             meName.BackColor = Color.Transparent;
             meName.Font = new Font("Microsoft YaHei UI", 19F, FontStyle.Bold);
@@ -643,12 +643,12 @@ namespace ShutdownTool
                         e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
                         Color nc = (pi == sidebarSel) ? Color.FromArgb(255, 252, 243) : Color.FromArgb(226, 217, 198);
                         Color sc = (pi == sidebarSel) ? Color.FromArgb(208, 195, 170) : Color.FromArgb(182, 172, 151);
-                        using (Font fn = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold))
+                        using (Font fn = new Font("Microsoft YaHei UI", 9.2F, FontStyle.Bold))
                         using (SolidBrush nb = new SolidBrush(nc))
                             e.Graphics.DrawString(NavShort()[pi], fn, nb, new PointF(50f, 1f));
-                        using (Font fs = new Font("Microsoft YaHei UI", 7F))
+                        using (Font fs = new Font("Microsoft YaHei UI", 8.2F))
                         using (SolidBrush sb3 = new SolidBrush(sc))
-                            e.Graphics.DrawString(NavSubShort()[pi], fs, sb3, new PointF(50f, 20f));
+                            e.Graphics.DrawString(NavSubShort()[pi], fs, sb3, new PointF(50f, 22f));
                     }
                 };
                 item.MouseEnter += (s, e) =>
@@ -792,7 +792,7 @@ namespace ShutdownTool
             chkTray.CheckedChanged += (s, e) => cfg.Tray = chkTray.Checked;
             sidebar.Controls.Add(chkTray);
 
-            // v17.6：这一块原来是「自定义背景」+「小工具箱 vX · 更新公告」两个文字入口，
+            // v17.6：这一块原来是「自定义背景」+「栖岚匣 vX · 更新公告」两个文字入口，
             // 和 Header 第二行的「自定义背景」「更新公告」完全重复，还挤在 636–670 这一小块里。
             // 整块撤掉：自定义背景只在 Header 一处，版本号由侧栏顶部卡承担，
             // 更新公告由 Header + 状态栏右下角两处承担，侧栏底部留给 SMALL TOOLS 标语。
@@ -819,7 +819,7 @@ namespace ShutdownTool
             // v19.16：内容容器不能透明。透明 Panel 在浅色壁纸/纸感皮肤下会把系统灰白底透出来，
             // 表现为页面左右两侧各一条白边；这里铺成与主区一致的不透明底色。
             content.BackColor = UiKit.Paper ? UiKit.PaperBg : Color.FromArgb(11, 16, 13);
-            content.AutoScroll = true;   // v19.16：高 DPI 下页面高于可视区时可滚动，底部提示不再被裁掉
+            content.AutoScroll = false;   // v19.24.2：页面各自滚动，容器再滚会多出一条系统白条
             Controls.Add(header);        // v17.9：Header 升到窗体级，横贯全宽（方案四）
             mainArea.Controls.Add(statusbar);
             mainArea.Controls.Add(content);
@@ -1011,7 +1011,7 @@ namespace ShutdownTool
                             UiKit.A(56, 189, 248), UiKit.A(147, 197, 253), 0F))
                             e.Graphics.FillRectangle(tb, tr);
                         e.Graphics.ResetClip();
-                        using (Pen pp = new Pen(UiKit.AA(52, 255, 255, 255), 1f))
+                        using (Pen pp = new Pen(UiKit.Paper ? UiKit.PaperLine : UiKit.AA(52, 255, 255, 255), UiKit.Paper ? 1.4f : 1f))
                             e.Graphics.DrawPath(pp, path);
                     }
                     if (ci == 0 && cleanDiskTotal > 0)
@@ -1036,7 +1036,7 @@ namespace ShutdownTool
                 vv.Text = "--";
                 vv.BackColor = Color.Transparent;
                 vv.ForeColor = UiKit.A(238, 244, 255);
-                vv.Font = new Font("Microsoft YaHei UI", 15F, FontStyle.Bold);
+                vv.Font = new Font("Microsoft YaHei UI", 16.5F, FontStyle.Bold);
                 vv.Location = new Point(12, 26);
                 vv.Size = new Size(150, 24);
                 cd.Controls.Add(vv);
@@ -1491,13 +1491,14 @@ namespace ShutdownTool
 
             Label vUrlL = new Label();
             vUrlL.Text = T("视频链接", "Video URL");
-            vUrlL.ForeColor = C_TEXT;
+            vUrlL.ForeColor = UiKit.Paper ? Color.FromArgb(42, 37, 31) : Color.FromArgb(237, 242, 246);
             vUrlL.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
             vUrlL.Location = new Point(30, 100);
             vUrlL.AutoSize = true;
+            if (UiKit.Paper) { vUrlL.Tag = "paper-on-card"; vUrlL.BackColor = UiKit.PaperCard; }
             pageVideo.Controls.Add(vUrlL);
 
-            txtVUrl = MakeInput(30, 124, 560, 34, T("粘贴视频 / 播放列表链接，如 https://www.bilibili.com/video/BVxxxx", "Paste video / playlist URL, e.g. https://www.youtube.com/watch?v=xxxx"));
+            txtVUrl = MakeInput(30, 124, 560, 34, T("视频链接 · 粘贴视频 / 播放列表链接，如 https://www.bilibili.com/video/BVxxxx", "Video URL · paste a video / playlist link"));
             txtVUrl.TabStop = false;   // v19.19：视频页不自动抢焦点，避免深色输入框出现一条高亮横条
             pageVideo.Controls.Add(txtVUrl);
 
@@ -1515,10 +1516,11 @@ namespace ShutdownTool
 
             Label vFmtL = new Label();
             vFmtL.Text = T("清晰度 / 格式", "Quality / Format");
-            vFmtL.ForeColor = C_TEXT;
+            vFmtL.ForeColor = UiKit.Paper ? Color.FromArgb(42, 37, 31) : Color.FromArgb(237, 242, 246);
             vFmtL.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
             vFmtL.Location = new Point(30, 200);
             vFmtL.AutoSize = true;
+            if (UiKit.Paper) { vFmtL.Tag = "paper-on-card"; vFmtL.BackColor = UiKit.PaperCard; }
             pageVideo.Controls.Add(vFmtL);
 
             cmbVFormat = new ComboBox();
@@ -1530,7 +1532,9 @@ namespace ShutdownTool
             cmbVFormat.Size = new Size(430, 30);
             cmbVFormat.Visible = false;
             pageVideo.Controls.Add(cmbVFormat);
-            pageVideo.Controls.Add(MakeDropMain(cmbVFormat, 30, 224, 430, 30));
+            Button vFmtDrop = MakeDropMain(cmbVFormat, 30, 224, 430, 30);
+            vFmtDrop.Text = T("清晰度 / 格式 · 请先解析链接", "Quality / Format · parse first") + "   v";
+            pageVideo.Controls.Add(vFmtDrop);
 
             btnVDl = MakeBtn(T("开始下载", "Download"), UiKit.ThemeColor, Color.White, 472, 224, 100, 30);
             btnVDl.Click += (s, e) => VideoDownload();
@@ -1538,14 +1542,15 @@ namespace ShutdownTool
 
             Label vDirL = new Label();
             vDirL.Text = T("保存到", "Save to");
-            vDirL.ForeColor = C_TEXT;
+            vDirL.ForeColor = UiKit.Paper ? Color.FromArgb(42, 37, 31) : Color.FromArgb(237, 242, 246);
             vDirL.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
             vDirL.Location = new Point(30, 270);
             vDirL.AutoSize = true;
+            if (UiKit.Paper) { vDirL.Tag = "paper-on-card"; vDirL.BackColor = UiKit.PaperCard; }
             pageVideo.Controls.Add(vDirL);
 
             lblVDir = new Label();
-            lblVDir.Text = vOutDir;
+            lblVDir.Text = T("保存到 · ", "Save to · ") + vOutDir;
             lblVDir.ForeColor = C_SUB;
             lblVDir.Font = new Font("Microsoft YaHei UI", 8.5F);
             lblVDir.Location = new Point(30, 294);
@@ -1557,13 +1562,14 @@ namespace ShutdownTool
             vProxyL.ForeColor = C_TEXT;
             vProxyL.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
             vProxyL.Location = new Point(30, 326);
+            if (UiKit.Paper) { vProxyL.Tag = "paper-on-card"; vProxyL.BackColor = UiKit.PaperCard; }
             pageVideo.Controls.Add(vProxyL);
 
-            txtVProxy = MakeInput(30, 350, 390, 30, T("留空自动探测本机代理（10808/10809/7890）", "Leave empty to auto-detect local proxy (10808/10809/7890)"));
+            txtVProxy = MakeInput(30, 344, 390, 30, T("留空自动探测 10808/10809/7890", "Blank = auto-detect 10808/10809/7890"));
             txtVProxy.TabStop = false;
             pageVideo.Controls.Add(txtVProxy);
 
-            btnVProxyAuto = MakeBtn(T("自动检测", "Auto"), C_BUBBLE_ALT(), Color.White, 432, 350, 90, 30);
+            btnVProxyAuto = MakeBtn(T("自动检测", "Auto"), C_BUBBLE_ALT(), Color.White, 432, 344, 90, 30);
             btnVProxyAuto.Click += (s, e) =>
             {
                 string p = DetectProxy();
@@ -1579,7 +1585,7 @@ namespace ShutdownTool
             vAudioOnly.ForeColor = UiKit.A(186, 196, 210);
             vAudioOnly.Font = new Font("Microsoft YaHei UI", 8.5F);
             vAudioOnly.AutoSize = true;
-            vAudioOnly.Location = new Point(534, 354);
+            vAudioOnly.Location = new Point(534, 348);
             pageVideo.Controls.Add(vAudioOnly);
 
             Button vBrowse = MakeBtn(T("更改目录", "Change"), C_BUBBLE_ALT(), Color.White, 470, 290, 90, 26);
@@ -1649,13 +1655,34 @@ namespace ShutdownTool
             vCardA.Size = new Size(700, 300);
             vCardA.Paint += (s2, e2) =>
             {
-                DrawGlassCard(e2.Graphics, new Rectangle(0, 0, 699, 299), 12,
+                int cw = Math.Max(1, vCardA.Width - 1), ch = Math.Max(1, vCardA.Height - 1);
+                DrawGlassCard(e2.Graphics, new Rectangle(0, 0, cw, ch), 12,
                     UiKit.A(57, 66, 82), UiKit.A(34, 40, 52));
                 using (Pen dp = new Pen(UiKit.Paper ? Color.FromArgb(206, 196, 177) : UiKit.AA(44, 255, 255, 255), 1f))
-                    e2.Graphics.DrawLine(dp, 16, 104, 684, 104);
+                    e2.Graphics.DrawLine(dp, 16, 104, Math.Max(16, cw - 16), 104);
             };
             pageVideo.Controls.Add(vCardA);
+            Action applyVidRegion = delegate
+            {
+                try
+                {
+                    using (GraphicsPath vp = UiKit.RoundedPath(new Rectangle(0, 0, Math.Max(1, vCardA.Width - 1), Math.Max(1, vCardA.Height - 1)), 12))
+                        vCardA.Region = new Region(vp);
+                }
+                catch (Exception dgVcRegion) { Diag.Swallow("MainForm.Ui.cs:video-card-region", dgVcRegion); }
+            };
+            vCardA.SizeChanged += (s, e) => applyVidRegion();
+            applyVidRegion();
             vCardA.SendToBack();
+            // 纸感：表单垫卡在部分 DPI 下会盖住同页字段标签，显式把三枚可见标签提到最前。
+            // 深色皮肤原本就正常，不做无意义重排。
+            if (UiKit.Paper)
+            {
+                vUrlL.BringToFront();
+                vFmtL.BringToFront();
+                vDirL.BringToFront();
+            }
+
 
             // ---------- 音乐下载页 ----------
             pageMusic = new PagePanel();
@@ -1688,32 +1715,32 @@ namespace ShutdownTool
             Panel mInBg = new Panel();
             mInBg.BackColor = UiKit.Paper ? Color.FromArgb(238, 230, 212) : Color.FromArgb(14, 20, 17);
             mInBg.Location = new Point(30, 100);
-            mInBg.Size = new Size(236, 34);
+            mInBg.Size = new Size(220, 34);
             pageMusic.Controls.Add(mInBg);
-            txtMSearch = MakeInput(40, 108, 216, 20, T("歌名 / 歌手", "Song / artist"));
+            txtMSearch = MakeInput(40, 108, 200, 20, T("歌名 / 歌手", "Song / artist"));
             txtMSearch.TabStop = false;   // v19.19：音乐页不自动抢焦点，避免深色输入框出现高亮横条
             pageMusic.Controls.Add(txtMSearch);
             txtMSearch.BringToFront();
             Ui2.FrontPlaceholders(pageMusic);   // v8.8：上面这行会把占位提示压到下层，这里补回来
 
             // 平台切换用三段深色按钮，避免系统下拉框在深色界面里露白
-            btnPlat0 = MakeBtn(T("网易云", "NetEase"), C_BUBBLE_ALT(), Color.White, 274, 100, 84, 34);
+            btnPlat0 = MakeBtn(T("网易云", "NetEase"), C_BUBBLE_ALT(), Color.White, 258, 100, 78, 34);
             btnPlat0.Click += (s, e) => SetPlat(0);
             pageMusic.Controls.Add(btnPlat0);
 
-            btnPlat1 = MakeBtn(T("酷狗", "Kugou"), C_BUBBLE_ALT(), Color.White, 362, 100, 64, 34);
+            btnPlat1 = MakeBtn(T("酷狗", "Kugou"), C_BUBBLE_ALT(), Color.White, 340, 100, 60, 34);
             btnPlat1.Click += (s, e) => SetPlat(1);
             pageMusic.Controls.Add(btnPlat1);
 
-            btnPlat2 = MakeBtn(T("一起搜", "Both"), C_BUBBLE_ALT(), Color.White, 430, 100, 74, 34);
+            btnPlat2 = MakeBtn(T("一起搜", "Both"), C_BUBBLE_ALT(), Color.White, 404, 100, 70, 34);
             btnPlat2.Click += (s, e) => SetPlat(2);
             pageMusic.Controls.Add(btnPlat2);
 
-            btnMSearch = MakeBtn(T("搜索", "Search"), UiKit.A(59, 130, 246), Color.White, 512, 100, 84, 34);
+            btnMSearch = MakeBtn(T("搜索", "Search"), UiKit.A(59, 130, 246), Color.White, 478, 100, 84, 34);
             btnMSearch.Click += (s, e) => MusicSearch();
             pageMusic.Controls.Add(btnMSearch);
 
-            btnMUrl = MakeBtn(T("粘贴链接下载", "Link Download"), C_BUBBLE_ALT(), Color.White, 596, 100, 128, 34);
+            btnMUrl = MakeBtn(T("粘贴链接下载", "Link Download"), C_BUBBLE_ALT(), Color.White, 566, 100, 130, 34);
             btnMUrl.Click += (s, e) => MusicByUrl();
             pageMusic.Controls.Add(btnMUrl);
             SetPlat(0);
@@ -1767,8 +1794,20 @@ namespace ShutdownTool
             mSearchCard.BackColor = C_BUBBLE;
             mSearchCard.Location = new Point(30, 88);
             mSearchCard.Size = new Size(700, 58);
-            mSearchCard.Paint += (s2, e2) => DrawGlassCard(e2.Graphics, new Rectangle(0, 0, 699, 57), 12,
+            mSearchCard.Paint += (s2, e2) => DrawGlassCard(e2.Graphics,
+                new Rectangle(0, 0, Math.Max(1, mSearchCard.Width - 1), Math.Max(1, mSearchCard.Height - 1)), 12,
                 UiKit.A(57, 66, 82), UiKit.A(34, 40, 52));
+            Action applyMusicRegion = delegate
+            {
+                try
+                {
+                    using (GraphicsPath mp = UiKit.RoundedPath(new Rectangle(0, 0, Math.Max(1, mSearchCard.Width - 1), Math.Max(1, mSearchCard.Height - 1)), 12))
+                        mSearchCard.Region = new Region(mp);
+                }
+                catch (Exception dgMcRegion) { Diag.Swallow("MainForm.Ui.cs:music-card-region", dgMcRegion); }
+            };
+            mSearchCard.SizeChanged += (s, e) => applyMusicRegion();
+            applyMusicRegion();
             pageMusic.Controls.Add(mSearchCard);
             mSearchCard.SendToBack();
 
@@ -1957,30 +1996,31 @@ namespace ShutdownTool
             wTimeL.Text = T("视频时间段（秒，0 = 全片）", "Video range (sec, 0 = whole)");
             wTimeL.ForeColor = C_TEXT;
             wTimeL.Font = new Font("Microsoft YaHei UI", 8F, FontStyle.Bold);
-            wTimeL.Location = new Point(470, 440);
+            wTimeL.Location = new Point(470, 432);
             wTimeL.AutoSize = true;
             pageWatermark.Controls.Add(wTimeL);
 
-            txtWmStart = MakeInput(470, 458, 96, 26, null);
+            txtWmStart = MakeInput(470, 446, 96, 30, "0");
             pageWatermark.Controls.Add(txtWmStart);
-            Label wArrow = WmMiniLabel("→", 572, 460);
+            Label wArrow = WmMiniLabel("→", 572, 452);
             pageWatermark.Controls.Add(wArrow);
-            txtWmDur = MakeInput(592, 458, 96, 26, null);
+            txtWmDur = MakeInput(592, 446, 96, 30, "0");
             pageWatermark.Controls.Add(txtWmDur);
             Label wDurHint = new Label();
             wDurHint.Text = T("时长", "len");
             wDurHint.ForeColor = C_SUB;
             wDurHint.Font = new Font("Microsoft YaHei UI", 7.5F);
-            wDurHint.Location = new Point(694, 462);
+            wDurHint.Location = new Point(694, 454);
             wDurHint.AutoSize = true;
+            wDurHint.Visible = false;
             pageWatermark.Controls.Add(wDurHint);
 
-            btnWmRun = MakeBtn(T("开始处理", "Process"), UiKit.ThemeColor, Color.White, 470, 392, 128, 44);
+            btnWmRun = MakeBtn(T("开始处理", "Process"), UiKit.ThemeColor, Color.White, 470, 384, 128, 44);
             btnWmRun.Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold);
             btnWmRun.Click += (s, e) => WmRun();
             pageWatermark.Controls.Add(btnWmRun);
 
-            btnWmBatch = MakeBtn(T("批量队列", "Batch"), C_BUBBLE_ALT(), Color.White, 600, 392, 120, 44);
+            btnWmBatch = MakeBtn(T("批量队列", "Batch"), C_BUBBLE_ALT(), Color.White, 600, 384, 120, 44);
             btnWmBatch.Font = new Font("Microsoft YaHei UI", 10.5F, FontStyle.Bold);
             btnWmBatch.Click += (s, e) => WmBatchPick();
             pageWatermark.Controls.Add(btnWmBatch);
@@ -2146,25 +2186,35 @@ namespace ShutdownTool
                         e.Graphics.SetClip(path);
                         if (UiKit.Paper)
                         {
-                            using (LinearGradientBrush pbr = new LinearGradientBrush(cr,
-                                Color.FromArgb(255, 252, 243), Color.FromArgb(247, 241, 228), 90F))
+                            // 纸感统计卡是「一张平涂纸片」，不做渐变、不留白玻璃高光，
+                            // 否则下缘会发灰，看起来像脏了一块。
+                            using (SolidBrush pbr = new SolidBrush(UiKit.PaperCard))
                                 e.Graphics.FillRectangle(pbr, cr);
                         }
                         else
                         using (LinearGradientBrush br = new LinearGradientBrush(cr,
                             UiKit.A(60, 69, 86), UiKit.A(37, 43, 56), 90F))
                             e.Graphics.FillRectangle(br, cr);
-                        // 顶部 3px 彩色条
+                        // 顶部 3px 彩色条：纸感用黄铜，深色用翡翠，和皮肤语义色一致
                         Rectangle tr = new Rectangle(0, 0, cd.Width, 3);
+                        if (UiKit.Paper)
+                        {
+                            using (SolidBrush tb = new SolidBrush(DesignTokens.PaperAccent))
+                                e.Graphics.FillRectangle(tb, tr);
+                        }
+                        else
                         using (LinearGradientBrush tb = new LinearGradientBrush(tr,
-                            UiKit.A(96, 165, 250), UiKit.A(147, 197, 253), 0F))
+                            UiKit.ThemeColor, UiKit.Lighten(UiKit.ThemeColor, 55), 0F))
                             e.Graphics.FillRectangle(tb, tr);
-                        // 顶部玻璃高光
-                        using (LinearGradientBrush hl = new LinearGradientBrush(
-                            new Rectangle(0, 0, cd.Width, 40), UiKit.AA(34, 255, 255, 255), UiKit.AA(0, 255, 255, 255), 90F))
-                            e.Graphics.FillRectangle(hl, 0, 0, cd.Width, 40);
+                        if (!UiKit.Paper)
+                        {
+                            // 顶部玻璃高光只属于深色玻璃卡
+                            using (LinearGradientBrush hl = new LinearGradientBrush(
+                                new Rectangle(0, 0, cd.Width, 40), UiKit.AA(34, 255, 255, 255), UiKit.AA(0, 255, 255, 255), 90F))
+                                e.Graphics.FillRectangle(hl, 0, 0, cd.Width, 40);
+                        }
                         e.Graphics.ResetClip();
-                        using (Pen pp = new Pen(UiKit.AA(52, 255, 255, 255), 1f))
+                        using (Pen pp = new Pen(UiKit.Paper ? UiKit.PaperLine : UiKit.AA(64, 255, 255, 255), UiKit.Paper ? 1.4f : 1f))
                             e.Graphics.DrawPath(pp, path);
                     }
                 };
@@ -2180,7 +2230,7 @@ namespace ShutdownTool
                 vv.Text = "--";
                 vv.BackColor = Color.Transparent;
                 vv.ForeColor = UiKit.A(238, 244, 255);
-                vv.Font = new Font("Microsoft YaHei UI", 15F, FontStyle.Bold);
+                vv.Font = new Font("Microsoft YaHei UI", 16.5F, FontStyle.Bold);
                 vv.Location = new Point(12, 36);
                 vv.Size = new Size(143, 32);
                 vv.AutoEllipsis = true;
@@ -2188,18 +2238,6 @@ namespace ShutdownTool
                 cap.BackColor = Color.Transparent; vv.BackColor = Color.Transparent;
                 cap.UseCompatibleTextRendering = true; vv.UseCompatibleTextRendering = true;
                 PaperLabels(cd, cap, vv);
-                // 价值页统计卡在部分主题下会被卡片高光盖住标题，补一层直接绘制兜底。
-                cd.Paint += delegate (object s, PaintEventArgs e)
-                {
-                    try
-                    {
-                        using (SolidBrush b = new SolidBrush(Color.FromArgb(86, 76, 62)))
-                            e.Graphics.DrawString(cap.Text, cap.Font, b, new PointF(cap.Left, cap.Top));
-                        using (SolidBrush b = new SolidBrush(Color.FromArgb(32, 28, 24)))
-                            e.Graphics.DrawString(vv.Text, vv.Font, b, new RectangleF(vv.Left, vv.Top, vv.Width, vv.Height));
-                    }
-                    catch { }
-                };
                 pageValue.Controls.Add(cd);
                 vVals[i] = vv;
             }
@@ -2371,17 +2409,25 @@ namespace ShutdownTool
                         e.Graphics.SetClip(path);
                         if (UiKit.Paper)
                         {
-                            using (LinearGradientBrush pbr = new LinearGradientBrush(cr,
-                                Color.FromArgb(255, 252, 243), Color.FromArgb(247, 241, 228), 90F))
+                            using (SolidBrush pbr = new SolidBrush(UiKit.PaperCard))
                                 e.Graphics.FillRectangle(pbr, cr);
                         }
                         else
                         using (LinearGradientBrush br = new LinearGradientBrush(cr,
                             UiKit.A(60, 69, 86), UiKit.A(37, 43, 56), 90F))
                             e.Graphics.FillRectangle(br, cr);
+                        // 纸感统计卡的顶条统一用黄铜；深色保留各指标的功能色
                         Rectangle tr = new Rectangle(0, 0, cd.Width, 3);
-                        using (LinearGradientBrush tb = new LinearGradientBrush(tr, lc[ci], UiKit.Lighten(lc[ci], 65), 0F))
-                            e.Graphics.FillRectangle(tb, tr);
+                        if (UiKit.Paper)
+                        {
+                            using (SolidBrush tb = new SolidBrush(DesignTokens.PaperAccent))
+                                e.Graphics.FillRectangle(tb, tr);
+                        }
+                        else
+                        {
+                            using (LinearGradientBrush tb = new LinearGradientBrush(tr, lc[ci], UiKit.Lighten(lc[ci], 65), 0F))
+                                e.Graphics.FillRectangle(tb, tr);
+                        }
                         int barW = cd.Width - 28;
                         double pv = sysPct[ci];
                         if (pv < 0) pv = 0; if (pv > 100) pv = 100;
@@ -2391,7 +2437,7 @@ namespace ShutdownTool
                         using (SolidBrush fgB = new SolidBrush(lc[ci]))
                             e.Graphics.FillRectangle(fgB, 14, cd.Height - 8, Math.Max(2, fill), 4);
                         e.Graphics.ResetClip();
-                        using (Pen pp = new Pen(UiKit.AA(52, 255, 255, 255), 1f))
+                        using (Pen pp = new Pen(UiKit.Paper ? UiKit.PaperLine : UiKit.AA(52, 255, 255, 255), UiKit.Paper ? 1.4f : 1f))
                             e.Graphics.DrawPath(pp, path);
                     }
                 };
@@ -2407,7 +2453,7 @@ namespace ShutdownTool
                 vv.Text = "--";
                 vv.BackColor = Color.Transparent;
                 vv.ForeColor = UiKit.A(238, 244, 255);
-                vv.Font = new Font("Microsoft YaHei UI", 15F, FontStyle.Bold);
+                vv.Font = new Font("Microsoft YaHei UI", 16.5F, FontStyle.Bold);
                 vv.Location = new Point(12, 28);
                 vv.Size = new Size(150, 24);
                 cd.Controls.Add(vv);
@@ -3515,6 +3561,7 @@ namespace ShutdownTool
                 shellLaid = true;
                 LayoutTimerPage();
                 LayoutHomePage();
+                FitPageScrolling();
                 try
                 {
                     using (GraphicsPath rr = UiKit.RoundedPath(new Rectangle(0, 0, ClientSize.Width, ClientSize.Height), 14))
@@ -3588,7 +3635,7 @@ namespace ShutdownTool
         // 的标题、数值、副标都在同一层纸面上，且不会出现白块或文字被裁切。
         void PaperLabels(Panel host, params Label[] labels)
         {
-            if (!UiKit.Paper || host == null || labels == null || labels.Length == 0) return;
+            if (host == null || labels == null || labels.Length == 0) return;
             foreach (Label l in labels)
             {
                 if (l == null) continue;
@@ -3605,7 +3652,10 @@ namespace ShutdownTool
                     {
                         Label l = labels[i];
                         if (l == null || l.Parent != host || string.IsNullOrEmpty(l.Text)) continue;
-                        Color lc = l.Font.Bold ? Color.FromArgb(32, 28, 24) : Color.FromArgb(86, 76, 62);
+                        // 纸感用暖墨；深色直接用 Label 原色，避免透明 Label 在自绘渐变卡上被低透明度合成成灰字。
+                        Color lc = UiKit.Paper
+                            ? (l.Font.Bold ? Color.FromArgb(32, 28, 24) : Color.FromArgb(86, 76, 62))
+                            : (l.Font.Bold ? Color.FromArgb(246, 250, 255) : Color.FromArgb(176, 190, 210));
                         using (StringFormat sf = new StringFormat())
                         {
                             sf.Trimming = StringTrimming.EllipsisCharacter;
@@ -3761,6 +3811,61 @@ namespace ShutdownTool
             catch (Exception dg4718_1) { Diag.Swallow("MainForm.Ui.cs:3364", dg4718_1); }
         }
 
+        // v19.24.2：页面内容本来就放得下时，不显示一条“永远拖不到底”的竖向滚动条。
+        // 只看可见控件，隐藏的历史控件不应把页面撑高。
+        // 计算可见叶子控件的真实底边；卡片 / 背景 Panel 本身不算内容，否则空面板会一直撑出滚动条。
+        int ContentLeafBottom(Control c, int top)
+        {
+            if (c == null || !c.Visible) return 0;
+            bool container = c is Panel || c is PagePanel || c is TableLayoutPanel || c is FlowLayoutPanel || c is GroupBox;
+            if (container && c.HasChildren)
+            {
+                int max = 0;
+                foreach (Control ch in c.Controls)
+                {
+                    if (!ch.Visible) continue;
+                    max = Math.Max(max, ContentLeafBottom(ch, top + ch.Top));
+                }
+                return max;
+            }
+            if (container) return 0;   // 没内容的装饰板不参与滚动判定
+            int b = top + c.Height + 6;
+            if (c.HasChildren)
+            {
+                foreach (Control ch in c.Controls)
+                    if (ch.Visible) b = Math.Max(b, ContentLeafBottom(ch, top + ch.Top));
+            }
+            return b;
+        }
+
+        void FitPageScrolling()
+        {
+            try
+            {
+                if (content == null) return;
+                foreach (Control c in content.Controls)
+                {
+                    PagePanel pg = c as PagePanel;
+                    if (pg == null) continue;
+                    int bottom = 0;
+                    foreach (Control ch in pg.Controls)
+                    {
+                        if (!ch.Visible) continue;
+                        bottom = Math.Max(bottom, ContentLeafBottom(ch, ch.Top));
+                    }
+                    bool need = bottom > pg.ClientSize.Height + 2;
+                    if (pg.AutoScroll != need)
+                    {
+                        pg.AutoScrollPosition = new Point(0, 0);
+                        pg.AutoScroll = need;
+                    }
+                    // 系统滚动条在深色页上是纯白长条；保留滚动能力，只把原生条藏掉，滚轮照常可用。
+                    if (need) { try { DarkScrollBar.HideVert(pg); } catch (Exception dgHidePg) { Diag.Swallow("MainForm.Ui.cs:hide-pg", dgHidePg); } }
+                }
+            }
+            catch (Exception dgFitScroll) { Diag.Swallow("MainForm.Ui.cs:fit-scroll", dgFitScroll); }
+        }
+
         // 玻璃卡片内的 Label 统一透明：避免 Label 继承父容器纯色底色，
         // 在 DrawGlassCard 画的渐变上铺出不透明矩形（表现为灰块压住文字）。
         void GlassLabelFix(Control root)
@@ -3802,12 +3907,12 @@ namespace ShutdownTool
             t.Size = new Size(w, h);
             // v8.8：反补后渲染出来才是 C_INPUT(38,45,58)，不再是那块浅灰
             // v19.19：便当输入框重新压到近黑墨绿，避免系统把 38,45,58 抬成一整块青灰
-            t.BackColor = UiKit.Paper ? Color.FromArgb(245, 238, 223) : Color.FromArgb(14, 20, 17);
+            t.BackColor = UiKit.Paper ? Color.FromArgb(240, 229, 206) : Color.FromArgb(14, 20, 17);
             t.ForeColor = C_INPUT_TEXT;
             t.BorderStyle = BorderStyle.None;
             if (UiKit.Paper)
             {
-                t.BackColor = Color.FromArgb(245, 238, 223);
+                t.BackColor = Color.FromArgb(240, 229, 206);
                 t.ForeColor = Color.FromArgb(18, 16, 14);
             }
             t.Font = new Font("Microsoft YaHei UI", 9.5F);
@@ -3817,27 +3922,44 @@ namespace ShutdownTool
             Ui2.PadTextBox(t, 7);
             if (hint != null && hint.Length > 0)
             {
-                Label ph = new Label();
-                ph.Text = hint;
-                ph.ForeColor = UiKit.Paper ? Color.FromArgb(126, 114, 94) : UiKit.A(140, 152, 172);   // v10.1：占位文字 3.6:1 → 4.7:1，深色框里也读得清
-                ph.Font = new Font("Microsoft YaHei UI", 9F);
-                ph.BackColor = Color.Transparent;
-                ph.AutoSize = false;
-                ph.TextAlign = ContentAlignment.MiddleLeft;
-                ph.Size = new Size(Math.Max(w - 14, 20), 20);
-                ph.Cursor = Cursors.IBeam;
-                ph.Tag = "placeholder";
-                ph.Click += (s9, e9) => { t.Focus(); };
-                t.TextChanged += (s9, e9) => { if (ph.Parent != null) ph.Visible = (t.Text.Length == 0); };
-                t.GotFocus += (s9, e9) => { if (ph.Parent != null) ph.Visible = false; };
-                t.LostFocus += (s9, e9) => { if (ph.Parent != null) ph.Visible = (t.Text.Length == 0); };
-                t.ParentChanged += (s9, e9) =>
+                if (!UiKit.Paper)
                 {
-                    if (t.Parent == null || ph.Parent != null) return;
-                    ph.Location = new Point(t.Left + 7, t.Top + (t.Height - 20) / 2);
-                    t.Parent.Controls.Add(ph);
-                    ph.BringToFront();
-                };
+                    // 深色用原生 cue：画在 TextBox 客户区内部，不会被同页控件切出一段原生黑底。
+                    // cue 只承担短提示，完整字段名由上方可见标签承担。
+                    string cue = hint;
+                    if (cue.IndexOf("视频链接") >= 0) cue = "粘贴链接";
+                    else if (cue.IndexOf("代理") >= 0) cue = "留空自动探测";
+                    else if (cue.Length > 8) cue = cue.Substring(0, 8);
+                    t.ParentChanged += (s9, e9) => { if (t.Parent != null) Ui2.Cue(t, cue); };
+                    Ui2.Cue(t, cue);
+                }
+                else
+                {
+                    Label ph = new Label();
+                    ph.Text = hint;
+                    ph.ForeColor = Color.FromArgb(126, 114, 94);
+                    ph.Font = new Font("Microsoft YaHei UI", 9F);
+                    ph.BackColor = Color.FromArgb(240, 229, 206);
+                    ph.Padding = new Padding(6, 0, 0, 0);
+                    ph.AutoSize = false;
+                    ph.TextAlign = ContentAlignment.MiddleLeft;
+                    ph.Size = new Size(Math.Max(w - 2, 20), 20);
+                    ph.Cursor = Cursors.IBeam;
+                    ph.Tag = "placeholder";
+                    ph.Click += (s9, e9) => { t.Focus(); };
+                    t.TextChanged += (s9, e9) => { if (ph.Parent != null) ph.Visible = (t.Text.Length == 0); };
+                    t.GotFocus += (s9, e9) => { if (ph.Parent != null) ph.Visible = false; };
+                    t.LostFocus += (s9, e9) => { if (ph.Parent != null) ph.Visible = (t.Text.Length == 0); };
+                    t.ParentChanged += (s9, e9) =>
+                    {
+                        if (t.Parent == null || ph.Parent != null) return;
+                        ph.Location = new Point(t.Left + 1, t.Top + (t.Height - 20) / 2);
+                        ph.AutoSize = false;
+                        ph.Size = new Size(Math.Max(t.Width - 2, 20), 20);
+                        t.Parent.Controls.Add(ph);
+                        ph.BringToFront();
+                    };
+                }
             }
             t.ParentChanged += (s9, e9) => { if (UiKit.Paper) Ui2.InstallPaperInputVeil(t); };
             return t;
@@ -3866,7 +3988,7 @@ namespace ShutdownTool
             // 所以这一组颜色也要先反补再画，屏幕上的颜色才是这里写的值。
             Color headBg = UiKit.Paper ? Color.FromArgb(238, 230, 212) : Ui2.CtlInk(UiKit.A(26, 31, 40));
             Color headLine = UiKit.Paper ? Color.FromArgb(205, 196, 176) : Ui2.CtlInk(UiKit.A(74, 86, 106));
-            Color headText = UiKit.Paper ? Color.FromArgb(76, 69, 55) : Ui2.CtlInk(UiKit.A(150, 162, 180));
+            Color headText = UiKit.Paper ? Color.FromArgb(76, 69, 55) : Color.FromArgb(198, 212, 232);
             Color rowBg = UiKit.Paper ? Color.FromArgb(250, 245, 233) : Ui2.CtlInk(UiKit.A(46, 54, 68));
             Color rowAlt = UiKit.Paper ? Color.FromArgb(245, 239, 225) : Ui2.CtlInk(UiKit.A(39, 45, 57));
             Color selBg = UiKit.Paper ? Color.FromArgb(233, 222, 199) : Ui2.CtlInk(UiKit.A(46, 72, 118));
@@ -3877,7 +3999,7 @@ namespace ShutdownTool
             // 这样空列表下半截和页面连成一片，只有一行淡淡的提示字。
             Label cover = new Label();
             cover.AutoSize = false;
-            cover.BackColor = UiKit.Paper ? Color.FromArgb(250, 245, 233) : Color.Transparent;
+            cover.BackColor = UiKit.Paper ? Color.FromArgb(250, 245, 233) : UiKit.A(32, 39, 50);
             // v10.1：空态那行字原来 116,128,146，实测对比度只有 3.6:1（全界面最低），提亮到 4.9:1
             cover.ForeColor = UiKit.A(146, 158, 178);
             cover.Font = new Font("Microsoft YaHei UI", 9F);
@@ -4065,6 +4187,8 @@ namespace ShutdownTool
                     try { SetWindowTheme(lv.Handle, "DarkMode_Explorer", "DarkMode_Explorer"); } catch (Exception dg4990_1) { Diag.Swallow("MainForm.Ui.cs:3636", dg4990_1); }
                     // v12.8：系统滚动槽换成自绘深色（部分 Win11 版本主题 API 压不住浅灰槽）
                     try { DarkScrollBar.Attach(lv); } catch (Exception dg4992_1) { Diag.Swallow("MainForm.Ui.cs:3638", dg4992_1); }
+                    // 深色页系统滚动条仍会留一条纯白；藏掉原生条，滚轮/拖动仍可用。
+                    try { DarkScrollBar.HideVert(lv); } catch (Exception dgHideLv) { Diag.Swallow("MainForm.Ui.cs:hide-lv", dgHideLv); }
                     // v8.9：这里原来把 lv.BackColor 又改回 C_INPUT，把上面反补的值覆盖掉了，
                     // 于是表头正下方总留一条比行亮的横带（实测 73,74,84）。改成同样反补。
                     Color cb0 = Ui2.CtlInk(UiKit.A(46, 54, 68));
@@ -4092,11 +4216,14 @@ namespace ShutdownTool
                 lv.Columns.Add(cols[i], widths[i]);
                 sumW += widths[i];
             }
-            // 补一列把剩余宽度占满：否则表头右侧会留一块系统绘制的纯白方块
-            if (w - sumW > 26) { lv.Columns.Add("", w - sumW - 20); }   // v12.7：留 20px 给竖向滚动条，免得横向滚条挤掉一行
+            // 补一列把剩余宽度占满：没有原生竖滚动条后，表头/行底色可以一直铺到列表右缘，
+            // 不再留 20px 给系统白色滚动槽（Win11 下这条槽压不黑，是企业级验收里的硬伤）。
+            if (w - sumW > 6) { lv.Columns.Add("", w - sumW); }
             lv.Location = new Point(x, y);
             lv.MaxHeight = h;
             lv.Size = new Size(w, h);
+            // 列表不再申请系统滚动条：长列表用滚轮浏览，避免右侧出现白色原生槽与箭头。
+            lv.Scrollable = false;
             lv.FitHeight();
             if (UiKit.Paper)
             {
@@ -4147,6 +4274,30 @@ namespace ShutdownTool
                 lv.ParentChanged += (s, e) => placeHdr();
                 lv.LocationChanged += (s, e) => placeHdr();
                 lv.SizeChanged += (s, e) => { placeHdr(); hdr.Invalidate(); };
+            }
+            // 深色列表的右上角仍会露出 1 枚系统白色滚动箭头（表头区只在 30px 内），
+            // 用一块与表头同色的实心片盖住，不参与任何交互，也不影响滚轮。
+            if (!UiKit.Paper)
+            {
+                Panel corner = new Panel();
+                corner.Size = new Size(22, 30);
+                corner.BackColor = headBg;
+                EventHandler placeCorner = delegate
+                {
+                    try
+                    {
+                        if (lv.Parent == null) return;
+                        if (corner.Parent != lv.Parent) { corner.Parent = lv.Parent; corner.BringToFront(); }
+                        corner.Location = new Point(lv.Left + lv.Width - 22, lv.Top);
+                        corner.Visible = lv.Visible;
+                        corner.BringToFront();
+                    }
+                    catch (Exception dgCorner) { Diag.Swallow("MainForm.Ui.cs:hdr-corner", dgCorner); }
+                };
+                lv.ParentChanged += (s, e) => placeCorner(null, EventArgs.Empty);
+                lv.LocationChanged += (s, e) => placeCorner(null, EventArgs.Empty);
+                lv.SizeChanged += (s, e) => placeCorner(null, EventArgs.Empty);
+                lv.VisibleChanged += (s, e) => placeCorner(null, EventArgs.Empty);
             }
             return lv;
         }
@@ -4471,7 +4622,7 @@ namespace ShutdownTool
                 void ShowSfxPanel()
         {
             Form f = new Form();
-            f.Text = T("音效设置 · 小工具箱", "Sounds · Mini Toolbox");
+            f.Text = T("音效设置 · 栖岚匣", "Sounds · PerchMist");
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(620, 516);
             f.BackColor = UiKit.A(18, 22, 29);

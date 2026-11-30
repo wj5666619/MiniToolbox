@@ -80,7 +80,7 @@ namespace ShutdownTool
                 List<Entry> bl = Builtins();
                 StringBuilder sb = new StringBuilder();
                 sb.AppendLine("{");
-                sb.AppendLine("  \"name\": \"小工具箱官方仓库\",");
+                sb.AppendLine("  \"name\": \"栖岚匣官方仓库\",");
                 sb.AppendLine("  \"plugins\": [");
                 for (int i = 0; i < bl.Count; i++)
                 {

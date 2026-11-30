@@ -113,7 +113,7 @@ namespace ShutdownTool
             {
                 byte[] all = File.ReadAllBytes(path);
                 if (all.Length < 5 + 16 + 16 + 16) { err = "文件损坏"; return false; }
-                if (!(all[0] == 'M' && all[1] == 'T' && all[2] == 'B' && all[3] == 'V' && all[4] == '1')) { err = "不是小工具箱保险箱文件"; return false; }
+                if (!(all[0] == 'M' && all[1] == 'T' && all[2] == 'B' && all[3] == 'V' && all[4] == '1')) { err = "不是栖岚匣保险箱文件"; return false; }
                 byte[] salt = new byte[16]; Buffer.BlockCopy(all, 5, salt, 0, 16);
                 byte[] iv = new byte[16]; Buffer.BlockCopy(all, 21, iv, 0, 16);
                 byte[] ct = new byte[all.Length - 37]; Buffer.BlockCopy(all, 37, ct, 0, ct.Length);

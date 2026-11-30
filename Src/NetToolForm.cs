@@ -48,7 +48,7 @@ namespace ShutdownTool
         public NetToolForm(bool eng, string baseDir)
         {
             en = eng; dir = baseDir;
-            Text = en ? "Network Toolbox · Mini Toolbox" : "网络工具箱 · 小工具箱";
+            Text = en ? "Network Toolbox · PerchMist" : "网络工具箱 · 栖岚匣";
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(1000, 700);

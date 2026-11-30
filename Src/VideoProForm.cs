@@ -31,7 +31,7 @@ namespace ShutdownTool
         {
             en = eng;
             dir = baseDir;
-            Text = V71Ui.TT(en, "视频进阶 · 小工具箱", "Video Pro · Mini Toolbox");
+            Text = V71Ui.TT(en, "视频进阶 · 栖岚匣", "Video Pro · PerchMist");
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(880, 600);
@@ -172,7 +172,7 @@ namespace ShutdownTool
                             + (bad > 0 ? V71Ui.TT(en, "，失败 ", ", failed ") + bad : "")
                             + V71Ui.TT(en, "。输出在源文件旁 _压缩 目录。", ". Output in _压缩 next to source.");
                         st.Text = sum;
-                        if (okN > 0 && MessageBox.Show(this, V71Ui.TT(en, "打开输出目录？", "Open output folder?"), "小工具箱",
+                        if (okN > 0 && MessageBox.Show(this, V71Ui.TT(en, "打开输出目录？", "Open output folder?"), "栖岚匣",
                             MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                         {
                             string odir = VideoCmp.OutDir(todo[0]);
@@ -194,7 +194,7 @@ namespace ShutdownTool
                 bool ok = VideoProCore.Concat(dir, files, cbRe.Checked, out outFile, out err, delegate(string line) { st.Text = line; Application.DoEvents(); });
                 Cursor.Current = Cursors.Default;
                 st.Text = ok ? (V71Ui.TT(en, "完成：", "done: ") + Path.GetFileName(outFile)) : err;
-                if (ok && MessageBox.Show(this, V71Ui.TT(en, "打开所在文件夹？", "Open the folder?"), "小工具箱",
+                if (ok && MessageBox.Show(this, V71Ui.TT(en, "打开所在文件夹？", "Open the folder?"), "栖岚匣",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     try { Process.Start("explorer.exe", "/select,\"" + outFile + "\""); } catch (Exception dg200_1) { Diag.Swallow("VideoProForm.cs:200", dg200_1); }

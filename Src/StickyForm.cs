@@ -33,7 +33,7 @@ namespace ShutdownTool
         {
             en = eng;
             dir = baseDir;
-            Text = V71Ui.TT(en, "桌面便签 · 小工具箱", "Desktop sticky notes · Mini Toolbox");
+            Text = V71Ui.TT(en, "桌面便签 · 栖岚匣", "Desktop sticky notes · PerchMist");
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(820, 540);
@@ -87,7 +87,7 @@ namespace ShutdownTool
             {
                 StickyCore.Note n = Sel();
                 if (n == null) return;
-                if (MessageBox.Show(this, V71Ui.TT(en, "删除这条便签？", "Delete this note?"), "小工具箱",
+                if (MessageBox.Show(this, V71Ui.TT(en, "删除这条便签？", "Delete this note?"), "栖岚匣",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                 notes.Remove(n);
                 if (opened.ContainsKey(n.Id))

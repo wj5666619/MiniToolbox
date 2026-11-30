@@ -33,7 +33,7 @@ namespace ShutdownTool
         {
             en = eng;
             dir = baseDir;
-            Text = V71Ui.TT(en, "启动项管理 · 计划任务 · 小工具箱", "Startup & scheduled tasks · Mini Toolbox");
+            Text = V71Ui.TT(en, "启动项管理 · 计划任务 · 栖岚匣", "Startup & scheduled tasks · PerchMist");
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(920, 620);
@@ -154,7 +154,7 @@ namespace ShutdownTool
             StartupTaskCore.TaskItem it = Sel();
             if (it == null) { V71Ui.Say(this, V71Ui.TT(en, "先选一行任务", "Pick a task first")); return; }
             DialogResult r = MessageBox.Show(this, V71Ui.TT(en, "确定删除这条计划任务？", "Delete this scheduled task?"),
-                "小工具箱", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                "栖岚匣", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (r != DialogResult.Yes) return;
             string err = "";
             if (!StartupTaskCore.Delete(it.Name, out err))
@@ -164,12 +164,12 @@ namespace ShutdownTool
 
         void CreateNew()
         {
-            Form f = V71Ui.NewForm(en, "新建计划任务 · 小工具箱", "Create task · Mini Toolbox", 520, 300);
+            Form f = V71Ui.NewForm(en, "新建计划任务 · 栖岚匣", "Create task · PerchMist", 520, 300);
             f.Controls.Add(V71Ui.Title(V71Ui.TT(en, "新建计划任务", "Create task"), 20, 14));
             f.Controls.Add(V71Ui.Note(V71Ui.TT(en, "任务名不要带反斜杠；执行路径要写完整路径。", "No backslash in name; use a full path in the action."), 20, 46, 470, 22));
 
             f.Controls.Add(V71Ui.Text(V71Ui.TT(en, "任务名", "Name"), 20, 84, 100, 22, 9F, V71Ui.SUB));
-            TextBox tName = V71Ui.Box("小工具箱启动项", 130, 82, 360, 24);
+            TextBox tName = V71Ui.Box("栖岚匣启动项", 130, 82, 360, 24);
             f.Controls.Add(V71Ui.Text(V71Ui.TT(en, "执行", "Action"), 20, 122, 100, 22, 9F, V71Ui.SUB));
             TextBox tCmd = V71Ui.Box("\"" + Path.Combine(dir, "小工具箱.exe") + "\"", 130, 120, 360, 24);
             f.Controls.Add(V71Ui.Text(V71Ui.TT(en, "方式", "When"), 20, 160, 100, 22, 9F, V71Ui.SUB));

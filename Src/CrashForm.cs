@@ -22,7 +22,7 @@ namespace ShutdownTool
         public CrashForm(Exception e)
         {
             ex = e;
-            Text = "小工具箱 · 诊断";
+            Text = "栖岚匣 · 诊断";
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(580, 312);
@@ -30,7 +30,7 @@ namespace ShutdownTool
             DoubleBuffered = true;
             ShowInTaskbar = true;
             TopMost = true;
-            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception dg33_1) { Diag.Swallow("CrashForm.cs:33", dg33_1); }
+            try { Icon = UiKit.AppIcon(); } catch (Exception dg33_1) { Diag.Swallow("CrashForm.cs:33", dg33_1); }
 
             Panel head = new Panel();
             head.Location = new Point(0, 0);
@@ -187,7 +187,7 @@ namespace ShutdownTool
             {
                 try
                 {
-                    MessageBox.Show("小工具箱遇到内部错误，已记录到日志：\n" + (Diag.FilePath.Length > 0 ? Diag.FilePath : "程序目录\\日志\\小工具箱.log"),
+                    MessageBox.Show("栖岚匣遇到内部错误，已记录到日志：\n" + (Diag.FilePath.Length > 0 ? Diag.FilePath : "程序目录\\日志\\栖岚匣.log"),
                         "出了点问题", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 catch (Exception dg193_1) { Diag.Swallow("CrashForm.cs:193", dg193_1); }

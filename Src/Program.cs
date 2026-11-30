@@ -593,9 +593,9 @@ namespace ShutdownTool
             catch (Exception dg438_1) { Diag.Swallow("Program.cs:438", dg438_1); }
             try
             {
-                string msg = "小工具箱遇到一个内部错误，已经记录到诊断日志。\n\n" +
-                             "日志位置：" + (Diag.FilePath.Length > 0 ? Diag.FilePath : "程序目录\\日志\\小工具箱.log") + "\n\n" +
-                             "要现在重启小工具箱吗？（选“否”可以继续使用，个别功能可能不正常）";
+                string msg = "栖岚匣遇到一个内部错误，已经记录到诊断日志。\n\n" +
+                             "日志位置：" + (Diag.FilePath.Length > 0 ? Diag.FilePath : "程序目录\\日志\\栖岚匣.log") + "\n\n" +
+                             "要现在重启栖岚匣吗？（选“否”可以继续使用，个别功能可能不正常）";
                 if (MessageBox.Show(msg, "出了点小问题", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1) == DialogResult.Yes)
                     Application.Restart();
             }

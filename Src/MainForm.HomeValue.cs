@@ -333,9 +333,8 @@ namespace ShutdownTool
             scCap.BackColor = Color.Transparent;
             scCap.ForeColor = UiKit.Paper ? Color.FromArgb(40, 36, 30) : UiKit.A(166, 180, 200);
             scCap.Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold);
-            scCap.Location = new Point(30, 195);
+            scCap.Location = new Point(30, 198);
             scCap.AutoSize = true;
-            if (UiKit.Paper) scCap.Visible = false;
             pageHome.Controls.Add(scCap);
 
             homeScenarioHint = new Label();
@@ -352,7 +351,7 @@ namespace ShutdownTool
             checkBtn.Text = T("一键体检", "Check-up");
             checkBtn.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             checkBtn.Size = new Size(108, 26);
-            checkBtn.Location = new Point(692, 192);
+            checkBtn.Location = new Point(880, 16);
             checkBtn.Ghost = false;
             checkBtn.Click += delegate
             {
@@ -360,6 +359,17 @@ namespace ShutdownTool
                 OpenBeginnerHealth(-1);
             };
             pageHome.Controls.Add(checkBtn);
+            // v19.25：体检入口归位到页面标题右侧，避免压住统计卡与场景卡
+            pageHome.Resize += delegate
+            {
+                try
+                {
+                    int cx = pageHome.ClientSize.Width - checkBtn.Width - 20;
+                    if (cx > 260) checkBtn.Left = cx;
+                    checkBtn.Top = 16;
+                }
+                catch (Exception dgScPos) { Diag.Swallow("MainForm.HomeValue.cs:scpos", dgScPos); }
+            };
 
             homeScenarioHost = new Panel();
             homeScenarioHost.BackColor = Color.Transparent;
@@ -371,13 +381,11 @@ namespace ShutdownTool
 
             if (UiKit.Paper)
             {
-                pageHome.Paint += delegate (object sSc, PaintEventArgs eSc)
-                {
-                    eSc.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                    using (Font fc = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold))
-                    using (SolidBrush bc2 = new SolidBrush(UiKit.Ink))
-                        eSc.Graphics.DrawString(T("新手任务", "Start here"), fc, bc2, new PointF(30f, 193f));
-                };
+                // 纸感下透明 Label 会被卡片盖住；用不透明纸底并置顶，保证分区标题完整可读
+                scCap.Visible = true;
+                scCap.BackColor = UiKit.PaperBg;
+                scCap.ForeColor = UiKit.Ink;
+                scCap.BringToFront();
             }
 
             // —— 全部功能：九宫格入口 ——
@@ -388,17 +396,6 @@ namespace ShutdownTool
             if (UiKit.Paper) fCap.BackColor = UiKit.PaperBg;   // 透明标签在自绘纸上会出白边空心字
             fCap.Location = new Point(30, 314);
             fCap.AutoSize = true;
-            if (UiKit.Paper)
-            {
-                fCap.Visible = false;   // 透明 Label 在自绘纸上会出白边空心字，改由页面自绘
-                pageHome.Paint += delegate (object sCap, PaintEventArgs eCap)
-                {
-                    eCap.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                    using (Font fc = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold))
-                    using (SolidBrush bc2 = new SolidBrush(UiKit.Ink))
-                        eCap.Graphics.DrawString(T("全部功能", "All features"), fc, bc2, new PointF(30f, 312f));
-                };
-            }
             pageHome.Controls.Add(fCap);
 
             int nTiles = SLOT.Length - 1;
@@ -705,6 +702,16 @@ namespace ShutdownTool
                 }
             };
             pageHome.Controls.Add(tipP);
+
+            if (UiKit.Paper)
+            {
+                // 「全部功能」在纸感下用不透明纸底 + 置顶，避免被首行卡片压掉下半截。
+                fCap.Visible = true;
+                fCap.BackColor = UiKit.PaperBg;
+                fCap.ForeColor = UiKit.Ink;
+                fCap.Location = new Point(30, 307);
+                fCap.BringToFront();
+            }
 
             homeTimer = new System.Windows.Forms.Timer();
             homeTimer.Interval = 2000;
@@ -1133,6 +1140,17 @@ namespace ShutdownTool
             if (pageValue != null && pageValue != except) pageValue.Visible = false;
             if (pageSys != null && pageSys != except) pageSys.Visible = false;
             if (pageHub != null && pageHub != except) pageHub.Visible = false;
+            if (except != null)
+            {
+                try { Ui2.HideNativeScrollbars(except); } catch (Exception dgHideScroll) { Diag.Swallow("MainForm.HomeValue.cs:hide-scroll", dgHideScroll); }
+                try { DarkScrollBar.HideVert(except); } catch (Exception dgHidePageBar) { Diag.Swallow("MainForm.HomeValue.cs:hide-pagebar", dgHidePageBar); }
+                try
+                {
+                    Panel target = except;
+                    BeginInvoke(new MethodInvoker(delegate { try { DarkScrollBar.HideVert(target); } catch (Exception dgHidePageBar2) { Diag.Swallow("MainForm.HomeValue.cs:hide-pagebar2", dgHidePageBar2); } }));
+                }
+                catch (Exception dgHidePageBar3) { Diag.Swallow("MainForm.HomeValue.cs:hide-pagebar3", dgHidePageBar3); }
+            }
             SyncHeader(except);
         }
 
@@ -1632,7 +1650,7 @@ namespace ShutdownTool
                     return;
                 }
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("\"小工具箱 · Steam 账号价值清单\"");
+                sb.AppendLine("\"栖岚匣 · Steam 账号价值清单\"");
                 sb.AppendLine("\"导出时间\",\"" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\"");
                 sb.AppendLine("\"游戏数\",\"" + (lblValGames == null ? "" : lblValGames.Text) + "\"");
                 sb.AppendLine("\"估算总价值\",\"" + (lblValWorth == null ? "" : lblValWorth.Text) + "\"");

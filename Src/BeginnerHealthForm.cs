@@ -35,7 +35,7 @@ namespace ShutdownTool
             ShowInTaskbar = false;
             KeyPreview = true;
             DoubleBuffered = true;
-            Text = Lang.T("一键体检 · 小工具箱", "Check-up · MiniToolbox");
+            Text = Lang.T("一键体检 · 栖岚匣", "Check-up · PerchMist");
 
             Label cap = new Label();
             cap.Text = Lang.T("一键体检", "One-click check-up");

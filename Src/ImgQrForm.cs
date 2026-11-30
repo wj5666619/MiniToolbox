@@ -35,7 +35,7 @@ namespace ShutdownTool
         {
             en = eng;
             dir = baseDir;
-            Text = V71Ui.TT(en, "图片批量压缩 / 二维码 · 小工具箱", "Image compress & QR · Mini Toolbox");
+            Text = V71Ui.TT(en, "图片批量压缩 / 二维码 · 栖岚匣", "Image compress & QR · PerchMist");
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(940, 640);

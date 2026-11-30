@@ -34,7 +34,7 @@ namespace ShutdownTool
         public SteamProForm(bool eng, string baseDir)
         {
             en = eng; dir = baseDir;
-            Text = en ? "Steam Tools · Mini Toolbox" : "Steam 进阶 · 小工具箱";
+            Text = en ? "Steam Tools · PerchMist" : "Steam 进阶 · 栖岚匣";
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(1020, 680);

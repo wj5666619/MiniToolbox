@@ -47,7 +47,7 @@ namespace ShutdownTool
         public BatchToolForm(bool langEn)
         {
             en = langEn;
-            Text = en ? "Batch rename / convert · Mini Toolbox" : "批量重命名 / 格式转换 · 小工具箱";
+            Text = en ? "Batch rename / convert · PerchMist" : "批量重命名 / 格式转换 · 栖岚匣";
             BackColor = UiKit.A(20, 24, 30);
             ClientSize = new Size(1020, 700);
             StartPosition = FormStartPosition.CenterParent;

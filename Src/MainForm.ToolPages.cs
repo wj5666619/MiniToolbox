@@ -146,7 +146,7 @@ namespace ShutdownTool
                 using (Font fs = new Font("Microsoft YaHei UI", 10.5F))
                 using (SolidBrush bs = new SolidBrush(UiKit.A(150, 165, 190)))
                     g.DrawString(Environment.MachineName + "   ·   " + DateTime.Now.ToString("yyyy-MM-dd HH:mm")
-                        + "   ·   " + T("小工具箱 v5.1", "Toolbox v5.1"), fs, bs, 50, 94);
+                        + "   ·   " + T("栖岚匣 v5.1", "Toolbox v5.1"), fs, bs, 50, 94);
                 using (Pen pl = new Pen(UiKit.AA(64, 255, 255, 255), 1f))
                     g.DrawLine(pl, 48, 130, w - 48, 130);
 
@@ -807,7 +807,7 @@ namespace ShutdownTool
                     g.SmoothingMode = SmoothingMode.AntiAlias;
                     Rectangle rc = new Rectangle(24, 24, wmPreview.Width - 48, wmPreview.Height - 48);
                     using (GraphicsPath pp = UiKit.RoundedPath(rc, 10))
-                    using (Pen pd = new Pen(Color.FromArgb(158, 144, 120), 1.4f))
+                    using (Pen pd = new Pen(UiKit.Paper ? Color.FromArgb(158, 144, 120) : Color.FromArgb(86, 103, 122), 1.4f))
                     {
                         pd.DashStyle = DashStyle.Dash;
                         g.DrawPath(pd, pp);
@@ -818,10 +818,10 @@ namespace ShutdownTool
                     {
                         sf.Alignment = StringAlignment.Center;
                         sf.LineAlignment = StringAlignment.Center;
-                        using (SolidBrush b1 = new SolidBrush(Color.FromArgb(76, 69, 55)))
+                        using (SolidBrush b1 = new SolidBrush(UiKit.Paper ? Color.FromArgb(76, 69, 55) : Color.FromArgb(186, 199, 214)))
                             g.DrawString(T("拖入视频或图片，开始框选水印", "Drop a video or image to start"), f1, b1,
                                 new RectangleF(rc.X, rc.Y + rc.Height / 2 - 30, rc.Width, 26), sf);
-                        using (SolidBrush b2 = new SolidBrush(Color.FromArgb(116, 105, 87)))
+                        using (SolidBrush b2 = new SolidBrush(UiKit.Paper ? Color.FromArgb(116, 105, 87) : Color.FromArgb(138, 153, 171)))
                             g.DrawString(T("支持 MP4 / MOV / MKV / AVI / FLV / WEBM / JPG / PNG / BMP", "MP4 / MOV / MKV / AVI / FLV / WEBM / JPG / PNG / BMP"), f2, b2,
                                 new RectangleF(rc.X, rc.Y + rc.Height / 2 - 2, rc.Width, 22), sf);
                     }
@@ -1568,7 +1568,7 @@ namespace ShutdownTool
                 MessageBox.Show(this, "视频下载引擎已自动部署完成，现在可以正常使用了。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return true;
             }
-            MessageBox.Show(this, "视频下载引擎（yt-dlp）缺失且自动部署失败。\n请重新安装小工具箱后再试。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, "视频下载引擎（yt-dlp）缺失且自动部署失败。\n请重新安装栖岚匣后再试。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return false;
         }
 
@@ -1580,7 +1580,7 @@ namespace ShutdownTool
             if (d.ShowDialog(this) == DialogResult.OK)
             {
                 vOutDir = d.SelectedPath;
-                lblVDir.Text = vOutDir;
+                lblVDir.Text = T("保存到 · ", "Save to · ") + vOutDir;
             }
         }
 

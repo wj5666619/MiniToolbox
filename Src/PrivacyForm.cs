@@ -31,7 +31,7 @@ namespace ShutdownTool
         public PrivacyForm(bool langEn)
         {
             en = langEn;
-            Text = en ? "Privacy cleanup · Mini Toolbox" : "隐私痕迹清理 · 小工具箱";
+            Text = en ? "Privacy cleanup · PerchMist" : "隐私痕迹清理 · 栖岚匣";
             BackColor = UiKit.A(20, 24, 30);
             ClientSize = new Size(900, 620);
             StartPosition = FormStartPosition.CenterParent;

@@ -45,7 +45,7 @@ namespace ShutdownTool
                 for (int i = 0; i < ss.Length; i++) srcs.Add(J(ss[i]));
                 StringBuilder sb = new StringBuilder();
                 sb.Append("{\r\n");
-                sb.Append("  \"tool\": \"小工具箱\",\r\n");
+                sb.Append("  \"tool\": \"栖岚匣\",\r\n");
                 sb.Append("  \"ver\": \"").Append(UiKit.VER).Append("\",\r\n");
                 sb.Append("  \"time\": ").Append(DateTime.Now.Ticks).Append(",\r\n");
                 sb.Append("  \"phrases\": [").Append(string.Join(",", ph.ToArray())).Append("],\r\n");

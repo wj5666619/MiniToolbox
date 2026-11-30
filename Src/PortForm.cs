@@ -40,7 +40,7 @@ namespace ShutdownTool
         {
             en = eng;
             dir = baseDir;
-            Text = V71Ui.TT(en, "端口与进程管家 · 小工具箱", "Ports & Processes · Mini Toolbox");
+            Text = V71Ui.TT(en, "端口与进程管家 · 栖岚匣", "Ports & Processes · PerchMist");
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(1060, 700);
@@ -204,7 +204,7 @@ namespace ShutdownTool
             PortCore.Row r = Sel();
             if (r == null) { V71Ui.Say(this, V71Ui.TT(en, "先选一行。", "Select a row first.")); return; }
             string ask = V71Ui.TT(en, "结束进程 ", "Kill ") + r.Proc + " (PID " + r.Pid + ")" + V71Ui.TT(en, " ？", " ?");
-            if (MessageBox.Show(this, ask, "小工具箱", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
+            if (MessageBox.Show(this, ask, "栖岚匣", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
             string err = "";
             bool ok = tree ? PortCore.KillTree(r.Pid, out err) : PortCore.KillPid(r.Pid, out err);
             if (!ok) V71Ui.Say(this, V71Ui.TT(en, "失败：", "Failed: ") + err);

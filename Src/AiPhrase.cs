@@ -75,7 +75,7 @@ namespace ShutdownTool
             try
             {
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("# 小工具箱 AI 短语记忆（说法 / 动作 / 秒 / 次数 / 最后时间，TAB 分隔，可直接编辑）");
+                sb.AppendLine("# 栖岚匣 AI 短语记忆（说法 / 动作 / 秒 / 次数 / 最后时间，TAB 分隔，可直接编辑）");
                 for (int i = 0; i < l.Count; i++)
                     sb.AppendLine(l[i].Text + "\t" + l[i].Id + "\t" + l[i].Sec + "\t" + l[i].Hits + "\t" + l[i].Last);
                 System.IO.File.WriteAllText(PhraseFile, sb.ToString(), new UTF8Encoding(false));

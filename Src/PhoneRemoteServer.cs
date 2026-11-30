@@ -337,7 +337,7 @@ namespace ShutdownTool
             StringBuilder sb = new StringBuilder();
             sb.Append("<!doctype html><html><head><meta charset='utf-8'>");
             sb.Append("<meta name='viewport' content='width=device-width,initial-scale=1'>");
-            sb.Append("<title>小工具箱 · 文件互传</title><style>");
+            sb.Append("<title>栖岚匣 · 文件互传</title><style>");
             sb.Append("*{box-sizing:border-box}body{margin:0;padding:16px;background:#0b0f14;color:#e6edf6;font-family:'Microsoft YaHei',system-ui,sans-serif}");
             sb.Append(".card{max-width:560px;margin:0 auto;background:#141a22;border:1px solid #26313e;border-radius:16px;padding:16px 16px 20px}");
             sb.Append("h1{margin:0 0 4px;font-size:19px}h2{margin:18px 0 8px;font-size:14px;color:#8ea0b6;font-weight:600}");
@@ -395,7 +395,7 @@ namespace ShutdownTool
             string html = @"<!doctype html>
 <html><head><meta charset='utf-8'>
 <meta name='viewport' content='width=device-width,initial-scale=1'>
-<title>小工具箱 · 手机遥控</title>
+<title>栖岚匣 · 手机遥控</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;padding:18px;background:#0b0f14;color:#e6edf6;font-family:'Microsoft YaHei',system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -415,7 +415,7 @@ button:active{transform:scale(.97)}
 #msg{min-height:18px;color:#f0a05a;font-size:13px;margin-top:14px}
 </style></head>
 <body><div class='card'>
-<h1>小工具箱 · 遥控</h1>
+<h1>栖岚匣 · 遥控</h1>
 <div class='sub'>电脑端开着才会响应；数据 1 秒刷新</div>
 <div class='big' id='left'>--</div>
 <div class='act' id='act'>未在倒计时</div>

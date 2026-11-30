@@ -33,7 +33,7 @@ namespace ShutdownTool
         public WinMgrForm(bool eng, string baseDir)
         {
             en = eng; dir = baseDir;
-            Text = en ? "Window Manager · Mini Toolbox" : "窗口管家 · 小工具箱";
+            Text = en ? "Window Manager · PerchMist" : "窗口管家 · 栖岚匣";
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(1020, 640);

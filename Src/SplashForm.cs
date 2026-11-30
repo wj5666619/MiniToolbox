@@ -200,7 +200,7 @@ namespace ShutdownTool
             using (LinearGradientBrush tb = new LinearGradientBrush(
                 new Rectangle(cx - 150, (int)titleY - 4, 300, 44),
                 Color.FromArgb(aIn, 246, 244, 238), Color.FromArgb(aIn, 168, 180, 198), 90f))
-                DrawTracked(g, "小工具箱", f, tb, titleY, 3.6f);
+                DrawTracked(g, "栖岚匣", f, tb, titleY, 3.6f);
 
             using (Font f = new Font("Segoe UI", 9.5F, FontStyle.Regular))
                 DrawTracked(g, "DESKTOP TOOLBOX", f, Color.FromArgb(aIn, 186, 192, 190), (float)(H * 0.772) + rise * 0.7f, 2.6f);
@@ -233,7 +233,7 @@ namespace ShutdownTool
 
             using (Font f = new Font("Consolas", 7F, FontStyle.Regular))
             using (SolidBrush fb2 = new SolidBrush(Color.FromArgb((int)(aIn * 0.55), 150, 156, 150)))
-                g.DrawString("MINITOOLBOX  ·  LONG  ·  v" + UiKit.VER, f, fb2, new PointF(14, H - 15));
+                g.DrawString("PERCHMIST  ·  LONG  ·  v" + UiKit.VER, f, fb2, new PointF(14, H - 15));
 
             if (finished) g.Clear(Color.Black);
         }

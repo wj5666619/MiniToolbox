@@ -34,7 +34,7 @@ namespace ShutdownTool
         {
             en = eng;
             dir = baseDir;
-            Text = V71Ui.TT(en, "音频工具 · 小工具箱", "Audio Tools · Mini Toolbox");
+            Text = V71Ui.TT(en, "音频工具 · 栖岚匣", "Audio Tools · PerchMist");
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(900, 640);

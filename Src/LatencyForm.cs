@@ -36,7 +36,7 @@ namespace ShutdownTool
         public LatencyForm(bool eng, string baseDir)
         {
             en = eng;
-            Text = V71Ui.TT(en, "延迟优选 · 小工具箱", "Latency picker · Mini Toolbox");
+            Text = V71Ui.TT(en, "延迟优选 · 栖岚匣", "Latency picker · PerchMist");
             BackColor = V71Ui.BG;
             ClientSize = new Size(1000, 620);
             MinimumSize = new Size(1000, 620);

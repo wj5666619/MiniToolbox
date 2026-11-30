@@ -205,7 +205,7 @@ namespace ShutdownTool
                     if (!dryRun)
                     {
                         StringBuilder all = new StringBuilder();
-                        all.AppendLine("# 小工具箱 加速备份 " + stamp + "（「一键还原」用它回滚）");
+                        all.AppendLine("# 栖岚匣 加速备份 " + stamp + "（「一键还原」用它回滚）");
                         all.Append(bk.ToString());
                         File.WriteAllText(backupPath, all.ToString(), Encoding.UTF8);
                         rep.AppendLine("备份已写入：" + backupPath);

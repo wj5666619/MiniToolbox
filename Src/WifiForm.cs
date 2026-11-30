@@ -34,7 +34,7 @@ namespace ShutdownTool
         public WifiForm(bool eng, string baseDir)
         {
             en = eng;
-            Text = V71Ui.TT(en, "Wi-Fi 信号分析 · 小工具箱", "Wi-Fi analyzer · Mini Toolbox");
+            Text = V71Ui.TT(en, "Wi-Fi 信号分析 · 栖岚匣", "Wi-Fi analyzer · PerchMist");
             BackColor = V71Ui.BG;
             ClientSize = new Size(1000, 640);
             MinimumSize = new Size(1000, 640);

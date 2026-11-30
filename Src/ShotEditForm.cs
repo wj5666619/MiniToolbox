@@ -57,7 +57,7 @@ namespace ShutdownTool
         {
             src = img;
             en = enUs;
-            Text = L("截图标注 · 小工具箱", "Screenshot Editor · Mini Toolbox");
+            Text = L("截图标注 · 栖岚匣", "Screenshot Editor · PerchMist");
             BackColor = UiKit.A(20, 24, 30);
             StartPosition = FormStartPosition.CenterScreen;
             ShowIcon = false;

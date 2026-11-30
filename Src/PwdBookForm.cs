@@ -39,7 +39,7 @@ namespace ShutdownTool
         public PwdBookForm(bool langEn)
         {
             en = langEn;
-            Text = en ? "Password book · Mini Toolbox" : "离线密码本 / 两步验证 · 小工具箱";
+            Text = en ? "Password book · PerchMist" : "离线密码本 / 两步验证 · 栖岚匣";
             BackColor = UiKit.A(20, 24, 30);
             ClientSize = new Size(900, 620);
             StartPosition = FormStartPosition.CenterParent;
@@ -307,7 +307,7 @@ namespace ShutdownTool
         {
             PwdEntry e = Sel();
             if (e == null) return;
-            if (MessageBox.Show(this, en ? "Delete this entry?" : "删除这条记录？", "小工具箱", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+            if (MessageBox.Show(this, en ? "Delete this entry?" : "删除这条记录？", "栖岚匣", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
             list.Remove(e);
             FillList();
             Save();

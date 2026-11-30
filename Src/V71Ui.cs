@@ -183,7 +183,7 @@ namespace ShutdownTool
 
         public static void Say(Form owner, string text)
         {
-            MessageBox.Show(owner, text, "小工具箱", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(owner, text, "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         public static string Stamp()

@@ -35,7 +35,7 @@ namespace ShutdownTool
         {
             en = eng;
             dir = baseDir;
-            Text = V71Ui.TT(en, "ADB 手机工具箱 · 小工具箱", "ADB Phone Kit · Mini Toolbox");
+            Text = V71Ui.TT(en, "ADB 手机工具箱 · 栖岚匣", "ADB Phone Kit · PerchMist");
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(940, 706);
@@ -206,7 +206,7 @@ namespace ShutdownTool
             {
                 string serial = SelSerial();
                 if (serial.Length == 0) return;
-                if (MessageBox.Show(this, V71Ui.TT(en, "确定重启手机？", "Reboot the phone?"), "小工具箱", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
+                if (MessageBox.Show(this, V71Ui.TT(en, "确定重启手机？", "Reboot the phone?"), "栖岚匣", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
                 AdbCore.Run(adb, "-s " + serial + " reboot", 15000);
                 st.Text = V71Ui.TT(en, "已发送重启命令。", "Reboot sent.");
             };

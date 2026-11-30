@@ -16,7 +16,7 @@ namespace ShutdownTool
             catch (Exception ex)
             {
                 Diag.Warn("工具站窗口创建失败：" + ex);
-                MessageBox.Show(this, "工具站启动失败：\r\n" + ex.Message, "小工具箱",
+                MessageBox.Show(this, "工具站启动失败：\r\n" + ex.Message, "栖岚匣",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

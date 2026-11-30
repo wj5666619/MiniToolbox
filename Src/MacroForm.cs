@@ -43,7 +43,7 @@ namespace ShutdownTool
         public MacroForm(bool langEn)
         {
             en = langEn;
-            Text = en ? "Macro recorder · Mini Toolbox" : "键鼠宏录制 · 小工具箱";
+            Text = en ? "Macro recorder · PerchMist" : "键鼠宏录制 · 栖岚匣";
             BackColor = UiKit.A(20, 24, 30);
             ClientSize = new Size(760, 620);
             StartPosition = FormStartPosition.CenterParent;

@@ -39,7 +39,7 @@ namespace ShutdownTool
         {
             en = eng;
             dir = baseDir;
-            Text = V71Ui.TT(en, "番茄钟 · 小工具箱", "Pomodoro · Mini Toolbox");
+            Text = V71Ui.TT(en, "番茄钟 · 栖岚匣", "Pomodoro · PerchMist");
             BackColor = V71Ui.BG;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(480, 420);
