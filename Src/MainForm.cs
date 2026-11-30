@@ -176,6 +176,7 @@ namespace ShutdownTool
                 int hubTab = -1;
                 if (slot == "hub.radar") { hubTab = 1; slot = "hub"; }
                 else if (slot == "hub.link") { hubTab = 2; slot = "hub"; }
+                else if (slot == "hub.parse") { hubTab = 3; slot = "hub"; }
                 else if (slot == "hub.release") { hubTab = 0; slot = "hub"; }
                 int idx = Array.IndexOf(SLOT, slot);
                 if (idx < 0)

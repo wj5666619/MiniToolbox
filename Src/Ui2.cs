@@ -1673,7 +1673,7 @@ namespace ShutdownTool
                         return;
                     }
                     try { tb.BorderStyle = BorderStyle.None; } catch (Exception dg1147p) { Diag.Swallow("Ui2.cs:1147p", dg1147p); }
-                    try { SetWindowTheme(tb.Handle, " ", " "); } catch (Exception dgtheme) { Diag.Swallow("Ui2.cs:theme", dgtheme); }
+                    // 纸感单行框不要 SetWindowTheme(" "," ")：EDIT 会回落到系统白底，BackColor 失效。
                     try { tb.Enabled = true; tb.ReadOnly = false; } catch (Exception dgen) { Diag.Swallow("Ui2.cs:enable", dgen); }
                     tb.ForeColor = Color.FromArgb(18, 16, 14);
                     tb.Invalidate();

@@ -2,6 +2,18 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.25.1 · 资源中枢接入 09 链接解析（2026-11-30）
+
+本次把「静谧便当」第 09 页「链接解析」从概念视觉稿接成栖岚匣主程序里的真实功能，不新增第 11 个主页面。
+
+- 入口：09 资源中枢由 RELEASE / RADAR / LINK 三页签扩展为四页签，第 4 个为 `PARSE 解析`；10 个主页面结构、侧栏分组与更新链路不变。新增深链 `/go:hub.parse`，一次启动可直达该页。
+- 解析：输入视频、音乐或公开直链，调用本机 `video_tool\yt-dlp.exe -J` 取标题、时长、来源与可用格式；类型识别按 `ext`、`video_ext`、`audio_ext` 回退，`vcodec=null` 的 mp4 直链不会被丢弃。
+- 下载：解析成功后选择格式加入队列，单 worker 顺序执行；支持断点续传、分片、进度条与停止。无音轨格式自动拼 `bestaudio`；自动最佳按是否存在视频选择 `bestvideo+bestaudio/best` 或 `bestaudio/best`。默认保存到 exe 同目录 `下载\链接解析`，可打开目录。
+- 边界：只处理有权保存的公开内容；不绕过登录、付费墙或 DRM，不接网盘、P2P 或第三方解析接口；GitHub Release 链接引导到 RELEASE 页。
+- 纸感修复：PARSE 页静态标签在所有主题后处理之后强制回纸面底色，单行输入框取消 `SetWindowTheme(" "," ")` 的系统白底回退；页签宽度与右上提示位置同步调整。
+- 实机验收：深色皮肤下用 `https://www.w3schools.com/html/mov_bbb.mp4` 完成“粘贴 → 解析 → 加入队列 → 下载完成 → ffmpeg 解码 10 秒 / 250 帧”，产物 788,493 字节；纸感皮肤 PARSE 页用窗口 `PrintWindow` 普通模式取证，四张卡无白条、输入框为纸面底色。
+- 构建：主程序 4,991,376 字节，Authenticode Valid，SHA256 `10e5d63b…e399e084`；本版暂未发布 GitHub Release / 7z，线上官网与 README 仍为 v19.25.0。
+
 ## v19.25.0 · 双皮肤设计系统与龙脊折线图标（2026-11-30）
 
 本次把双皮肤从“通用配色建议”收敛为栖岚匣 PerchMist 自己的设计系统，并把应用与官网图标统一到第 08 款「龙脊折线」。功能结构不变。

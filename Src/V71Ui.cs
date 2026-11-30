@@ -147,31 +147,43 @@ namespace ShutdownTool
                 try
                 {
                     if (cb.Parent == null) return;
-                    RoundBtn cover = new RoundBtn(INPUT, TEXT);
+                    RoundBtn cover = new RoundBtn(UiKit.Paper ? Color.FromArgb(238, 229, 210) : INPUT,
+                        UiKit.Paper ? Color.FromArgb(38, 34, 28) : TEXT);
                     cover.Tag = "cbcover";          // v12.3：排版系统不参与，保持与原下拉框同宽
                     cover.Bounds = new Rectangle(cb.Left - 1, cb.Top - 1, cb.Width + 2, cb.Height + 2);
                     cover.TextAlign = ContentAlignment.MiddleLeft;
                     cover.Font = new Font("Microsoft YaHei UI", 9F);
                     cover.Cursor = Cursors.Hand;
                     cover.Text = "   " + cb.Text + "\u2003\u25BE";
+                    cover.Enabled = cb.Enabled;
+                    cb.EnabledChanged += delegate { if (cover != null && !cover.IsDisposed) cover.Enabled = cb.Enabled; };
                     ContextMenuStrip cms = new ContextMenuStrip();
-                    cms.BackColor = UiKit.A(32, 36, 45);
-                    cms.ForeColor = UiKit.A(232, 236, 242);
+                    cms.BackColor = UiKit.Paper ? Color.FromArgb(244, 235, 216) : UiKit.A(32, 36, 45);
+                    cms.ForeColor = UiKit.Paper ? Color.FromArgb(38, 34, 28) : UiKit.A(232, 236, 242);
                     cms.Font = new Font("Microsoft YaHei UI", 9.5F);
                     cms.Renderer = new DarkMenuRenderer();
                     cms.ShowImageMargin = false;
                     cms.Padding = new Padding(0, 4, 0, 4);
-                    for (int i = 0; i < cb.Items.Count; i++)
+                    // v19.25.1：条目在打开时现建，避免调用方先挂父级、后填 Items 时菜单为空。
+                    cover.Click += delegate
                     {
-                        string txt = cb.Items[i] == null ? "" : cb.Items[i].ToString();
-                        int idx = i;
-                        cms.Items.Add(txt, null, (s2, e2) =>
+                        try
                         {
-                            cb.SelectedIndex = idx;
-                            cover.Text = "   " + cb.Text + "\u2003\u25BE";
-                        });
-                    }
-                    cover.Click += (s2, e2) => cms.Show(cover, new Point(0, cover.Height + 2));
+                            cms.Items.Clear();
+                            for (int i = 0; i < cb.Items.Count; i++)
+                            {
+                                string txt = cb.Items[i] == null ? "" : cb.Items[i].ToString();
+                                int idx = i;
+                                cms.Items.Add(txt, null, (s3, e3) =>
+                                {
+                                    cb.SelectedIndex = idx;
+                                    cover.Text = "   " + cb.Text + "\u2003\u25BE";
+                                });
+                            }
+                            if (cms.Items.Count > 0) cms.Show(cover, new Point(0, cover.Height + 2));
+                        }
+                        catch (Exception dg180_2) { Diag.Swallow("V71Ui.cs:180c", dg180_2); }
+                    };
                     cb.SelectedIndexChanged += (s2, e2) => { cover.Text = "   " + cb.Text + "\u2003\u25BE"; };
                     cb.Parent.Controls.Add(cover);
                     cover.BringToFront();

@@ -17,8 +17,8 @@ namespace ShutdownTool
         // ================= 09 资源中枢 =================
         // 三个页签分别对应三类能力：GitHub Release 批量下载、公开福利/好价雷达、网卡链路体检。
         // 全部为本地原生实现；HypoMux 只做检测与外链，不复制其内核，也不改系统网络设置。
-        Panel hubRelease, hubRadar, hubLink;
-        Button[] hubTabs = new Button[3];
+        Panel hubRelease, hubRadar, hubLink, hubParse;
+        Button[] hubTabs = new Button[4];
         int hubTabIdx = 0;
 
         TextBoxBase hubRepos, hubToken;
@@ -62,7 +62,7 @@ namespace ShutdownTool
             pageHub.Controls.Add(cap);
 
             Label capSub = new Label();
-            capSub.Text = T("发布下载 · 福利雷达 · 网卡体检", "Releases · Freebie radar · Network check");
+            capSub.Text = T("发布下载 · 福利雷达 · 网卡体检 · 链接解析", "Releases · Freebie radar · Network check · Link parse");
             capSub.ForeColor = C_SUB;
             capSub.Font = new Font("Microsoft YaHei UI", 8.5F);
             capSub.Location = new Point(30, 44);
@@ -72,11 +72,12 @@ namespace ShutdownTool
             string[] tabText = new string[] {
                 T("RELEASE 下载", "RELEASE"),
                 T("RADAR 雷达", "RADAR"),
-                T("LINK 网卡", "LINK")
+                T("LINK 网卡", "LINK"),
+                T("PARSE 解析", "PARSE")
             };
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 4; i++)
             {
-                Button b = MakeBtn(tabText[i], UiKit.A(38, 46, 60), Color.White, 30 + i * 122, 66, 114, 32);
+                Button b = MakeBtn(tabText[i], UiKit.A(38, 46, 60), Color.White, 30 + i * 116, 66, 108, 32);
                 b.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
                 int ti = i;
                 b.Click += delegate { Sfx.Switch(); HubShowTab(ti); };
@@ -89,21 +90,24 @@ namespace ShutdownTool
             hint.Text = T("本地优先 · 不改系统网络 · 数据仅保存在本机", "Local first · no system network changes · data stays on this PC");
             hint.ForeColor = C_SUB;
             hint.Font = new Font("Microsoft YaHei UI", 8F);
-            hint.Location = new Point(404, 72);
-            hint.Size = new Size(350, 18);
+            hint.Location = new Point(500, 72);
+            hint.Size = new Size(254, 18);
             hint.TextAlign = ContentAlignment.MiddleRight;
             pageHub.Controls.Add(hint);
 
             hubRelease = HubTabPanel();
             hubRadar = HubTabPanel();
             hubLink = HubTabPanel();
+            hubParse = HubTabPanel();
             pageHub.Controls.Add(hubRelease);
             pageHub.Controls.Add(hubRadar);
             pageHub.Controls.Add(hubLink);
+            pageHub.Controls.Add(hubParse);
 
             BuildHubRelease();
             BuildHubRadar();
             BuildHubLink();
+            BuildHubParse();
             HubShowTab(0);
             HubLoadRadarCache();
         }
@@ -148,7 +152,7 @@ namespace ShutdownTool
             {
                 try
                 {
-                    Color b = HubBgFor(l);
+                    Color b = UiKit.Paper ? DesignTokens.PaperSurface : HubBgFor(l);
                     l.BackColor = b;
                     if (l.ForeColor.A < 200 || UiKit.ContrastRatio(l.ForeColor, b) < 4.2)
                         l.ForeColor = UiKit.Paper ? DesignTokens.PaperInk : DesignTokens.DarkInk;
@@ -337,16 +341,44 @@ namespace ShutdownTool
 
         void HubShowTab(int i)
         {
-            if (i < 0 || i > 2) i = 0;
+            if (i < 0 || i > 3) i = 0;
             hubTabIdx = i;
             if (hubRelease != null) hubRelease.Visible = (i == 0);
             if (hubRadar != null) hubRadar.Visible = (i == 1);
             if (hubLink != null) hubLink.Visible = (i == 2);
+            if (hubParse != null) hubParse.Visible = (i == 3);
             HubStyleTabs();
             // 标签页里的输入框只有在对应 Tab 真正可见时才能装纸感遮罩，这里补一次。
             if (i == 0 && hubRelease != null) Ui2.RefreshPaperInputs(hubRelease);
             else if (i == 1 && hubRadar != null) Ui2.RefreshPaperInputs(hubRadar);
             else if (i == 2 && hubLink != null) Ui2.RefreshPaperInputs(hubLink);
+            else if (i == 3 && hubParse != null)
+            {
+                Ui2.RefreshPaperInputs(hubParse);
+                if (UiKit.Paper && parseUrl != null)
+                {
+                    // 单行原生 EDIT 在纸感下可能残留系统白底，页签显示时再压一次输入底色。
+                    parseUrl.BackColor = Color.FromArgb(240, 229, 206);
+                    parseUrl.ForeColor = Color.FromArgb(18, 16, 14);
+                    parseUrl.Invalidate();
+                }
+            }
+        }
+
+        void RepaintHubPaper(Control root)
+        {
+            if (!UiKit.Paper || root == null) return;
+            for (int i = 0; i < root.Controls.Count; i++)
+            {
+                Control c = root.Controls[i];
+                Label l = c as Label;
+                if (l != null && l.Tag is string && (string)l.Tag == "hub-static")
+                {
+                    l.BackColor = DesignTokens.PaperSurface;
+                    l.Invalidate();
+                }
+                if (c.HasChildren) RepaintHubPaper(c);
+            }
         }
 
         void ShowHubPage(bool show)
@@ -364,6 +396,25 @@ namespace ShutdownTool
             HubShowTab(hubTabIdx);   // 页面真正可见后再刷一次当前标签（纸感输入框遮罩依赖可见句柄）
             Ui2.PolishPage(pageHub);
             Ui2.RefreshPaperInputs(pageHub);
+            if (UiKit.Paper)
+            {
+                // 纸感：静态标签必须在所有主题后处理之后再压一次纸面底色，
+                // 否则页面初次上屏时会残留系统白条。
+                RepaintHubPaper(pageHub);
+                System.Windows.Forms.Timer fixT = new System.Windows.Forms.Timer();
+                fixT.Interval = 220;
+                fixT.Tick += delegate
+                {
+                    try
+                    {
+                        fixT.Stop(); fixT.Dispose();
+                        RepaintHubPaper(pageHub);
+                        if (parseUrl != null) parseUrl.BackColor = Color.FromArgb(240, 229, 206);
+                    }
+                    catch (Exception dgHubFix) { Diag.Swallow("MainForm.Hub.cs:paperfix", dgHubFix); }
+                };
+                fixT.Start();
+            }
             if (UiKit.Paper)
             {
                 if (hubRepos != null)
@@ -434,7 +485,7 @@ namespace ShutdownTool
                     else
                     {
                         // 按标签所在实底铺色；透明/近白文字统一压成暖墨，避免标题变白条
-                        Color bg = HubBgFor(l);
+                        Color bg = UiKit.Paper ? DesignTokens.PaperSurface : HubBgFor(l);
                         l.BackColor = bg;
                         if (l.ForeColor.A < 200 || UiKit.ContrastRatio(l.ForeColor, bg) < 4.2)
                             l.ForeColor = DesignTokens.PaperInk;
