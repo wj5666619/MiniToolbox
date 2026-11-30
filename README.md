@@ -23,6 +23,7 @@
 [![Size](https://img.shields.io/badge/size-4.97%20MB-2ea043)](#)
 [![License](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
+[![Telegram](https://img.shields.io/badge/Telegram-用户交流群-26A5E4?logo=telegram&logoColor=white)](https://t.me/wj5666619)
 
 **官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **九页设计系统**：<https://wj5666619.github.io/MiniToolbox/design.html> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.25.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
@@ -108,6 +109,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 | [企业信任中心](https://wj5666619.github.io/MiniToolbox/trust.html) | 治理、控制面、可核验入口、供应链与采购边界 |
 | [LICENSE](LICENSE) | MIT；第三方组件许可见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 | [Issues](https://github.com/wj5666619/MiniToolbox/issues) | Bug 报告与功能建议，附模板与日志要求 |
+| [Telegram 用户交流群](https://t.me/wj5666619) | 使用问题、版本动态、更新通知与日常交流；敏感漏洞仍走私密安全公告 |
 | [Actions](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml) | Windows CI：每次 push / tag 编译并留存构建产物；tag 发布若 canonical `MiniToolbox.exe` 已存在则跳过签名与上传，否则必须配置 `CERT_PFX_BASE64`，避免未签名构建覆盖已发布资产 |
 
 > 源码可读、可改、可自行构建；发布版二进制以 Releases 资产为准。构建需要 .NET Framework 4.x 自带的 `csc.exe`，不依赖 Visual Studio 或 NuGet。
