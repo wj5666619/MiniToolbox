@@ -67,7 +67,7 @@
   .brand-mark{
     width:34px; height:34px; border:0; position:relative;
     display:block; flex:0 0 auto;
-    background:url("brand-mark.png") center/contain no-repeat;
+    background:url("brand-mark.png?v=1925b") center/contain no-repeat;
   }
   .brand-txt{display:flex; flex-direction:column; line-height:1}
   .brand-txt b{font-size:17px; letter-spacing:.02em; font-weight:800}
