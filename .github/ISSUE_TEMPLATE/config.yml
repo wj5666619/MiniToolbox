@@ -3,6 +3,9 @@ contact_links:
   - name: 官网 / 下载 / 校验
     url: https://wj5666619.github.io/MiniToolbox/
     about: 先看下载页、SHA256 校验与常见问题
+  - name: Telegram 用户交流群
+    url: https://t.me/wj5666619
+    about: 使用问题、版本动态与更新通知；敏感漏洞不要发群
   - name: 私密报告安全漏洞
     url: https://github.com/wj5666619/MiniToolbox/security/advisories/new
     about: 不要公开可被利用的漏洞细节
