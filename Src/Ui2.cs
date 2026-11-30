@@ -592,7 +592,7 @@ namespace ShutdownTool
                     Font f = c.Font;
                     if (f != null && !IsIconFont(f) && f.Size < 8F && f.Size > 4F)
                     {
-                        c.Font = new Font(FAM, 8F, f.Style);
+                        c.Font = new Font(FAM, DesignTokens.TypeFloor, f.Style);
                         if (c is Label) EnsureReadable((Label)c);
                     }
                     if (c.Controls.Count > 0) TryReflow(c);
@@ -746,8 +746,11 @@ namespace ShutdownTool
                 Font f = c.Font;
                 if (f == null) return;
                 bool icon = IsIconFont(f);
-                // v8.1：读不清的最小字号统一抬到 8F（纸感浅底 8.5F，125% DPI 下 8F 偏细）
-                float floor = (UiKit.Paper && UiKit.Lum(UiKit.BackBehind(c)) > 0.50) ? 8.5F : 8F;
+                // v19.25：全皮肤统一最小可读字号 8.5F；纸感大标题改用楷体，形成“手写标注”层级
+                float floor = DesignTokens.TypeFloor;
+                if (!icon && UiKit.Paper && c is Label && f.Bold && f.Size >= 11F
+                    && IsFamilyOk(DesignTokens.PaperHeadingFamily))
+                    f = new Font(DesignTokens.PaperHeadingFamily, f.Size, f.Style);
                 if (!icon && f.Size < floor && f.Size > 4F) f = new Font(FAM, floor, f.Style);
                 if (!icon && !IsFamilyOk(f.Name)) f = new Font(FAM, f.Size, f.Style);
                 if (f != c.Font) c.Font = f;
@@ -780,12 +783,14 @@ namespace ShutdownTool
 
         // 纸感：透明 Label 直接在自身透明表面上合成会发白。把文字交给父容器的 Paint
         // 统一画在不透明的纸面上，既不会白字消失，也不会在卡片上留下浅色长条。
-        static void RegisterPaperLabel(Label l)
+        internal static void RegisterPaperLabel(Label l)
         {
             try
             {
                 Control p = l.Parent;
                 if (p == null || p.IsDisposed) return;
+                // 显式声明为“普通纸面标签”的控件自带不透明纸底，交给它自己绘制，避免父层自绘留下白底。
+                if (l.Tag is string && ((string)l.Tag == "plain-paper-label" || (string)l.Tag == "placeholder")) return;
                 List<Label> ls;
                 if (!paperLbls.ContainsKey(p)) { ls = new List<Label>(); paperLbls[p] = ls; }
                 else ls = paperLbls[p];
@@ -835,9 +840,26 @@ namespace ShutdownTool
                         || (l.TextAlign & ContentAlignment.BottomRight) == ContentAlignment.BottomRight)
                         fl |= TextFormatFlags.Bottom;
                     if (!l.AutoSize) fl |= TextFormatFlags.WordBreak;
-                    TextRenderer.DrawText(e.Graphics, l.Text, l.Font,
-                        new Rectangle(l.Left, l.Top, Math.Max(4, w), Math.Max(4, h)),
-                        l.ForeColor, fl);
+                    if ((string)l.Tag == "hub-drawstring")
+                    {
+                        // 资源中枢标签：只用画字，不铺任何底色，避免 ClearType 刷出白条。
+                        using (StringFormat sf = new StringFormat())
+                        {
+                            sf.Alignment = StringAlignment.Near;
+                            sf.LineAlignment = StringAlignment.Center;
+                            sf.Trimming = StringTrimming.EllipsisCharacter;
+                            sf.FormatFlags = StringFormatFlags.NoWrap;
+                            using (SolidBrush sb = new SolidBrush(l.ForeColor))
+                                e.Graphics.DrawString(l.Text ?? "", l.Font, sb,
+                                    new RectangleF(l.Left, l.Top, Math.Max(4, w), Math.Max(4, h)), sf);
+                        }
+                    }
+                    else
+                    {
+                        TextRenderer.DrawText(e.Graphics, l.Text, l.Font,
+                            new Rectangle(l.Left, l.Top, Math.Max(4, w), Math.Max(4, h)),
+                            l.ForeColor, fl);
+                    }
                 }
             }
             catch (Exception dgpl_2) { Diag.Swallow("Ui2.cs:paperlabelpaint", dgpl_2); }
@@ -851,7 +873,8 @@ namespace ShutdownTool
             // 改走 GDI+ DrawString，墨色文字才真正落成墨色；深色皮肤保持原渲染不变。
             if (UiKit.Paper)
             {
-                try { l.UseCompatibleTextRendering = true; } catch (Exception dg703_1) { Diag.Swallow("Ui2.cs:703", dg703_1); }
+                bool hubFlat = l.Tag is string && (string)l.Tag == "hub-drawstring";
+                try { l.UseCompatibleTextRendering = !hubFlat; } catch (Exception dg703_1) { Diag.Swallow("Ui2.cs:703", dg703_1); }
             }
             if (UiKit.Paper && l.Text == "--:--:--" && l.Font != null && l.Font.Size >= 16F)
             {
@@ -860,6 +883,11 @@ namespace ShutdownTool
                 l.Font = new Font("Consolas", 24F, FontStyle.Bold);
             }
             if (IsIconText(l.Text) || IsIconFont(l.Font)) return;
+            // 卡片内字段标签：自带与卡片一致的实底，交给 Label 自己绘制。
+            // 不透明 Label 不参与父层透明合成，避免被同页垫卡盖住或发白。
+            if (l.Tag is string && (string)l.Tag == "paper-on-card") return;
+            // 资源中枢的静态标签已自带与父卡一致的实底，禁止后续 PaperCardBgAt 再铺 243 暖灰条
+            if (l.Tag is string && (string)l.Tag == "hub-static") return;
             // 深色面板上的提示文字必须保留透明底，否则纸感 Label 会被铺成米白块，
             // 把整块深色日志/预览区盖住。
             if (l.Tag is string && ((string)l.Tag) == "dark-surface") return;
@@ -953,7 +981,7 @@ namespace ShutdownTool
                 Color fg = UiKit.Composite(l.ForeColor, bg);
                 if (fg.A < 200) return;
                 double ratio = UiKit.ContrastRatio(fg, bg);
-                if (ratio >= 4.6) return;
+                if (ratio >= 5.2) return;
                 Color cur = fg;
                 bool lightBg = UiKit.Lum(bg) > 0.55;
                 for (int step = 0; step < 12; step++)
@@ -963,10 +991,10 @@ namespace ShutdownTool
                     cur = Color.FromArgb(Math.Max(0, Math.Min(255, cur.R + dlt)),
                         Math.Max(0, Math.Min(255, cur.G + dlt)),
                         Math.Max(0, Math.Min(255, cur.B + dlt)));
-                    if (UiKit.ContrastRatio(cur, bg) >= 4.6) break;
+                    if (UiKit.ContrastRatio(cur, bg) >= 5.2) break;
                 }
                 // 提亮/压暗后仍不够时退回统一副文字色
-                if (UiKit.ContrastRatio(cur, bg) < 4.2) cur = lightBg ? UiKit.Ink : SUB;
+                if (UiKit.ContrastRatio(cur, bg) < 4.8) cur = lightBg ? UiKit.Ink : SUB;
                 l.ForeColor = cur;
             }
             catch (Exception dg786_1) { Diag.Swallow("Ui2.cs:786", dg786_1); }
@@ -1366,53 +1394,152 @@ namespace ShutdownTool
 
         // 纸感下原生 TextBox 会把 BackColor 画成系统白块，文字也被系统主题洗淡。
         // 这里给单行输入框盖一层同尺寸纸面 Panel：未聚焦时显示纸面 + 墨字，点一下才露出真正的输入框。
-        public static void InstallPaperInputVeil(TextBoxBase tb)
+        // v19.24.2：隐藏页第一次显示时，补装纸感输入框遮罩。页面创建时控件还没有可见句柄，
+        // 之前只能靠父级描边；现在页面可见后重跑一次，空白框有填充、边线和提示层次。
+        // 页面可见后再藏原生滚动条：创建阶段句柄还没建立，HideVert 调了也不生效，
+        // 深色页上就会留着一条纯白竖条。滚轮和拖动仍由控件自己处理。
+        public static void HideNativeScrollbars(Control root)
         {
             try
             {
-                if (tb == null || tb.IsDisposed || tb.Multiline || tb.Parent == null) return;
+                if (root == null || root.IsDisposed) return;
+                ListView lv = root as ListView;
+                if (lv != null) { DarkScrollBar.HideVert(lv); DarkScrollBar.HideHorz(lv); }
+                if (root.HasChildren)
+                    foreach (Control c in root.Controls) HideNativeScrollbars(c);
+            }
+            catch (Exception dgHideNative) { Diag.Swallow("Ui2.cs:hide-native", dgHideNative); }
+        }
+
+        public static void RefreshPaperInputs(Control root)
+        {
+            if (!UiKit.Paper || root == null) return;
+            try
+            {
+                foreach (Control c in root.Controls)
+                {
+                    TextBoxBase tb = c as TextBoxBase;
+                    if (tb != null)
+                    {
+                        tb.BackColor = Color.FromArgb(240, 229, 206);
+                        tb.ForeColor = Color.FromArgb(18, 16, 14);
+                        ForceEditBack(tb, Color.FromArgb(240, 229, 206));
+                        InstallPaperInputVeil(tb, true);
+                        if (!paperInputVeils.ContainsKey(tb)) RegisterInputRim(tb);
+                        tb.Invalidate();
+                    }
+                    if (c.HasChildren) RefreshPaperInputs(c);
+                }
+            }
+            catch (Exception dgRefreshInputs) { Diag.Swallow("Ui2.cs:refresh-inputs", dgRefreshInputs); }
+        }
+
+        public static void InstallPaperInputVeil(TextBoxBase tb)
+        {
+            InstallPaperInputVeil(tb, false);
+        }
+
+        public static void ForceEditBack(TextBoxBase tb, Color c)
+        {
+            try
+            {
+                if (tb == null || !tb.IsHandleCreated) return;
+                if (!(tb is RichTextBox)) return;
+                // RichTextBox 的 BackColor 在部分主题下会回落成系统白底；EM_SETBKGNDCOLOR 直接改原生编辑区底色。
+                int cr = (c.B << 16) | (c.G << 8) | c.R;
+                SendMessage(tb.Handle, 0x044D, 0, cr);
+                tb.Invalidate();
+            }
+            catch (Exception dgForceBg) { Diag.Swallow("Ui2.cs:force-edit-bg", dgForceBg); }
+        }
+
+        public static void InstallPaperInputVeil(TextBoxBase tb, bool force)
+        {
+            try
+            {
+                if (tb == null || tb.IsDisposed || tb.Parent == null) return;
+                // 多行框默认不做遮罩（日志/报告需要直编直看）；只有被显式标记的纸感多行框才套纸面遮罩。
+                if (tb.Multiline && !(tb.Tag is string && (string)tb.Tag == "paperveil-ok")) return;
+                // 深色皮肤只处理多行 RichEdit（原生白底）；普通单行 TextBox 深色底本身正常。
+                if (!UiKit.Paper && !tb.Multiline) return;
                 if (tb.Parent is NumSpin) return;
                 TextBox tx = tb as TextBox;
                 if (tx != null && (tx.PasswordChar != '\0' || tx.UseSystemPasswordChar)) return;
                 if (paperInputVeils.ContainsKey(tb)) return;
-                if (!tb.Visible) return;
+                if (!force && !tb.Visible) return;
+                bool paper = UiKit.Paper;
+                Color bg = paper ? Color.FromArgb(240, 229, 206) : Color.FromArgb(14, 20, 17);
+                Color ink = paper ? Color.FromArgb(18, 16, 14) : Color.FromArgb(228, 236, 246);
+                Color hint = paper ? Color.FromArgb(126, 112, 92) : Color.FromArgb(148, 162, 182);
+                Color border = paper ? Color.FromArgb(176, 157, 124) : Color.FromArgb(72, 86, 106);
                 Control p = tb.Parent;
                 Panel veil = new Panel();
                 veil.Bounds = tb.Bounds;
-                veil.BackColor = Color.FromArgb(245, 238, 223);
+                veil.BackColor = bg;
                 veil.Tag = "paperveil";
                 veil.Cursor = Cursors.IBeam;
                 veil.Paint += delegate (object vs, PaintEventArgs ve)
                 {
                     Graphics vg = ve.Graphics;
-                    vg.Clear(Color.FromArgb(245, 238, 223));
+                    // 纸感输入框不再是一块无边的浅色板；深色页则铺输入底 + 收边，避免 RichEdit 白块。
+                    vg.Clear(bg);
+                    vg.SmoothingMode = SmoothingMode.AntiAlias;
+                    using (GraphicsPath vp = UiKit.RoundedPath(new Rectangle(0, 0, Math.Max(1, veil.Width - 1), Math.Max(1, veil.Height - 1)), 6))
+                    using (Pen vpen = new Pen(border, 1f))
+                        vg.DrawPath(vpen, vp);
                     vg.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                    if (tb.Multiline)
+                    {
+                        string show = tb.Text;
+                        Color showInk = ink;
+                        if (show == null || show.Length == 0)
+                        {
+                            show = tb.AccessibleDescription;
+                            showInk = hint;
+                        }
+                        using (StringFormat vf = new StringFormat())
+                        {
+                            vf.Alignment = StringAlignment.Near;
+                            vf.LineAlignment = StringAlignment.Near;
+                            vf.Trimming = StringTrimming.EllipsisWord;
+                            using (SolidBrush vb = new SolidBrush(showInk))
+                                vg.DrawString(show ?? "", tb.Font, vb, new RectangleF(7, 4, Math.Max(4, veil.Width - 12), Math.Max(4, veil.Height - 8)), vf);
+                        }
+                    }
+                    else
                     using (StringFormat vf = new StringFormat(StringFormatFlags.NoWrap))
                     {
                         vf.LineAlignment = StringAlignment.Center;
                         vf.Alignment = StringAlignment.Near;
                         vf.Trimming = StringTrimming.EllipsisCharacter;
-                        using (SolidBrush vb = new SolidBrush(Color.FromArgb(18, 16, 14)))
+                        using (SolidBrush vb = new SolidBrush(ink))
                             vg.DrawString(tb.Text, tb.Font, vb, new RectangleF(7, 0, veil.Width - 9, veil.Height), vf);
                     }
                 };
                 p.Controls.Add(veil);
                 veil.BringToFront();
+                // 占位提示 Label 必须压在遮罩之上，否则纸感下所有空输入框都看不到提示语。
+                foreach (Control phCtl in p.Controls)
+                    if (phCtl.Tag is string && (string)phCtl.Tag == "placeholder") phCtl.BringToFront();
                 paperInputVeils[tb] = veil;
                 tb.Visible = false;
                 veil.Click += delegate
                 {
                     veil.Visible = false;
                     tb.Visible = true;
+                    if (!tb.Multiline) tb.BorderStyle = BorderStyle.FixedSingle;   // 聚焦时给真实输入框一根可见边线
+                    tb.BackColor = bg;
+                    tb.ForeColor = ink;
                     tb.BringToFront();
                     tb.Focus();
                 };
                 tb.TextChanged += delegate { if (veil != null && !veil.IsDisposed) veil.Invalidate(); };
                 tb.Move += delegate { if (veil != null && !veil.IsDisposed) veil.Bounds = tb.Bounds; };
                 tb.Resize += delegate { if (veil != null && !veil.IsDisposed) veil.Bounds = tb.Bounds; };
-                tb.Enter += delegate { veil.Visible = false; };
+                tb.Enter += delegate { veil.Visible = false; tb.Visible = true; if (!tb.Multiline) tb.BorderStyle = BorderStyle.FixedSingle; };
                 tb.LostFocus += delegate
                 {
+                    if (!tb.Multiline) tb.BorderStyle = BorderStyle.None;
                     tb.Visible = false;
                     veil.Bounds = tb.Bounds;
                     veil.Visible = true;
@@ -1492,6 +1619,20 @@ namespace ShutdownTool
             catch (Exception dg1118_1) { Diag.Swallow("Ui2.cs:1118", dg1118_1); }
         }
 
+        // 懒加载页面晚于全局 Polish 创建时，单独补跑一次控件预处理（纸感配色、占位、输入框描边）。
+        public static void PolishPage(Control root)
+        {
+            if (!UiKit.Paper || root == null || root.IsDisposed) return;
+            try
+            {
+                ToolTip tip = new ToolTip();
+                tip.AutoPopDelay = 15000;
+                tip.InitialDelay = 350;
+                Walk(root, tip, 0);
+            }
+            catch (Exception dgPolishPage) { Diag.Swallow("Ui2.cs:polish-page", dgPolishPage); }
+        }
+
         static void PrepInputLook(TextBoxBase tb)
         {
             try
@@ -1501,10 +1642,16 @@ namespace ShutdownTool
                 if (tb.Multiline)
                 {
                     // 纸感下多行框统一收成纸白面 + 暖墨字，和卡片同族，不再是一块深色墨块
-                    tb.BackColor = UiKit.Paper ? Color.FromArgb(245, 238, 223) : UiKit.A(20, 24, 30);
+                    tb.BackColor = UiKit.Paper ? Color.FromArgb(240, 229, 206) : UiKit.A(20, 24, 30);
                     if (tb.ForeColor.A < 200 || UiKit.Lum(tb.ForeColor) < 0.5 || UiKit.Paper)
-                        tb.ForeColor = UiKit.Paper ? Color.FromArgb(64, 58, 47) : UiKit.A(200, 212, 228);
+                        tb.ForeColor = UiKit.Paper ? Color.FromArgb(18, 16, 14) : UiKit.A(200, 212, 228);
                     try { tb.BorderStyle = BorderStyle.None; } catch (Exception dg1130_1) { Diag.Swallow("Ui2.cs:1130", dg1130_1); }
+                    if (UiKit.Paper)
+                    {
+                        // 纸感多行框交给原生 EDIT 的 BackColor / EM_SETBKGNDCOLOR 上色；
+                        // 不要 SetWindowTheme(" "," ")，那会让 RichEdit 回落到系统白底。
+                        RegisterInputRim(tb);
+                    }
                     TryDarkScroll(tb);
                     try { DarkScrollBar.Attach(tb); } catch (Exception dg1132_1) { Diag.Swallow("Ui2.cs:1132", dg1132_1); }   // v12.8：预览框右侧滚动槽同样换深色
                     return;
@@ -1518,7 +1665,7 @@ namespace ShutdownTool
                         try { tb.BorderStyle = BorderStyle.None; } catch (Exception dgns) { Diag.Swallow("Ui2.cs:numspininput", dgns); }
                         return;
                     }
-                    tb.BackColor = Color.FromArgb(245, 238, 223);
+                    tb.BackColor = Color.FromArgb(240, 229, 206);
                     tb.ForeColor = UiKit.Ink;
                     if (tb.Width <= 8 || tb.Height <= 8)
                     {
@@ -1531,6 +1678,9 @@ namespace ShutdownTool
                     tb.ForeColor = Color.FromArgb(18, 16, 14);
                     tb.Invalidate();
                     InstallPaperInputVeil(tb);
+                    // 隐藏页里的输入框创建时没有可见句柄，装不上遮罩；这里补一层父容器描边，
+                    // 页面第一次显示时输入框仍有清晰边界。
+                    if (!paperInputVeils.ContainsKey(tb)) RegisterInputRim(tb);
                     TryCue(tb);
                     return;
                 }
@@ -1596,7 +1746,7 @@ namespace ShutdownTool
                     // v8.6：描边原来是 74,86,104，比输入框亮一档，深色页上右端会读成"一根浮着的小浅条"。
                     // 常态降到比底色深一点的收边色，聚焦时才换强调色，既有回应也不再抢眼。
                     Color penC = UiKit.Paper
-                        ? (tb.Focused ? Color.FromArgb(158, 120, 44) : Color.FromArgb(186, 172, 146))
+                        ? (tb.Focused ? Color.FromArgb(158, 120, 44) : Color.FromArgb(176, 157, 124))
                         : (tb.Focused ? UiKit.A(86, 140, 222) : UiKit.A(50, 60, 76));
                     using (Pen pen = new Pen(penC, 1f))
                         e.Graphics.DrawPath(pen, path);

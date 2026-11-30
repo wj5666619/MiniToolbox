@@ -3,13 +3,14 @@
 > 品牌名已由「小工具箱」改为「栖岚匣」，英文副名「PerchMist」。仓库路径、AppData 目录、发行资产名仍保留 `MiniToolbox`，用于旧版更新链兼容。
 
 <div align="center">
-  <img src="docs/assets/workbench_v1924.png" alt="栖岚匣工作台总览" width="860">
+  <img src="docs/assets/workbench_v1925.png" alt="栖岚匣 v19.25.0 工作台总览" width="860">
   <h3>一台电脑的小事，交给它。</h3>
-  <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 4.86 MB · 免安装 · 两套皮肤</b></p>
+  <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 4.97 MB · 免安装 · 两套皮肤</b></p>
   <p>
-    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.24</b></a>
+    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.25.0</b></a>
     ｜ <a href="https://github.com/wj5666619/MiniToolbox/releases">7z / 全部版本</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/">官网</a>
+    ｜ <a href="https://wj5666619.github.io/MiniToolbox/design.html">九页设计系统</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/trust.html">企业信任中心</a>
   </p>
 </div>
@@ -19,13 +20,13 @@
 [![Build](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml/badge.svg)](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml)
 [![Downloads](https://img.shields.io/github/downloads/wj5666619/MiniToolbox/total?color=5ad2ff)](https://github.com/wj5666619/MiniToolbox/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4)](#)
-[![Size](https://img.shields.io/badge/size-4.86%20MB-2ea043)](#)
+[![Size](https://img.shields.io/badge/size-4.97%20MB-2ea043)](#)
 [![License](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.24 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **九页设计系统**：<https://wj5666619.github.io/MiniToolbox/design.html> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.25.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
-一台电脑的小事，交给它就行：定时关机、C 盘清理、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达与网卡体检……20+ 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.86 MB，双击就跑，不写注册表、不留后台服务，两套皮肤一键换。企业环境另有策略管控、审计日志、更新验签与部署脚本。
+一台电脑的小事，交给它就行：定时关机、C 盘清理、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达与网卡体检……20+ 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.97 MB，双击就跑，不写注册表、不留后台服务，两套皮肤一键换。v19.25 把双皮肤收口成统一的设计令牌，并新增「静谧便当」九页概念页面系统；企业环境另有策略管控、审计日志、更新验签与部署脚本。
 
 > 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 146 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
@@ -35,17 +36,17 @@
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，5,097,360 字节 |
-| 压缩包 | [MiniToolbox_v19.24.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.23.1.7z) | 2,666,910 字节，含 exe、皮肤与说明 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,971,408 字节 |
+| 压缩包 | [MiniToolbox_v19.25.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.25.0.7z) | 2,600,460 字节，含 exe、皮肤与说明 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 22,709,509 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包与 ToolSite.zip 的 SHA256；SBOM/清单本身在 Release 页面单独核对 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
 | 全部版本 | [Releases](https://github.com/wj5666619/MiniToolbox/releases) | 全部 tag，可回退旧版 |
 
-校验（v19.24）：
+校验（v19.25.0）：
 
 ```
-SHA256  e8997295c173c9b36f46817fe0e6c08e29f9b95528cafb7ceb491bd421246f5c
+SHA256  06c85af64e62c0dc5dcfef1b444f87f970dd0457ed147018d726d1b9bf2a066f
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -77,6 +78,12 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 界面：两套皮肤（静谧便当 / 纸感手绘），外观设置里可预览、调 95–115% 缩放、跟随系统 DPI。
 
 ![外观设置：两套皮肤缩略预览与界面缩放](docs/assets/appearance.png)
+
+## 设计系统
+
+- **产品实机规范**：[`设计系统/MASTER.md`](设计系统/MASTER.md) 与 [`设计系统/tokens.json`](设计系统/tokens.json)：深色「静谧便当」与纸感「纸感手绘」的语义色、字号、间距、圆角、5 类页面模板，以及控件状态与可访问性下限。
+- **九页概念页面系统**：[`设计/静谧便当/README.md`](设计/静谧便当/README.md)：栖岚匣与鹤汀的双品牌九页矩阵，18 张 1440×1000 截图、2 张 3×3 总览、3×3 样张 HTML 与 ZIP。官网入口：[design.html](https://wj5666619.github.io/MiniToolbox/design.html)。
+- **边界**：九页概念稿不是 v19.25 实机界面；09「链接解析」仍为视觉稿，未接入程序运行时代码，官网与 README 不把它写成已上线功能。
 
 ## 快速上手
 
@@ -144,11 +151,12 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 诊断包：关于页导出 zip（版本环境 + 最近日志 + 配置），不含聊天记录、密码库、剪贴板内容。
 - 明确边界：不声称 ISO 27001 / SOC 2 / 等保认证，不替代企业 EDR、DLP、网络准入或合同 SLA。
 
-## 本版改动（v19.25.0，开发中）
-- 双皮肤设计系统：`设计系统\MASTER.md`、`tokens.json` 与 5 类页面模板落地；新增 `Src\DesignTokens.cs`，深色 / 纸感语义色、字号、间距、圆角与字体统一从 token 读取。
-- 界面收敛：统计卡 `--` 提亮、表格白条与白色滚动箭头收敛、纸感统计卡平涂 + 黄铜顶条、视频页代理行不再压出卡片、纸感字段名以占位呈现。
+## 本版改动（v19.25.0）
+- 双皮肤设计系统：`设计系统/MASTER.md`、`tokens.json` 与 5 类页面模板落地；新增 `Src/DesignTokens.cs`，深色 / 纸感语义色、字号、间距、圆角与字体统一从 token 读取。
+- 界面收敛：统计卡 `--` 提亮、表格白条与白色滚动箭头收敛、纸感统计卡平涂 + 黄铜顶条、视频页字段名改为可见标签、深色长输入去掉右端黑块；纸感资源中枢空表右缘滚动槽残带已收口。
 - 应用与官网图标：统一为第 08 款「龙脊折线」（深灰圆角方底 + 银白龙身扳手）；ICO 16–256 十档，官网 favicon / Apple Touch / PWA / 品牌标 / OG 封面同步。
-- 当前为开发中快速构建：主程序 4,971,008 字节，SHA256 `acf249f5…16ed5a9`；未签名、未打包、未发布，逐页验收仍在收尾。
+- 品牌与文档：中文名统一为「栖岚匣 / PerchMist」；官网新增 `design.html` 九页概念设计系统，仓库同步 `设计系统/` 与 `设计/静谧便当/`。技术标识、仓库路径、AppData 目录与发行资产名保持不变。
+- 正式构建：主程序 4,971,408 字节，7z 包 2,600,460 字节；签名 Valid，SHA256 `06c85af6…2a066f`，SBOM 与更新清单同步为 v19.25.0。
 
 ### v19.24 改动
 - 首启三问：第一页改成“电脑熟练度 / 主要用途 / 最想先解决什么”三组单选，答案写入本机 `配置.json` 的 `beginner.*`；点“跳过”或按 Esc 只关闭引导，不写保存时间。
@@ -309,7 +317,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 .\build.ps1 -NoSign  # 跳过签名，适合本地验证
 ```
 
-> 仓库源码对应开发中的 v19.24 维护版；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
+> 仓库源码对应 v19.25.0；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
 
 只编 `定时关机.cs` 会缺类型，必须带 `Src\*.cs`：
 
@@ -324,7 +332,9 @@ csc.exe /nologo /target:winexe /optimize+ /codepage:65001 `
 定时关机.cs          入口、主窗口骨架、RoundBtn 自绘控件
 MiniToolbox.ico      应用图标（龙脊折线，16–256 px）
 Src\               146 个源文件（各功能页、皮肤、音效、配置、诊断、策略、审计、验签）与 SplashArt.jpg / SplashFrames.jpg
-docs\              官方网站静态页（GitHub Pages 发布目录）
+docs\              官方网站静态页（GitHub Pages 发布目录，含 design.html）
+设计系统\           产品实机设计规范：MASTER.md、tokens.json、5 类页面模板
+设计\静谧便当\      九页概念页面系统：双品牌 HTML、18 张截图、3×3 总览与 ZIP
 refs\              WebView2 托管 DLL（编译引用 + 内嵌资源）
 发布\              本地发版工作区（不上传；根目录 update.json 才是线上清单）
 .github\           Actions 构建与 Issue / PR 模板

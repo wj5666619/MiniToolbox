@@ -310,11 +310,22 @@ namespace ShutdownTool
             try
             {
                 if (rc.Width < 60 || rc.Height < 70) return;
-                Color ac = UiKit.Paper ? Color.FromArgb(196, 145, 62) : UiKit.A(63, 183, 154);
-                using (Pen p = new Pen(ac, 3f))
-                    g.DrawLine(p, 18, 29, 18, 51);
-                using (Pen p2 = new Pen(UiKit.Paper ? Color.FromArgb(120, 196, 145, 62) : UiKit.AA(100, 63, 183, 154), 1f))
-                    g.DrawLine(p2, 22, 40, 27, 40);
+                Color ac = DesignTokens.Accent;
+                if (UiKit.Paper)
+                {
+                    // 纸感：墨线主笔 + 黄铜短记号，像手绘标题旁的两笔
+                    using (Pen ink = new Pen(DesignTokens.PaperInk, 3f))
+                        g.DrawLine(ink, 18, 28, 18, 52);
+                    using (Pen brass = new Pen(ac, 1.4f))
+                        g.DrawLine(brass, 24, 33, 24, 47);
+                }
+                else
+                {
+                    using (Pen p = new Pen(ac, 3f))
+                        g.DrawLine(p, 18, 29, 18, 51);
+                    using (Pen p2 = new Pen(Color.FromArgb(110, ac.R, ac.G, ac.B), 1f))
+                        g.DrawLine(p2, 22, 40, 27, 40);
+                }
             }
             catch { }
         }

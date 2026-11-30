@@ -41,7 +41,7 @@ namespace ShutdownTool
             catch (Exception dg41_1) { Diag.Swallow("UiKit.cs:41", dg41_1); }
         }
         /// <summary>全程序唯一的版本号来源，改这里即可（侧栏、启动画面、更新公告、更新包清单同步）。</summary>
-        public const string VER = "19.24";
+        public const string VER = "19.25.0";
 
         static Icon appIcon;
         /// <summary>应用图标统一从嵌入的 MiniToolbox.ico 读取，避免 Windows 图标缓存或外部 ico 影响窗口/托盘。</summary>
@@ -100,10 +100,10 @@ namespace ShutdownTool
 
         // v18.7 纸感手绘：米白纸底 + 墨黑描边 + 荧光马克笔色块（唯一一套浅色皮肤）
         public static bool Paper { get { return SkinIdx == 1; } }
-        public static readonly Color Ink = Color.FromArgb(255, 30, 27, 22);
+        public static readonly Color Ink = Color.FromArgb(255, 42, 37, 31);
         public static readonly Color PaperBg = Color.FromArgb(255, 245, 239, 226);
         public static readonly Color PaperCard = Color.FromArgb(255, 255, 252, 243);
-        public static readonly Color PaperLine = Color.FromArgb(255, 203, 192, 171);
+        public static readonly Color PaperLine = Color.FromArgb(255, 201, 187, 162);
 
         public static string SkinName { get { return SKIN_NAMES[Math.Max(0, Math.Min(SKIN_NAMES.Length - 1, SkinIdx))]; } }
 
@@ -277,13 +277,13 @@ namespace ShutdownTool
                         g.SetClip(path);
                         if (Paper)
                         {
-                            using (LinearGradientBrush pbr = new LinearGradientBrush(rc,
-                                Color.FromArgb(255, 252, 243), Color.FromArgb(246, 240, 226), 90f))
+                            // 纸感：平涂纸面，避免渐变与标签实底出现色差接缝
+                            using (SolidBrush pbr = new SolidBrush(DesignTokens.PaperSurface))
                                 g.FillRectangle(pbr, rc);
                         }
                         else
                         using (LinearGradientBrush br = new LinearGradientBrush(rc,
-                            UiKit.A(57, 66, 82), UiKit.A(34, 40, 52), 90f))
+                            Color.FromArgb(255, 30, 41, 52), Color.FromArgb(255, 17, 24, 30), 90f))
                             g.FillRectangle(br, rc);
                         if (!Paper)
                         {
@@ -293,7 +293,7 @@ namespace ShutdownTool
                             g.FillRectangle(hl2, hr2);
                         }
                         g.ResetClip();
-                        using (Pen bp = new Pen(Paper ? Color.FromArgb(178, 165, 141) : UiKit.AA(64, 190, 220, 255), Paper ? 1.15f : 1f))
+                        using (Pen bp = new Pen(Paper ? DesignTokens.PaperBorder : Color.FromArgb(150, 92, 116, 136), Paper ? 1.4f : 1f))
                             g.DrawPath(bp, path);
                     }
                     if (accent.A > 0)

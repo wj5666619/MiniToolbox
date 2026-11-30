@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>静谧便当 · 纸感手绘页面设计系统</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --paper:#F5EFE1;--card:#FFFDF6;--ink:#28332C;--ink2:#59655B;--line:#BDB39C;
+    --red:#B04A3C;--brown:#8A5A36;--matcha:#8FA382;--yolk:#D8A84E;--qilan:#4F706C;--heting:#B04A3C;
+    --fh:"KaiTi","STKaiti",serif;--fb:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;--fe:"Segoe Print","Georgia",serif;
+  }
+  body{margin:0;width:1440px;background:var(--paper);color:var(--ink);font-family:var(--fb);
+    background-image:radial-gradient(1px 1px at 12% 10%,rgba(40,51,44,.09),transparent 60%),radial-gradient(1px 1px at 78% 32%,rgba(40,51,44,.06),transparent 60%),repeating-linear-gradient(0deg,rgba(40,51,44,.016) 0 1px,transparent 1px 6px)}
+  .wrap{padding:52px 64px 44px}
+  .mast{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:22px;border-bottom:2px solid var(--ink)}
+  .mast .left{display:flex;gap:18px;align-items:flex-start}
+  .seal{width:64px;height:64px;background:var(--red);color:#FFF7E8;border:1.4px solid #7A2F28;display:grid;place-items:center;font-family:var(--fh);font-size:34px;line-height:1;transform:rotate(-2deg);box-shadow:4px 4px 0 rgba(40,51,44,.11);position:relative}
+  .seal:after{content:"";position:absolute;inset:5px;border:1px dashed rgba(255,247,232,.55)}
+  h1{font-family:var(--fh);font-weight:400;font-size:48px;line-height:1;margin:0 0 8px;letter-spacing:.08em}
+  .sub{font-family:var(--fe);font-size:10px;letter-spacing:.14em;color:#796F60;line-height:1.8}
+  .mast .right{text-align:right;font-family:var(--fh);font-size:15px;line-height:1.8;color:#5B645B}
+  .mast .right b{display:block;font-family:var(--fe);font-size:8px;letter-spacing:.15em;color:#8A7F6D;font-weight:400;margin-top:4px}
+  .notice{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:16px;margin:24px 0 30px}
+  .ncard{background:var(--card);border:1.4px solid var(--ink);border-radius:17px 11px 19px 13px;padding:16px 18px;box-shadow:4px 4px 0 rgba(40,51,44,.07);position:relative}
+  .ncard:after{content:"";position:absolute;inset:4px;border:1px dashed rgba(40,51,44,.18);border-radius:14px 8px 16px 10px;pointer-events:none}
+  .ncard .k{font-family:var(--fe);font-size:7px;letter-spacing:.15em;color:#8A7F6D}
+  .ncard h2{font-family:var(--fh);font-weight:400;font-size:23px;letter-spacing:.06em;margin:5px 0 7px}
+  .ncard p{font-size:10px;line-height:1.8;color:#5F6A60;margin:0}
+  .ncard.dark{background:#2F3B33;color:#F7F1E2;border-color:#1E2923}
+  .ncard.dark .k{color:#C9C2AE}.ncard.dark p{color:#D8D0BC}.ncard.dark:after{border-color:rgba(247,241,226,.2)}
+  .ncard.dark h2 em{font-style:normal;color:#E8C98F}
+  section{margin-top:28px}
+  .sh{display:flex;align-items:baseline;gap:10px;border-bottom:1.4px solid rgba(40,51,44,.24);padding-bottom:7px;margin-bottom:14px}
+  .sh .no{font-family:var(--fe);font-size:8px;color:#8A7F6D;letter-spacing:.1em}
+  .sh h3{font-family:var(--fh);font-weight:400;font-size:27px;letter-spacing:.06em;margin:0}
+  .sh em{margin-left:auto;font-style:normal;font-family:var(--fe);font-size:8px;color:#8A7F6D;letter-spacing:.12em}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .panel{background:rgba(255,253,246,.66);border:1.2px solid rgba(40,51,44,.28);border-radius:12px 8px 14px 9px;padding:15px 16px}
+  .panel h4{font-family:var(--fh);font-weight:400;font-size:18px;margin:0 0 7px;letter-spacing:.05em}
+  .panel p,.panel li{font-size:9.5px;line-height:1.8;color:#5D685E}
+  ul{margin:0;padding-left:16px}
+  .swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+  .sw{border:1px solid rgba(40,51,44,.2);height:82px;position:relative;display:flex;align-items:flex-end;padding:7px;border-radius:3px 5px 4px 6px}
+  .sw b{font-family:Georgia,serif;font-size:8px;font-weight:400;background:rgba(255,253,246,.72);padding:2px 3px;border:1px solid rgba(40,51,44,.16)}
+  .sw span{position:absolute;top:6px;left:7px;font-family:var(--fb);font-size:7px;color:rgba(40,51,44,.65)}
+  .type{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:12px}
+  .specimen{background:var(--card);border:1.2px solid var(--ink);padding:16px 18px;border-radius:10px 7px 12px 8px}
+  .specimen .big{font-family:var(--fh);font-size:42px;line-height:1.2;letter-spacing:.06em}
+  .specimen .hand{font-family:var(--fe);font-size:16px;color:var(--qilan);margin:4px 0 10px}
+  .specimen .body{font-size:11px;line-height:1.85;color:#5D685E}
+  .specimen .num{font-family:Georgia,serif;font-size:30px;margin-top:8px}
+  .type table{width:100%;border-collapse:collapse;font-size:9px}
+  .type td{border-bottom:1px dotted rgba(40,51,44,.22);padding:7px 4px;color:#59655B}
+  .type td:first-child{font-family:var(--fe);font-size:7px;color:#8A7F6D;letter-spacing:.08em;width:64px}
+  .grid-demo{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,34px);gap:7px;margin-top:4px}
+  .gd{border:1px dashed rgba(40,51,44,.42);background:rgba(255,253,246,.45);border-radius:4px 2px 5px 3px}
+  .gd.fill{background:rgba(79,112,108,.2);border:1px solid var(--qilan)}
+  .gd.red{background:rgba(176,74,60,.16);border:1px solid var(--red)}
+  .anat{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+  .demo-card{background:var(--card);border:1.4px solid var(--ink);border-radius:18px 12px 20px 14px;padding:20px 22px;box-shadow:4px 4px 0 rgba(40,51,44,.09);position:relative;min-height:190px}
+  .demo-card:after{content:"";position:absolute;inset:5px;border:1px dashed rgba(40,51,44,.2);border-radius:14px 8px 16px 10px;pointer-events:none}
+  .tape{position:absolute;left:36px;top:-9px;width:82px;height:17px;background:rgba(216,168,78,.4);transform:rotate(-2.2deg);clip-path:polygon(0 9%,7% 0,96% 3%,100% 94%,93% 100%,2% 96%)}
+  .demo-card .hand{font-family:var(--fh);font-size:27px;letter-spacing:.06em;margin:8px 0 3px}
+  .demo-card .hand em{font-style:normal;color:var(--qilan)}
+  .demo-card .line{font-size:9px;color:#6D7569;line-height:1.8}
+  .demo-card .seal2{position:absolute;right:24px;bottom:22px;width:52px;height:52px;border:1.3px solid var(--red);color:var(--red);display:grid;place-items:center;font-family:var(--fh);font-size:16px;transform:rotate(-3deg);opacity:.85;line-height:1.1;text-align:center}
+  .anat ol{margin:0;padding-left:15px;font-size:9.5px;line-height:1.9;color:#5D685E}
+  .anat ol b{font-family:var(--fh);font-size:12px;font-weight:400;color:var(--brand-deep,#2E4845)}
+  .components{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .comp{border:1px solid rgba(40,51,44,.24);background:rgba(255,253,246,.64);border-radius:10px 7px 12px 8px;padding:12px 13px;min-height:105px}
+  .comp .ck{font-family:var(--fe);font-size:6.5px;letter-spacing:.12em;color:#8A7F6D;margin-bottom:8px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;background:var(--qilan);color:#FFF9EC;border:1.4px solid #2E4845;border-radius:9px 6px 11px 7px;font-size:10px;letter-spacing:.05em;box-shadow:2px 2px 0 rgba(40,51,44,.14)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink);box-shadow:none}
+  .btn.red{background:var(--red);border-color:#772E27}
+  .tag{display:inline-flex;align-items:center;border:1px solid rgba(40,51,44,.28);border-radius:20px 12px 18px 11px;padding:3px 7px;font-size:7.5px;color:#6D7569;background:rgba(255,253,246,.55)}
+  .meter{height:9px;border:1.1px solid rgba(40,51,44,.35);background:rgba(255,253,246,.55);position:relative;border-radius:3px 4px 2px 5px;overflow:hidden}
+  .meter i{position:absolute;left:0;top:0;bottom:0;background:var(--qilan);opacity:.62}
+  .comp .rowline{display:flex;justify-content:space-between;border-bottom:1px dotted rgba(40,51,44,.2);padding:4px 0;font-size:8px}
+  .brands{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .brand-card{border:1.4px solid var(--ink);border-radius:16px 10px 18px 12px;padding:15px 17px;position:relative;box-shadow:4px 4px 0 rgba(40,51,44,.07)}
+  .brand-card:after{content:"";position:absolute;inset:4px;border:1px dashed rgba(40,51,44,.18);border-radius:12px 7px 14px 9px;pointer-events:none}
+  .brand-card.q{background:#EDF4EF}.brand-card.h{background:#F8EAE5}
+  .bhead{display:flex;gap:10px;align-items:center}
+  .bmark{width:40px;height:40px;display:grid;place-items:center;font-family:var(--fh);font-size:21px;color:#FFF7E8;border:1px solid rgba(40,51,44,.35);transform:rotate(-1.5deg)}
+  .bmark.q{background:var(--qilan)}.bmark.h{background:var(--heting)}
+  .bhead b{font-family:var(--fh);font-weight:400;font-size:21px;display:block}
+  .bhead span{font-family:var(--fe);font-size:7px;letter-spacing:.12em;color:#847A68;display:block;margin-top:2px}
+  .brand-card p{font-size:9px;line-height:1.8;color:#5D685E;margin:9px 0 0}
+  .brand-card .mini{display:flex;gap:6px;margin-top:7px}
+  .mini i{height:12px;flex:1;border:1px solid rgba(40,51,44,.15)}
+  .pages{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .pg{border:1px solid rgba(40,51,44,.24);background:rgba(255,253,246,.6);padding:8px 10px;border-radius:5px 3px 6px 4px}
+  .pg b{display:block;font-family:var(--fh);font-size:14px;font-weight:400}
+  .pg span{font-family:var(--fe);font-size:6.5px;color:#8A7F6D;letter-spacing:.1em}
+  .pg em{display:block;font-style:normal;font-size:7.5px;color:#5D685E;margin-top:3px}
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .rulebox{border:1.2px solid rgba(40,51,44,.28);border-radius:10px 7px 12px 8px;padding:12px 14px;background:rgba(255,253,246,.6)}
+  .rulebox h4{font-family:var(--fh);font-weight:400;font-size:17px;margin:0 0 6px}
+  .rulebox ul{font-size:9px;line-height:1.9}
+  .bad li{color:#7D3B32}
+  .foot{margin-top:34px;padding-top:12px;border-top:1.4px solid rgba(40,51,44,.26);display:flex;justify-content:space-between;font-family:var(--fe);font-size:7px;letter-spacing:.13em;color:#8A7F6D}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="left">
+      <div class="seal">静</div>
+      <div>
+        <h1>静谧便当</h1>
+        <div class="sub">QUIET BENTO / A PAPER-HANDDRAWN PAGE SYSTEM<br>为栖岚匣与鹤汀工具箱共用的一页式桌面视觉语言</div>
+      </div>
+    </div>
+    <div class="right">纸感手绘 · 便当网格 · 双品牌<br><b>SPECIMEN / 2026.11.30 / V1.1</b></div>
+  </header>
+
+  <div class="notice">
+    <div class="ncard">
+      <div class="k">POSITION / 定位</div>
+      <h2>不是改名，是共用的页面语法</h2>
+      <p>栖岚匣与鹤汀工具箱保留各自名称、字标与品牌色；页面结构、纸色、墨线、便当网格、手绘标注全部共用。星图工具箱不在本系统范围内，保留原设计。</p>
+    </div>
+    <div class="ncard">
+      <div class="k">FEELING / 气质</div>
+      <h2>安静，慢一点，像纸</h2>
+      <p>低饱和纸底、哑光表面、手绘的轻微不完美。没有玻璃拟态、没有霓虹、没有大面积纯白。信息有先后，留白也算一格。</p>
+    </div>
+    <div class="ncard dark">
+      <div class="k">STRUCTURE / 结构</div>
+      <h2>一只便当盒，<em>六列六行</em></h2>
+      <p>所有页面共用 6 列 × 6 行非对称网格，卡片按 1 / 2 / 3 / 4 列跨格。禁止六张等宽卡排成白板，也禁止为填满而塞入无意义模块。</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="sh"><span class="no">01 / TOKENS</span><h3>纸、墨与五味</h3><em>COLOR SYSTEM</em></div>
+    <div class="swatches">
+      <div class="sw" style="background:#F5EFE1"><span>纸底</span><b>#F5EFE1</b></div>
+      <div class="sw" style="background:#FFFDF6"><span>卡片纸</span><b>#FFFDF6</b></div>
+      <div class="sw" style="background:#28332C;color:#F7F1E2"><span style="color:#D8D0BC">墨</span><b>#28332C</b></div>
+      <div class="sw" style="background:#59655B;color:#F7F1E2"><span style="color:#D8D0BC">次级墨</span><b>#59655B</b></div>
+      <div class="sw" style="background:#BDB39C"><span>线条</span><b>#BDB39C</b></div>
+      <div class="sw" style="background:#B04A3C;color:#FFF7E8"><span style="color:#FFE8DE">梅干红</span><b>#B04A3C</b></div>
+      <div class="sw" style="background:#8A5A36;color:#FFF7E8"><span style="color:#FFE8DE">味噌褐</span><b>#8A5A36</b></div>
+      <div class="sw" style="background:#8FA382"><span>抹茶</span><b>#8FA382</b></div>
+    </div>
+    <div class="type">
+      <div class="specimen">
+        <div class="big">今天，慢一点。</div>
+        <div class="hand">QUIET BENTO / ONE PAPER AT A TIME</div>
+        <div class="body">正文用微软雅黑，10–11px，行高 1.7–1.9；中文标题用楷体，数字用 Georgia。英文手写标注只做旁注，不承担正文信息。</div>
+        <div class="num">92 <span style="font-size:9px;font-family:var(--fb);color:#7B7568">/ 100 · 良好</span></div>
+        <div class="line" style="font-size:8px;color:#8A7F6D;margin-top:6px">KaiTi / Microsoft YaHei / Georgia / Segoe Print</div>
+      </div>
+      <div class="type">
+        <table>
+          <tr><td>DISPLAY</td><td>楷体 42 / 行高 1.0 / 字距 .06em</td></tr>
+          <tr><td>HEADING</td><td>楷体 19–27 / 行高 1.2</td></tr>
+          <tr><td>BODY</td><td>微软雅黑 9.5–11 / 行高 1.8</td></tr>
+          <tr><td>DATA</td><td>Georgia 10–72 / 等宽数字</td></tr>
+          <tr><td>NOTE</td><td>Segoe Print 6.5–10 / 字距 .1em</td></tr>
+        </table>
+        <div class="panel" style="margin-top:10px;padding:10px 12px">
+          <h4>用字边界</h4>
+          <p>楷体负责“人味”，雅黑负责“读得清”，Georgia 负责“读数”，Segoe Print 只做英文旁注。不要用楷体排长正文。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="no">02 / GRID</span><h3>六列六行，允许不对称</h3><em>BENTO GRID</em></div>
+    <div class="cols">
+      <div class="panel">
+        <h4>网格与跨格</h4>
+        <div class="grid-demo">
+          <div class="gd fill" style="grid-column:1/4;grid-row:1/3"></div>
+          <div class="gd red" style="grid-column:4/7;grid-row:1/3"></div>
+          <div class="gd" style="grid-column:1/3;grid-row:3/5"></div>
+          <div class="gd" style="grid-column:3/5;grid-row:3/5"></div>
+          <div class="gd fill" style="grid-column:5/7;grid-row:3/5"></div>
+        </div>
+        <p style="margin-top:8px">列宽 1fr，间距 13px；卡片只跨 1 / 2 / 3 / 4 列。每一页至少有一个 3 行以上的主卡，一个 1 行的轻卡，避免所有卡片同高。</p>
+      </div>
+      <div class="panel">
+        <h4>页面骨架</h4>
+        <p><b>左栏 208px</b>：印记、品牌名、日期、九页导航、页脚短句。<br>
+        <b>右侧主区</b>：面包屑 → 大字标题 → 一行副题 → 6×6 便当网格 → 页脚细线。<br>
+        每个页面标题只允许一个红色或品牌色重点词，其余保持墨色。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="no">03 / CARD</span><h3>一张卡，像一张裁歪的纸</h3><em>CARD ANATOMY</em></div>
+    <div class="anat">
+      <div class="demo-card">
+        <span class="tape"></span>
+        <div style="font-family:var(--fe);font-size:7px;color:#8A7F6D;letter-spacing:.13em">ONE READ / 01</div>
+        <div class="hand">先盛饭，<em>再夹菜</em>。</div>
+        <div class="line">工具不是菜越多越好。今天只开需要的两格，剩下的留给明天。<br>— 便当盒边上的字</div>
+        <div class="seal2">今日<br>份</div>
+      </div>
+      <div class="panel">
+        <h4>结构顺序</h4>
+        <ol>
+          <li><b>纸胶带</b>：只出现在主卡左上，宽 54–82px，半透明卵黄。</li>
+          <li><b>卡片纸</b>：#FFFDF6 或同色系浅底；深色卡只做“停顿卡”，每页不超过一张。</li>
+          <li><b>墨线</b>：1.4px #28332C，圆角 18/12/20/14px，四角不完全对称。</li>
+          <li><b>硬投影</b>：4px 4px 0 rgba(40,51,44,.07)，不用高斯模糊。</li>
+          <li><b>内层虚线</b>：inset 4px，1px dashed，透明度 20%。</li>
+          <li><b>印章</b>：朱砂方章或圆章，只做状态或页标记，不当图标。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="no">04 / BRANDS</span><h3>同一只盒，两种印色</h3><em>DUAL BRAND</em></div>
+    <div class="brands">
+      <div class="brand-card q">
+        <div class="bhead"><div class="bmark q">栖</div><div><b>栖岚匣</b><span>PERCHMIST / QILAN</span></div></div>
+        <p>品牌色 岚青 #4F706C。用于主按钮、选中态、重点词下划线、浅底卡。整体偏冷、偏静，像雨后山雾。</p>
+        <div class="mini"><i style="background:#4F706C"></i><i style="background:#E3EEE8"></i><i style="background:#F5EFE1"></i><i style="background:#28332C"></i></div>
+      </div>
+      <div class="brand-card h">
+        <div class="bhead"><div class="bmark h">鹤</div><div><b>鹤汀工具箱</b><span>HE TING TOOLBOX</span></div></div>
+        <p>品牌色 朱砂 #B04A3C。用于主按钮、选中态、重点词下划线、浅底卡。整体偏暖、偏旧，像盖过印的纸。</p>
+        <div class="mini"><i style="background:#B04A3C"></i><i style="background:#F2DED4"></i><i style="background:#F5EFE1"></i><i style="background:#28332C"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="no">05 / PARTS</span><h3>零件要少，手感要一致</h3><em>COMPONENTS</em></div>
+    <div class="components">
+      <div class="comp"><div class="ck">ACTION / 主按钮</div><div class="btn">开始清理 4.6 GB</div><div style="margin-top:8px"><div class="btn ghost" style="min-height:30px">稍后再说</div></div></div>
+      <div class="comp"><div class="ck">STATE / 标签</div><span class="tag">本地运行</span><span class="tag">不驻留后台</span><span class="tag" style="border-color:#B04A3C;color:#B04A3C">待确认</span></div>
+      <div class="comp"><div class="ck">MEASURE / 进度</div><div class="meter"><i style="width:68%"></i></div><div style="font-family:Georgia,serif;font-size:11px;margin-top:6px">4.6 / 5.8 GB</div><div style="font-size:7px;color:#7B7568">安全 79% · 建议 21%</div></div>
+      <div class="comp"><div class="ck">LIST / 行</div><div class="rowline"><span>临时文件</span><span>1.8 GB</span></div><div class="rowline"><span>浏览器缓存</span><span>0.9 GB</span></div><div class="rowline"><span>回收站</span><span>1.0 GB</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="no">06 / PAGES</span><h3>九页，九种盛法</h3><em>PAGE MATRIX</em></div>
+    <div class="pages">
+      <div class="pg"><b>工作台</b><span>OVERVIEW</span><em>四格读数 + 六件工具</em></div>
+      <div class="pg"><b>系统清理</b><span>CLEAN</span><em>份量 + 菜单 + 前后对比</em></div>
+      <div class="pg"><b>定时关机</b><span>TIMER</span><em>大钟 + 周计划 + 清单</em></div>
+      <div class="pg"><b>文件整理</b><span>FILES</span><em>文件流 + 五匣 + 重复</em></div>
+      <div class="pg"><b>视频下载</b><span>MEDIA</span><em>队列 + 设置 + 预览</em></div>
+      <div class="pg"><b>局域网互传</b><span>LAN</span><em>设备 + 配对 + 步骤</em></div>
+      <div class="pg"><b>截图取色</b><span>PIXEL</span><em>大色块 + 色册 + 提示</em></div>
+      <div class="pg"><b>只读体检</b><span>HEALTH</span><em>九宫检查 + 分数 + 日志</em></div>
+      <div class="pg"><b>链接解析</b><span>PARSE</span><em>粘贴 + 结果 + 队列 + 引擎</em></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px"><span class="tag">所有页面共用同一骨架</span><span class="tag">只换品牌色 / 字 / 印</span><span class="tag">数据全部为演示值</span></div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="no">07 / RULES</span><h3>该做与不该做</h3><em>DO / DON'T</em></div>
+    <div class="rules">
+      <div class="rulebox">
+        <h4>DO</h4>
+        <ul>
+          <li>纸底上放纸卡，卡与卡之间留 13px 缝。</li>
+          <li>主操作只用一个实心品牌色按钮；其余用描边或文字按钮。</li>
+          <li>每页只用一个重点词做品牌色下划线。</li>
+          <li>深色卡只承担一句停顿或一个结论。</li>
+          <li>正文对比度 ≥ 4.5:1；点击区 ≥ 44px；焦点可见。</li>
+          <li>动效只做 120–220ms 淡入与 2px 位移，尊重 reduced-motion。</li>
+        </ul>
+      </div>
+      <div class="rulebox bad">
+        <h4>DON'T</h4>
+        <ul>
+          <li>不要玻璃拟态、霓虹渐变、纯白大板。</li>
+          <li>不要把六张卡做成同一尺寸。</li>
+          <li>不要用 emoji 当结构图标。</li>
+          <li>不要把英文手写体排成正文。</li>
+          <li>不要给每张卡都加胶带、印章和投影。</li>
+          <li>不要让第二品牌换掉纸色与网格，只换印色。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="no">08 / SOURCE</span><h3>这套系统从哪里来</h3><em>DESIGN BASIS</em></div>
+    <div class="cols">
+      <div class="panel">
+        <h4>检索与筛选</h4>
+        <p>以 ui-ux-pro-max 检索 “bento paper hand-drawn desktop utility”，默认 SaaS 蓝方案被否决。二次检索保留三条方向：anti-polish raw aesthetic（手绘、扫描纹理、不完美）、bento-box-grid（模块化、非对称、负空间）、e-ink-paper（哑光、纸感、安静）。字体检索得到 Kalam + Patrick Hand，落地时改用系统楷体 + Segoe Print，保证中文可读与离线可用。</p>
+      </div>
+      <div class="panel">
+        <h4>最终取舍</h4>
+        <p>保留“纸、墨、手作、非对称”四点，去掉原方案里的 SaaS 蓝、橙色 CTA 与移动端卡片堆叠。色彩改为纸底 + 墨 + 梅干红 / 味噌褐 / 抹茶 / 卵黄，双品牌只换栖岚岚青与鹤汀朱砂。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot"><span>QUIET BENTO / PAPER-HANDDRAWN PAGE SYSTEM / V1.1</span><span>ONE PAPER · ONE CASE · LOCAL FIRST</span></div>
+</div>
+</body>
+</html>

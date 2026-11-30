@@ -37,7 +37,7 @@ namespace ShutdownTool
             StartPosition = FormStartPosition.CenterParent;
             BackColor = UiKit.A(31, 35, 41);
             Font = new Font("Microsoft YaHei UI", 9F);
-            try { this.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception dg40_1) { Diag.Swallow("LogForm.cs:40", dg40_1); }
+            try { this.Icon = UiKit.AppIcon(); } catch (Exception dg40_1) { Diag.Swallow("LogForm.cs:40", dg40_1); }
 
             Panel head = new Panel();
             head.BackColor = UiKit.A(38, 43, 51);

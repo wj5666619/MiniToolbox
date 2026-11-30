@@ -144,7 +144,7 @@ namespace ShutdownTool
             };
             Controls.Add(bPic);
 
-            Button bDyn = MkBtn("导入动态壁纸", UiKit.A(46, 74, 150), Color.White, 144, 420, 140, 36);
+            Button bDyn = MkBtn("导入动态壁纸", UiKit.A(46, 74, 150), Color.White, 144, 420, 164, 36);
             bDyn.Click += delegate
             {
                 bool ok = false;
@@ -283,12 +283,15 @@ namespace ShutdownTool
             using (LinearGradientBrush b = new LinearGradientBrush(new Rectangle(0, 0, ClientSize.Width, 3),
                 UiKit.A(96, 165, 250), UiKit.A(147, 197, 253), 0F))
                 g.FillRectangle(b, 0, 0, ClientSize.Width, 3);
-            TextRenderer.DrawText(g, "背景与壁纸", fTitle, new Rectangle(24, 14, 300, 24), UiKit.Txt(Color.White),
+            TextRenderer.DrawText(g, "背景与壁纸", fTitle, new Rectangle(24, 14, 300, 24),
+                UiKit.Paper ? UiKit.Ink : UiKit.Txt(Color.White),
                 TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter);
             TextRenderer.DrawText(g, "选中即时生效 · 动态壁纸支持导入视频或 GIF（自动抽 12 秒画面，循环播放）",
-                fDesc, new Rectangle(24, 40, 560, 20), UiKit.A(146, 162, 182),
+                fDesc, new Rectangle(24, 40, 560, 20),
+                UiKit.Paper ? Color.FromArgb(102, 92, 76) : UiKit.A(146, 162, 182),
                 TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter);
-            TextRenderer.DrawText(g, "背景强度", fSmall, new Rectangle(24, 372, 70, 26), UiKit.A(190, 202, 220),
+            TextRenderer.DrawText(g, "背景强度", fSmall, new Rectangle(24, 372, 70, 26),
+                UiKit.Paper ? Color.FromArgb(72, 64, 52) : UiKit.A(190, 202, 220),
                 TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter);
         }
 

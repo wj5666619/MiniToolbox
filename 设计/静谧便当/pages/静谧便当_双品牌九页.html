@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>静谧便当 · 双品牌页面系统</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1440px;height:1000px;overflow:hidden}
+  :root{
+    --paper:#F5EFE1;--paper2:#FFFDF6;--paper3:#EFE4CE;--ink:#28332C;--ink2:#59655B;
+    --line:#BDB39C;--line2:rgba(40,51,44,.16);--red:#B04A3C;--brown:#8A5A36;--matcha:#8FA382;--yolk:#D8A84E;
+    --brand:#4F706C;--brand-soft:#E3EEE8;--brand-deep:#2E4845;
+    --font-h:"KaiTi","STKaiti",serif;--font-b:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;--font-en:"Segoe Print","Georgia",serif;
+  }
+  body{font-family:var(--font-b);background:var(--paper);color:var(--ink)}
+  body[data-brand="heting"]{--brand:#B04A3C;--brand-soft:#F2DED4;--brand-deep:#772E27}
+  .app{display:grid;grid-template-columns:208px 1fr;height:1000px}
+  .sidebar{position:relative;background:#EEE4CF;border-right:1.5px solid var(--ink);padding:25px 18px 18px;display:flex;flex-direction:column;overflow:hidden}
+  .sidebar:before{content:"";position:absolute;inset:0;pointer-events:none;background:
+    repeating-linear-gradient(0deg,rgba(40,51,44,.022) 0 1px,transparent 1px 6px),
+    radial-gradient(1px 1px at 20% 14%,rgba(40,51,44,.18),transparent 60%),
+    radial-gradient(1px 1px at 80% 68%,rgba(40,51,44,.12),transparent 60%)}
+  .brand{position:relative;display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1.5px solid var(--line2)}
+  .mark{width:54px;height:54px;background:var(--brand);color:#FFF8EA;display:grid;place-items:center;font-family:var(--font-h);font-size:29px;line-height:1;transform:rotate(-1.6deg);border:1.3px solid var(--brand-deep);box-shadow:3px 3px 0 rgba(40,51,44,.13);position:relative}
+  .mark:after{content:"";position:absolute;inset:4px;border:1px dashed rgba(255,248,234,.55)}
+  .brand h1{font-family:var(--font-h);font-weight:400;font-size:24px;letter-spacing:.08em;margin:0 0 5px;line-height:1;white-space:nowrap}
+  body[data-brand="heting"] .brand h1{font-size:20px;letter-spacing:.02em}
+  .brand p{margin:0;font-family:var(--font-en);font-size:7.5px;letter-spacing:.12em;color:#7D7567;line-height:1.6}
+  .day{position:relative;margin:16px 2px 10px;font-family:var(--font-en);font-size:9px;color:#7D7567;letter-spacing:.08em}
+  nav{position:relative;display:flex;flex-direction:column;gap:5px}
+  nav button{all:unset;cursor:pointer;display:grid;grid-template-columns:25px 1fr;align-items:center;gap:8px;padding:8px 9px;border:1px solid transparent;border-radius:8px 5px 9px 6px;text-align:left;transition:background .18s,border-color .18s,transform .18s}
+  nav button:hover{background:rgba(255,253,246,.55);border-color:rgba(40,51,44,.18)}
+  nav button.on{background:var(--brand-soft);border-color:var(--brand);transform:rotate(-.4deg)}
+  nav b{font-family:var(--font-en);font-size:9px;color:#6E6659;font-weight:400;text-align:center}
+  nav button.on b{color:var(--brand-deep)}
+  nav span{font-size:11.5px;letter-spacing:.04em;line-height:1.2}
+  nav span small{display:block;font-family:var(--font-en);font-size:6.5px;letter-spacing:.11em;color:#6B6357;margin-top:2px}
+  .side-note{position:relative;margin-top:auto;border-top:1px dashed var(--line);padding-top:14px;font-family:var(--font-h);font-size:15px;line-height:1.65;color:#505B51}
+  .side-note em{font-style:normal;color:var(--brand)}
+  .side-note small{display:block;font-family:var(--font-b);font-size:7.5px;color:#8E8575;line-height:1.7;margin-top:6px;letter-spacing:.05em}
+  .main{position:relative;padding:26px 34px 18px;display:grid;grid-template-rows:28px auto minmax(0,1fr) 17px;min-width:0;background:
+    radial-gradient(1px 1px at 12% 22%,rgba(40,51,44,.1),transparent 60%),
+    radial-gradient(1px 1px at 77% 41%,rgba(40,51,44,.07),transparent 60%),
+    repeating-linear-gradient(0deg,rgba(40,51,44,.017) 0 1px,transparent 1px 6px)}
+  .main:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 0 68px,rgba(176,74,60,.08) 68px 69px,transparent 69px)}
+  .top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;height:28px;flex:none}
+  .crumb{font-family:var(--font-en);font-size:8px;letter-spacing:.13em;color:#817867}
+  .top-right{display:flex;align-items:center;gap:14px;font-family:var(--font-en);font-size:8px;color:#817867;letter-spacing:.08em}
+  .stamp{border:1.2px solid var(--brand);color:var(--brand);padding:4px 7px 3px;font-family:var(--font-h);font-size:12px;letter-spacing:.12em;transform:rotate(-2deg);background:rgba(255,253,246,.45)}
+  .head{position:relative;flex:none;display:flex;justify-content:space-between;align-items:flex-end;margin:9px 0 16px;padding-bottom:10px;border-bottom:1.5px solid var(--line2)}
+  .head h2{font-family:var(--font-h);font-weight:400;font-size:42px;line-height:1;letter-spacing:.08em;margin:0}
+  .head h2 i{font-style:normal;color:var(--brand);position:relative}
+  .head h2 i:after{content:"";position:absolute;left:-3px;right:-3px;bottom:1px;height:5px;background:rgba(216,168,78,.35);z-index:-1;transform:rotate(-1deg)}
+  .head .sub{margin:7px 0 0;font-family:var(--font-b);font-size:10px;color:#6D746A;letter-spacing:.06em}
+  .menu-stamp{text-align:right;font-family:var(--font-h);font-size:16px;line-height:1.5;color:#5A645A;position:relative}
+  .menu-stamp b{display:block;font-family:var(--font-en);font-weight:400;font-size:7px;letter-spacing:.14em;color:#6B6357;margin-top:3px}
+  .menu-stamp:before{content:"";position:absolute;right:-6px;top:-8px;width:54px;height:54px;border:1px dashed rgba(176,74,60,.32);border-radius:50%;transform:rotate(8deg)}
+  .page{display:none;min-height:0;overflow:hidden}
+  .page.on{display:grid;grid-template-rows:minmax(0,1fr) 17px;position:relative}
+  .bento{height:auto;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:13px}
+  .card{position:relative;min-height:0;overflow:hidden;background:var(--paper2);border:1.4px solid var(--ink);border-radius:17px 11px 19px 13px;padding:14px 15px;box-shadow:4px 4px 0 rgba(40,51,44,.075);display:flex;flex-direction:column}
+  .card:after{content:"";position:absolute;inset:4px;border:1px dashed rgba(40,51,44,.19);border-radius:14px 8px 16px 10px;pointer-events:none}
+  .card.warm{background:#FBF3DF}
+  .card.matcha{background:#EDF2E4}
+  .card.kraft{background:#EFE1C7}
+  .card.brandcard{background:var(--brand-soft)}
+  .card.ink{background:#2F3B33;color:#F7F1E2;border-color:#1E2923}
+  .card.ink:after{border-color:rgba(247,241,226,.2)}
+  .tape{position:absolute;left:23px;top:-8px;width:64px;height:15px;background:rgba(216,168,78,.38);transform:rotate(-2.4deg);z-index:3;clip-path:polygon(0 9%,7% 0,96% 3%,100% 94%,93% 100%,2% 96%)}
+  .ch{display:flex;align-items:baseline;gap:7px;padding-bottom:7px;margin-bottom:8px;border-bottom:1.3px solid rgba(40,51,44,.18);flex:none}
+  .ch .k{font-family:var(--font-en);font-size:6.5px;letter-spacing:.11em;color:#6E6659;white-space:nowrap}
+  .ch h3{font-family:var(--font-h);font-weight:400;font-size:19px;letter-spacing:.08em;margin:0;white-space:nowrap}
+  .ch em{margin-left:auto;font-style:normal;font-family:var(--font-en);font-size:7px;color:#6E6659;white-space:nowrap}
+  .card.ink .ch .k,.card.ink .ch em{color:#C9C2AE}
+  .card.ink .ch{border-color:rgba(247,241,226,.24)}
+  .muted{color:#7B7568}
+  .tiny{font-size:7.5px;line-height:1.7;color:#6D6558}
+  .num{font-family:Georgia,serif;line-height:1;letter-spacing:-.02em}
+  .num small{font-family:var(--font-b);font-size:8px;letter-spacing:.02em;margin-left:2px}
+  .row{display:flex;align-items:center;gap:8px;min-height:25px;border-bottom:1px dotted rgba(40,51,44,.18);font-size:10px;color:#49544B}
+  .row:last-child{border-bottom:0}
+  .row b{font-weight:400;color:#28332C}
+  .row em{margin-left:auto;font-style:normal;font-family:var(--font-en);font-size:8px;color:#6B6357}
+  .dot{width:8px;height:8px;border:1.2px solid var(--ink);border-radius:50%;flex:none;position:relative}
+  .dot:after{content:"";position:absolute;inset:2px;background:var(--brand);border-radius:50%}
+  .dot.warn{border-color:var(--red)}.dot.warn:after{background:var(--red)}
+  .dot.off{opacity:.4}.dot.off:after{display:none}
+  .check{width:13px;height:13px;border:1.2px solid var(--ink);border-radius:3px 2px 4px 2px;display:grid;place-items:center;font-size:8px;color:var(--brand);flex:none;transform:rotate(-1.5deg)}
+  .check.on{background:rgba(216,168,78,.22)}
+  .check.on:after{content:"✓";font-family:var(--font-h);color:var(--brand-deep)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 13px;background:var(--brand);color:#FFF9EC;border:1.4px solid var(--brand-deep);border-radius:9px 6px 11px 7px;font-family:var(--font-b);font-size:10px;letter-spacing:.06em;box-shadow:2px 2px 0 rgba(40,51,44,.14);cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink);box-shadow:none}
+  .btn.line{background:rgba(255,253,246,.6);color:var(--brand-deep);border-color:var(--brand);box-shadow:none}
+  .meter{height:9px;border:1.1px solid rgba(40,51,44,.35);background:rgba(255,253,246,.55);position:relative;border-radius:3px 4px 2px 5px;overflow:hidden}
+  .meter i{position:absolute;left:0;top:0;bottom:0;background:var(--brand);opacity:.65}
+  .meter em{position:absolute;left:0;top:0;bottom:0;background:var(--yolk);opacity:.55}
+  .foot{flex:none;display:flex;justify-content:space-between;height:17px;padding-top:7px;font-family:var(--font-en);font-size:6.5px;letter-spacing:.16em;color:#6B6357}
+  .hand{font-family:var(--font-h);color:var(--brand);font-size:18px;line-height:1}
+  .quote{font-family:var(--font-h);font-size:23px;line-height:1.55;letter-spacing:.06em;margin:0}
+  .quote em{font-style:normal;color:var(--brand)}
+  .note-line{font-family:var(--font-en);font-size:8px;line-height:1.8;color:#6B6357;letter-spacing:.03em}
+  .tag{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(40,51,44,.28);border-radius:20px 12px 18px 11px;padding:3px 7px;font-size:7.5px;color:#6D7569;background:rgba(255,253,246,.55)}
+  .tag.hot{border-color:var(--red);color:var(--red)}
+  .divider{height:1px;background:var(--line2);margin:7px 0;flex:none}
+
+  /* 01 overview */
+  .p-overview .bento{grid-template-rows:repeat(8,minmax(0,1fr))}
+  .p-overview .a{grid-column:1/4;grid-row:1/4}
+  .p-overview .b{grid-column:4/7;grid-row:1/4}
+  .p-overview .c{grid-column:1/3;grid-row:4/6}
+  .p-overview .d{grid-column:3/5;grid-row:4/6}
+  .p-overview .e{grid-column:5/7;grid-row:4/9}
+  .p-overview .f{grid-column:1/5;grid-row:6/9}
+  .stat4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:9px;flex:1;min-height:0}
+  .stat{border:1px solid rgba(40,51,44,.22);padding:7px 8px;background:rgba(255,253,246,.4);border-radius:4px 7px 5px 8px;display:flex;flex-direction:column;justify-content:center}
+  .stat .lab{font-size:7.5px;color:#625A4E;letter-spacing:.04em}
+  .stat .v{font-size:25px;margin-top:2px}.stat .v small{font-size:8px}
+  .stat .s{font-size:7px;color:#6B6357;margin-top:1px}
+  .toolgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:7px;flex:1;min-height:0}
+  .tool{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;border:1px solid rgba(40,51,44,.22);border-radius:7px 4px 8px 5px;padding:6px 7px;min-height:0;background:rgba(255,253,246,.42)}
+  .tool i{width:18px;height:18px;border:1px solid rgba(40,51,44,.3);border-radius:50%;display:grid;place-items:center;font-family:var(--font-h);font-style:normal;font-size:10px;color:var(--brand)}
+  .tool span{font-size:9px;line-height:1.2}.tool span small{display:block;font-family:var(--font-en);font-size:5.5px;color:#6F6759;margin-top:1px}
+
+  /* 02 clean */
+  .p-clean .a{grid-column:1/3;grid-row:1/3}
+  .p-clean .b{grid-column:3/7;grid-row:1/4}
+  .p-clean .c{grid-column:1/3;grid-row:3/5}
+  .p-clean .d{grid-column:1/5;grid-row:5/7}
+  .p-clean .e{grid-column:5/7;grid-row:4/7}
+  .bigline{display:flex;align-items:flex-end;gap:7px;margin:2px 0 3px}
+  .bigline .num{font-size:43px;color:var(--brand-deep)}
+  .bigline .unit{font-family:var(--font-en);font-size:9px;padding-bottom:6px;color:#7B7568}
+  .scanrow{display:grid;grid-template-columns:22px 1fr 46px 58px;align-items:center;gap:5px;min-height:29px;border-bottom:1px dotted rgba(40,51,44,.2);font-size:9px}
+  .scanrow b{font-weight:400}.scanrow small{display:block;font-size:6.5px;color:#6F6759}
+  .scanrow .risk{font-size:7.5px;color:#5E7564}.scanrow .risk.warn{color:var(--red)}
+  .scanrow .size{font-family:Georgia,serif;font-size:10px;text-align:right}
+  .bars{display:flex;align-items:flex-end;gap:9px;height:94px;padding:6px 4px 0;border-bottom:1px solid var(--line2)}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+  .bar i{width:100%;background:var(--matcha);opacity:.5;border-top:2px solid #667B6B;border-radius:2px 2px 0 0}
+  .bar.hot i{background:rgba(176,74,60,.45);border-top-color:var(--red)}
+  .bar span{font-family:var(--font-en);font-size:6px;color:#6E6659}
+  .p-clean .b .scanrow{min-height:36px}
+  .p-clean .d .bars{height:150px}
+  .beforeafter{display:grid;gap:8px;flex:1}
+  .ba{border:1px solid rgba(40,51,44,.22);background:rgba(255,253,246,.5);padding:7px 9px;display:flex;align-items:center;gap:8px}
+  .ba b{font-family:Georgia,serif;font-size:16px}.ba span{font-size:7.5px;color:#7B7568;line-height:1.5}
+
+  /* 03 timer */
+  .p-timer .a{grid-column:1/4;grid-row:1/4}
+  .p-timer .b{grid-column:4/7;grid-row:1/3}
+  .p-timer .c{grid-column:4/7;grid-row:3/5}
+  .p-timer .d{grid-column:1/4;grid-row:4/7}
+  .p-timer .e{grid-column:4/7;grid-row:5/7}
+  .clock{display:grid;grid-template-columns:1fr 135px;gap:8px;align-items:center;flex:1}
+  .clock .time{font-family:Georgia,serif;font-size:72px;line-height:.92;letter-spacing:-.03em;color:var(--ink)}
+  .clock .time small{font-family:var(--font-h);font-size:25px;vertical-align:bottom;margin-left:5px;color:var(--brand)}
+  .dial{width:132px;height:132px;border:1.5px solid var(--ink);border-radius:50%;position:relative;background:rgba(255,253,246,.55);transform:rotate(2deg)}
+  .dial:before{content:"";position:absolute;inset:8px;border:1px dashed rgba(40,51,44,.3);border-radius:50%}
+  .dial .handline{position:absolute;left:63px;top:16px;width:2px;height:49px;background:var(--brand);transform-origin:bottom center;transform:rotate(18deg)}
+  .dial .pin{position:absolute;left:60px;top:58px;width:8px;height:8px;border:1.3px solid var(--ink);background:var(--yolk);border-radius:50%}
+  .dial .mark1{position:absolute;left:64px;top:18px;width:4px;height:4px;background:var(--red);border-radius:50%}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:5px}
+  .wd{border:1px solid rgba(40,51,44,.25);text-align:center;padding:6px 0;font-size:8px;background:rgba(255,253,246,.4)}
+  .wd b{display:block;font-family:var(--font-h);font-weight:400;font-size:14px;color:var(--brand-deep)}
+  .wd.off{opacity:.55;text-decoration:line-through;text-decoration-color:rgba(40,51,44,.3)}
+
+  /* 04 files */
+  .p-files .a{grid-column:1/5;grid-row:1/4}
+  .p-files .b{grid-column:5/7;grid-row:1/4}
+  .p-files .c{grid-column:1/4;grid-row:4/7}
+  .p-files .d{grid-column:4/7;grid-row:4/7}
+  .p-files .a .file{min-height:28px}
+  .file{display:grid;grid-template-columns:22px 1fr 62px 48px;gap:5px;align-items:center;border-bottom:1px dotted rgba(40,51,44,.2);min-height:31px;font-size:9px}
+  .ft{width:19px;height:20px;border:1px solid rgba(40,51,44,.3);display:grid;place-items:center;font-family:var(--font-en);font-size:6px;color:var(--brand-deep);transform:rotate(-2deg);background:rgba(255,253,246,.5)}
+  .file span small{display:block;font-size:6.5px;color:#6F6759;margin-top:1px}
+  .file em{font-style:normal;font-size:7px;color:#756E61}
+  .file b{font-family:Georgia,serif;font-size:9px;font-weight:400;text-align:right}
+  .bins{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:1}
+  .bin{border:1px solid rgba(40,51,44,.28);border-radius:10px 7px 11px 8px;padding:7px 8px;background:rgba(255,253,246,.5);transform:rotate(-.4deg);display:flex;flex-direction:column;justify-content:center}
+  .bin:nth-child(even){transform:rotate(.5deg)}
+  .bin b{display:block;font-family:var(--font-h);font-size:15px;font-weight:400;color:var(--brand-deep)}
+  .bin span{font-family:var(--font-en);font-size:6px;letter-spacing:.1em;color:#6F6759}
+  .bin em{display:block;font-style:normal;font-size:8px;margin-top:4px;color:#685F52}
+
+  /* 05 media */
+  .p-media .a{grid-column:1/5;grid-row:1/4}
+  .p-media .b{grid-column:5/7;grid-row:1/4}
+  .p-media .c{grid-column:1/3;grid-row:4/7}
+  .p-media .d{grid-column:3/7;grid-row:4/7}
+  .urlbar{display:flex;gap:7px;margin-bottom:8px}
+  .url{flex:1;border-bottom:1.5px solid var(--ink);padding:6px 2px;font-family:var(--font-en);font-size:8px;color:#817867}
+  .qitem{border:1px solid rgba(40,51,44,.2);background:rgba(255,253,246,.5);padding:7px 8px;margin-bottom:6px}
+  .qtop{display:flex;justify-content:space-between;font-size:8.5px}
+  .qtop b{font-weight:400}.qtop em{font-style:normal;font-family:var(--font-en);font-size:7px;color:var(--brand-deep)}
+  .meter.sm{height:6px;margin-top:5px}
+  .qmeta{display:flex;justify-content:space-between;font-size:6.5px;color:#6E6659;margin-top:3px}
+  .setting{display:flex;justify-content:space-between;border-bottom:1px dotted rgba(40,51,44,.2);padding:6px 0;font-size:8px}
+  .setting em{font-style:normal;color:#756E61}
+  .toggle{width:30px;height:15px;border:1.1px solid var(--ink);border-radius:9px;background:#E4DCC9;position:relative;flex:none}
+  .toggle:after{content:"";position:absolute;left:1px;top:1px;width:11px;height:11px;border-radius:50%;background:#8A8273}
+  .toggle.on{background:var(--brand-soft)}
+  .toggle.on:after{left:auto;right:1px;background:var(--brand)}
+  .history{display:flex;flex-direction:column;gap:0;flex:1}
+  .preview{display:grid;grid-template-columns:112px 1fr;gap:10px;flex:1;min-height:0}
+  .thumb{border:1.2px solid var(--ink);background:#314037;position:relative;display:grid;place-items:center;min-height:0}
+  .thumb:after{content:"";width:28px;height:28px;border:2px solid #F7F1E2;border-radius:50%;opacity:.8}
+  .thumb:before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-left:8px solid #F7F1E2;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:4px}
+  .thumb .tagline{position:absolute;left:6px;bottom:5px;font-family:var(--font-en);font-size:5.5px;color:#E8DFCB;letter-spacing:.1em}
+
+  /* 06 lan */
+  .p-lan .a{grid-area:1/1/3/5}
+  .p-lan .b{grid-area:1/5/4/7}
+  .p-lan .c{grid-area:3/1/4/5}
+  .p-lan .d{grid-area:4/1/7/5}
+  .p-lan .e{grid-area:4/5/7/7}
+  .devices{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:1}
+  .device{border:1px solid rgba(40,51,44,.3);background:rgba(255,253,246,.5);padding:9px 10px;border-radius:8px 5px 10px 6px;position:relative;display:flex;flex-direction:column}
+  .device:before{content:"";position:absolute;left:9px;top:-6px;width:28px;height:11px;background:rgba(216,168,78,.35);transform:rotate(-2deg)}
+  .device b{font-family:var(--font-h);font-size:16px;font-weight:400}
+  .device span{display:block;font-family:var(--font-en);font-size:6.5px;color:#6E6659;margin-top:2px}
+  .device .status{display:flex;align-items:center;gap:4px;font-size:7px;margin-top:7px;color:#5D7464}
+  .dropzone{border:1.5px dashed var(--brand);background:rgba(255,253,246,.45);display:grid;place-items:center;text-align:center;flex:1;border-radius:12px 8px 14px 9px;margin-bottom:8px}
+  .dropzone .plus{font-family:var(--font-h);font-size:30px;color:var(--brand);line-height:1}
+  .dropzone b{font-family:var(--font-h);font-weight:400;font-size:16px;margin-top:2px}
+  .dropzone span{font-size:7px;color:#6E6659;margin-top:2px}
+  .steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;flex:1}
+  .step{border-top:2px solid var(--brand);padding-top:5px}
+  .step i{font-family:var(--font-en);font-style:normal;font-size:6px;color:#6E6659;letter-spacing:.1em}
+  .step b{display:block;font-family:var(--font-h);font-size:15px;font-weight:400;color:var(--brand-deep)}
+  .step p{font-size:7px;line-height:1.6;color:#7B7467;margin:3px 0 0}
+
+  /* 07 pixel */
+  .p-pixel .a{grid-column:1/3;grid-row:1/4}
+  .p-pixel .b{grid-column:3/7;grid-row:1/3}
+  .p-pixel .c{grid-column:3/5;grid-row:3/5}
+  .p-pixel .d{grid-column:5/7;grid-row:3/5}
+  .p-pixel .e{grid-column:1/3;grid-row:4/7}
+  .p-pixel .f{grid-column:3/7;grid-row:5/7}
+  .swatchmain{flex:none;height:258px;border:1.2px solid var(--ink);background:#B04A3C;position:relative;min-height:0;box-shadow:inset 0 0 0 5px rgba(255,253,246,.35)}
+  .swatchmain .hex{position:absolute;left:12px;bottom:12px;font-family:Georgia,serif;font-size:20px;color:#FFF8EA;letter-spacing:.02em}
+  .swatchmain .cross{position:absolute;left:50%;top:50%;width:34px;height:34px;border:1px solid rgba(255,248,234,.7);border-radius:50%;transform:translate(-50%,-50%)}
+  .swatchmain .cross:before,.swatchmain .cross:after{content:"";position:absolute;background:rgba(255,248,234,.7)}
+  .swatchmain .cross:before{left:16px;top:6px;width:1px;height:22px}.swatchmain .cross:after{top:16px;left:6px;height:1px;width:22px}
+  .chips{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:7px}
+  .chip{height:34px;border:1px solid rgba(40,51,44,.18);position:relative}
+  .chip span{display:none}
+  .recent{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;flex:1}
+  .rc{display:flex;align-items:center;gap:7px;border-bottom:1px dotted rgba(40,51,44,.18);padding:3px 0;min-height:25px}
+  .rc i{width:16px;height:16px;border:1px solid rgba(40,51,44,.3);flex:none}
+  .rc b{font-weight:400;font-size:9px}.rc b small{display:block;font-family:Georgia,serif;font-size:6px;color:#6F6759}
+  .pgroup{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1}
+  .pg{border:1px solid rgba(40,51,44,.25);padding:7px;background:rgba(255,253,246,.45);text-align:center}
+  .pg b{display:block;font-family:var(--font-h);font-size:15px;font-weight:400;color:var(--brand-deep)}
+  .pg span{font-size:7px;color:#6E6659}
+
+  /* 08 health */
+  .p-health .bento{grid-template-rows:repeat(7,minmax(0,1fr))}
+  .p-health .a{grid-column:1/5;grid-row:1/5}
+  .p-health .b{grid-column:5/7;grid-row:1/3}
+  .p-health .c{grid-column:1/5;grid-row:5/6}
+  .p-health .d{grid-column:5/7;grid-row:3/5}
+  .p-health .e{grid-column:1/5;grid-row:6/8}
+  .p-health .f{grid-column:5/7;grid-row:5/8}
+  .checks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1}
+  .checkcard{border:1px solid rgba(40,51,44,.22);background:rgba(255,253,246,.45);padding:8px 9px;position:relative}
+  .checkcard .ct{display:flex;justify-content:space-between;font-family:var(--font-en);font-size:5.5px;color:#6F6759;letter-spacing:.06em}
+  .checkcard .ct i{font-style:normal;color:#607765}
+  .checkcard b{display:block;font-family:var(--font-h);font-size:14px;font-weight:400;margin:5px 0 2px}
+  .checkcard small{font-size:7px;color:#817867;line-height:1.5}
+  .score{display:flex;align-items:flex-end;gap:7px;margin:4px 0 2px}
+  .score b{font-family:Georgia,serif;font-size:65px;line-height:.9;color:var(--brand-deep);font-weight:400}
+  .score span{font-family:var(--font-en);font-size:8px;color:#817867;padding-bottom:8px}
+  .verdict{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-top:5px}
+  .verdict i{height:6px;background:var(--matcha);border-radius:2px}
+  .verdict i.warn{background:var(--red)}.verdict i.off{background:#DDD3BE}
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;flex:1}
+  .sm b{display:block;font-family:var(--font-h);font-size:14px;font-weight:400;color:var(--brand-deep)}
+  .sm p{font-size:7px;line-height:1.55;color:#7B7467;margin:3px 0 0}
+  .log{display:grid;gap:4px;flex:1}
+  .log .row{min-height:23px}
+
+  /* 09 parse */
+  .p-parse .a{grid-column:1/4;grid-row:1/4}
+  .p-parse .b{grid-column:4/7;grid-row:1/4}
+  .p-parse .c{grid-column:1/3;grid-row:4/7}
+  .p-parse .d{grid-column:3/5;grid-row:4/7}
+  .p-parse .e{grid-column:5/7;grid-row:4/7}
+  .parsebox{display:flex;align-items:center;gap:10px;border:1px dashed rgba(40,51,44,.5);border-radius:10px 7px 12px 8px;background:rgba(255,253,246,.55);padding:12px 12px;min-height:90px;margin-top:2px}
+  .pmark{width:40px;height:40px;border:1.2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-family:var(--font-h);font-size:20px;color:var(--brand);background:rgba(255,253,246,.6);flex:none}
+  .parsebox b{display:block;font-family:var(--font-h);font-weight:400;font-size:17px;letter-spacing:.05em}
+  .parsebox span{display:block;font-size:8px;line-height:1.7;color:#6B6357;margin-top:4px}
+  .pkey{font-family:var(--font-en);font-size:7px;border:1px solid rgba(40,51,44,.28);padding:3px 5px;border-radius:4px;color:#6B6357;margin-left:auto;white-space:nowrap}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chips span{font-size:7.5px;line-height:1;border:1px solid rgba(40,51,44,.24);border-radius:14px 8px 12px 9px;padding:4px 7px;color:#5D685E;background:rgba(255,253,246,.45)}
+  .pactions{display:flex;gap:7px;margin-top:9px;align-items:center}
+  .pactions .btn{min-height:32px}
+  .detect{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px;padding:8px 10px;border:1px solid rgba(40,51,44,.2);border-radius:7px 4px 9px 5px;background:rgba(255,253,246,.42)}
+  .detect span{display:block;font-size:6.5px;color:#6B6357}
+  .detect b{display:block;font-family:var(--font-h);font-weight:400;font-size:11px;color:var(--brand-deep);margin-top:3px;white-space:nowrap}
+  .qsum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-bottom:1px dashed rgba(40,51,44,.2);padding-bottom:7px;margin-bottom:7px}
+  .qsum b{display:block;font-family:Georgia,serif;font-size:16px;font-weight:400;color:var(--brand-deep)}
+  .qsum span{display:block;font-size:6.5px;color:#6B6357;margin-top:2px}
+  .dark-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px dashed rgba(247,241,226,.22);border-bottom:1px dashed rgba(247,241,226,.22);padding:9px 0;margin-top:12px}
+  .dark-stats b{display:block;font-family:Georgia,serif;font-size:22px;font-weight:400;color:#F7F1E2;line-height:1}
+  .dark-stats span{display:block;font-size:7px;color:#BFB8A6;margin-top:4px}
+  .reshead{display:flex;align-items:center;gap:10px;padding:8px 0 9px;border-bottom:1.2px solid rgba(40,51,44,.2)}
+  .resicon{width:43px;height:43px;border:1.2px solid var(--ink);border-radius:7px 4px 9px 5px;background:rgba(216,168,78,.22);display:grid;place-items:center;font-family:var(--font-en);font-size:9px;flex:none;transform:rotate(-1.4deg)}
+  .reshead b{display:block;font-family:var(--font-h);font-weight:400;font-size:17px;line-height:1.2;color:var(--brand-deep)}
+  .reshead span{display:block;font-family:var(--font-en);font-size:6.5px;color:#6B6357;margin-top:4px}
+  .reshead em{margin-left:auto;font-style:normal;font-family:var(--font-en);font-size:7px;color:var(--brand-deep);white-space:nowrap}
+  .resmeta{display:grid;grid-template-columns:1fr 1.25fr .8fr;gap:6px;margin-top:8px;border-top:1px dashed rgba(40,51,44,.2);padding-top:7px}
+  .resmeta div{min-width:0}
+  .resmeta span{display:block;font-size:6.5px;color:#6B6357}
+  .resmeta b{display:block;font-family:var(--font-en);font-size:7.5px;font-weight:400;margin-top:3px;color:#39463D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mirror{display:grid;grid-template-columns:1fr 48px 56px;gap:5px;align-items:center;border-bottom:1px dotted rgba(40,51,44,.18);min-height:25px;font-size:8px}
+  .mirror b{font-weight:400}.mirror span{font-family:Georgia,serif;font-size:7.5px;color:#6B6357;text-align:right}.mirror em{font-style:normal;font-family:Georgia,serif;font-size:7.5px;color:var(--brand-deep);text-align:right}
+  .mirror.cur b:before{content:"●";color:var(--brand);font-size:5px;vertical-align:2px;margin-right:4px}
+
+  /* generic page groups */
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-brand="qilan">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark" data-mark>栖</div>
+      <div><h1 data-name>栖岚匣</h1><p data-en>PERCHMIST / QUIET BENTO</p></div>
+    </div>
+    <div class="day">2026.11.30 / MON · 十堰</div>
+    <nav id="nav">
+      <button data-nav="overview" class="on"><b>01</b><span>工作台<small>BENTO</small></span></button>
+      <button data-nav="clean"><b>02</b><span>系统清理<small>CLEAN</small></span></button>
+      <button data-nav="timer"><b>03</b><span>定时关机<small>TIMER</small></span></button>
+      <button data-nav="files"><b>04</b><span>文件整理<small>FILES</small></span></button>
+      <button data-nav="media"><b>05</b><span>视频下载<small>MEDIA</small></span></button>
+      <button data-nav="lan"><b>06</b><span>局域网互传<small>LAN</small></span></button>
+      <button data-nav="pixel"><b>07</b><span>截图取色<small>PIXEL</small></span></button>
+      <button data-nav="health"><b>08</b><span>只读体检<small>HEALTH</small></span></button>
+      <button data-nav="parse"><b>09</b><span>链接解析<small>PARSE</small></span></button>
+    </nav>
+    <div class="side-note">一格一格，<br>把今天<em>盛好</em>。<small>九件小菜，一只便当盒。打开就吃，不摆盘给谁看。</small></div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div class="crumb" data-crumb>QUIET BENTO / 01 / OVERVIEW</div>
+      <div class="top-right"><span data-temperature>18:42 · 纸窗半开</span><span class="stamp">今日份</span></div>
+    </div>
+    <div class="head">
+      <div><h2 data-title>今天的<i>便当</i></h2><p class="sub" data-sub>四个读数，六件小菜，一格一格盛好。</p></div>
+      <div class="menu-stamp">静谧便当<b>QUIET BENTO / MENU 01</b></div>
+    </div>
+
+    <!-- 01 OVERVIEW -->
+    <section class="page p-overview on" data-page="overview">
+      <div class="bento">
+        <div class="card a brandcard"><span class="tape"></span>
+          <div class="ch"><span class="k">TODAY / 01</span><h3>四格小菜</h3><em>4 项读数</em></div>
+          <div class="stat4">
+            <div class="stat"><div class="lab">CPU 使用率</div><div class="v num">10.1<small>%</small></div><div class="s">每 2 秒采样</div><div class="meter" style="height:5px;margin-top:auto"><i style="width:10%"></i></div></div>
+            <div class="stat"><div class="lab">内存占用</div><div class="v num">11.4<small>GB</small></div><div class="s">共 31.8 GB · 35.8%</div><div class="meter" style="height:5px;margin-top:auto"><i style="width:36%"></i></div></div>
+            <div class="stat"><div class="lab">C 盘可用</div><div class="v num">63.6<small>GB</small></div><div class="s">已用 57.6% · 150 GB</div><div class="meter" style="height:5px;margin-top:auto"><i style="width:58%"></i></div></div>
+            <div class="stat"><div class="lab">今日待办</div><div class="v num">06<small>项</small></div><div class="s">完成 04 · 等待 02</div><div class="meter" style="height:5px;margin-top:auto"><i style="width:66%"></i></div></div>
+          </div>
+        </div>
+        <div class="card b"><span class="tape" style="background:rgba(143,163,130,.38)"></span>
+          <div class="ch"><span class="k">TOOLS / 06</span><h3>手边六件</h3><em>常驻</em></div>
+          <div class="toolgrid">
+            <div class="tool"><i>清</i><span>C 盘清理<small>CLEAN</small></span></div>
+            <div class="tool"><i>关</i><span>定时关机<small>TIMER</small></span></div>
+            <div class="tool"><i>下</i><span>视频下载<small>MEDIA</small></span></div>
+            <div class="tool"><i>整</i><span>文件整理<small>FILES</small></span></div>
+            <div class="tool"><i>传</i><span>局域网互传<small>LAN</small></span></div>
+            <div class="tool"><i>色</i><span>截图取色<small>PIXEL</small></span></div>
+          </div>
+          <div class="note-line">一格一个动作。用完就盖上盖子，不留在桌面上。</div>
+        </div>
+        <div class="card c warm">
+          <div class="ch"><span class="k">ONE READ</span><h3>只读体检</h3><em>92 / 100</em></div>
+          <div class="score" style="margin:0"><b>92</b><span>/ 100 · 良好</span></div>
+          <div class="row"><span class="dot"></span><b>系统与内存</b><em>正常</em></div>
+          <div class="row"><span class="dot"></span><b>C 盘空间</b><em>63.6 GB</em></div>
+          <div class="row"><span class="dot warn"></span><b>待重启更新</b><em>建议处理</em></div>
+        </div>
+        <div class="card d matcha">
+          <div class="ch"><span class="k">TODAY MENU</span><h3>今日菜单</h3><em>04</em></div>
+          <div class="row"><span class="check on"></span><b>清理 1.8 GB 临时文件</b><em>18:24</em></div>
+          <div class="row"><span class="check on"></span><b>回收站已确认</b><em>18:26</em></div>
+          <div class="row"><span class="check"></span><b>把下载目录收进匣子</b><em>稍后</em></div>
+          <div class="row"><span class="check"></span><b>给夜晚设一个落点</b><em>23:10</em></div>
+        </div>
+        <div class="card e ink"><span class="tape" style="background:rgba(216,168,78,.3)"></span>
+          <p class="quote">先盛饭，<br>再夹<em>菜</em>。</p>
+          <div style="margin-top:18px;border-top:1px dashed rgba(247,241,226,.22);padding-top:10px">
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">今天不装更新</b><em style="color:#BFB8A6">留给明天</em></div>
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">今天不整理桌面</b><em style="color:#BFB8A6">只收下载</em></div>
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">今天不换壁纸</b><em style="color:#BFB8A6">纸色很好</em></div>
+          </div>
+          <div style="margin-top:auto"><div class="note-line" style="color:#D8D0BC">工具不是菜越多越好。今天只开需要的两格，剩下的留给明天。</div><div class="hand" style="color:#E8C98F;margin-top:10px">— 便当盒边上的字</div></div>
+        </div>
+        <div class="card f">
+          <div class="ch"><span class="k">RECENT / 05</span><h3>最近五件</h3><em>今天</em></div>
+          <div class="row"><span class="dot"></span><b>C 盘清理 · 释放 1.8 GB</b><em>18:24</em></div>
+          <div class="row"><span class="dot"></span><b>视频下载 · 3 条完成</b><em>17:50</em></div>
+          <div class="row"><span class="dot"></span><b>截图取色 · 存入 4 色</b><em>18:40</em></div>
+          <div class="row"><span class="dot"></span><b>只读体检 · 92 分</b><em>18:31</em></div>
+          <div class="row"><span class="dot off"></span><b>定时关机 · 23:10 待执行</b><em>昨天设定</em></div>
+          <div style="margin-top:auto;border-top:1px dashed rgba(40,51,44,.2);padding-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+            <div><div class="tiny">本周释放</div><div class="num" style="font-size:20px;margin-top:2px">6.4 <small>GB</small></div></div>
+            <div><div class="tiny">清理次数</div><div class="num" style="font-size:20px;margin-top:2px">03 <small>次</small></div></div>
+            <div><div class="tiny">待办剩余</div><div class="num" style="font-size:20px;margin-top:2px">02 <small>项</small></div></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:9px"><span class="tag">本地运行</span><span class="tag">不驻留后台</span><span class="tag hot">今日 06 项</span></div>
+        </div>
+      </div>
+      <div class="foot"><span data-foot>PERCHMIST / QUIET BENTO / OVERVIEW</span><span>ONE PAPER · ONE CASE · LOCAL FIRST</span></div>
+    </section>
+
+    <!-- 02 CLEAN -->
+    <section class="page p-clean" data-page="clean">
+      <div class="bento">
+        <div class="card a warm"><span class="tape"></span>
+          <div class="ch"><span class="k">SCAN / 02</span><h3>可清理份量</h3><em>7 处</em></div>
+          <div class="bigline"><span class="num">4.6</span><span class="unit">GB / 已扫描</span></div>
+          <div class="meter" style="margin-top:2px"><i style="width:79%"></i><em style="width:21%;left:79%"></em></div>
+          <div class="note-line" style="margin-top:5px">安全 79% · 建议 21%<br>清理后 C 盘可用约 68.2 GB。</div>
+        </div>
+        <div class="card b">
+          <div class="ch"><span class="k">MENU / 07 PLACES</span><h3>清理菜单</h3><em>勾选即盛</em></div>
+          <div class="scanrow"><span class="check on"></span><span><b>临时文件</b><small>%TEMP% · 系统与应用</small></span><span class="risk">安全</span><span class="size">1.6 GB</span></div>
+          <div class="scanrow"><span class="check on"></span><span><b>浏览器缓存</b><small>Chrome · Edge · 页面资源</small></span><span class="risk">安全</span><span class="size">0.9 GB</span></div>
+          <div class="scanrow"><span class="check on"></span><span><b>更新残留</b><small>Windows Update 下载缓存</small></span><span class="risk warn">建议</span><span class="size">0.5 GB</span></div>
+          <div class="scanrow"><span class="check on"></span><span><b>缩略图缓存</b><small>资源管理器预览图</small></span><span class="risk">安全</span><span class="size">0.2 GB</span></div>
+          <div class="scanrow"><span class="check"></span><span><b>回收站</b><small>已删除但仍占空间</small></span><span class="risk warn">确认</span><span class="size">1.0 GB</span></div>
+          <div class="scanrow"><span class="check on"></span><span><b>日志与转储</b><small>近 30 天 · 仅应用日志</small></span><span class="risk">安全</span><span class="size">0.3 GB</span></div>
+          <div class="scanrow"><span class="check"></span><span><b>错误报告</b><small>本地崩溃转储 · 可选</small></span><span class="risk warn">确认</span><span class="size">0.1 GB</span></div>
+          <div style="margin-top:auto;display:flex;gap:8px"><span class="tag hot">4.6 GB</span><span class="tag">跳过占用中</span><span class="tag">只移入匣子</span></div>
+        </div>
+        <div class="card c kraft">
+          <div class="ch"><span class="k">BEFORE / AFTER</span><h3>清理前后</h3><em>估算</em></div>
+          <div class="beforeafter">
+            <div class="ba"><b>57.6%</b><span>现在<br>已用 86.4 GB</span></div>
+            <div class="ba"><b>54.5%</b><span>清理后<br>释放 4.6 GB</span></div>
+            <div class="ba" style="border-style:dashed"><b>68.2</b><span>GB 可用<br>建议留 0.8 GB 缓存</span></div>
+          </div>
+        </div>
+        <div class="card d">
+          <div class="ch"><span class="k">LAST 7 DAYS</span><h3>近七天释放</h3><em>合计 8.4 GB</em></div>
+          <div class="bars">
+            <div class="bar"><i style="height:38%"></i><span>24</span></div><div class="bar"><i style="height:62%"></i><span>25</span></div><div class="bar"><i style="height:49%"></i><span>26</span></div><div class="bar"><i style="height:78%"></i><span>27</span></div><div class="bar"><i style="height:33%"></i><span>28</span></div><div class="bar"><i style="height:58%"></i><span>29</span></div><div class="bar hot"><i style="height:92%"></i><span>30</span></div>
+          </div>
+          <div class="note-line" style="margin-top:5px">今天释放最多；前一天的低谷是周末没有开机。</div>
+        </div>
+        <div class="card e matcha">
+          <div class="ch"><span class="k">NOTE / SAFE</span><h3>先估算，再动手</h3><em>本地</em></div>
+          <div style="font-family:var(--font-h);font-size:18px;line-height:1.55;color:#455348">第一次清理，<br>先看预览。</div>
+          <div style="margin-top:10px">
+            <div class="row"><span class="dot"></span><b>先扫描，后确认</b><em>不自动清</em></div>
+            <div class="row"><span class="dot"></span><b>占用中的文件直接跳过</b><em>不强制</em></div>
+            <div class="row"><span class="dot"></span><b>回收站二次确认</b><em>默认不勾</em></div>
+          </div>
+          <div class="note-line" style="margin-top:auto">回收站默认不勾选；确认后再清空。清理记录写在本地，不上传。</div>
+          <div style="display:flex;gap:7px;margin-top:7px"><span class="btn" style="flex:1">开始清理 4.6 GB</span></div>
+        </div>
+      </div>
+      <div class="foot"><span data-foot>CLEAN / ESTIMATE FIRST · SKIP IN-USE</span><span>NO DELETE BEFORE CONFIRM · LOCAL LOG</span></div>
+    </section>
+
+    <!-- 03 TIMER -->
+    <section class="page p-timer" data-page="timer">
+      <div class="bento">
+        <div class="card a"><span class="tape"></span>
+          <div class="ch"><span class="k">NIGHT / 03</span><h3>夜间计划</h3><em>周四</em></div>
+          <div class="clock">
+            <div><div class="time">23:10<small>今天</small></div><div class="note-line" style="margin-top:6px">到点后正常关机；提前 1 分钟提醒。<br>不强制关闭未保存的文档。</div><div style="display:flex;gap:6px;margin-top:7px"><span class="tag hot">关机</span><span class="tag">重启</span><span class="tag">睡眠</span></div></div>
+            <div class="dial"><div class="handline"></div><div class="pin"></div><div class="mark1"></div></div>
+          </div>
+          <div class="week" style="margin-top:6px"><div class="wd"><b>一</b>开</div><div class="wd"><b>二</b>开</div><div class="wd"><b>三</b>开</div><div class="wd"><b>四</b>开</div><div class="wd"><b>五</b>开</div><div class="wd off"><b>六</b>关</div><div class="wd off"><b>日</b>关</div></div>
+        </div>
+        <div class="card b warm">
+          <div class="ch"><span class="k">BEFORE / 06</span><h3>执行前</h3><em>安全优先</em></div>
+          <div class="setting"><span>提前提醒</span><em>1 分钟 · 浮窗</em></div>
+          <div class="setting"><span>提醒保存文档</span><span class="toggle on"></span></div>
+          <div class="setting"><span>关闭未保存程序</span><span class="toggle"></span></div>
+          <div class="setting"><span>强制结束任务</span><span class="toggle"></span></div>
+          <div class="setting"><span>关机后动作</span><em>关闭显示器</em></div>
+          <div class="setting"><span>计划冲突</span><em>覆盖旧计划 · 先提示</em></div>
+          <div class="divider"></div>
+          <div style="font-family:var(--font-h);font-size:16px;color:var(--brand-deep)">正常关机 · 不重启</div>
+          <div class="note-line" style="margin-top:3px">计划只写入本机任务，不注册系统服务。</div>
+        </div>
+        <div class="card c matcha">
+          <div class="ch"><span class="k">RECENT / 05</span><h3>最近计划</h3><em>日志保留 30 天</em></div>
+          <div class="row"><span class="dot"></span><b>11 月 29 日 · 23:30 关机</b><em>成功 · 提前 4 秒</em></div>
+          <div class="row"><span class="dot"></span><b>11 月 28 日 · 23:10 关机</b><em>成功 · 提前 3 秒</em></div>
+          <div class="row"><span class="dot off"></span><b>11 月 27 日 · 23:10 关机</b><em>跳过 · 程序未保存</em></div>
+          <div class="row"><span class="dot"></span><b>11 月 26 日 · 23:00 睡眠</b><em>成功 · 手动唤醒</em></div>
+          <div class="row"><span class="dot"></span><b>11 月 25 日 · 23:10 关机</b><em>成功 · 提前 2 秒</em></div>
+          <div style="margin-top:auto;display:flex;gap:6px"><span class="tag">成功 12 次</span><span class="tag">跳过 2 次</span><span class="tag">平均提前 3 秒</span></div>
+        </div>
+        <div class="card d">
+          <div class="ch"><span class="k">CHECKLIST / 07</span><h3>睡前清单</h3><em>7 项</em></div>
+          <div class="row"><span class="check on"></span><b>保存所有文档</b><em>已提醒</em></div>
+          <div class="row"><span class="check on"></span><b>关闭下载任务</b><em>无运行中</em></div>
+          <div class="row"><span class="check"></span><b>确认明早开机</b><em>07:00</em></div>
+          <div class="row"><span class="check on"></span><b>暂停视频与音乐</b><em>已完成</em></div>
+          <div class="row"><span class="check"></span><b>检查外接硬盘</b><em>可安全移除</em></div>
+          <div class="row"><span class="check"></span><b>给手机充电</b><em>床头</em></div>
+          <div class="row"><span class="check on"></span><b>关掉台灯</b><em>手动</em></div>
+          <div style="margin-top:auto" class="note-line">如果还有未保存的文档，睡眠比关机更稳妥。</div>
+        </div>
+        <div class="card e ink"><span class="tape" style="background:rgba(216,168,78,.3)"></span>
+          <p class="quote">夜里的事，<br>留给<em>明天</em>。</p>
+          <div style="margin-top:auto"><div class="note-line" style="color:#D8D0BC">23:10 后不再提醒，早上 7:00 再开机。计划可以随时撤回。</div><div style="display:flex;gap:7px;margin-top:9px"><span class="btn" style="background:var(--yolk);border-color:#8A5A36;color:#2B332E;flex:1">创建计划</span></div></div>
+        </div>
+      </div>
+      <div class="foot"><span data-foot>TIMER / REMIND FIRST · NO FORCE</span><span>LOCAL TASK · NO SERVICE · REVERSIBLE</span></div>
+    </section>
+
+    <!-- 04 FILES -->
+    <section class="page p-files" data-page="files">
+      <div class="bento">
+        <div class="card a"><span class="tape"></span>
+          <div class="ch"><span class="k">DESKTOP / 128</span><h3>桌面与下载</h3><em>预览 128 项</em></div>
+          <div style="display:flex;gap:6px;margin-bottom:7px"><span class="tag hot">桌面 86</span><span class="tag">下载 32</span><span class="tag">文档 10</span><span class="tag">图片 0</span></div>
+          <div class="file"><span class="ft">PDF</span><span><b>2026_Q4_方案终稿.pdf</b><small>今天 17:52 · 桌面</small></span><em>文档 / 方案</em><b>8.4 MB</b></div>
+          <div class="file"><span class="ft">DOC</span><span><b>会议记录_1130.docx</b><small>今天 16:20 · 桌面</small></span><em>文档 / 会议</em><b>2.1 MB</b></div>
+          <div class="file"><span class="ft">PNG</span><span><b>首页视觉稿_v3.png</b><small>昨天 22:08 · 下载</small></span><em>图片 / 项目</em><b>1.8 MB</b></div>
+          <div class="file"><span class="ft">ZIP</span><span><b>图标源文件_1024.zip</b><small>昨天 20:44 · 下载</small></span><em>压缩 / 资产</em><b>24.6 MB</b></div>
+          <div class="file"><span class="ft">MP4</span><span><b>演示录屏_1130.mp4</b><small>昨天 18:10 · 下载</small></span><em>视频 / 素材</em><b>86.2 MB</b></div>
+          <div class="file"><span class="ft">PDF</span><span><b>合同扫描件_终版.pdf</b><small>昨天 15:22 · 桌面</small></span><em>文档 / 合同</em><b>12.4 MB</b></div>
+          <div class="file"><span class="ft">XLS</span><span><b>预算表_2026Q4.xlsx</b><small>昨天 11:08 · 下载</small></span><em>表格 / 财务</em><b>3.6 MB</b></div>
+          <div class="file"><span class="ft">PNG</span><span><b>截图_纸感纹理_05.png</b><small>前天 22:40 · 下载</small></span><em>图片 / 素材</em><b>6.2 MB</b></div>
+          <div class="file"><span class="ft">EXE</span><span><b>安装包_v19.25.exe</b><small>前天 20:12 · 下载</small></span><em>程序 / 安装</em><b>4.7 MB</b></div>
+          <div class="file"><span class="ft">ASE</span><span><b>便当配色板_五味.ase</b><small>前天 18:30 · 桌面</small></span><em>设计 / 配色</em><b>0.3 MB</b></div>
+        </div>
+        <div class="card b kraft">
+          <div class="ch"><span class="k">TARGET / 05</span><h3>归档去向</h3><em>5 个匣子 · 1 个待定</em></div>
+          <div class="bins">
+            <div class="bin"><b>文档</b><span>DOCUMENT</span><em>42 个 · 1.1 GB</em></div>
+            <div class="bin"><b>图片</b><span>IMAGE</span><em>55 个 · 2.4 GB</em></div>
+            <div class="bin"><b>视频</b><span>VIDEO</span><em>12 个 · 0.6 GB</em></div>
+            <div class="bin"><b>压缩</b><span>ARCHIVE</span><em>9 个 · 0.1 GB</em></div>
+            <div class="bin"><b>其他</b><span>OTHER</span><em>10 个 · 0.0 GB</em></div>
+            <div class="bin" style="border-style:dashed;background:rgba(255,253,246,.28);transform:none"><b>待确认</b><span>REVIEW</span><em>0 个 · 预览后放入</em></div>
+          </div>
+          <div class="note-line" style="margin-top:6px">匣子是普通文件夹，不加密、不隐藏，随时可以打开。</div>
+        </div>
+        <div class="card c warm">
+          <div class="ch"><span class="k">DUPLICATE / 12</span><h3>重复文件</h3><em>只提示，不删除</em></div>
+          <div class="row"><span class="dot warn"></span><b>方案终稿.pdf · 与方案终稿 (1).pdf 相同</b><em>8.4 MB</em></div>
+          <div class="row"><span class="dot warn"></span><b>首页视觉稿_v3.png · 与下载副本相同</b><em>1.8 MB</em></div>
+          <div class="row"><span class="dot warn"></span><b>会议记录.docx · 与桌面副本相同</b><em>2.1 MB</em></div>
+          <div class="row"><span class="dot warn"></span><b>预算表.xlsx · 与邮件附件相同</b><em>3.6 MB</em></div>
+          <div class="row"><span class="dot warn"></span><b>纸感纹理_05.png · 与素材库相同</b><em>6.2 MB</em></div>
+          <div class="row"><span class="dot warn"></span><b>安装包.exe · 与下载目录相同</b><em>4.7 MB</em></div>
+          <div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;border-top:1px dashed rgba(40,51,44,.2);padding-top:6px">
+            <div><div class="tiny">处理方式</div><div style="font-family:var(--font-h);font-size:12px">保留最早</div></div>
+            <div><div class="tiny">可释放</div><div style="font-family:var(--font-h);font-size:12px">26.8 MB</div></div>
+            <div><div class="tiny">需确认</div><div style="font-family:var(--font-h);font-size:12px">12 组</div></div>
+          </div>
+        </div>
+        <div class="card d matcha">
+          <div class="ch"><span class="k">ESTIMATE / 128</span><h3>预计结果</h3><em>当前规则</em></div>
+          <div class="row"><b>文档 → 文档匣</b><em>42 个 · 1.1 GB</em></div>
+          <div class="row"><b>图片 → 图片匣</b><em>55 个 · 2.4 GB</em></div>
+          <div class="row"><b>视频 → 视频匣</b><em>12 个 · 0.6 GB</em></div>
+          <div class="row"><b>压缩 → 归档匣</b><em>9 个 · 0.1 GB</em></div>
+          <div class="row"><b>其他 → 待确认</b><em>10 个 · 0.0 GB</em></div>
+          <div class="row"><b>整理后桌面</b><em>剩余 0 个</em></div>
+          <div class="row"><b>可撤回窗口</b><em>7 天</em></div>
+          <div class="row"><b>重复组</b><em>12 组 · 仅提示</em></div>
+          <div style="margin-top:auto;display:flex;gap:7px"><span class="btn" style="flex:1">按规则整理 128 个</span></div>
+        </div>
+      </div>
+      <div class="foot"><span data-foot>FILES / ONE PAPER · ONE CASE</span><span>PREVIEW FIRST · NO DELETE · ONE-CLICK UNDO</span></div>
+    </section>
+
+    <!-- 05 MEDIA -->
+    <section class="page p-media" data-page="media">
+      <div class="bento">
+        <div class="card a"><span class="tape" style="background:rgba(143,163,130,.38)"></span>
+          <div class="ch"><span class="k">QUEUE / 02</span><h3>视频下载</h3><em>本地保存</em></div>
+          <div class="urlbar"><div class="url">粘贴视频链接 https://…</div><span class="btn" style="min-height:30px">解析</span></div>
+          <div class="qitem"><div class="qtop"><b>鹤汀 · 纸感界面演示 1080P</b><em>68% · 1.6 MB/s</em></div><div class="meter sm"><i style="width:68%"></i></div><div class="qmeta"><span>MP4 · 24:18 · 128 MB</span><span>剩 00:42</span></div></div>
+          <div class="qitem"><div class="qtop"><b>图标设计过程记录</b><em style="color:#6E6659">等待 · 队首</em></div><div class="meter sm"><i style="width:0"></i></div><div class="qmeta"><span>MP4 · 08:42 · 46 MB</span><span>2 个任务</span></div></div>
+          <div class="qitem"><div class="qtop"><b>纸感材质 · 扫描过程</b><em style="color:#6E6659">等待 · 队列 2</em></div><div class="meter sm"><i style="width:0"></i></div><div class="qmeta"><span>MP4 · 12:06 · 58 MB</span><span>3 个任务</span></div></div>
+          <div class="qitem"><div class="qtop"><b>排版复盘 · 便当网格</b><em style="color:#6E6659">等待 · 队列 3</em></div><div class="meter sm"><i style="width:0"></i></div><div class="qmeta"><span>MP4 · 06:30 · 34 MB</span><span>4 个任务</span></div></div>
+          <div class="qitem"><div class="qtop"><b>印刷纹理 · 纸张测试</b><em style="color:#6E6659">暂停 · 网络</em></div><div class="meter sm"><i style="width:0"></i></div><div class="qmeta"><span>MP4 · 04:18 · 22 MB</span><span>可恢复</span></div></div>
+          <div class="note-line" style="margin-top:auto">只下载你有权保存的内容；解析失败不会重试。队列最多同时 2 个任务。</div>
+        </div>
+        <div class="card b warm">
+          <div class="ch"><span class="k">SETTINGS / 12</span><h3>保存设置</h3><em>本次</em></div>
+          <div class="setting"><span>视频格式</span><em>MP4 · H.264</em></div>
+          <div class="setting"><span>清晰度</span><em>1080p · 首选</em></div>
+          <div class="setting"><span>音频</span><em>保留原声</em></div>
+          <div class="setting"><span>保存到</span><em>D:\Downloads\视频</em></div>
+          <div class="setting"><span>下载完成后</span><em>保留原文件</em></div>
+          <div class="setting"><span>下载完成提示</span><span class="toggle on"></span></div>
+          <div class="setting"><span>同时下载字幕</span><span class="toggle"></span></div>
+          <div class="setting"><span>同时任务数</span><em>2 个 · 限速关闭</em></div>
+          <div class="setting"><span>网络代理</span><em>跟随系统</em></div>
+          <div class="setting"><span>文件名规则</span><em>保留原标题</em></div>
+          <div class="setting"><span>重名处理</span><em>追加序号 · 不覆盖</em></div>
+          <div class="setting"><span>完成后动作</span><em>不自动打开文件夹</em></div>
+          <div style="margin-top:auto"><span class="btn ghost" style="width:100%">选择其他位置</span></div>
+        </div>
+        <div class="card c kraft">
+          <div class="ch"><span class="k">HISTORY / 10</span><h3>最近完成</h3><em>清空列表</em></div>
+          <div class="history">
+            <div class="row"><span class="dot"></span><b>会议录屏.mp4</b><em>今天 16:00 · 82 MB</em></div>
+            <div class="row"><span class="dot"></span><b>界面走查_1130.mp4</b><em>今天 14:20 · 68 MB</em></div>
+            <div class="row"><span class="dot"></span><b>参考资料_界面拆解.mp4</b><em>昨天 21:40 · 146 MB</em></div>
+            <div class="row"><span class="dot"></span><b>纸感纹样.mp4</b><em>昨天 18:32 · 64 MB</em></div>
+            <div class="row"><span class="dot"></span><b>便当网格_排版讲解.mp4</b><em>昨天 15:18 · 96 MB</em></div>
+            <div class="row"><span class="dot"></span><b>版式对比_纸感.mp4</b><em>昨天 11:06 · 52 MB</em></div>
+            <div class="row"><span class="dot"></span><b>图标绘制_延时记录.mp4</b><em>前天 22:10 · 72 MB</em></div>
+            <div class="row"><span class="dot"></span><b>宣纸纹理_微距.mp4</b><em>前天 19:44 · 54 MB</em></div>
+            <div class="row"><span class="dot"></span><b>取色记录_导出.mp4</b><em>前天 10:40 · 38 MB</em></div>
+            <div class="row"><span class="dot off"></span><b>旧版片头_废弃.mp4</b><em>前天 09:20 · 已删除</em></div>
+          </div>
+          <div class="note-line" style="margin-top:auto;margin-bottom:6px">清空只移除列表，不删除本地文件；失败任务不自动重试。</div>
+          <div style="display:flex;gap:6px"><span class="tag">本周 10 条</span><span class="tag">共 672 MB</span><span class="tag">本地目录</span></div>
+        </div>
+        <div class="card d matcha">
+          <div class="ch"><span class="k">PREVIEW / PARSED</span><h3>解析预览</h3><em>确认后再入队</em></div>
+          <div class="preview">
+            <div class="thumb"><span class="tagline">1080P / PAPER UI</span></div>
+            <div style="display:flex;flex-direction:column;min-width:0">
+              <div style="font-family:var(--font-h);font-size:18px;line-height:1.35;color:var(--brand-deep)">静谧便当 · 纸感界面演示</div>
+              <div class="note-line" style="margin-top:5px">1080P · H.264 · 24:18 · 128 MB<br>解析完成，确认清晰度后加入队列。</div>
+              <div style="display:flex;gap:6px;margin-top:6px"><span class="tag">页面链接 · 1 个视频</span><span class="tag">B 站 · 2 个视频</span></div>
+              <div style="margin-top:8px;border-top:1px dashed rgba(40,51,44,.2);padding-top:6px">
+                <div class="row"><b>时长</b><em>24:18</em></div>
+                <div class="row"><b>预计大小</b><em>128 MB</em></div>
+                <div class="row"><b>字幕</b><em>无可选字幕</em></div>
+                <div class="row"><b>来源</b><em>页面解析 · 本地</em></div>
+              </div>
+              <div style="margin-top:auto;display:flex;gap:7px"><span class="btn" style="flex:1">加入队列</span><span class="btn ghost" style="flex:1">换清晰度</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span data-foot>MEDIA / A LINK · A LOCAL FILM</span><span>LOCAL SAVE · NO CLOUD · NO RETRY LOOPS</span></div>
+    </section>
+
+    <!-- 06 LAN -->
+    <section class="page p-lan" data-page="lan">
+      <div class="bento">
+        <div class="card a"><span class="tape"></span>
+          <div class="ch"><span class="k">NEARBY / 02</span><h3>附近设备</h3><em>同一网段</em></div>
+          <div class="devices">
+            <div class="device"><b>DESKTOP-栖</b><span>192.168.1.41</span><div class="status"><span class="dot"></span>可连接 · 刚刚在线</div><div class="note-line" style="margin-top:5px">待接收 1 个 · 今日 3 次<br>千兆直连 · 86 MB/s</div><div style="display:flex;gap:5px;margin-top:auto"><span class="btn line" style="flex:1;min-height:28px">发送文件 →</span></div></div>
+            <div class="device"><b>LAPTOP-汀</b><span>192.168.1.52</span><div class="status"><span class="dot"></span>可连接 · 2 分钟前</div><div class="note-line" style="margin-top:5px">待接收 0 个 · 今日 2 次<br>Wi-Fi 5G · 42 MB/s</div><div style="display:flex;gap:5px;margin-top:auto"><span class="btn line" style="flex:1;min-height:28px">发送文件 →</span></div></div>
+          </div>
+        </div>
+        <div class="card b warm">
+          <div class="ch"><span class="k">DROP / PAIR</span><h3>递文件</h3><em>配对接收</em></div>
+          <div class="dropzone"><div><div class="plus">＋</div><b>把文件放在这里</b><span>或点击选择 · 单文件不超过 8 GB</span></div></div>
+          <div class="setting"><span>对方配对码</span><em style="font-family:Georgia,serif;font-size:18px;color:var(--brand-deep)">4821</em></div>
+          <div class="note-line">5 分钟内有效；对方确认后才开始传输。</div>
+          <div style="margin-top:auto"><span class="btn" style="width:100%">开启接收</span></div>
+        </div>
+        <div class="card c matcha" style="grid-area:3/1/4/5">
+          <div class="ch"><span class="k">STEPS / 03</span><h3>发现 · 配对 · 传输</h3><em>不扫描端口</em></div>
+          <div class="steps">
+            <div class="step"><i>01 / FIND</i><b>发现</b><p>只列出同一网段的在线设备，不扫描端口。</p></div>
+            <div class="step"><i>02 / PAIR</i><b>配对</b><p>对方确认配对码后，才允许递文件。</p></div>
+            <div class="step"><i>03 / SEND</i><b>传输</b><p>局域网直连，不经过云端，关闭即停。</p></div>
+          </div>
+        </div>
+        <div class="card d" style="grid-area:4/1/7/5">
+          <div class="ch"><span class="k">OUTBOX / 03</span><h3>发件箱</h3><em>3 件 · 1 待发送</em></div>
+          <div class="row"><span class="dot"></span><b>首页视觉稿.zip · 24.6 MB</b><em>待发送</em></div>
+          <div class="row"><span class="dot"></span><b>图标源文件.7z · 8.2 MB</b><em>已配对</em></div>
+          <div class="row"><span class="dot off"></span><b>会议录音.m4a · 42.1 MB</b><em>已完成</em></div>
+          <div class="row"><b>最近传输</b><em>3 条</em></div>
+          <div class="row"><b>传输速度</b><em>86 MB/s · 千兆实测</em></div>
+          <div class="row"><b>待接收</b><em>1 个 · 首页视觉稿</em></div>
+          <div class="row"><b>今日传输</b><em>3 次 · 42.8 MB</em></div>
+          <div class="row"><b>上次连接</b><em>今天 18:36</em></div>
+          <div class="row"><b>接收保存到</b><em>D:\Downloads\局域网</em></div>
+          <div class="row"><b>传输加密</b><em>配对码确认 · 不落云端</em></div>
+          <div class="row"><b>记录保留</b><em>30 天 · 仅本机</em></div>
+          <div class="row"><b>网络状态</b><em>同一网段 · 已配对</em></div>
+        </div>
+        <div class="card e ink"><span class="tape" style="background:rgba(216,168,78,.3)"></span>
+          <p class="quote">同一张网，<br>递一张<em>纸</em>。</p>
+          <div style="margin-top:18px;border-top:1px dashed rgba(247,241,226,.22);padding-top:10px">
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">只发现同一网段</b><em style="color:#BFB8A6">不扫端口</em></div>
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">对方确认才接收</b><em style="color:#BFB8A6">配对码</em></div>
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">关闭即停</b><em style="color:#BFB8A6">不驻留</em></div>
+          </div>
+          <div style="margin-top:auto"><div class="note-line" style="color:#D8D0BC">关闭窗口即停止发现，不驻留后台，不开放公网端口。只递给你认识的人。</div></div>
+        </div>
+      </div>
+      <div class="foot"><span data-foot>LAN / SAME TABLE · SAME PAPER</span><span>NO PUBLIC PORT · NO CLOUD · PAIR FIRST</span></div>
+    </section>
+
+    <!-- 07 PIXEL -->
+    <section class="page p-pixel" data-page="pixel">
+      <div class="bento">
+        <div class="card a kraft"><span class="tape"></span>
+          <div class="ch"><span class="k">PICK / HEX</span><h3>取色板</h3><em>#B4472F</em></div>
+          <div class="swatchmain"><div class="cross"></div><div class="hex">#B4472F</div></div>
+          <div class="chips"><div class="chip" style="background:#B4472F"><span>#B4472F</span></div><div class="chip" style="background:#F3F1EA"><span>#F3F1EA</span></div><div class="chip" style="background:#8E918B"><span>#8E918B</span></div><div class="chip" style="background:#2B332E"><span>#2B332E</span></div><div class="chip" style="background:#7D9787"><span>#7D9787</span></div><div class="chip" style="background:#B08A4D"><span>#B08A4D</span></div><div class="chip" style="background:#6F8175"><span>#6F8175</span></div><div class="chip" style="background:#D9D2C2"><span>#D9D2C2</span></div></div>
+        </div>
+        <div class="card b">
+          <div class="ch"><span class="k">RECENT / 04</span><h3>最近取色</h3><em>查看色册</em></div>
+          <div class="recent">
+            <div class="rc"><i style="background:#B4472F"></i><b>朱砂印<small>#B4472F · 今天 18:40</small></b></div>
+            <div class="rc"><i style="background:#F3F1EA"></i><b>宣纸底<small>#F3F1EA · 今天 18:38</small></b></div>
+            <div class="rc"><i style="background:#8E918B"></i><b>鹤灰线<small>#8E918B · 今天 18:31</small></b></div>
+            <div class="rc"><i style="background:#2B332E"></i><b>墨色标题<small>#2B332E · 昨天 22:10</small></b></div>
+            <div class="rc"><i style="background:#7D9787"></i><b>山岚绿<small>#7D9787 · 昨天 20:04</small></b></div>
+            <div class="rc"><i style="background:#D9D2C2"></i><b>纸胶带<small>#D9D2C2 · 昨天 19:52</small></b></div>
+          </div>
+          <div style="margin-top:auto;display:flex;gap:7px"><span class="btn" style="flex:1">开始取色</span><span class="btn ghost" style="flex:1">截图并取色</span></div>
+        </div>
+        <div class="card c warm">
+          <div class="ch"><span class="k">METHOD / 03</span><h3>取色方式</h3><em>3 选 1</em></div>
+          <div class="row"><span class="dot off"></span><b>全屏取色</b><em>任意位置</em></div>
+          <div class="row"><span class="dot off"></span><b>窗口取色</b><em>跟随当前窗口</em></div>
+          <div class="row"><span class="dot"></span><b>区域取色</b><em>框选一块</em></div>
+          <div class="row"><b>取色延迟</b><em>3 秒后开始</em></div>
+          <div class="row"><b>放大镜</b><em>开启 · 8×</em></div>
+        </div>
+        <div class="card d matcha">
+          <div class="ch"><span class="k">PALETTE / 24</span><h3>色册分组</h3><em>24 色</em></div>
+          <div class="pgroup">
+            <div class="pg"><b>纸与墨</b><span>8 色</span></div>
+            <div class="pg"><b>朱砂与金</b><span>6 色</span></div>
+            <div class="pg"><b>山岚与苔</b><span>10 色</span></div>
+          </div>
+          <div style="margin-top:auto">
+            <div class="row"><b>导出格式</b><em>HEX / RGB / .ase</em></div>
+            <div class="row"><b>最近导出</b><em>今天 18:44 · CSS</em></div>
+            <div class="row"><b>色册位置</b><em>本机 · 不上传</em></div>
+            <div class="note-line" style="margin-top:5px">导出：HEX / RGB / .ase / CSS 变量。颜色只在本机。</div>
+          </div>
+        </div>
+        <div class="card e ink"><span class="tape" style="background:rgba(216,168,78,.3)"></span>
+          <p class="quote">看见的颜色，<br>留在<em>纸上</em>。</p>
+          <div style="margin-top:18px;border-top:1px dashed rgba(247,241,226,.22);padding-top:10px">
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">截图停在内存</b><em style="color:#BFB8A6">不落盘</em></div>
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">颜色只在本机</b><em style="color:#BFB8A6">不上传</em></div>
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">取完即走</b><em style="color:#BFB8A6">不留临时</em></div>
+          </div>
+          <div style="margin-top:auto"><div class="note-line" style="color:#D8D0BC">截图只在内存中处理，取完即走，不落临时目录。</div></div>
+        </div>
+        <div class="card f">
+          <div class="ch"><span class="k">NOTE / 05 SEC</span><h3>取色提示</h3><em>延时 3 秒</em></div>
+          <div class="row"><span class="dot"></span><b>延时是为了让你切到目标窗口</b><em>倒计时</em></div>
+          <div class="row"><span class="dot"></span><b>复制后显示提示</b><em>开启</em></div>
+          <div class="row"><span class="dot"></span><b>自动存入色册</b><em>开启</em></div>
+          <div class="row"><span class="dot"></span><b>放大镜跟随光标</b><em>8×</em></div>
+          <div class="row"><span class="dot off"></span><b>取色音效</b><em>关闭</em></div>
+          <div style="margin-top:auto;display:flex;gap:6px"><span class="tag">区域取色</span><span class="tag hot">本机处理</span></div>
+        </div>
+      </div>
+      <div class="foot"><span data-foot>PIXEL / ONE COLOR · ONE NOTE</span><span>SCREENSHOT IN MEMORY · NO UPLOAD · LOCAL PALETTE</span></div>
+    </section>
+
+    <!-- 08 HEALTH -->
+    <section class="page p-health" data-page="health">
+      <div class="bento">
+        <div class="card a"><span class="tape"></span>
+          <div class="ch"><span class="k">READ ONLY / 09</span><h3>九项只读检查</h3><em>不修改</em></div>
+          <div class="checks">
+            <div class="checkcard"><div class="ct"><span>01 / SYSTEM</span><i>● 正常</i></div><b>系统与内存</b><small>Windows 11 · 31.8 GB<br>占用 35.8%</small></div>
+            <div class="checkcard"><div class="ct"><span>02 / DISK</span><i>● 正常</i></div><b>C 盘空间</b><small>63.6 GB 可用<br>已用 57.6%</small></div>
+            <div class="checkcard"><div class="ct"><span>03 / TEMP</span><i>● 正常</i></div><b>临时文件</b><small>1.8 GB 可清理<br>占用不高</small></div>
+            <div class="checkcard"><div class="ct"><span>04 / STARTUP</span><i>● 正常</i></div><b>启动项</b><small>6 项随系统启动<br>未发现异常</small></div>
+            <div class="checkcard"><div class="ct"><span>05 / UPDATE</span><i style="color:#B04A3C">● 建议</i></div><b>待重启更新</b><small>有 1 项更新等待<br>重启后生效</small></div>
+            <div class="checkcard"><div class="ct"><span>06 / NETWORK</span><i>● 正常</i></div><b>网络与网卡</b><small>Wi-Fi 连接稳定<br>丢包 0%</small></div>
+            <div class="checkcard"><div class="ct"><span>07 / POWER</span><i>● 正常</i></div><b>电源与电池</b><small>电源已连接<br>电池健康 96%</small></div>
+            <div class="checkcard"><div class="ct"><span>08 / SECURITY</span><i>● 正常</i></div><b>安全状态</b><small>防火墙开启<br>实时保护开启</small></div>
+            <div class="checkcard"><div class="ct"><span>09 / EVENT</span><i>● 正常</i></div><b>系统事件</b><small>近 24 小时 0 条错误<br>3 条警告</small></div>
+          </div>
+        </div>
+        <div class="card b warm">
+          <div class="ch"><span class="k">SCORE</span><h3>综合评分</h3><em>今天 18:31</em></div>
+          <div class="score"><b>92</b><span>/ 100 · 状态良好</span></div>
+          <div class="verdict"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="warn"></i><i class="off"></i></div>
+          <div style="margin-top:6px;font-family:var(--font-h);font-size:15px;color:var(--brand-deep)">先看清，再动手。</div>
+          <div class="note-line" style="margin-top:2px">九项检查只读运行，不清理、不下载。看完再决定。</div>
+        </div>
+        <div class="card c matcha">
+          <div class="ch"><span class="k">SUMMARY / 04</span><h3>报告摘要</h3><em>4 组读数</em></div>
+          <div class="summary">
+            <div class="sm"><b>磁盘趋势</b><p>近 7 天可用空间稳定，未快速下降。</p></div>
+            <div class="sm"><b>网络与网卡</b><p>Wi-Fi 正常，丢包 0%，无需调整。</p></div>
+            <div class="sm"><b>更新状态</b><p>1 项等待重启；重启后复查。</p></div>
+            <div class="sm"><b>事件日志</b><p>0 条错误，3 条警告均为应用退出。</p></div>
+          </div>
+        </div>
+        <div class="card d kraft">
+          <div class="ch"><span class="k">SUGGEST / 01</span><h3>待处理建议</h3><em>1 条</em></div>
+          <div style="font-family:var(--font-h);font-size:17px;line-height:1.5;color:#574235">待重启更新</div>
+          <div class="note-line" style="margin-top:3px">重启后更新才会生效；如果没有紧急工作，建议今晚关机前完成。</div>
+          <div style="margin-top:auto"><span class="btn" style="width:100%">开始只读体检</span><span class="btn ghost" style="width:100%;margin-top:6px">导出本次报告</span></div>
+        </div>
+        <div class="card e">
+          <div class="ch"><span class="k">LOG / LAST</span><h3>上次体检</h3><em>今天 18:31 · 用时 12 秒</em></div>
+          <div class="log">
+            <div class="row"><span class="dot"></span><b>系统与内存 · 正常</b><em>35.8%</em></div>
+            <div class="row"><span class="dot"></span><b>C 盘空间 · 正常</b><em>63.6 GB</em></div>
+            <div class="row"><span class="dot"></span><b>临时文件 · 正常</b><em>1.8 GB</em></div>
+            <div class="row"><span class="dot"></span><b>启动项 · 正常</b><em>6 项</em></div>
+            <div class="row"><span class="dot warn"></span><b>待重启更新 · 建议处理</b><em>1 项</em></div>
+            <div class="row"><span class="dot"></span><b>网络与网卡 · 正常</b><em>丢包 0%</em></div>
+          </div>
+        </div>
+        <div class="card f ink"><span class="tape" style="background:rgba(216,168,78,.3)"></span>
+          <p class="quote">不做处理，<br>也是一种<em>处理</em>。</p>
+          <div style="margin-top:18px;border-top:1px dashed rgba(247,241,226,.22);padding-top:10px">
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">九项检查全部只读</b><em style="color:#BFB8A6">9 / 9</em></div>
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">没有修改任何设置</b><em style="color:#BFB8A6">0 项</em></div>
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">报告只保存在本机</b><em style="color:#BFB8A6">今日 18:31</em></div>
+          </div>
+          <div style="margin-top:auto"><div class="note-line" style="color:#D8D0BC">只给读数与建议，不自动清理、不自动重启。报告保存在本机。</div></div>
+        </div>
+      </div>
+      <div class="foot"><span data-foot>HEALTH / READ ONLY · 9 CHECKS</span><span>NO MODIFICATION · NO TELEMETRY · LOCAL REPORT</span></div>
+    </section>
+
+    <!-- 09 PARSE -->
+    <section class="page p-parse" data-page="parse">
+      <div class="bento">
+        <div class="card a warm"><span class="tape"></span>
+          <div class="ch"><span class="k">PASTE / 09</span><h3>解析链接</h3><em>本机处理</em></div>
+          <div class="parsebox">
+            <div class="pmark">链</div>
+            <div><b>粘贴分享链接</b><span>网盘 / 视频 / 磁力 / ed2k / GitHub<br>支持带提取码、短链、整段文案</span></div>
+            <div class="pkey">Ctrl+V</div>
+          </div>
+          <div class="chips"><span>网盘 10</span><span>视频 7</span><span>P2P</span><span>GitHub</span></div>
+          <div class="pactions"><span class="btn ghost">从剪贴板粘贴</span><span class="btn">解析这一条</span></div>
+          <div class="detect"><div><span>识别平台</span><b>夸克网盘</b></div><div><span>提取码</span><b>自动填充</b></div><div><span>文件数量</span><b>3 个</b></div></div>
+          <div class="tiny" style="margin-top:7px;line-height:1.55">已支持：夸克 · UC · 迅雷 · 百度 · 123 · 115 · 蓝奏 · GitHub</div>
+          <div style="margin-top:auto">
+            <div class="row"><span class="dot"></span><b>最近 · 夸克分享链接</b><em>1 分钟前</em></div>
+            <div class="row"><span class="dot"></span><b>最近 · B 站作品链接</b><em>今天 17:42</em></div>
+            <div class="note-line" style="margin-top:5px">链接只在本机解析；账号凭证只存本机，不上传。</div>
+          </div>
+        </div>
+        <div class="card b">
+          <div class="ch"><span class="k">RESULT / 01</span><h3>解析结果</h3><em>就绪</em></div>
+          <div class="reshead">
+            <div class="resicon">ZIP</div>
+            <div><b>2026_Q4_纸感方案.zip</b><span>夸克网盘 · 分享链接 · 3 个文件</span></div>
+            <em>可下载</em>
+          </div>
+          <div class="row"><span class="dot"></span><b>2026_Q4_方案终稿.pdf</b><em>8.4 MB</em></div>
+          <div class="row"><span class="dot"></span><b>纸感贴图素材.zip</b><em>1.2 GB</em></div>
+          <div class="row"><span class="dot"></span><b>界面演示录屏.mp4</b><em>642 MB</em></div>
+          <div class="resmeta">
+            <div><span>总大小</span><b>1.84 GB</b></div>
+            <div><span>保存到</span><b>D:\Downloads\解析</b></div>
+            <div><span>文件</span><b>3 个 · 可预览</b></div>
+          </div>
+          <div style="margin-top:5px">
+            <div class="setting"><span>下载线程</span><em>32 · 分片</em></div>
+            <div class="setting"><span>断点续传</span><em>已开启</em></div>
+            <div class="setting"><span>同名文件</span><em>自动加 (1)</em></div>
+          </div>
+          <div class="pactions" style="margin-top:auto"><span class="btn" style="flex:1">加入下载队列</span><span class="btn ghost">取消解析</span></div>
+          <div class="note-line" style="margin-top:6px">先看清楚文件列表；不自动转存，不覆盖同名文件。</div>
+        </div>
+        <div class="card c">
+          <div class="ch"><span class="k">QUEUE / 03</span><h3>下载队列</h3><em>42.6 MB/s</em></div>
+          <div class="qsum"><div><b>06</b><span>今日取回</span></div><div><b>12.4</b><span>GB · 本机</span></div><div><b>02</b><span>进行中</span></div></div>
+          <div class="qitem">
+            <div class="qtop"><b>纸感方案.zip</b><em>68% · 24.6 MB/s</em></div>
+            <div class="meter sm"><i style="width:68%"></i></div>
+            <div class="qmeta"><span>1.25 / 1.84 GB</span><span>分片 32 · 断点续传</span></div>
+          </div>
+          <div class="qitem">
+            <div class="qtop"><b>界面录屏.mp4</b><em>32% · 18.0 MB/s</em></div>
+            <div class="meter sm"><i style="width:32%"></i></div>
+            <div class="qmeta"><span>420 / 1.30 GB</span><span>分片 18 · 可暂停</span></div>
+          </div>
+          <div class="qitem">
+            <div class="qtop"><b>参考图集.zip</b><em>等待 · 队首</em></div>
+            <div class="meter sm"><i style="width:0"></i></div>
+            <div class="qmeta"><span>0 / 246 MB</span><span>等待空闲连接</span></div>
+          </div>
+          <div class="row" style="border-top:1px dashed rgba(40,51,44,.2);margin-top:3px"><span class="dot"></span><b>刚刚完成 · 纸感字体包.zip</b><em>18:06</em></div>
+          <div class="row"><span class="dot"></span><b>刚刚完成 · 参考图集.zip</b><em>17:58</em></div>
+          <div style="margin-top:auto">
+            <div class="row"><b>全局限速</b><em>80 MB/s · 可调</em></div>
+            <div class="row"><b>完成后动作</b><em>不自动打开</em></div>
+            <div style="display:flex;gap:6px;margin-top:7px"><span class="tag">断点续传</span><span class="tag">本机下载</span><span class="tag hot">2 个进行中</span></div>
+          </div>
+        </div>
+        <div class="card d matcha">
+          <div class="ch"><span class="k">ENGINE / 02</span><h3>引擎与镜像</h3><em>本机</em></div>
+          <div class="setting"><span>下载引擎</span><em>Gopeed · 就绪</em></div>
+          <div class="setting"><span>预览引擎</span><em>FFmpeg · 就绪</em></div>
+          <div class="divider"></div>
+          <div class="tiny" style="margin-bottom:2px">GitHub 镜像 · 下载前自动测速</div>
+          <div class="mirror cur"><b>gh-proxy-01</b><span>86 ms</span><em>12.4 MB/s</em></div>
+          <div class="mirror"><b>gh-proxy-02</b><span>102 ms</span><em>9.8 MB/s</em></div>
+          <div class="mirror"><b>gh-proxy-03</b><span>118 ms</span><em>7.2 MB/s</em></div>
+          <div class="mirror"><b>自定义前缀</b><span>—</span><em>未启用</em></div>
+          <div class="setting"><span>下载连接</span><em>16 · 可调</em></div>
+          <div class="setting"><span>HTTP 代理</span><em>直连</em></div>
+          <div class="tiny" style="margin-top:7px;line-height:1.7">引擎版本：Gopeed 1.6.1 · FFmpeg 7.1<br>路径：应用私有目录 / engine<br>卸载只删引擎，不碰已下载文件。</div>
+          <div style="display:flex;gap:7px;margin-top:auto"><span class="btn line" style="flex:1">重新测速</span><span class="btn ghost">固定镜像</span></div>
+          <div class="note-line" style="margin-top:6px">镜像只用于 GitHub 文件与更新包；解析仍走本机。</div>
+        </div>
+        <div class="card e ink"><span class="tape" style="background:rgba(216,168,78,.3)"></span>
+          <p class="quote">链接是纸，<br>下载是<em>取回</em>。</p>
+          <div style="margin-top:16px;border-top:1px dashed rgba(247,241,226,.22);padding-top:10px">
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">只处理有权保存的内容</b><em style="color:#BFB8A6">不越权</em></div>
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">账号凭证只存本机</b><em style="color:#BFB8A6">加密</em></div>
+            <div class="row" style="color:#D8D0BC;border-color:rgba(247,241,226,.18)"><span class="dot" style="border-color:#D8D0BC"></span><b style="color:#F7F1E2;font-family:var(--font-h);font-size:14px">关闭窗口即停</b><em style="color:#BFB8A6">不驻留</em></div>
+          </div>
+          <div class="dark-stats"><div><b>06</b><span>今日取回 · 份</span></div><div><b>12.4</b><span>GB · 只在本机</span></div></div>
+          <div style="margin-top:auto"><div class="note-line" style="color:#D8D0BC">不破解、不绕过付费墙；不提供盗版资源。解析记录只在本机保留 30 天。</div><div class="hand" style="color:#E8C98F;margin-top:8px">— 纸袋背面的一行字</div></div>
+        </div>
+      </div>
+      <div class="foot"><span data-foot>PARSE / LINK IN · PAPER OUT</span><span>LOCAL PARSE · NO CREDENTIAL CLOUD · USER'S OWN FILES</span></div>
+    </section>
+  </main>
+</div>
+<script>
+  const brand = new URLSearchParams(location.search).get('brand') || 'qilan';
+  const page = new URLSearchParams(location.search).get('p') || 'overview';
+  const brands = {
+    qilan: {mark:'栖', name:'栖岚匣', en:'PERCHMIST / QUIET BENTO', crumb:'PERCHMIST', foot:'PERCHMIST / QUIET BENTO'},
+    heting: {mark:'鹤', name:'鹤汀工具箱', en:'HE TING TOOLBOX / QUIET BENTO', crumb:'HE TING', foot:'HE TING TOOLBOX / QUIET BENTO'}
+  };
+  const b = brands[brand] || brands.qilan;
+  document.body.dataset.brand = brand;
+  document.querySelector('[data-mark]').textContent = b.mark;
+  document.querySelector('[data-name]').textContent = b.name;
+  document.querySelector('[data-en]').textContent = b.en;
+  document.querySelectorAll('[data-foot]').forEach(el => el.textContent = b.foot + ' / ' + el.dataset.foot.split('/').pop().trim());
+  function show(slug){
+    document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.dataset.page === slug));
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.nav === slug));
+    const crumb = document.querySelector('.crumb');
+    const active = document.querySelector('nav button.on span').childNodes[0].textContent.trim();
+    crumb.textContent = b.crumb + ' / ' + document.querySelector('nav button.on b').textContent + ' / ' + active.toUpperCase();
+    const titleMap = {overview:['今天的<i>便当</i>','四个读数，六件小菜，一格一格盛好。'],clean:['把沉积的，<i>轻轻扫出去</i>','先估算，再清理。只处理可以安全丢弃的东西。'],timer:['给夜晚，<i>设一个落点</i>','把时间定下来，剩下的交给它。'],files:['让每一张纸，<i>回到匣子</i>','按类型归档，先给目标位置，再移动。'],media:['一条链接，<i>落成一段影</i>','先解析再落盘；文件只保存在本机。'],lan:['同一张网，<i>递一张纸</i>','两台机器直连；只发现同一网段的设备。'],pixel:['看见一个颜色，<i>就把它留下</i>','取色、存色、复制，一次完成。'],health:['先看清，<i>再动手</i>','九项检查只读运行，不清理、不下载。'],parse:['把一条链接，<i>拆成一张纸</i>','网盘、视频、P2P 与 GitHub；先解析，再落盘。']};
+    const t = titleMap[slug]; const h = document.querySelector('[data-title]'); const sub = document.querySelector('[data-sub]');
+    if(t){h.innerHTML = t[0]; sub.textContent = t[1];}
+    const menuNo = {overview:'01',clean:'02',timer:'03',files:'04',media:'05',lan:'06',pixel:'07',health:'08',parse:'09'};
+    document.querySelector('.menu-stamp b').textContent = 'QUIET BENTO / MENU ' + (menuNo[slug] || '01');
+  }
+  document.querySelectorAll('nav button').forEach(btn => btn.addEventListener('click', e => { e.preventDefault(); show(btn.dataset.nav); }));
+  show(page);
+</script>
+</body>
+</html>
+

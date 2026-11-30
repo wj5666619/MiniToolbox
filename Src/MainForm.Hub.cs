@@ -21,7 +21,7 @@ namespace ShutdownTool
         Button[] hubTabs = new Button[3];
         int hubTabIdx = 0;
 
-        TextBox hubRepos, hubToken;
+        TextBoxBase hubRepos, hubToken;
         CheckBox hubLatestOnly, hubMirror;
         ListView hubAssetList;
         Label hubReleaseStatus, hubReleasePct;
@@ -121,7 +121,7 @@ namespace ShutdownTool
         Panel HubCard(int x, int y, int w, int h, Color accent)
         {
             Panel c = new Panel();
-            c.BackColor = UiKit.Paper ? Color.FromArgb(255, 252, 243) : C_BUBBLE;
+            c.BackColor = UiKit.Paper ? DesignTokens.PaperSurface : C_BUBBLE;
             c.Location = new Point(x, y);
             c.Size = new Size(w, h);
             UiKit.CardBorder(c, 12, accent);
@@ -132,45 +132,83 @@ namespace ShutdownTool
         {
             Label l = new Label();
             l.Text = text;
-            l.ForeColor = col;
+            Color use = col;
+            if (UiKit.Paper && col.A > 100)
+            {
+                int mx = Math.Max(col.R, Math.Max(col.G, col.B));
+                int mn = Math.Min(col.R, Math.Min(col.G, col.B));
+                // 只收敛白/浅灰这类中性色，橙色、绿色等语义色保留
+                if (mx - mn < 46 && UiKit.Lum(col) > 0.45) use = Color.FromArgb(58, 52, 43);
+            }
+            l.ForeColor = use;
             l.Font = new Font("Microsoft YaHei UI", size, bold ? FontStyle.Bold : FontStyle.Regular);
-            l.BackColor = Color.Transparent;
+            l.BackColor = UiKit.Paper ? DesignTokens.PaperSurface : C_BUBBLE;
+            l.Tag = "hub-static";
+            l.ParentChanged += delegate
+            {
+                try
+                {
+                    Color b = HubBgFor(l);
+                    l.BackColor = b;
+                    if (l.ForeColor.A < 200 || UiKit.ContrastRatio(l.ForeColor, b) < 4.2)
+                        l.ForeColor = UiKit.Paper ? DesignTokens.PaperInk : DesignTokens.DarkInk;
+                }
+                catch (Exception dgHubPc) { Diag.Swallow("MainForm.Hub.cs:hubpc", dgHubPc); }
+            };
             l.Location = new Point(x, y);
             l.Size = new Size(w, h);
             return l;
         }
 
-        TextBox HubInput(int x, int y, int w, int h, bool multi, string hint)
+        TextBoxBase HubInput(int x, int y, int w, int h, bool multi, string hint)
         {
-            TextBox t = new TextBox();
+            TextBoxBase t;
+            if (multi)
+            {
+                // 多行输入用 RichTextBox：原生 EDIT 在纸感下会被系统白底覆盖，RichTextBox 的底色可控。
+                RichTextBox rt = new RichTextBox();
+                rt.BorderStyle = BorderStyle.None;
+                rt.WordWrap = true;
+                rt.ScrollBars = RichTextBoxScrollBars.None;
+                rt.DetectUrls = false;
+                t = rt;
+            }
+            else
+            {
+                TextBox st = new TextBox();
+                st.BorderStyle = BorderStyle.None;
+                st.Multiline = false;
+                st.WordWrap = true;
+                st.ScrollBars = ScrollBars.None;
+                t = st;
+            }
             t.Location = new Point(x, y);
             t.Size = new Size(w, h);
-            t.Multiline = multi;
-            t.WordWrap = true;
-            t.ScrollBars = ScrollBars.None;
-            t.BorderStyle = BorderStyle.None;
-            t.BackColor = UiKit.Paper ? Color.FromArgb(245, 238, 223) : Color.FromArgb(14, 20, 17);
+            t.BackColor = UiKit.Paper ? Color.FromArgb(240, 229, 206) : Color.FromArgb(14, 20, 17);
             t.ForeColor = UiKit.Paper ? Color.FromArgb(18, 16, 14) : Color.White;
             t.Font = new Font("Microsoft YaHei UI", 9F);
+            if (multi) t.Tag = "paperveil-ok";
             Ui2.PadTextBox(t, multi ? 5 : 7);
             if (hint != null && hint.Length > 0) t.AccessibleDescription = hint;
             return t;
         }
 
         // 占位提示：真实的输入框保持空白，避免把提示文案当成数据提交
-        void HubPlaceholder(TextBox tb, string hint, Control parent)
+        void HubPlaceholder(TextBoxBase tb, string hint, Control parent)
         {
             if (tb == null || parent == null || hint == null || hint.Length == 0) return;
             Label ph = new Label();
             ph.Text = hint;
-            ph.ForeColor = UiKit.Paper ? Color.FromArgb(126, 112, 92) : Color.FromArgb(112, 128, 145);
+            ph.ForeColor = UiKit.Paper ? Color.FromArgb(126, 112, 92) : Color.FromArgb(156, 170, 190);
             ph.BackColor = tb.BackColor;
             ph.Font = new Font("Microsoft YaHei UI", 8.5F);
             ph.AutoSize = false;
-            ph.Location = new Point(tb.Left + 4, tb.Top + 9);
-            ph.Size = new Size(Math.Max(20, tb.Width - 24), 18);
+            int phTop = tb.Multiline ? tb.Top + 6 : tb.Top + Math.Max(3, (tb.Height - 16) / 2);
+            ph.Location = new Point(tb.Left + 4, phTop);
+            ph.Size = new Size(Math.Max(20, tb.Width - 24), 16);
             ph.TextAlign = ContentAlignment.MiddleLeft;
             ph.Cursor = Cursors.IBeam;
+            ph.Tag = "placeholder";
             ph.Click += delegate { try { tb.Focus(); } catch (Exception dgHubPh1) { Diag.Swallow("MainForm.Hub.cs:ph1", dgHubPh1); } };
             tb.TextChanged += delegate { ph.Visible = (tb.TextLength == 0); };
             tb.Leave += delegate { ph.Visible = (tb.TextLength == 0); };
@@ -260,16 +298,18 @@ namespace ShutdownTool
             int span = Math.Max(0, railH - thumb.Height);
             int top = maxTop <= 0 || span <= 0 ? 0 : (int)Math.Round((double)Math.Max(0, Math.Min(maxTop, HubTopIndex(lv))) / maxTop * span);
             thumb.Top = Math.Max(0, Math.Min(span, top));
+            rail.Visible = total > visible;
             thumb.Visible = total > visible;
         }
 
-        CheckBox HubCheck(string text, int x, int y, int w)        {
-            CheckBox c = new CheckBox();
+        CheckBox HubCheck(string text, int x, int y, int w)
+        {
+            // 用自绘 RoundCheck：纸感下由控件自己按纸面画暖墨文字，不再受系统主题白字影响。
+            RoundCheck c = new RoundCheck();
             c.Text = text;
-            c.ForeColor = C_TEXT;
-            c.BackColor = UiKit.Paper ? Color.FromArgb(240, 232, 216) : Color.Transparent;
+            c.ForeColor = UiKit.Paper ? UiKit.Ink : C_TEXT;
+            c.BackColor = UiKit.Paper ? Color.FromArgb(248, 242, 229) : Color.Transparent;
             c.Font = new Font("Microsoft YaHei UI", 8.5F);
-            c.FlatStyle = FlatStyle.Flat;
             c.Location = new Point(x, y);
             c.Size = new Size(w, 22);
             c.Cursor = Cursors.Hand;
@@ -303,6 +343,10 @@ namespace ShutdownTool
             if (hubRadar != null) hubRadar.Visible = (i == 1);
             if (hubLink != null) hubLink.Visible = (i == 2);
             HubStyleTabs();
+            // 标签页里的输入框只有在对应 Tab 真正可见时才能装纸感遮罩，这里补一次。
+            if (i == 0 && hubRelease != null) Ui2.RefreshPaperInputs(hubRelease);
+            else if (i == 1 && hubRadar != null) Ui2.RefreshPaperInputs(hubRadar);
+            else if (i == 2 && hubLink != null) Ui2.RefreshPaperInputs(hubLink);
         }
 
         void ShowHubPage(bool show)
@@ -317,12 +361,91 @@ namespace ShutdownTool
             pageHub.BringToFront();
             try { ApplyDarkScrollTheme(pageHub); } catch (Exception dgHubTheme) { Diag.Swallow("MainForm.Hub.cs:theme", dgHubTheme); }
             try { BeginInvoke(new MethodInvoker(delegate { try { ApplyDarkScrollTheme(pageHub); } catch (Exception dgHubTheme2) { Diag.Swallow("MainForm.Hub.cs:theme2", dgHubTheme2); } })); } catch (Exception dgHubTheme3) { Diag.Swallow("MainForm.Hub.cs:theme3", dgHubTheme3); }
+            HubShowTab(hubTabIdx);   // 页面真正可见后再刷一次当前标签（纸感输入框遮罩依赖可见句柄）
+            Ui2.PolishPage(pageHub);
+            Ui2.RefreshPaperInputs(pageHub);
+            if (UiKit.Paper)
+            {
+                if (hubRepos != null)
+                {
+                    hubRepos.BackColor = Color.FromArgb(240, 229, 206);
+                    hubRepos.ForeColor = Color.FromArgb(18, 16, 14);
+                    var forceHandle = hubRepos.Handle;   // 确保原生 RichEdit 句柄已建立后再改底色
+                    Ui2.ForceEditBack(hubRepos, Color.FromArgb(240, 229, 206));
+                    hubRepos.Invalidate();
+                }
+                if (hubToken != null)
+                {
+                    hubToken.BackColor = Color.FromArgb(240, 229, 206);
+                    hubToken.ForeColor = Color.FromArgb(18, 16, 14);
+                }
+            }
+            else
+            {
+                // 深色页 RichEdit 原生白底，给多行仓库框套一层深色输入遮罩；单行 Token 仍用原生深底。
+                if (hubRepos != null) Ui2.InstallPaperInputVeil(hubRepos, true);
+            }
+            // 深色页的 pageHub.BackColor 是 Transparent，Lum() 会把透明算成高亮，
+            // 之前因此把所有标签重铺成纸面奶油色，深色页上出现一条条白底。只按真实皮肤判断。
+            PaperizeHubLabels(pageHub, UiKit.Paper);
             curAction = ACTIONS[9];
             curActionColor = ACTION_COLOR[9];
             lblPeer.Text = ACTIONS[9];
             lblPeer.ForeColor = curActionColor;
             if (!taskActive) { lblStatus.Text = T("状态：空闲", "Status: Idle"); lblStatus.ForeColor = C_SUB; }
             if (hubLinkList != null && hubLinkList.Items.Count == 0) HubRefreshLinks();
+        }
+
+        // 取标签真正压着的实底：纸感取亮底，深色取暗底，避免宽标签铺成一条色带
+        Color HubBgFor(Control l)
+        {
+            Control p = l == null ? null : l.Parent;
+            int guard = 0;
+            while (p != null && guard++ < 12)
+            {
+                if (p is PagePanel) return UiKit.Paper ? DesignTokens.PaperCanvas : DesignTokens.DarkCanvas;
+                Color bc = p.BackColor;
+                if (bc.A >= 250)
+                {
+                    double lum = UiKit.Lum(bc);
+                    if (UiKit.Paper && lum > 0.55) return bc;
+                    if (!UiKit.Paper && lum < 0.35) return bc;
+                }
+                p = p.Parent;
+            }
+            return UiKit.Paper ? DesignTokens.PaperCanvas : DesignTokens.DarkCanvas;
+        }
+
+        void PaperizeHubLabels(Control root, bool light)
+        {
+            if (root == null || !light) return;
+            for (int i = 0; i < root.Controls.Count; i++)
+            {
+                Control c = root.Controls[i];
+                if (c.Tag is string && (string)c.Tag == "dark-surface") continue;
+                Label l = c as Label;
+                if (l != null)
+                {
+                    if (l.Tag is string && (string)l.Tag == "placeholder")
+                    {
+                        l.BackColor = DesignTokens.PaperInput;
+                        l.ForeColor = DesignTokens.PaperInk3;
+                    }
+                    else
+                    {
+                        // 按标签所在实底铺色；透明/近白文字统一压成暖墨，避免标题变白条
+                        Color bg = HubBgFor(l);
+                        l.BackColor = bg;
+                        if (l.ForeColor.A < 200 || UiKit.ContrastRatio(l.ForeColor, bg) < 4.2)
+                            l.ForeColor = DesignTokens.PaperInk;
+                    }
+                    l.Invalidate();
+                    if (l.Parent != null) l.Parent.Invalidate();
+                }
+                if (c.HasChildren) PaperizeHubLabels(c, light);
+            }
+            root.Invalidate(true);
+            root.Update();
         }
 
         // ---------- RELEASE ----------
@@ -336,9 +459,8 @@ namespace ShutdownTool
                 "One owner/repo per line. Pick assets after scanning; archive by repo/platform. Six segments by default; resume and mirror fallback supported."),
                 18, 30, 660, 18, 8F, false, C_SUB));
 
-            hubRepos = HubInput(18, 50, 560, 48, true, T("owner/repo", "owner/repo"));
+            hubRepos = HubInput(18, 50, 560, 48, true, T("owner/repo，每行一个，例如 microsoft/vscode", "owner/repo, one per line, e.g. microsoft/vscode"));
             card.Controls.Add(hubRepos);
-            HubPlaceholder(hubRepos, T("owner/repo，每行一个，例如 microsoft/vscode", "owner/repo, one per line, e.g. microsoft/vscode"), card);
 
             hubScan = MakeBtn(T("扫描 Release", "Scan releases"), UiKit.ThemeColor, Color.White, 596, 50, 172, 48);
             hubScan.Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold);
@@ -485,7 +607,7 @@ namespace ShutdownTool
             hubRadarDetail.BorderStyle = BorderStyle.None;
             hubRadarDetail.WordWrap = true;
             hubRadarDetail.ScrollBars = ScrollBars.None;
-            hubRadarDetail.BackColor = UiKit.Paper ? Color.FromArgb(255, 252, 243) : C_BUBBLE;
+            hubRadarDetail.BackColor = UiKit.Paper ? Color.FromArgb(248, 242, 229) : C_BUBBLE;
             hubRadarDetail.ForeColor = C_SUB;
             hubRadarDetail.Font = new Font("Microsoft YaHei UI", 8.5F);
             hubRadarDetail.Location = new Point(18, 28);
@@ -773,5 +895,6 @@ namespace ShutdownTool
         }
     }
 }
+
 
 
