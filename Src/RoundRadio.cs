@@ -55,7 +55,7 @@ namespace ShutdownTool
             Color bd = UiKit.Paper
                 ? (Checked ? Color.FromArgb(150, 116, 40) : Color.FromArgb(168, 154, 130))
                 : (!Enabled ? UiKit.A(66, 74, 88) : (hot ? UiKit.A(152, 170, 192) : UiKit.A(108, 122, 142)));
-            using (SolidBrush bg2 = new SolidBrush(UiKit.Paper ? Color.FromArgb(255, 252, 243) : UiKit.AA(160, 24, 30, 40)))
+            using (SolidBrush bg2 = new SolidBrush(UiKit.Paper ? UiKit.Current.Surface : UiKit.AA(160, 24, 30, 40)))
                 g.FillEllipse(bg2, dot);
             if (Checked)
             {
@@ -104,3 +104,5 @@ namespace ShutdownTool
         }
     }
 }
+
+

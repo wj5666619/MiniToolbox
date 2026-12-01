@@ -46,3 +46,5 @@ namespace ShutdownTool
         public void Volume(int v) { Mci.Send("setaudio " + AL + " volume to " + Math.Max(0, Math.Min(1000, v))); }
     }
 }
+
+

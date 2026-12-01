@@ -59,7 +59,7 @@ namespace ShutdownTool
             g.SmoothingMode = SmoothingMode.AntiAlias;
             if (st == 1)
             {
-                Color[]cols = new Color[] { UiKit.A(45, 212, 191), UiKit.A(99, 102, 241), UiKit.A(56, 189, 248) };
+                Color[] cols = new Color[] { UiKit.Current.Accent, UiKit.Blend(UiKit.Current.Accent, UiKit.Current.Ink, 0.45f), UiKit.Current.AccentSoft };
                 for (int i = 0; i < 3; i++)
                 {
                     double ph = t * 0.30 + i * 2.2;
@@ -94,7 +94,7 @@ namespace ShutdownTool
                     int sz = 1 + (int)(wr[i] * 2.2);
                     int alpha = (int)(vis * 1.2 * (0.45 + 0.55 * Math.Sin(t * 1.7 + i)));
                     if (alpha < 4) continue;
-                    using (SolidBrush b = new SolidBrush(Color.FromArgb(Math.Min(190, alpha), 150, 220, 255)))
+                    using (SolidBrush b = new SolidBrush(Color.FromArgb(Math.Min(190, alpha), UiKit.Current.Accent.R, UiKit.Current.Accent.G, UiKit.Current.Accent.B)))
                         g.FillEllipse(b, x, y, sz, sz);
                 }
             }
@@ -108,10 +108,10 @@ namespace ShutdownTool
                     int c1 = (int)(vis * 1.1), c0 = (int)(vis * 0.75);
                     using (LinearGradientBrush lb = new LinearGradientBrush(
                         new Rectangle(x, -20, bw * 2, rc.Height + 40),
-                        Color.FromArgb(c0, 45, 212, 191), Color.FromArgb(c1, 99, 102, 241), 0f))
+                        Color.FromArgb(c0, UiKit.Current.Accent.R, UiKit.Current.Accent.G, UiKit.Current.Accent.B), Color.FromArgb(c1, UiKit.Current.AccentSoft.R, UiKit.Current.AccentSoft.G, UiKit.Current.AccentSoft.B), 0f))
                     {
                         ColorBlend cb = new ColorBlend(3);
-                        cb.Colors = new Color[] { Color.FromArgb(0, 45, 212, 191), Color.FromArgb(c0, 45, 212, 191), Color.FromArgb(0, 99, 102, 241) };
+                        cb.Colors = new Color[] { Color.FromArgb(0, UiKit.Current.Accent.R, UiKit.Current.Accent.G, UiKit.Current.Accent.B), Color.FromArgb(c0, UiKit.Current.Accent.R, UiKit.Current.Accent.G, UiKit.Current.Accent.B), Color.FromArgb(0, UiKit.Current.AccentSoft.R, UiKit.Current.AccentSoft.G, UiKit.Current.AccentSoft.B) };
                         cb.Positions = new float[] { 0f, 0.5f, 1f };
                         lb.InterpolationColors = cb;
                         g.FillRectangle(lb, x, 0, bw * 2, rc.Height);
@@ -126,6 +126,13 @@ namespace ShutdownTool
                 | ControlStyles.SupportsTransparentBackColor, true);   // v16.0：让直属 Label 真正透出自绘底色
             BackColor = Color.Transparent;
             AutoScroll = true;   // v19.16：高 DPI / 小屏下页面内容超出时，底部提示可滚动到
+        }
+
+        // 需要整页滚轮的长页面可聚焦，滚轮消息才会落在页面而不是外壳。
+        public void EnableWheelFocus()
+        {
+            SetStyle(ControlStyles.Selectable, true);
+            TabStop = true;
         }
 
         // v19.17：自定义壁纸统一压深。左侧栏 BgPanel 一直是 205 的暗色遮罩，
@@ -144,11 +151,11 @@ namespace ShutdownTool
             if (rc.Width <= 0 || rc.Height <= 0) return;
             int top = WallScrimAlpha() - 2;
             int bottom = Math.Min(255, WallScrimAlpha() + 3);
-            Color veil = Color.FromArgb(9, 14, 11);   // 便当：把壁纸压成几乎看不见的暖墨绿影子
+            Color veil = UiKit.Current.BgBottom;
             using (LinearGradientBrush b = new LinearGradientBrush(rc,
                 Color.FromArgb(top, veil), Color.FromArgb(bottom, veil), 90f))
                 g.FillRectangle(b, rc);
-            using (Brush t = new SolidBrush(Color.FromArgb(22, 40, 34, 27)))
+            using (Brush t = new SolidBrush(Color.FromArgb(22, UiKit.Current.Accent)))
                 g.FillRectangle(t, rc);
         }
 
@@ -185,11 +192,8 @@ namespace ShutdownTool
             double t = (double)y / h;
             if (t < 0) t = 0;
             if (t > 1) t = 1;
-            if (UiKit.Paper) return UiKit.PaperBg;
-            int r = (int)Math.Round(23 + (10 - 23) * t);
-            int g2 = (int)Math.Round(30 + (14 - 30) * t);
-            int b2 = (int)Math.Round(27 + (12 - 27) * t);
-            return UiKit.A(r, g2, b2);
+            ThemeProfile tp = UiKit.Current;
+            return UiKit.Blend(tp.BgTop, tp.BgBottom, (float)t);
         }
 
         // 静态壁纸（含强度遮罩）合成到一张位图缓存里，尺寸/图片/强度/皮肤任一变化才重做。
@@ -232,26 +236,11 @@ namespace ShutdownTool
             Rectangle rc = ClientRectangle;
             if (Environment.GetEnvironmentVariable("TB_PROBE") == "1") { using (Brush mb = new SolidBrush(Color.Magenta)) e.Graphics.FillRectangle(mb, rc); return; }
             if (rc.Width <= 0 || rc.Height <= 0) return;
-            if (UiKit.Paper)
-            {
-                // v19.16 纸感手绘：米白纸底 + 更淡的方格，避免网格抢正文
-                using (Brush pb = new SolidBrush(UiKit.PaperBg))
-                    e.Graphics.FillRectangle(pb, rc);
-                using (Pen gp = new Pen(Color.FromArgb(12, 150, 140, 120), 1f))
-                {
-                    for (int gx = 0; gx < rc.Width; gx += 32) e.Graphics.DrawLine(gp, gx, 0, gx, rc.Height);
-                    for (int gy = 0; gy < rc.Height; gy += 32) e.Graphics.DrawLine(gp, 0, gy, rc.Width, gy);
-                }
-                // 四周压一点点暖褐，避免整块死白
-                using (System.Drawing.Drawing2D.LinearGradientBrush vg = new System.Drawing.Drawing2D.LinearGradientBrush(
-                    rc, Color.FromArgb(0, 0, 0, 0), Color.FromArgb(14, 146, 130, 100), 90f))
-                    e.Graphics.FillRectangle(vg, rc);
-                DrawPageAccent(e.Graphics, rc);
-                return;
-            }
-            using (System.Drawing.Drawing2D.LinearGradientBrush gb = new System.Drawing.Drawing2D.LinearGradientBrush(
-                rc, UiKit.A(24, 31, 27), UiKit.A(10, 14, 12), 90f))
+
+            ThemeProfile tp = UiKit.Current;
+            using (LinearGradientBrush gb = new LinearGradientBrush(rc, tp.BgTop, tp.BgBottom, 90f))
                 e.Graphics.FillRectangle(gb, rc);
+
             if (DynFrames != null && DynFrames.Length > 0)
             {
                 PaintDyn(e.Graphics, rc);
@@ -263,45 +252,72 @@ namespace ShutdownTool
             }
             if (DynFrames == null || DynFrames.Length == 0)
                 try { PaintAnim(e.Graphics, rc); } catch (Exception dg255_1) { Diag.Swallow("PagePanel.cs:255", dg255_1); }
-            // v19.4：内容区底部渐隐——壁纸只在顶部露脸，下面压深，保证文字读得清
+
+            // 壁纸只在顶部露脸，下面压回当前主题底色，保证文字读得清
+            if (WallOn || (DynFrames != null && DynFrames.Length > 0))
             {
                 int fadeY = rc.Height * 42 / 100;
                 if (fadeY < rc.Height - 1)
                 {
-                    using (System.Drawing.Drawing2D.LinearGradientBrush fb = new System.Drawing.Drawing2D.LinearGradientBrush(
+                    Color solid = Color.FromArgb(238, tp.BgBottom);
+                    using (LinearGradientBrush fb = new LinearGradientBrush(
                         new Rectangle(rc.X, fadeY, rc.Width, rc.Height - fadeY),
-                        Color.FromArgb(0, 10, 15, 12), Color.FromArgb(232, 10, 15, 12), 90f))
+                        Color.FromArgb(0, tp.BgBottom), solid, 90f))
                         e.Graphics.FillRectangle(fb, rc.X, fadeY, rc.Width, rc.Height - fadeY);
                 }
             }
-            // 便当：几乎不可见的漆器分格线 + 右上角一层青玉柔光，让大片留白有质感但不抢内容
-            using (Pen gp = new Pen(Color.FromArgb(5, 150, 180, 163), 1f))
-            {
-                for (int gx = 0; gx < rc.Width; gx += 40) e.Graphics.DrawLine(gp, gx, 0, gx, rc.Height);
-                for (int gy = 0; gy < rc.Height; gy += 40) e.Graphics.DrawLine(gp, 0, gy, rc.Width, gy);
-            }
+
+            PaintPattern(e.Graphics, rc, tp);
+
+            // 右上角一层主题柔光，让大片留白有质感但不抢内容
+            Rectangle glow = new Rectangle(rc.Right - Math.Min(460, rc.Width), 0, Math.Min(460, rc.Width), Math.Min(270, rc.Height));
             using (LinearGradientBrush bg = new LinearGradientBrush(
-                new Rectangle(rc.Right - Math.Min(460, rc.Width), 0, Math.Min(460, rc.Width), Math.Min(270, rc.Height)),
-                Color.FromArgb(0, 48, 120, 98), Color.FromArgb(20, 48, 120, 98), 135f))
-                e.Graphics.FillRectangle(bg, rc.Right - Math.Min(460, rc.Width), 0, Math.Min(460, rc.Width), Math.Min(270, rc.Height));
+                glow, Color.FromArgb(0, tp.Accent), Color.FromArgb(tp.Light ? 13 : 22, tp.Accent), 135f))
+                e.Graphics.FillRectangle(bg, glow);
+
             DrawPageAccent(e.Graphics, rc);
-            // v16.0 Hero 带：顶部 88px 深青渐变，下缘 22px 渐隐收回页面底色，
-            // 再压一道极淡的青绿分隔光。页面标题就落在这条带子里。
-            int hh = 0;   // v17.6：Hero 由全宽 Header 承担
-            if (rc.Height < hh + 80) hh = Math.Max(44, rc.Height / 3);
-            if (hh <= 0) return;
-            Rectangle hr = new Rectangle(rc.X, rc.Y, rc.Width, hh);
-            using (System.Drawing.Drawing2D.LinearGradientBrush hb = new System.Drawing.Drawing2D.LinearGradientBrush(
-                hr, UiKit.A(21, 78, 94), UiKit.A(13, 33, 48), 90f))
-                e.Graphics.FillRectangle(hb, hr);
-            using (Pen hpTop = new Pen(UiKit.AA(64, 118, 236, 226), 1f))
-                e.Graphics.DrawLine(hpTop, rc.X, rc.Y, rc.Right, rc.Y);
-            Rectangle tr = new Rectangle(rc.X, rc.Y + hh, rc.Width, 22);
-            using (System.Drawing.Drawing2D.LinearGradientBrush tb = new System.Drawing.Drawing2D.LinearGradientBrush(
-                tr, UiKit.AA(255, 10, 21, 33), UiKit.AA(0, 25, 32, 45), 90f))
-                e.Graphics.FillRectangle(tb, tr);
-            using (Pen hline = new Pen(UiKit.AA(44, 45, 212, 191), 1f))
-                e.Graphics.DrawLine(hline, rc.X + 20, rc.Y + hh, rc.Right - 20, rc.Y + hh);
+        }
+
+        public static void PaintPattern(Graphics g, Rectangle rc, ThemeProfile tp)
+        {
+            if (tp.Pattern <= 0) return;
+            int alpha = tp.Light ? 11 : 7;
+            Color line = Color.FromArgb(alpha, tp.Ink);
+            if (tp.Pattern == 1) // 方格
+            {
+                using (Pen p = new Pen(line, 1f))
+                {
+                    for (int x = 0; x < rc.Width; x += 40) g.DrawLine(p, x, 0, x, rc.Height);
+                    for (int y = 0; y < rc.Height; y += 40) g.DrawLine(p, 0, y, rc.Width, y);
+                }
+            }
+            else if (tp.Pattern == 2) // 点阵
+            {
+                using (SolidBrush b = new SolidBrush(Color.FromArgb(tp.Light ? 18 : 12, tp.Ink)))
+                    for (int x = 18; x < rc.Width; x += 32)
+                        for (int y = 18; y < rc.Height; y += 32)
+                            g.FillEllipse(b, x, y, 2, 2);
+            }
+            else if (tp.Pattern == 3) // 斜细线
+            {
+                using (Pen p = new Pen(Color.FromArgb(tp.Light ? 9 : 6, tp.Ink), 1f))
+                {
+                    for (int x = -rc.Height; x < rc.Width; x += 18)
+                        g.DrawLine(p, x, 0, x + rc.Height, rc.Height);
+                }
+            }
+            else if (tp.Pattern == 4) // 纸张横线
+            {
+                using (Pen p = new Pen(Color.FromArgb(tp.Light ? 15 : 8, tp.Ink), 1f))
+                    for (int y = 30; y < rc.Height; y += 30) g.DrawLine(p, 0, y, rc.Width, y);
+                using (Pen v = new Pen(Color.FromArgb(tp.Light ? 18 : 8, tp.Accent), 1f))
+                    g.DrawLine(v, 44, 0, 44, rc.Height);
+            }
+            else if (tp.Pattern == 5) // 扫描线
+            {
+                using (Pen p = new Pen(Color.FromArgb(tp.Light ? 8 : 5, tp.Ink), 1f))
+                    for (int y = 0; y < rc.Height; y += 4) g.DrawLine(p, 0, y, rc.Width, y);
+            }
         }
 
         // v19.16：所有页面统一的标题锚点——左侧 3px 强调短竖条，给绝对布局的十页一个共同节奏
@@ -313,17 +329,16 @@ namespace ShutdownTool
                 Color ac = DesignTokens.Accent;
                 if (UiKit.Paper)
                 {
-                    // 纸感：墨线主笔 + 黄铜短记号，像手绘标题旁的两笔
-                    using (Pen ink = new Pen(DesignTokens.PaperInk, 3f))
+                    using (Pen ink = new Pen(DesignTokens.Ink, 3f))
                         g.DrawLine(ink, 18, 28, 18, 52);
-                    using (Pen brass = new Pen(ac, 1.4f))
-                        g.DrawLine(brass, 24, 33, 24, 47);
+                    using (Pen accent = new Pen(ac, 1.8f))
+                        g.DrawLine(accent, 24, 33, 24, 47);
                 }
                 else
                 {
                     using (Pen p = new Pen(ac, 3f))
                         g.DrawLine(p, 18, 29, 18, 51);
-                    using (Pen p2 = new Pen(Color.FromArgb(110, ac.R, ac.G, ac.B), 1f))
+                    using (Pen p2 = new Pen(Color.FromArgb(120, ac.R, ac.G, ac.B), 1f))
                         g.DrawLine(p2, 22, 40, 27, 40);
                 }
             }
@@ -331,3 +346,6 @@ namespace ShutdownTool
         }
     }
 }
+
+
+

@@ -637,6 +637,7 @@ namespace ShutdownTool
                 {
                     if (c is Label)
                     {
+                        if (c.Tag is string && (string)c.Tag == "groupcap") continue;
                         // 小字号的副标/版本号在墨块上不要跟主标题一样白，留出层次
                         c.ForeColor = (c.Font != null && c.Font.Size <= 7.5F)
                             ? Color.FromArgb(176, 166, 146) : Color.White;
@@ -651,7 +652,7 @@ namespace ShutdownTool
         static void PaperFix(Control c)
         {
             if (!UiKit.Paper || c == null) return;   // v19.16 纸感 v2：纸白卡片 + 暖墨文字
-            if (c.Tag is string && (string)c.Tag == "sidenav") return;   // 侧栏导航条本身保持暖墨
+            if (c.Tag is string && ((string)c.Tag == "sidenav" || (string)c.Tag == "groupcap")) return;   // 侧栏导航条本身保持暖墨
             if (c.Tag is string && (string)c.Tag == "dark-surface") return; // 深色日志/预览块不参与纸白化
             try
             {
@@ -668,7 +669,7 @@ namespace ShutdownTool
                 {
                     int mx = Math.Max(c.ForeColor.R, Math.Max(c.ForeColor.G, c.ForeColor.B));
                     int mn = Math.Min(c.ForeColor.R, Math.Min(c.ForeColor.G, c.ForeColor.B));
-                    if (mx - mn < 58) c.ForeColor = Color.FromArgb(58, 52, 43);
+                    if (mx - mn < 58) c.ForeColor = UiKit.Current.Ink2;
                 }
                 // 原本的深色底（卡片/输入框/占位条）换成纸白或米白，避免黑块压在白纸上太突兀
                 if (c.BackColor.A > 200 && UiKit.Lum(c.BackColor) < 0.18)
@@ -724,7 +725,7 @@ namespace ShutdownTool
                         bool onlyLabels = true;
                         for (int ci = 0; ci < pn.Controls.Count; ci++)
                             if (!(pn.Controls[ci] is Label)) { onlyLabels = false; break; }
-                        if (onlyLabels) pn.BackColor = Color.FromArgb(243, 236, 220);
+                        if (onlyLabels) pn.BackColor = UiKit.Current.Surface;
                     }
                     return;
                 }
@@ -773,9 +774,9 @@ namespace ShutdownTool
                 }
                 int h = (card == null) ? 1 : Math.Max(1, card.Height);
                 double t = Math.Max(0.0, Math.Min(1.0, (double)y / h));
-                return Color.FromArgb(243, 236, 220);
+                return UiKit.Current.Surface;
             }
-            catch (Exception dgbg_1) { Diag.Swallow("Ui2.cs:paperbgat", dgbg_1); return Color.FromArgb(250, 245, 233); }
+            catch (Exception dgbg_1) { Diag.Swallow("Ui2.cs:paperbgat", dgbg_1); return UiKit.Current.SurfaceAlt; }
         }
 
         static readonly Dictionary<Control, List<Label>> paperLbls = new Dictionary<Control, List<Label>>();
@@ -869,6 +870,12 @@ namespace ShutdownTool
         {
             PrepFontOnly(l);
             if (l == null || l.IsDisposed) return;
+            // 侧栏分组标题：实底 + GDI 绘制，透明 GDI+ 会把文字整体压成半透明。
+            if (l.Tag is string && (string)l.Tag == "groupcap")
+            {
+                l.UseCompatibleTextRendering = false;
+                return;
+            }
             // v19.16 纸感浅底：GDI 的 TextRenderer 在浅底透明标签上会被按低透明度合成（字发白），
             // 改走 GDI+ DrawString，墨色文字才真正落成墨色；深色皮肤保持原渲染不变。
             if (UiKit.Paper)
@@ -879,7 +886,7 @@ namespace ShutdownTool
             if (UiKit.Paper && l.Text == "--:--:--" && l.Font != null && l.Font.Size >= 16F)
             {
                 l.BackColor = PaperCardBgAt(l);
-                l.ForeColor = Color.FromArgb(44, 39, 32);
+                l.ForeColor = UiKit.Current.Ink;
                 l.Font = new Font("Consolas", 24F, FontStyle.Bold);
             }
             if (IsIconText(l.Text) || IsIconFont(l.Font)) return;
@@ -1168,23 +1175,10 @@ namespace ShutdownTool
                 }
                 if (rb != null && UiKit.Paper)
                 {
-                    // 纸感按钮语义：危险→浅砖红，主行动→黄铜，其余（含顶栏入口/返回/打开）→暖纸描边。
-                    // 不再先把底色丢给 Tone()，否则暖纸底会被当成琥珀色再抬成一整排金色主按钮。
-                    string tx = b.Text ?? "";
-                    bool danger = tx.IndexOf("停止", StringComparison.Ordinal) >= 0 || tx.IndexOf("取消", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("删除", StringComparison.Ordinal) >= 0;
-                    bool action = tx.IndexOf("扫描", StringComparison.Ordinal) >= 0 || tx.IndexOf("开始", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("清理", StringComparison.Ordinal) >= 0 || tx.IndexOf("下载", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("搜索", StringComparison.Ordinal) >= 0 || tx.IndexOf("计算", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("应用", StringComparison.Ordinal) >= 0 || tx.IndexOf("确定", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("关机", StringComparison.Ordinal) >= 0 || tx.IndexOf("解析", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("检测", StringComparison.Ordinal) >= 0 || tx.IndexOf("全成就", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("处理", StringComparison.Ordinal) >= 0 || tx.IndexOf("更新", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("下一步", StringComparison.Ordinal) >= 0 || tx.IndexOf("完成", StringComparison.Ordinal) >= 0
-                        || tx.IndexOf("开始使用", StringComparison.Ordinal) >= 0;
-                    rb.Bg = danger ? Color.FromArgb(228, 186, 172)
-                        : (action ? Color.FromArgb(212, 176, 92) : UiKit.PaperCard);
-                    rb.Fg = UiKit.Ink;
+                    // 浅色主题只负责把按钮文字压到可读对比，不再改写按钮自己的语义色；
+                    // 否则顶栏「控制中心」等显式强调色会被统一刷成纸白。
+                    Color pw = Color.FromArgb(246, 241, 229);
+                    rb.Fg = UiKit.ContrastRatio(UiKit.Ink, rb.Bg) >= UiKit.ContrastRatio(pw, rb.Bg) ? UiKit.Ink : pw;
                     return;
                 }
                 if (rb != null)
@@ -1216,20 +1210,20 @@ namespace ShutdownTool
                         Color pbg;
                         if (tx.IndexOf("停止", StringComparison.Ordinal) >= 0 || tx.IndexOf("取消", StringComparison.Ordinal) >= 0
                             || tx.IndexOf("删除", StringComparison.Ordinal) >= 0)
-                            pbg = Color.FromArgb(228, 186, 172);
+                            pbg = UiKit.Current.Danger;
                         else if (tx.IndexOf("扫描", StringComparison.Ordinal) >= 0 || tx.IndexOf("开始", StringComparison.Ordinal) >= 0
                             || tx.IndexOf("清理", StringComparison.Ordinal) >= 0 || tx.IndexOf("下载", StringComparison.Ordinal) >= 0
                             || tx.IndexOf("搜索", StringComparison.Ordinal) >= 0 || tx.IndexOf("计算", StringComparison.Ordinal) >= 0
                             || tx.IndexOf("应用", StringComparison.Ordinal) >= 0 || tx.IndexOf("确定", StringComparison.Ordinal) >= 0)
-                            pbg = Color.FromArgb(212, 176, 92);
+                            pbg = UiKit.Current.Accent;
                         else
-                            pbg = Color.FromArgb(250, 245, 233);
+                            pbg = UiKit.Current.SurfaceAlt;
                         b.BackColor = pbg;
                         b.UseVisualStyleBackColor = false;
                         try
                         {
                             b.FlatStyle = FlatStyle.Flat;
-                            b.FlatAppearance.BorderColor = Color.FromArgb(190, 178, 152);
+                            b.FlatAppearance.BorderColor = UiKit.Current.Border;
                             b.FlatAppearance.BorderSize = 1;
                         }
                         catch (Exception dg990_1) { Diag.Swallow("Ui2.cs:990", dg990_1); }
@@ -1421,9 +1415,9 @@ namespace ShutdownTool
                     TextBoxBase tb = c as TextBoxBase;
                     if (tb != null)
                     {
-                        tb.BackColor = Color.FromArgb(240, 229, 206);
-                        tb.ForeColor = Color.FromArgb(18, 16, 14);
-                        ForceEditBack(tb, Color.FromArgb(240, 229, 206));
+                        tb.BackColor = UiKit.Current.Input;
+                        tb.ForeColor = UiKit.Current.Ink;
+                        ForceEditBack(tb, UiKit.Current.Input);
                         InstallPaperInputVeil(tb, true);
                         if (!paperInputVeils.ContainsKey(tb)) RegisterInputRim(tb);
                         tb.Invalidate();
@@ -1468,8 +1462,8 @@ namespace ShutdownTool
                 if (paperInputVeils.ContainsKey(tb)) return;
                 if (!force && !tb.Visible) return;
                 bool paper = UiKit.Paper;
-                Color bg = paper ? Color.FromArgb(240, 229, 206) : Color.FromArgb(14, 20, 17);
-                Color ink = paper ? Color.FromArgb(18, 16, 14) : Color.FromArgb(228, 236, 246);
+                Color bg = paper ? UiKit.Current.Input : Color.FromArgb(14, 20, 17);
+                Color ink = paper ? UiKit.Current.Ink : Color.FromArgb(228, 236, 246);
                 Color hint = paper ? Color.FromArgb(126, 112, 92) : Color.FromArgb(148, 162, 182);
                 Color border = paper ? Color.FromArgb(176, 157, 124) : Color.FromArgb(72, 86, 106);
                 Control p = tb.Parent;
@@ -1642,9 +1636,9 @@ namespace ShutdownTool
                 if (tb.Multiline)
                 {
                     // 纸感下多行框统一收成纸白面 + 暖墨字，和卡片同族，不再是一块深色墨块
-                    tb.BackColor = UiKit.Paper ? Color.FromArgb(240, 229, 206) : UiKit.A(20, 24, 30);
+                    tb.BackColor = UiKit.Paper ? UiKit.Current.Input : UiKit.A(20, 24, 30);
                     if (tb.ForeColor.A < 200 || UiKit.Lum(tb.ForeColor) < 0.5 || UiKit.Paper)
-                        tb.ForeColor = UiKit.Paper ? Color.FromArgb(18, 16, 14) : UiKit.A(200, 212, 228);
+                        tb.ForeColor = UiKit.Paper ? UiKit.Current.Ink : UiKit.A(200, 212, 228);
                     try { tb.BorderStyle = BorderStyle.None; } catch (Exception dg1130_1) { Diag.Swallow("Ui2.cs:1130", dg1130_1); }
                     if (UiKit.Paper)
                     {
@@ -1660,12 +1654,12 @@ namespace ShutdownTool
                 {
                     if (tb.Parent is NumSpin)
                     {
-                        tb.BackColor = Color.FromArgb(243, 236, 220);
-                        tb.ForeColor = Color.FromArgb(18, 16, 14);
+                        tb.BackColor = UiKit.Current.Surface;
+                        tb.ForeColor = UiKit.Current.Ink;
                         try { tb.BorderStyle = BorderStyle.None; } catch (Exception dgns) { Diag.Swallow("Ui2.cs:numspininput", dgns); }
                         return;
                     }
-                    tb.BackColor = Color.FromArgb(240, 229, 206);
+                    tb.BackColor = UiKit.Current.Input;
                     tb.ForeColor = UiKit.Ink;
                     if (tb.Width <= 8 || tb.Height <= 8)
                     {
@@ -1675,7 +1669,7 @@ namespace ShutdownTool
                     try { tb.BorderStyle = BorderStyle.None; } catch (Exception dg1147p) { Diag.Swallow("Ui2.cs:1147p", dg1147p); }
                     // 纸感单行框不要 SetWindowTheme(" "," ")：EDIT 会回落到系统白底，BackColor 失效。
                     try { tb.Enabled = true; tb.ReadOnly = false; } catch (Exception dgen) { Diag.Swallow("Ui2.cs:enable", dgen); }
-                    tb.ForeColor = Color.FromArgb(18, 16, 14);
+                    tb.ForeColor = UiKit.Current.Ink;
                     tb.Invalidate();
                     InstallPaperInputVeil(tb);
                     // 隐藏页里的输入框创建时没有可见句柄，装不上遮罩；这里补一层父容器描边，
@@ -2052,3 +2046,9 @@ namespace ShutdownTool
         }
     }
 }
+
+
+
+
+
+

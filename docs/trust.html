@@ -148,7 +148,7 @@ footer{color:var(--sub)}
         <span class="badge"><b>●</b> 源码公开 / MIT</span>
         <span class="badge"><b>●</b> CI 每次编译</span>
         <span class="badge"><b>●</b> SHA256 + Authenticode</span>
-        <span class="badge"><b>●</b> SBOM + 新版本来源证明</span>
+        <span class="badge"><b>●</b> SBOM + SHA256SUMS</span>
         <span class="badge"><b>●</b> 默认无遥测</span>
       </div>
     </div>
@@ -186,8 +186,8 @@ footer{color:var(--sub)}
       <table>
         <thead><tr><th>声明</th><th>证据</th><th>入口</th></tr></thead>
         <tbody>
-          <tr><td>源码可构建</td><td>入口 + 146 个 C# 文件 + build.ps1；Windows CI 每次编译</td><td><a href="https://github.com/wj5666619/MiniToolbox/tree/main/Src">Src/</a> · <a href="https://github.com/wj5666619/MiniToolbox/actions">Actions</a></td></tr>
-          <tr><td>发布可校验</td><td>SHA256SUMS、SBOM、新版本构建来源证明、Authenticode 签名者</td><td><a href="https://github.com/wj5666619/MiniToolbox/releases/latest">Release 资产</a></td></tr>
+          <tr><td>源码可构建</td><td>入口 + 152 个 C# 文件 + build.ps1；Windows CI 每次编译</td><td><a href="https://github.com/wj5666619/MiniToolbox/tree/main/Src">Src/</a> · <a href="https://github.com/wj5666619/MiniToolbox/actions">Actions</a></td></tr>
+          <tr><td>发布可校验</td><td>SHA256SUMS、SBOM、Authenticode 签名者、源码可构建</td><td><a href="https://github.com/wj5666619/MiniToolbox/releases/latest">Release 资产</a></td></tr>
           <tr><td>许可证清晰</td><td>原始代码 MIT；第三方组件单独列明</td><td><a href="https://github.com/wj5666619/MiniToolbox/blob/main/LICENSE">LICENSE</a> · <a href="https://github.com/wj5666619/MiniToolbox/blob/main/THIRD-PARTY-NOTICES.md">THIRD-PARTY</a></td></tr>
           <tr><td>漏洞有人接</td><td>私密披露政策、响应目标、security.txt</td><td><a href="https://github.com/wj5666619/MiniToolbox/blob/main/SECURITY.md">SECURITY</a> · <a href=".well-known/security.txt">security.txt</a></td></tr>
           <tr><td>变更可追溯</td><td>提交历史、CHANGELOG、版本 tag、发布说明</td><td><a href="https://github.com/wj5666619/MiniToolbox/commits/main">Commits</a> · <a href="https://github.com/wj5666619/MiniToolbox/blob/main/CHANGELOG.md">CHANGELOG</a></td></tr>
@@ -201,13 +201,13 @@ footer{color:var(--sub)}
 
   <section id="supply">
     <div class="wrap">
-      <div class="sec-head"><span class="idx">04<br>SUPPLY</span><div><h2>发布链，<br>不是“传个 exe”。</h2><p class="sub">从源码到 Release，每一步都有产物或记录；新版本由 CI 生成来源证明，旧版本补齐校验清单。</p></div></div>
+      <div class="sec-head"><span class="idx">04<br>SUPPLY</span><div><h2>发布链，<br>不是“传个 exe”。</h2><p class="sub">从源码到 Release，每一步都有产物或记录；新版本由维护者签名构建，Release 附 SHA256SUMS 与 SBOM。</p></div></div>
       <div class="flow">
         <div class="step"><b>01 / SOURCE</b><span>公开源码与构建脚本，提交可追溯。</span></div>
         <div class="step"><b>02 / CI</b><span>Windows runner 编译，权限按作业最小化。</span></div>
         <div class="step"><b>03 / SIGN</b><span>可选 Authenticode；记录签名者与指纹。</span></div>
         <div class="step"><b>04 / HASH</b><span>SHA256SUMS + SBOM + update.json。</span></div>
-        <div class="step"><b>05 / RELEASE</b><span>新版本 tag 与 VER 一致；来源证明随资产发布，旧版补齐清单。</span></div>
+        <div class="step"><b>05 / RELEASE</b><span>新版本 tag 与 VER 一致；SHA256SUMS 与 SBOM 随资产发布。</span></div>
       </div>
       <p class="note">自签名证书只证明“同一发布链”，不等于公共 CA 信任。企业分发前应把 SHA256、签名者指纹和内部软件白名单一起核对。</p>
     </div>

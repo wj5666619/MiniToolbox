@@ -127,15 +127,15 @@ namespace ShutdownTool
             homeClock.Text = "--";
             homeClock.ForeColor = UiKit.Paper ? Color.FromArgb(92, 84, 70) : UiKit.A(170, 184, 207);
             homeClock.Font = new Font("Microsoft YaHei UI", 9F);
-            homeClock.Location = new Point(600, 30);
-            homeClock.Size = new Size(140, 20);
+            homeClock.Location = new Point(732, 50);
+            homeClock.Size = new Size(140, 18);
             homeClock.TextAlign = ContentAlignment.MiddleRight;
             pageHome.Controls.Add(homeClock);
 
             // v14.4：标题行右侧的任务胶囊——有任务时显示动作与剩余时间，点一下去定时页
             Panel taskChip = new Panel();
             taskChip.BackColor = Color.Transparent;
-            taskChip.Location = new Point(330, 26);
+            taskChip.Location = new Point(330, 18);
             taskChip.Size = new Size(250, 26);
             taskChip.Cursor = Cursors.Hand;
             taskChip.Paint += (s, e) =>
@@ -147,10 +147,10 @@ namespace ShutdownTool
                 using (GraphicsPath path = UiKit.RoundedPath(cr, 13))
                 {
                     Color ct = UiKit.Paper
-                        ? (over ? Color.FromArgb(255, 252, 243) : Color.FromArgb(250, 245, 233))
+                        ? (over ? UiKit.Current.Surface : UiKit.Current.Surface)
                         : (over ? UiKit.A(52, 62, 82) : UiKit.A(34, 40, 52));
                     Color cb = UiKit.Paper
-                        ? (over ? Color.FromArgb(246, 240, 226) : Color.FromArgb(242, 235, 220))
+                        ? (over ? UiKit.Current.SurfaceAlt : UiKit.Current.SurfaceAlt)
                         : (over ? UiKit.A(38, 46, 61) : UiKit.A(26, 31, 41));
                     using (LinearGradientBrush br = new LinearGradientBrush(cr, ct, cb, 90F))
                         e.Graphics.FillPath(br, path);
@@ -223,7 +223,7 @@ namespace ShutdownTool
                         if (UiKit.Paper)
                         {
                             using (LinearGradientBrush br = new LinearGradientBrush(cr,
-                                Color.FromArgb(255, 252, 243), Color.FromArgb(246, 240, 226), 90F))
+                                UiKit.Current.Surface, UiKit.Current.SurfaceAlt, 90F))
                                 e.Graphics.FillRectangle(br, cr);
                         }
                         else
@@ -347,7 +347,7 @@ namespace ShutdownTool
             homeScenarioHint.AutoEllipsis = true;
             pageHome.Controls.Add(homeScenarioHint);
 
-            RoundBtn checkBtn = new RoundBtn(UiKit.A(26, 104, 92), Color.White);
+            RoundBtn checkBtn = new RoundBtn(UiKit.Current.Accent, UiKit.Current.AccentInk);
             checkBtn.Text = T("一键体检", "Check-up");
             checkBtn.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             checkBtn.Size = new Size(108, 26);
@@ -367,6 +367,12 @@ namespace ShutdownTool
                     int cx = pageHome.ClientSize.Width - checkBtn.Width - 20;
                     if (cx > 260) checkBtn.Left = cx;
                     checkBtn.Top = 16;
+                    // v19.26.7：日期叠到体检按钮正下方，与按钮右边缘对齐，彻底避开任务胶囊。
+                    if (homeClock != null)
+                    {
+                        homeClock.Left = checkBtn.Left + checkBtn.Width - homeClock.Width;
+                        homeClock.Top = checkBtn.Top + checkBtn.Height + 8;
+                    }
                 }
                 catch (Exception dgScPos) { Diag.Swallow("MainForm.HomeValue.cs:scpos", dgScPos); }
             };
@@ -419,10 +425,10 @@ namespace ShutdownTool
                     float hk = TileHoverK(tile);
                     bool over = hk > 0.45f;
                     Color topFill = UiKit.Paper
-                        ? UiKit.Blend(Color.FromArgb(250, 245, 233), Color.FromArgb(255, 252, 243), hk)
+                        ? UiKit.Blend(UiKit.Current.Surface, UiKit.Current.Surface, hk)
                         : UiKit.Blend(UiKit.A(46, 53, 68), UiKit.A(62, 72, 92), hk);
                     Color botFill = UiKit.Paper
-                        ? UiKit.Blend(Color.FromArgb(242, 235, 220), Color.FromArgb(247, 241, 228), hk)
+                        ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.SurfaceAlt, hk)
                         : UiKit.Blend(UiKit.A(31, 36, 47), UiKit.A(40, 47, 61), hk);
                     using (GraphicsPath path = UiKit.RoundedPath(wr, 11))
                     {
@@ -438,7 +444,7 @@ namespace ShutdownTool
                             e.Graphics.FillRectangle(br, wr);
                         e.Graphics.ResetClip();
                         Color edge = UiKit.Paper
-                            ? UiKit.Blend(Color.FromArgb(190, 177, 151), tc, hk)
+                            ? UiKit.Blend(UiKit.Current.BorderSoft, tc, hk)
                             : UiKit.Blend(Color.FromArgb(255, 255, 255), tc, hk);
                         int ea = UiKit.Paper ? (int)(255 + (190 - 255) * hk) : (int)(44 + (150 - 44) * hk);
                         using (Pen pp = new Pen(Color.FromArgb(ea, edge), 1f))
@@ -530,10 +536,10 @@ namespace ShutdownTool
                 bool over = hk > 0.45f;
                 Color tc = UiKit.A(245, 158, 11);
                 Color topFill = UiKit.Paper
-                    ? UiKit.Blend(Color.FromArgb(250, 245, 233), Color.FromArgb(255, 252, 243), hk)
+                    ? UiKit.Blend(UiKit.Current.Surface, UiKit.Current.Surface, hk)
                     : UiKit.Blend(UiKit.A(48, 40, 30), UiKit.A(66, 55, 40), hk);
                 Color botFill = UiKit.Paper
-                    ? UiKit.Blend(Color.FromArgb(242, 235, 220), Color.FromArgb(247, 241, 228), hk)
+                    ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.SurfaceAlt, hk)
                     : UiKit.Blend(UiKit.A(33, 28, 21), UiKit.A(43, 35, 25), hk);
                 using (GraphicsPath path = UiKit.RoundedPath(wr, 11))
                 {
@@ -549,7 +555,7 @@ namespace ShutdownTool
                         e.Graphics.FillRectangle(br, wr);
                     e.Graphics.ResetClip();
                     Color edge = UiKit.Paper
-                        ? UiKit.Blend(Color.FromArgb(190, 177, 151), tc, hk)
+                        ? UiKit.Blend(UiKit.Current.BorderSoft, tc, hk)
                         : UiKit.Blend(Color.FromArgb(245, 158, 11), tc, hk);
                     int ea = UiKit.Paper ? (int)(255 + (190 - 255) * hk) : (int)(52 + (170 - 52) * hk);
                     using (Pen pp = new Pen(Color.FromArgb(ea, edge), 1f))
@@ -786,16 +792,16 @@ namespace ShutdownTool
                         using (GraphicsPath path = UiKit.RoundedPath(cr, 10))
                         {
                             Color top = UiKit.Paper
-                                ? UiKit.Blend(Color.FromArgb(250, 245, 233), Color.FromArgb(255, 252, 243), hk)
+                                ? UiKit.Blend(UiKit.Current.Surface, UiKit.Current.Surface, hk)
                                 : UiKit.Blend(UiKit.A(43, 50, 65), UiKit.A(58, 68, 87), hk);
                             Color bot = UiKit.Paper
-                                ? UiKit.Blend(Color.FromArgb(241, 234, 219), Color.FromArgb(247, 241, 228), hk)
+                                ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.SurfaceAlt, hk)
                                 : UiKit.Blend(UiKit.A(30, 35, 46), UiKit.A(38, 45, 59), hk);
                             using (LinearGradientBrush br = new LinearGradientBrush(cr, top, bot, 90F))
                                 g.FillPath(br, path);
                             g.ResetClip();
                             Color edge = UiKit.Paper
-                                ? UiKit.Blend(Color.FromArgb(190, 177, 151), col, hk)
+                                ? UiKit.Blend(UiKit.Current.BorderSoft, col, hk)
                                 : Color.FromArgb((int)(44 + 126 * hk), col);
                             using (Pen pp = new Pen(edge, 1f))
                                 g.DrawPath(pp, path);
@@ -935,7 +941,7 @@ namespace ShutdownTool
                         Rectangle er = new Rectangle(2, 2, homeRecent.Width - 4, 26);
                         using (GraphicsPath ep = UiKit.RoundedPath(er, 9))
                         {
-                            using (SolidBrush eb = new SolidBrush(Color.FromArgb(250, 245, 233)))
+                            using (SolidBrush eb = new SolidBrush(UiKit.Current.Surface))
                                 g.FillPath(eb, ep);
                             using (Pen epen = new Pen(Color.FromArgb(222, 210, 188), 1f))
                                 g.DrawPath(epen, ep);
@@ -980,8 +986,8 @@ namespace ShutdownTool
                             if (UiKit.Paper)
                             {
                                 using (LinearGradientBrush br = new LinearGradientBrush(cr,
-                                    over ? Color.FromArgb(255, 252, 243) : Color.FromArgb(250, 245, 233),
-                                    over ? Color.FromArgb(247, 241, 228) : Color.FromArgb(242, 235, 220), 90F))
+                                    over ? UiKit.Current.Surface : UiKit.Current.Surface,
+                                    over ? UiKit.Current.SurfaceAlt : UiKit.Current.SurfaceAlt, 90F))
                                     g.FillPath(br, path);
                                 using (Pen pp = new Pen(over ? Color.FromArgb(176, 146, 82) : Color.FromArgb(222, 210, 188), 1f))
                                     g.DrawPath(pp, path);
@@ -2006,3 +2012,6 @@ namespace ShutdownTool
 
     }
 }
+
+
+

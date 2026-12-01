@@ -194,11 +194,11 @@ namespace ShutdownTool
             Rectangle rc = ClientRectangle;
             using (System.Drawing.Drawing2D.LinearGradientBrush br = new System.Drawing.Drawing2D.LinearGradientBrush(
                 rc, UiKit.Paper ? UiKit.PaperBg : UiKit.A(24, 30, 40),
-                UiKit.Paper ? Color.FromArgb(232, 222, 203) : UiKit.A(14, 18, 24), 90f))
+                UiKit.Paper ? UiKit.Current.SurfaceAlt : UiKit.A(14, 18, 24), 90f))
                 g.FillRectangle(br, rc);
-            using (Pen edge = new Pen(UiKit.Paper ? Color.FromArgb(203, 192, 171) : UiKit.A(70, 88, 112), 1f))
+            using (Pen edge = new Pen(UiKit.Paper ? UiKit.Current.Border : UiKit.A(70, 88, 112), 1f))
                 g.DrawRectangle(edge, 0, 0, rc.Width - 1, rc.Height - 1);
-            using (SolidBrush ac = new SolidBrush(UiKit.Paper ? Color.FromArgb(196, 145, 62) : UiKit.A(52, 200, 176)))
+            using (SolidBrush ac = new SolidBrush(UiKit.Paper ? UiKit.Current.Accent : UiKit.A(52, 200, 176)))
                 g.FillRectangle(ac, 32, 88, 56, 3);
             base.OnPaint(e);
         }
@@ -248,7 +248,7 @@ namespace ShutdownTool
             return d;
         }
 
-        readonly RoundBtn[] skinBtns = new RoundBtn[2];
+        readonly RoundBtn[] skinBtns = new RoundBtn[10];
 
         readonly RoundBtn[] levelBtns = new RoundBtn[3];
         readonly RoundBtn[] goalBtns = new RoundBtn[4];
@@ -361,40 +361,37 @@ namespace ShutdownTool
         void BuildPage1()
         {
             Panel p = pages[1];
-            string[] desc = new string[]
-            {
-                Lang.T("暖墨绿底 · 青玉强调，久看不累", "Warm ink-green · jade accent, easy on the eyes"),
-                Lang.T("米白纸底 · 暖墨描边，手账质感", "Cream paper · ink lines, stationery feel")
-            };
-            Color[] cbg = new Color[] { UiKit.PaperCard, UiKit.PaperCard };
-            Color[] cfg = new Color[] { UiKit.Ink, UiKit.Ink };
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < skinBtns.Length; i++)
             {
                 int si = i;
-                int x = (i % 2) * 288, y = (i / 2) * 122;
-                RoundBtn b = new SkinCard(cbg[i], cfg[i], i, UiKit.SKIN_NAMES[i], desc[i]);
+                ThemeProfile tp = UiKit.THEMES[i];
+                int x = 4 + (i % 5) * 112, y = (i / 5) * 106;
+                RoundBtn b = new SkinCard(tp.Surface, tp.Ink, i, tp.Zh, tp.TagZh);
                 b.Font = new Font(Ui2.FamilyName, 9.5F, FontStyle.Bold);
-                b.Size = new Size(276, 138);
+                b.Size = new Size(106, 100);
                 b.Location = new Point(x, y);
                 b.Mark = (i == pickSkin);
                 b.TextAlign = ContentAlignment.MiddleCenter;
                 b.Click += delegate
                 {
                     pickSkin = si;
-                    pickPack = si == 0 ? 1 : 2;
-                    for (int k = 0; k < 2; k++) skinBtns[k].Mark = (k == si);
-                    for (int k = 0; k < 2; k++) skinBtns[k].Invalidate();
+                    for (int k = 0; k < skinBtns.Length; k++)
+                    {
+                        skinBtns[k].Mark = (k == si);
+                        skinBtns[k].Invalidate();
+                    }
                 };
                 skinBtns[i] = b;
                 p.Controls.Add(b);
             }
             Label note = new Label();
-            note.Text = Lang.T("选中的风格会在下次启动时完整生效（现在也可以先进入看看）。", "The chosen style applies fully on next launch.");
+            note.Text = Lang.T("10 套主题任选其一；现在先进入也可以，之后在外观中心随时切换。",
+                "Pick one of 10 themes. You can also enter first and switch later in Appearance.");
             note.ForeColor = UiKit.A(120, 132, 150);
             note.Font = new Font(Ui2.FamilyName, 8.5F);
             note.BackColor = Color.Transparent;
-            note.Location = new Point(0, 156);
-            note.Size = new Size(560, 20);
+            note.Location = new Point(4, 216);
+            note.Size = new Size(560, 34);
             p.Controls.Add(note);
         }
 
@@ -470,7 +467,7 @@ namespace ShutdownTool
             string[] subs = new string[]
             {
                 Lang.T("只用来给你排首页的任务卡，答案不会上传。", "Only used to order your task cards. Nothing is uploaded."),
-                Lang.T("两套整站皮肤，配色、圆角、强调色一起换。", "Two full skins: colors, radii and accent shift together."),
+                Lang.T("10 套整站主题：深浅、配色、圆角、纹理一起换。", "10 full themes: light/dark, palette, radii and texture shift together."),
                 Lang.T("声音很轻，但关键时刻有存在感；夜间自动收敛。", "Soft by default, present when it matters, quiet at night.")
             };
             cap.Text = caps[s];
@@ -515,3 +512,5 @@ namespace ShutdownTool
         }
     }
 }
+
+

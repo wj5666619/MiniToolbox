@@ -483,3 +483,4 @@ namespace ShutdownTool
         }
     }
 }
+

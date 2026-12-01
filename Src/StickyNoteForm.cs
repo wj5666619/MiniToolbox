@@ -128,3 +128,5 @@ namespace ShutdownTool
         static extern int SendMessage(IntPtr hWnd, int msg, int wParam, int lParam);
     }
 }
+
+

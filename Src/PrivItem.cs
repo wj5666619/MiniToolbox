@@ -30,3 +30,5 @@ namespace ShutdownTool
         public long Size = 0;
     }
 }
+
+

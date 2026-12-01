@@ -72,7 +72,7 @@ namespace ShutdownTool
             Controls.Add(scorePanel);
 
             body = new Panel();
-            body.BackColor = UiKit.Paper ? Color.FromArgb(246, 240, 226) : UiKit.A(20, 25, 34);
+            body.BackColor = UiKit.Paper ? UiKit.Current.SurfaceAlt : UiKit.A(20, 25, 34);
             body.Location = new Point(30, 194);
             body.Size = new Size(620, 312);
             body.AutoScroll = true;
@@ -167,11 +167,11 @@ namespace ShutdownTool
             Rectangle rc = ClientRectangle;
             using (LinearGradientBrush br = new LinearGradientBrush(
                 rc, UiKit.Paper ? UiKit.PaperBg : UiKit.A(24, 30, 40),
-                UiKit.Paper ? Color.FromArgb(232, 222, 203) : UiKit.A(14, 18, 24), 90f))
+                UiKit.Paper ? UiKit.Current.SurfaceAlt : UiKit.A(14, 18, 24), 90f))
                 g.FillRectangle(br, rc);
-            using (Pen edge = new Pen(UiKit.Paper ? Color.FromArgb(203, 192, 171) : UiKit.A(70, 88, 112), 1f))
+            using (Pen edge = new Pen(UiKit.Paper ? UiKit.Current.Border : UiKit.A(70, 88, 112), 1f))
                 g.DrawRectangle(edge, 0, 0, rc.Width - 1, rc.Height - 1);
-            using (SolidBrush ac = new SolidBrush(UiKit.Paper ? Color.FromArgb(196, 145, 62) : UiKit.A(52, 200, 176)))
+            using (SolidBrush ac = new SolidBrush(UiKit.Paper ? UiKit.Current.Accent : UiKit.A(52, 200, 176)))
                 g.FillRectangle(ac, 30, 78, 56, 3);
             using (Font f = new Font(Ui2.FamilyName, 8F))
             using (SolidBrush b = new SolidBrush(UiKit.Paper ? Color.FromArgb(120, 108, 90) : UiKit.A(104, 120, 140)))
@@ -193,7 +193,7 @@ namespace ShutdownTool
                 if (UiKit.Paper)
                 {
                     using (LinearGradientBrush br = new LinearGradientBrush(rc,
-                        Color.FromArgb(255, 252, 243), Color.FromArgb(246, 240, 226), 90F))
+                        UiKit.Current.Surface, UiKit.Current.SurfaceAlt, 90F))
                         g.FillPath(br, path);
                 }
                 else
@@ -234,9 +234,9 @@ namespace ShutdownTool
             Rectangle tr = new Rectangle(scorePanel.Width - 92, 14, 72, 22);
             using (GraphicsPath tp = UiKit.RoundedPath(tr, 11))
             {
-                using (SolidBrush tb = new SolidBrush(UiKit.Paper ? Color.FromArgb(236, 226, 207) : UiKit.A(34, 43, 56)))
+                using (SolidBrush tb = new SolidBrush(UiKit.Paper ? UiKit.Current.SurfaceAlt : UiKit.A(34, 43, 56)))
                     g.FillPath(tb, tp);
-                using (Pen tp2 = new Pen(UiKit.Paper ? Color.FromArgb(190, 177, 151) : UiKit.AA(70, 255, 255, 255), 1f))
+                using (Pen tp2 = new Pen(UiKit.Paper ? UiKit.Current.BorderSoft : UiKit.AA(70, 255, 255, 255), 1f))
                     g.DrawPath(tp2, tp);
             }
             using (Font f = new Font(Ui2.FamilyName, 7.5F, FontStyle.Bold))
@@ -397,7 +397,7 @@ namespace ShutdownTool
             };
             string tip = item == null ? "" : item.Title + "\r\n" + item.Detail + "\r\n" + item.Hint;
             ToolTip tt = new ToolTip();
-            tt.BackColor = UiKit.Paper ? Color.FromArgb(255, 252, 243) : UiKit.A(20, 25, 34);
+            tt.BackColor = UiKit.Paper ? UiKit.Current.Surface : UiKit.A(20, 25, 34);
             tt.ForeColor = UiKit.Paper ? Color.FromArgb(34, 30, 25) : Color.White;
             tt.SetToolTip(this, tip);
             tt.ShowAlways = true;
@@ -428,14 +428,14 @@ namespace ShutdownTool
             using (GraphicsPath path = UiKit.RoundedPath(rc, 10))
             {
                 Color top = UiKit.Paper
-                    ? (hover ? Color.FromArgb(255, 252, 243) : Color.FromArgb(250, 245, 233))
+                    ? (hover ? UiKit.Current.Surface : UiKit.Current.Surface)
                     : (hover ? UiKit.A(58, 68, 87) : UiKit.A(43, 50, 65));
                 Color bot = UiKit.Paper
-                    ? (hover ? Color.FromArgb(247, 241, 228) : Color.FromArgb(242, 235, 220))
+                    ? (hover ? UiKit.Current.SurfaceAlt : UiKit.Current.SurfaceAlt)
                     : (hover ? UiKit.A(39, 46, 60) : UiKit.A(30, 35, 46));
                 using (LinearGradientBrush br = new LinearGradientBrush(rc, top, bot, 90F))
                     g.FillPath(br, path);
-                using (Pen pp = new Pen(UiKit.Paper ? Color.FromArgb(210, 198, 176) : UiKit.AA(54, 255, 255, 255), 1f))
+                using (Pen pp = new Pen(UiKit.Paper ? UiKit.Current.BorderSoft : UiKit.AA(54, 255, 255, 255), 1f))
                     g.DrawPath(pp, path);
                 using (SolidBrush ac = new SolidBrush(SevColor()))
                     g.FillRectangle(ac, 0, 0, 4, rc.Height);
@@ -478,7 +478,7 @@ namespace ShutdownTool
                 Rectangle ar = new Rectangle(Width - 92, 42, 78, 24);
                 using (GraphicsPath ap = UiKit.RoundedPath(ar, 12))
                 {
-                    using (SolidBrush ab = new SolidBrush(UiKit.Paper ? Color.FromArgb(244, 237, 222) : UiKit.A(31, 45, 50)))
+                    using (SolidBrush ab = new SolidBrush(UiKit.Paper ? UiKit.Current.SurfaceAlt : UiKit.A(31, 45, 50)))
                         g.FillPath(ab, ap);
                     using (Pen pen = new Pen(Color.FromArgb(UiKit.Paper ? 170 : 110, sev), 1f))
                         g.DrawPath(pen, ap);
@@ -491,3 +491,6 @@ namespace ShutdownTool
         }
     }
 }
+
+
+

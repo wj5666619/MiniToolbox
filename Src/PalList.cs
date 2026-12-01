@@ -133,7 +133,7 @@ namespace ShutdownTool
                 PaletteItem it = items[i];
                 int y = (i - top) * RowH;
                 bool s2 = (i == sel);
-                Color bg2 = light ? Color.FromArgb(242, 235, 220) : UiKit.A(26, 31, 39);
+                Color bg2 = light ? UiKit.Current.SurfaceAlt : UiKit.A(26, 31, 39);
                 if (s2) bg2 = light ? Color.FromArgb(214, 198, 170) : UiKit.A(52, 66, 86);
                 else if (it.Intent) bg2 = light ? Color.FromArgb(228, 236, 244) : UiKit.A(32, 44, 60);
                 else if (it.Recent) bg2 = light ? Color.FromArgb(237, 231, 217) : UiKit.A(29, 35, 44);
@@ -234,3 +234,5 @@ namespace ShutdownTool
         }
     }
 }
+
+

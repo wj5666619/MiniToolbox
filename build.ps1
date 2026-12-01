@@ -27,6 +27,8 @@ Start-Sleep -Seconds 2
 
 # 2) 编译（主文件 + Src 下全部 .cs）
 $f = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
+$brandMark = Join-Path $root '官网\assets\brand-mark.png'
+if (-not (Test-Path -LiteralPath $brandMark)) { $brandMark = Join-Path $root 'docs\assets\brand-mark.png' }
 $cscArgs = @(
     '/nologo', '/target:winexe', '/optimize+', '/codepage:65001',
     '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll',
@@ -37,6 +39,7 @@ $cscArgs = @(
     "/r:$root\refs\WV2Core.dll", "/r:$root\refs\WV2WinForms.dll",
     "/win32icon:$root\MiniToolbox.ico",
     "/resource:$root\MiniToolbox.ico,ShutdownTool.AppIcon.ico",
+    "/resource:$brandMark,ShutdownTool.AppMark.png",
     "/resource:$root\Src\SplashArt.jpg,ShutdownTool.SplashArt.jpg",
     "/resource:$root\Src\SplashFrames.jpg,ShutdownTool.SplashFrames.jpg",
     "/resource:$root\sam_tool.zip,SamZip",

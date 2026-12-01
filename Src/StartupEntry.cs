@@ -30,3 +30,5 @@ namespace ShutdownTool
         public string KeyId;
     }
 }
+
+

@@ -12,7 +12,7 @@
 ## 构建环境
 
 - Windows 10 / 11，.NET Framework 4.x（系统自带 `csc.exe`）。
-- 根目录需要 `定时关机.ico`、`皮肤.txt`、`sam_tool.zip`、`clean_tool.zip`。
+- 根目录需要 `MiniToolbox.ico`、`Src\SplashArt.jpg`、`Src\SplashFrames.jpg`、`sam_tool.zip`、`clean_tool.zip`，以及 `refs\WV2Core.dll`、`WV2WinForms.dll`、`WV2Loader32.dll`、`WV2Loader64.dll`。
 - 不依赖 Visual Studio、NuGet 或外部 SDK。
 
 ```powershell
@@ -23,7 +23,7 @@
 .\build.ps1
 ```
 
-构建后运行 `小工具箱.exe` 做冒烟测试：启动、切 3 个页面、切一套皮肤、退出重开。涉及下载 / 清理 / 更新 / 企业策略的改动，请在 PR 里写明手工验证步骤。
+构建后运行 `小工具箱.exe` 做冒烟测试：启动、切 3 个页面、切三套主题、退出重开。涉及下载 / 清理 / 更新 / 企业策略的改动，请在 PR 里写明手工验证步骤。
 
 ## 代码约定
 
@@ -37,7 +37,7 @@
 ## 提交与 PR
 
 1. Fork 仓库，从 `main` 建分支：`fix/xxx`、`feat/xxx`、`docs/xxx`。
-2. 一个 PR 只做一件事；提交信息用「类型: 说明」，例如 `fix: 修复纸感皮肤侧栏文字对比度`。
+2. 一个 PR 只做一件事；提交信息用「类型: 说明」，例如 `fix: 修复纸白主题侧栏文字对比度`。
 3. PR 描述写清：问题、改动、验证方式、体积变化（`小工具箱.exe` 字节数）、是否影响企业策略 / 更新链路 / 发布资产。
 4. CI 必须通过（必需检查名 `compile`）；未通过先修，不要反复重跑碰运气。
 5. 涉及 `Policy`、`Audit`、`Sign`、更新链、部署脚本或 GitHub Actions 的 PR，需要额外安全评审，并在描述里列出回滚方式。

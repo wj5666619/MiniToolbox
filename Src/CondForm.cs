@@ -521,3 +521,4 @@ namespace ShutdownTool
         }
     }
 }
+

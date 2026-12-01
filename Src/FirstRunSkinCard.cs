@@ -5,20 +5,20 @@ using System.Windows.Forms;
 
 namespace ShutdownTool
 {
-    // 首次引导的皮肤选择卡：左侧名称/说明，右侧一张 86×96 的迷你界面预览。
-    // 直接复用 RoundBtn 的圆角、描边和选中光环，只在上面补内容，避免再维护一套按钮底板。
+    // v20.0 首次引导主题卡：缩到 106×100，卡面本身就是一套主题的迷你界面。
+    // 不再区分「纸感 / 便当」，10 套主题统一用 ThemeProfile 绘制。
     class SkinCard : RoundBtn
     {
         readonly int skin;
+        readonly ThemeProfile p;
         readonly string title;
-        readonly string desc;
 
         public SkinCard(Color bg, Color fg, int skinIndex, string cardTitle, string cardDesc)
             : base(bg, fg)
         {
-            skin = skinIndex;
-            title = cardTitle ?? "";
-            desc = cardDesc ?? "";
+            skin = Math.Max(0, Math.Min(UiKit.THEMES.Length - 1, skinIndex));
+            p = UiKit.THEMES[skin];
+            title = cardTitle ?? p.Zh;
             Text = "";
             TabStop = false;
         }
@@ -29,77 +29,79 @@ namespace ShutdownTool
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
-            // 卡面固定用纸白：引导窗本身是深底，若跟着按钮主题走会变成深灰，
-            // 上面这行墨色标题就看不见了。
             Rectangle rc = new Rectangle(0, 0, Width - 1, Height - 1);
-            using (GraphicsPath path = UiKit.RoundedPath(rc, 16))
+            using (GraphicsPath path = UiKit.RoundedPath(rc, 8))
             {
-                using (SolidBrush bg = new SolidBrush(Color.FromArgb(255, 252, 243))) g.FillPath(bg, path);
-                using (Pen edge = new Pen(Color.FromArgb(210, 198, 176), 1f)) g.DrawPath(edge, path);
-            }
+                using (LinearGradientBrush bg = new LinearGradientBrush(rc, p.BgTop, p.BgBottom, 90f))
+                    g.FillPath(bg, path);
+                g.SetClip(path);
+                // 顶栏
+                using (LinearGradientBrush hd = new LinearGradientBrush(
+                    new Rectangle(0, 0, Width, 16), p.HeadTop, p.HeadBottom, 90f))
+                    g.FillRectangle(hd, 0, 0, Width, 16);
+                using (SolidBrush ac = new SolidBrush(Color.FromArgb(160, p.Accent)))
+                    g.FillRectangle(ac, 0, 15, Width, 1);
+                // 侧栏
+                using (SolidBrush side = new SolidBrush(p.SideTop))
+                    g.FillRectangle(side, 0, 16, 15, Height - 16);
+                using (SolidBrush s1 = new SolidBrush(p.Accent))
+                    g.FillEllipse(s1, 5, 23, 5, 5);
+                // 两张迷你卡
+                Rectangle a = new Rectangle(20, 22, 36, 25);
+                Rectangle b = new Rectangle(60, 22, 38, 25);
+                DrawMini(g, a);
+                DrawMini(g, b);
+                // 强调条
+                using (SolidBrush ac = new SolidBrush(p.Accent))
+                    g.FillRectangle(ac, 20, 53, 24, 2);
+                // 底部名称带
+                using (SolidBrush fb = new SolidBrush(Color.FromArgb(230, p.SurfaceAlt)))
+                    g.FillRectangle(fb, 0, Height - 32, Width, 32);
+                using (Pen edge = new Pen(Color.FromArgb(150, p.Border), 1f))
+                    g.DrawLine(edge, 0, Height - 32, Width, Height - 32);
+                g.ResetClip();
 
-            bool paper = skin == 1;
-            Color titleColor = UiKit.Ink;
-            Color descColor = Color.FromArgb(92, 80, 62);
+                using (Font tf = new Font(Ui2.FamilyName, 8F, FontStyle.Bold))
+                    TextRenderer.DrawText(g, title, tf, new Rectangle(4, Height - 30, Width - 8, 15),
+                        p.Ink, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+                using (Font mf = new Font(Ui2.FamilyName, 6.5F))
+                    TextRenderer.DrawText(g, Lang.T(p.ModeZh + " · " + p.PatternZh, p.ModeEn + " · " + p.En),
+                        mf, new Rectangle(4, Height - 16, Width - 8, 13),
+                        p.Ink3, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
 
-            using (StringFormat sf = new StringFormat())
-            {
-                sf.Trimming = StringTrimming.EllipsisCharacter;
-                sf.FormatFlags = StringFormatFlags.NoWrap;
-                using (Font tf = new Font(Ui2.FamilyName, 10.2F, FontStyle.Bold))
-                using (SolidBrush tb = new SolidBrush(titleColor))
-                    g.DrawString(title, tf, tb, new RectangleF(18, 18, 144, 24), sf);
-                using (StringFormat df = new StringFormat())
+                Color edgeColor = Mark ? p.Accent : Color.FromArgb(210, p.Border);
+                using (Pen bp = new Pen(edgeColor, Mark ? 2.2f : 1f))
+                    g.DrawPath(bp, path);
+                if (Mark)
                 {
-                    df.Trimming = StringTrimming.EllipsisWord;
-                    df.FormatFlags = StringFormatFlags.LineLimit;
-                    using (Font dfont = new Font(Ui2.FamilyName, 8.3F, FontStyle.Regular))
-                    using (SolidBrush db = new SolidBrush(descColor))
-                        g.DrawString(desc, dfont, db, new RectangleF(18, 46, 138, 70), df);
+                    using (SolidBrush c = new SolidBrush(p.Accent))
+                        g.FillEllipse(c, Width - 18, 3, 13, 13);
+                    using (Font ck = new Font("Segoe UI", 7F, FontStyle.Bold))
+                        TextRenderer.DrawText(g, "✓", ck, new Rectangle(Width - 18, 3, 13, 13), p.AccentInk,
+                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                 }
-            }
-
-            Rectangle pv = new Rectangle(170, 18, 92, 100);
-            DrawPreview(g, pv, paper);
-            if (Mark)
-            {
-                using (GraphicsPath path = UiKit.RoundedPath(new Rectangle(1, 1, Width - 2, Height - 2), 18))
-                using (Pen p = new Pen(Color.FromArgb(196, 145, 62), 2.2f))
-                    g.DrawPath(p, path);
             }
         }
 
-        void DrawPreview(Graphics g, Rectangle r, bool paper)
+        void DrawMini(Graphics g, Rectangle r)
         {
-            Color bg = paper ? UiKit.PaperBg : Color.FromArgb(10, 15, 12);
-            Color head = paper ? Color.FromArgb(44, 38, 29) : Color.FromArgb(27, 38, 33);
-            Color card = paper ? UiKit.PaperCard : Color.FromArgb(33, 44, 38);
-            Color accent = paper ? Color.FromArgb(196, 145, 62) : Color.FromArgb(63, 183, 154);
-            Color edge = paper ? Color.FromArgb(176, 162, 138) : Color.FromArgb(52, 74, 62);
-
-            using (SolidBrush b = new SolidBrush(bg)) g.FillRectangle(b, r);
-            using (SolidBrush b = new SolidBrush(head)) g.FillRectangle(b, r.X, r.Y, r.Width, 16);
-            using (Pen p = new Pen(edge, 1f)) g.DrawRectangle(p, r.X, r.Y, r.Width - 1, r.Height - 1);
-            using (SolidBrush b = new SolidBrush(accent)) g.FillRectangle(b, r.X + 8, r.Y + 7, 18, 2);
-
-            Rectangle[] cr = new Rectangle[]
+            using (GraphicsPath path = UiKit.RoundedPath(r, 4))
             {
-                new Rectangle(r.X + 7, r.Y + 25, 38, 28),
-                new Rectangle(r.X + 50, r.Y + 25, 36, 28),
-                new Rectangle(r.X + 7, r.Y + 58, 38, 28),
-                new Rectangle(r.X + 50, r.Y + 58, 36, 28)
-            };
-            for (int i = 0; i < cr.Length; i++)
-            {
-                using (SolidBrush b = new SolidBrush(card)) g.FillRectangle(b, cr[i]);
-                using (Pen p = new Pen(edge, 1f)) g.DrawRectangle(p, cr[i].X, cr[i].Y, cr[i].Width - 1, cr[i].Height - 1);
-                using (SolidBrush b = new SolidBrush(accent))
-                    g.FillRectangle(b, cr[i].X + 4, cr[i].Y + 4, 8, 8);
+                using (SolidBrush b = new SolidBrush(p.Surface))
+                    g.FillPath(b, path);
+                using (Pen e = new Pen(Color.FromArgb(150, p.Border), 1f))
+                    g.DrawPath(e, path);
             }
-            using (SolidBrush b = new SolidBrush(accent))
-                g.FillRectangle(b, r.X + 8, r.Bottom - 11, 34, 2);
-            using (Pen p = new Pen(paper ? Color.FromArgb(150, 96, 78) : accent, 1f))
-                g.DrawLine(p, r.X + 60, r.Bottom - 13, r.Right - 10, r.Bottom - 13);
+            using (SolidBrush a = new SolidBrush(p.Accent))
+                g.FillRectangle(a, r.X + 4, r.Y + 5, 9, 2);
+            using (SolidBrush l = new SolidBrush(Color.FromArgb(190, p.Ink3)))
+            {
+                g.FillRectangle(l, r.X + 4, r.Y + 11, r.Width - 8, 2);
+                g.FillRectangle(l, r.X + 4, r.Y + 15, (r.Width - 8) * 2 / 3, 2);
+                g.FillRectangle(l, r.X + 4, r.Y + 19, (r.Width - 8) / 2, 2);
+            }
         }
     }
 }
+
+

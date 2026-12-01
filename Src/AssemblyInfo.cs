@@ -4,5 +4,16 @@ using System.Reflection;
 [assembly: AssemblyProduct("栖岚匣 PerchMist")]
 [assembly: AssemblyCompany("PerchMist")]
 [assembly: AssemblyDescription("单文件 Windows 工具集（诊断、策略、审计就绪）")]
-[assembly: AssemblyFileVersion("19.25.1.0")]
-[assembly: AssemblyVersion("19.25.1.0")]
+[assembly: AssemblyFileVersion("19.27.0.0")]
+[assembly: AssemblyVersion("19.27.0.0")]
+
+
+
+
+
+
+
+
+
+
+

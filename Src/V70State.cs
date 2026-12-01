@@ -25,3 +25,5 @@ namespace ShutdownTool
         public static SysHudForm Hud = null;
     }
 }
+
+

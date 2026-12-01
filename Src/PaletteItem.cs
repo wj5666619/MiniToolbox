@@ -32,3 +32,5 @@ namespace ShutdownTool
         public string Kind;      // v13.0：page = 跳到某个页面 / open = 打开某个目录 / act = 执行动作
     }
 }
+
+

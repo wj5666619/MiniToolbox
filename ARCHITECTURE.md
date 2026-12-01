@@ -8,7 +8,7 @@
 MiniToolbox.exe
 ├─ 入口与窗口壳        定时关机.cs / Src/MainForm*.cs
 ├─ 功能页              Src/*Form.cs、Src/*Core.cs
-├─ 外观与皮肤          UiKit / Ui2 / V70State / V71Ui
+├─ 外观与主题          UiKit / Ui2 / V70State / V71Ui
 ├─ 配置与本地状态      Cfg / Config / TaskHub / UsageStats
 ├─ 企业控制            Policy / Audit / Sign / 部署.ps1
 ├─ 诊断                Diag / CrashForm / 诊断包
@@ -41,7 +41,7 @@ MiniToolbox.exe
 - 下载后先比大小和 SHA256，再比当前程序与新包的签名证书指纹。
 - 指纹不一致、未签名或哈希不符：拒绝替换，写诊断日志和审计日志。
 - 开发构建未签名时跳过验签，避免自锁；正式发布应使用同一张证书。
-- 新版 Release 由 CI 生成构建来源证明和 SBOM；旧版资产补充 `SHA256SUMS.txt`。
+- 发布资产附 `SHA256SUMS.txt` 与 CycloneDX SBOM；构建由维护者签名完成，源码与 `build.ps1` 可复现编译。
 
 ## 构建与发布
 
@@ -52,7 +52,7 @@ MiniToolbox.exe
       ↓  可选 Authenticode 签名
  SHA256 + update.json + 7z
       ↓  GitHub Actions（Windows）
- 构建产物 / SBOM / SHA256SUMS / 来源证明
+ 构建产物 / SBOM / SHA256SUMS / 签名
       ↓  tag 与 VER 一致
  GitHub Release
 ```
@@ -71,7 +71,7 @@ MiniToolbox.exe
 | 插件执行恶意脚本 | 不自动提权、明确标注未签名、运行前提示 | 插件仍以当前用户权限运行 |
 | 诊断包泄露隐私 | 只收集版本/环境/日志/配置；提示脱敏 | 日志可能包含用户路径或 URL，提交前需检查 |
 | 第三方组件漏洞 | 许可与来源说明、按需下载、Release 哈希 | 上游漏洞需上游修复；本项目不替代 EDR/杀毒 |
-| 供应链篡改 | 固定 Action 提交、最小权限、SBOM、来源证明 | GitHub 平台自身风险 |
+| 供应链篡改 | 固定 Action 提交、最小权限、SBOM、SHA256、签名 | GitHub 平台自身风险 |
 
 ## 非目标
 

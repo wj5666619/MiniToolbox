@@ -38,7 +38,7 @@
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
 | 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,589,968 字节 |
-| 压缩包 | [MiniToolbox_v19.27.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.27.0.7z) | 2,197,064 字节，含 exe、主题与说明 |
+| 压缩包 | [MiniToolbox_v19.27.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.27.0.7z) | 2,197,064 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 22,709,509 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包与 ToolSite.zip 的 SHA256；SBOM/清单本身在 Release 页面单独核对 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
@@ -154,7 +154,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 
 - 审计日志 `日志\审计.log`：启动退出、系统清理、一键重装、安装更新、拒绝更新、导出诊断包，1MB 滚动两份。
 - 更新验签：`SHA256` 通过后还要比对证书指纹，和当前程序不是同一张证书直接拒绝。
-- 发布供应链：当前 Release 附 `SHA256SUMS.txt`、`sbom.cdx.json`；新版本另由 CI 生成构建来源证明；tag 必须与源码 `VER` 一致。
+- 发布供应链：当前 Release 附 `SHA256SUMS.txt`、`sbom.cdx.json` 与 Authenticode 签名；tag 必须与源码 `VER` 一致。
 - 诊断包：关于页导出 zip（版本环境 + 最近日志 + 配置），不含聊天记录、密码库、剪贴板内容。
 - 明确边界：不声称 ISO 27001 / SOC 2 / 等保认证，不替代企业 EDR、DLP、网络准入或合同 SLA。
 
@@ -323,7 +323,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 
 ## 从源码构建
 
-需要 .NET Framework 4.x 自带的 `csc.exe`，无需 Visual Studio、无需 NuGet。构建前确认根目录存在 `MiniToolbox.ico`、`Src\SplashArt.jpg`、`皮肤.txt`、`sam_tool.zip`、`clean_tool.zip`，以及 `refs\WV2Core.dll`、`WV2WinForms.dll`、`WV2Loader32.dll`、`WV2Loader64.dll`；输出为 `小工具箱.exe`，并把版本、大小、SHA256 写入 `发布\update.json`（克隆仓库无 `发布\` 时写入根目录 `update.json`，不会自动发 Release）。
+需要 .NET Framework 4.x 自带的 `csc.exe`，无需 Visual Studio、无需 NuGet。构建前确认根目录存在 `MiniToolbox.ico`、`Src\SplashArt.jpg`、`Src\SplashFrames.jpg`、`sam_tool.zip`、`clean_tool.zip`，以及 `refs\WV2Core.dll`、`WV2WinForms.dll`、`WV2Loader32.dll`、`WV2Loader64.dll`；输出为 `小工具箱.exe`，并把版本、大小、SHA256 写入 `发布\update.json`（克隆仓库无 `发布\` 时写入根目录 `update.json`，不会自动发 Release）。
 
 ```powershell
 .\build.ps1          # 编译 → 签名 → 算 SHA256 写 update.json → 7z 打包
@@ -332,12 +332,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 
 > 仓库源码对应 v19.27.0；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
 
-只编 `定时关机.cs` 会缺类型，必须带 `Src\*.cs`：
-
-```powershell
-csc.exe /nologo /target:winexe /optimize+ /codepage:65001 `
-  /win32icon:MiniToolbox.ico /resource:MiniToolbox.ico,ShutdownTool.AppIcon.ico /resource:Src\SplashArt.jpg,ShutdownTool.SplashArt.jpg /resource:Src\SplashFrames.jpg,ShutdownTool.SplashFrames.jpg /out:小工具箱.exe 定时关机.cs Src\*.cs
-```
+`build.ps1` 已包含全部 `Src\*.cs`、WebView2 引用与 10 项内嵌资源；不要只手编 `定时关机.cs`，否则会缺类型和资源。需要手工排查时，以 `build.ps1` 的 `csc` 参数为准。
 
 ## 目录
 

@@ -79,7 +79,7 @@ namespace ShutdownTool
                 else
                 {
                     // 未选中：半透明深底，让卡片渐变透出来，边界靠描边交代；纸感用纸白实底
-                    using (SolidBrush sb = new SolidBrush(UiKit.Paper ? Color.FromArgb(255, 252, 243) : UiKit.AA(160, 24, 30, 40)))
+                    using (SolidBrush sb = new SolidBrush(UiKit.Paper ? UiKit.Current.Surface : UiKit.AA(160, 24, 30, 40)))
                         g.FillPath(sb, path);
                 }
                 using (Pen bp = new Pen(bd, 1f)) g.DrawPath(bp, path);
@@ -113,3 +113,5 @@ namespace ShutdownTool
         }
     }
 }
+
+

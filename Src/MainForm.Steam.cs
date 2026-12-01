@@ -95,7 +95,7 @@ namespace ShutdownTool
                 // 控制台正文改由不透明 Label 呈现；原生控件只做数据源并保持隐藏，
                 // 不再让系统主题把它的客户区画成灰白块。
                 samConsole.BackColor = UiKit.Paper ? Color.FromArgb(40, 37, 32) : UiKit.A(20, 24, 30);
-                samConsole.ForeColor = UiKit.Paper ? Color.FromArgb(224, 218, 203) : UiKit.A(206, 222, 238);
+                samConsole.ForeColor = Color.FromArgb(226, 255, 255, 255);
                 samConsole.Visible = false;
             }
             if (samEmpty != null) samEmpty.Visible = false;
@@ -103,7 +103,7 @@ namespace ShutdownTool
             if (samHost != null)
             {
                 samHost.Tag = "dark-surface";
-                samHost.BackColor = UiKit.Paper ? Color.FromArgb(40, 37, 32) : Color.FromArgb(24, 20, 16);
+                samHost.BackColor = UiKit.Current.SideBottom;
             }
         }
 
@@ -1976,3 +1976,5 @@ namespace ShutdownTool
 
     }
 }
+
+

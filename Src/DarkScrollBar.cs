@@ -151,7 +151,7 @@ namespace ShutdownTool
             bool paper = UiKit.Paper;
             Color track = paper ? Color.FromArgb(245, 239, 226) : UiKit.A(16, 23, 19);
             using (SolidBrush b = new SolidBrush(track)) { if (gutter.Width > 0) g.FillRectangle(b, gutter); g.FillRectangle(b, rb); }
-            using (Pen p = new Pen(paper ? Color.FromArgb(203, 192, 171) : UiKit.AA(36, 63, 183, 154), 1f))
+            using (Pen p = new Pen(paper ? UiKit.Current.Border : UiKit.AA(36, 63, 183, 154), 1f))
             {
                 if (vertical) g.DrawLine(p, rb.Left, rb.Top, rb.Left, rb.Bottom - 1);
                 else g.DrawLine(p, rb.Left, rb.Top, rb.Right - 1, rb.Top);
@@ -226,3 +226,4 @@ namespace ShutdownTool
         }
     }
 }
+

@@ -189,7 +189,7 @@ namespace ShutdownTool
             logo.Size = new Size(54, 54);
             logo.SizeMode = PictureBoxSizeMode.Zoom;
             logo.BackColor = Color.Transparent;
-            try { Icon ai = UiKit.AppIcon(); if (ai != null) logo.Image = ai.ToBitmap(); } catch (Exception dg190_1) { Diag.Swallow("UpdateForm.cs:190", dg190_1); }
+            try { Bitmap mark = UiKit.AppMark(); if (mark != null) logo.Image = mark; } catch (Exception dg190_1) { Diag.Swallow("UpdateForm.cs:190", dg190_1); }
             brand.Controls.Add(logo);
 
             Label nm = new Label();
@@ -221,8 +221,8 @@ namespace ShutdownTool
             brand.Controls.Add(sg);
 
             Label ds = new Label();
-            ds.Text = T("20+ 个常用工具收在一个 exe：定时、清理、下载、去水印、Steam 成就；\n两套皮肤一键切换，双击即用。",
-                "20+ tools in one portable exe; two skins, no install.");
+            ds.Text = T("20+ 个常用工具收在一个 exe：定时、清理、下载、去水印、Steam 成就；\n10 套主题一键切换，双击即用。",
+                "20+ tools in one portable exe; 10 themes, no install.");
             ds.ForeColor = UiKit.A(146, 158, 176);
             ds.Font = new Font("Microsoft YaHei UI", 8F);
             ds.BackColor = Color.Transparent;
@@ -261,7 +261,7 @@ namespace ShutdownTool
             vbox.Controls.Add(vnum);
 
             Label vcap = new Label();
-            vcap.Text = T("静谧便当 · 纸感手绘", "Quiet bento · Paper sketch");
+            vcap.Text = T("10 套主题 · 深浅双模", "10 themes · light & dark");
             vcap.ForeColor = UiKit.A(140, 156, 178);
             vcap.Font = new Font("Microsoft YaHei UI", 7.5F);
             vcap.BackColor = Color.Transparent;
@@ -2165,3 +2165,6 @@ namespace ShutdownTool
         }
     }
 }
+
+
+

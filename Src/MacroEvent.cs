@@ -30,3 +30,5 @@ namespace ShutdownTool
         public int Delay;   // 距上一条的毫秒
     }
 }
+
+

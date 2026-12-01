@@ -150,7 +150,7 @@ class RoundBtn : Button
                 // 否则就是用户截图里“灰按钮压浅纸”的观感。金黄/危险红等彩色按钮不动。
                 else if (bg.A >= 200 && UiKit.Lum(bg) > 0.45 && UiKit.Lum(bg) < 0.90
                     && bg.GetSaturation() < 0.28)
-                    Bg = Color.FromArgb(250, 245, 233);
+                    Bg = UiKit.Current.Surface;
             }
             // v17.6：早年页面里还有一批白底 / 近白底按钮（重新检测、解析、返回定时…），
             // 在深色界面里就是一块白胶布。统一落到次级描边胶囊的暗底 + 浅字；
@@ -165,6 +165,18 @@ class RoundBtn : Button
                     Fg = Color.White;
                 }
             }
+            // v20.0：10 套主题的强调色明度差异很大（铜金、冰蓝、酒红、纸黄），
+            // 白字不再无条件压上去；在纸白、主文字与强调墨色里取对比最高的一支。
+            Color[] fgCand = new Color[] { Color.White, UiKit.Current.Ink, UiKit.Current.AccentInk };
+            Color best = Fg;
+            double bestCr = -1;
+            for (int i = 0; i < fgCand.Length; i++)
+            {
+                double cr = UiKit.ContrastRatio(fgCand[i], Bg);
+                if (cr > bestCr) { bestCr = cr; best = fgCand[i]; }
+            }
+            Fg = best;
+            ForeColor = Fg;
         }   // v8.1：按钮可被 Tab 键走到
         // v17.6：按钮外观统一到方案四草稿的同一套口径，所有页面、以后新增的页面都走这里——
         //   ① 圆角之外先铺父容器真正画出来的背景，消灭那圈「黑边 / 黑框」；
@@ -217,7 +229,7 @@ class RoundBtn : Button
             // 直接钉死与工作区一致的深色，不再问父容器要颜色 ——
             // 页面里那几层容器的 BackColor 其实是白/系统色（渐变是另外画上去的），
             // 取到就会重新变白。四角已由 Region 圆角裁掉，露出来的是真正的页面底。
-            Color fb = UiKit.Paper ? UiKit.PaperBg : UiKit.A(24, 32, 44);
+            Color fb = UiKit.Current.Light ? UiKit.Current.BgTop : UiKit.A(24, 32, 44);
             using (SolidBrush b0 = new SolidBrush(fb)) g.FillRectangle(b0, ClientRectangle);
             Rectangle rc = ClientRectangle;
             if (down_) rc.Offset(0, 1);
@@ -226,20 +238,20 @@ class RoundBtn : Button
             {
                 bool ghost = AsGhost();
                 Color c = !Enabled ? UiKit.Darken(Bg, 46) : (hover_ ? UiKit.Lighten(Bg, 18) : (down_ ? UiKit.Darken(Bg, 14) : Bg));
-                if (UiKit.Paper && UiKit.Lum(c) < 0.30)
+                if (UiKit.Current.Warm && UiKit.Lum(c) < 0.16 && c.GetSaturation() < 0.20)
                 {
-                    // 启动早期建立的控件可能还停在深色态；纸感绘制时统一收成暖白面，避免黑块。
-                    c = Color.FromArgb(250, 245, 233);
+                    // 只有真正的旧深灰按钮才收成纸面；黄铜强调色的亮度约 0.27，不能被误判成黑块。
+                    c = UiKit.Current.SurfaceAlt;
                 }
-                if (UiKit.Paper)
+                if (UiKit.Current.Warm)
                 {
-                    // v18.7 纸感手绘：平涂马克笔色块 + 1.6px 墨线，不要渐变和玻璃感
+                    // 纸白主题：平涂马克笔色块 + 墨线；冰川白走正常主题按钮
                     using (SolidBrush pb2 = new SolidBrush(c))
                         g.FillPath(pb2, path);
-                    Color edge = UiKit.Paper
+                    Color edge = UiKit.Current.Warm
                         ? (UiKit.Lum(c) > 0.86 ? Color.FromArgb(172, 158, 132) : UiKit.Ink)
                         : UiKit.Ink;
-                    using (Pen inkp = new Pen(edge, UiKit.Paper ? (UiKit.Lum(c) > 0.86 ? 1.2f : 1.4f) : 1.6f))
+                    using (Pen inkp = new Pen(edge, UiKit.Current.Warm ? (UiKit.Lum(c) > 0.86 ? 1.2f : 1.4f) : 1.6f))
                         g.DrawPath(inkp, path);
                 }
                 else if (ghost)
@@ -248,7 +260,7 @@ class RoundBtn : Button
                     // 在这套自绘环境里 alpha 叠加不可靠（会把系统白底透出来，成了一颗白按钮）。
                     // 观感仍是草稿里的「深底 + 一道亮描边」，和整页底色融为一体。
                     int fa2 = !Enabled ? 8 : (down_ ? 22 : (hover_ ? 46 : 34));
-                    Color gfill = UiKit.Composite(UiKit.AA(fa2, 255, 255, 255), UiKit.A(18, 26, 22));
+                    Color gfill = UiKit.Composite(UiKit.AA(fa2, 255, 255, 255), UiKit.Current.HeadTop);
                     using (SolidBrush gb = new SolidBrush(gfill))
                         g.FillPath(gb, path);
                 }
@@ -257,7 +269,7 @@ class RoundBtn : Button
                     using (LinearGradientBrush br = new LinearGradientBrush(rc, UiKit.Lighten(c, 8), UiKit.Darken(c, 5), 90f))
                         g.FillPath(br, path);
                 }
-                if (!UiKit.Paper)
+                if (!UiKit.Current.Warm)
                 {
                     Color lc = ghost
                         ? UiKit.AA(!Enabled ? 30 : (hover_ ? 126 : 66), 255, 255, 255)
@@ -291,7 +303,8 @@ class RoundBtn : Button
                     // 改用 GDI+ DrawString，实心墨字压得住纸白。
                     g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
                     Color pw2 = Color.FromArgb(246, 241, 229);
-                    Color pf = UiKit.ContrastRatio(UiKit.Ink, c) >= UiKit.ContrastRatio(pw2, c) ? UiKit.Ink : pw2;
+                    // v19.26.9：纸白里的亮金 / 浅黄按钮不能再用奶油白字，按底色明度直接落到墨色。
+                    Color pf = UiKit.Lum(c) >= 0.30f ? UiKit.Ink : pw2;
                     using (StringFormat sf = new StringFormat())
                     {
                         sf.Alignment = StringAlignment.Center;
@@ -622,3 +635,5 @@ class RoundBtn : Button
     // 桌面看板：CPU / 内存 / 网速 / C 盘余量，独立小窗（快捷指令 / 系统监控条入口）
     // ================= 每日一图壁纸（Bing 今日图 → 设成桌面壁纸） =================
 }
+
+

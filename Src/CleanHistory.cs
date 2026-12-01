@@ -76,3 +76,4 @@ namespace ShutdownTool
         public static string WhenAt(int i) { return (i >= 0 && i < when.Count) ? when[i] : ""; }
     }
 }
+

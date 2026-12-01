@@ -29,3 +29,5 @@ namespace ShutdownTool
         public string Secret = "";
     }
 }
+
+

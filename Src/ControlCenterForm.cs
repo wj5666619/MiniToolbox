@@ -145,7 +145,7 @@ namespace ShutdownTool
             Label sub = new Label();
             sub.Text = "任务 · 空间 · 网络 · 策略 · 音效 · 插件 · 统计";
             sub.Font = new Font("Microsoft YaHei UI", 9F);
-            sub.ForeColor = UiKit.Paper ? Color.FromArgb(220, 246, 241, 229) : UiKit.A(139, 205, 220);
+            sub.ForeColor = Color.FromArgb(200, 255, 255, 255);
             sub.AutoSize = true;
             sub.BackColor = Color.Transparent;
             sub.Location = new Point(28, 48);
@@ -935,12 +935,13 @@ namespace ShutdownTool
                 int bw = (r.Width - gap * (n - 1)) / n;
                 for (int i = 0; i < n; i++)
                 {
-                    Color col = Hsl(UiKit.SKIN_HUES[i], 0.55, 0.52);
+                    Color col = UiKit.THEMES[i].Accent;
                     Rectangle rr = new Rectangle(r.X + i * (bw + gap), r.Y + 3, bw, r.Height - 6);
                     using (SolidBrush b = new SolidBrush(col)) g.FillRectangle(b, rr);
                     if (i == skinSel)
                     {
-                        using (Pen p = new Pen(Color.White, 2f)) g.DrawRectangle(p, rr);
+                        Color edge = UiKit.Lum(col) > 0.55 ? Color.FromArgb(30, 30, 30) : Color.White;
+                        using (Pen p = new Pen(edge, 2f)) g.DrawRectangle(p, rr);
                     }
                 }
             }
@@ -1150,4 +1151,7 @@ namespace ShutdownTool
         }
     }
 }
+
+
+
 

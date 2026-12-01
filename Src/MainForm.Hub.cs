@@ -25,6 +25,7 @@ namespace ShutdownTool
         CheckBox hubLatestOnly, hubMirror;
         ListView hubAssetList;
         Label hubReleaseStatus, hubReleasePct;
+        Panel hubProgressReadout;
         Panel hubProgressBg, hubProgressFill;
         Button hubScan, hubDownload, hubStop, hubChooseDir, hubOpenDir, hubSelectAll, hubInvert;
         string hubSaveDir;
@@ -128,7 +129,7 @@ namespace ShutdownTool
             c.BackColor = UiKit.Paper ? DesignTokens.PaperSurface : C_BUBBLE;
             c.Location = new Point(x, y);
             c.Size = new Size(w, h);
-            UiKit.CardBorder(c, 12, accent);
+            UiKit.CardBorder(c, 12, Color.Empty);
             return c;
         }
 
@@ -188,8 +189,8 @@ namespace ShutdownTool
             }
             t.Location = new Point(x, y);
             t.Size = new Size(w, h);
-            t.BackColor = UiKit.Paper ? Color.FromArgb(240, 229, 206) : Color.FromArgb(14, 20, 17);
-            t.ForeColor = UiKit.Paper ? Color.FromArgb(18, 16, 14) : Color.White;
+            t.BackColor = UiKit.Paper ? UiKit.Current.Input : Color.FromArgb(14, 20, 17);
+            t.ForeColor = UiKit.Paper ? UiKit.Current.Ink : Color.White;
             t.Font = new Font("Microsoft YaHei UI", 9F);
             if (multi) t.Tag = "paperveil-ok";
             Ui2.PadTextBox(t, multi ? 5 : 7);
@@ -329,10 +330,16 @@ namespace ShutdownTool
                 RoundBtn b = hubTabs[i] as RoundBtn;
                 if (b != null)
                 {
-                    b.Bg = on ? UiKit.ThemeColor : (UiKit.Paper ? Color.FromArgb(232, 223, 207) : UiKit.A(38, 46, 60));
-                    b.Fg = on ? Color.White : C_TEXT;
-                    b.Ghost = !on;
-                    b.Mark = on;
+                    Color accent = UiKit.ThemeColor;
+                    // v19.26.9：页签改成浅色分段控件。未选中是页面同色描边胶囊，选中是实心强调色；
+                    // 之前的 Ghost 会把底铺成页头深色、文字却仍是页面墨色，浅色主题下整颗字消失。
+                    b.Bg = on ? accent : (UiKit.Current.Light ? UiKit.Current.Surface : UiKit.A(34, 42, 56));
+                    b.Fg = on
+                        ? (UiKit.ContrastRatio(Color.White, accent) >= 4.5 ? Color.White : Color.FromArgb(28, 24, 18))
+                        : C_TEXT;
+                    b.Ghost = false;
+                    b.Mark = false;
+                    b.NoGloss = true;
                 }
                 hubTabs[i].ForeColor = on ? Color.White : C_TEXT;
                 hubTabs[i].Invalidate();
@@ -358,8 +365,8 @@ namespace ShutdownTool
                 if (UiKit.Paper && parseUrl != null)
                 {
                     // 单行原生 EDIT 在纸感下可能残留系统白底，页签显示时再压一次输入底色。
-                    parseUrl.BackColor = Color.FromArgb(240, 229, 206);
-                    parseUrl.ForeColor = Color.FromArgb(18, 16, 14);
+                    parseUrl.BackColor = UiKit.Current.Input;
+                    parseUrl.ForeColor = UiKit.Current.Ink;
                     parseUrl.Invalidate();
                 }
             }
@@ -409,7 +416,7 @@ namespace ShutdownTool
                     {
                         fixT.Stop(); fixT.Dispose();
                         RepaintHubPaper(pageHub);
-                        if (parseUrl != null) parseUrl.BackColor = Color.FromArgb(240, 229, 206);
+                        if (parseUrl != null) parseUrl.BackColor = UiKit.Current.Input;
                     }
                     catch (Exception dgHubFix) { Diag.Swallow("MainForm.Hub.cs:paperfix", dgHubFix); }
                 };
@@ -419,16 +426,16 @@ namespace ShutdownTool
             {
                 if (hubRepos != null)
                 {
-                    hubRepos.BackColor = Color.FromArgb(240, 229, 206);
-                    hubRepos.ForeColor = Color.FromArgb(18, 16, 14);
+                    hubRepos.BackColor = UiKit.Current.Input;
+                    hubRepos.ForeColor = UiKit.Current.Ink;
                     var forceHandle = hubRepos.Handle;   // 确保原生 RichEdit 句柄已建立后再改底色
-                    Ui2.ForceEditBack(hubRepos, Color.FromArgb(240, 229, 206));
+                    Ui2.ForceEditBack(hubRepos, UiKit.Current.Input);
                     hubRepos.Invalidate();
                 }
                 if (hubToken != null)
                 {
-                    hubToken.BackColor = Color.FromArgb(240, 229, 206);
-                    hubToken.ForeColor = Color.FromArgb(18, 16, 14);
+                    hubToken.BackColor = UiKit.Current.Input;
+                    hubToken.ForeColor = UiKit.Current.Ink;
                 }
             }
             else
@@ -502,7 +509,7 @@ namespace ShutdownTool
         // ---------- RELEASE ----------
         void BuildHubRelease()
         {
-            Panel card = HubCard(0, 0, 786, 140, ActCol("hub"));
+            Panel card = HubCard(0, 0, 786, 140, UiKit.ThemeColor);
             hubRelease.Controls.Add(card);
 
             card.Controls.Add(HubText(T("GitHub Release 批量下载", "Batch GitHub releases"), 18, 10, 420, 24, 11F, true, C_TEXT));
@@ -520,6 +527,11 @@ namespace ShutdownTool
 
             hubToken = HubInput(62, 106, 516, 24, false, T("GitHub Token（可选）", "GitHub token (optional)"));
             card.Controls.Add(hubToken);
+            Panel tokenLine = new Panel();
+            tokenLine.BackColor = UiKit.Current.Light ? Color.FromArgb(188, 198, 208) : UiKit.A(64, 78, 96);
+            tokenLine.Location = new Point(62, 133);
+            tokenLine.Size = new Size(516, 1);
+            card.Controls.Add(tokenLine);
             HubPlaceholder(hubToken, T("可选，提高 API 限额", "Optional, raises API limit"), card);
             card.Controls.Add(HubText("Token", 18, 110, 40, 16, 8F, false, C_SUB));
 
@@ -535,55 +547,80 @@ namespace ShutdownTool
                 new string[] { T("仓库", "Repo"), T("版本", "Tag"), T("文件", "Asset"), T("平台", "Platform"), T("大小", "Size"), T("状态", "Status") },
                 new int[] { 120, 84, 330, 58, 68, 120 }, 0, 150, 786, 256);
             hubAssetList.CheckBoxes = true;
+            DarkListView dlvAsset = hubAssetList as DarkListView;
+            if (dlvAsset != null)
+            {
+                dlvAsset.MinHeight = 250;
+                dlvAsset.FitHeight();
+            }
             hubAssetList.DoubleClick += delegate { HubOpenSelectedAsset(); };
             hubRelease.Controls.Add(hubAssetList);
             HubScrollCorner(hubAssetList, hubRelease);
 
             hubReleaseStatus = HubText(T("等待扫描。输入仓库后点「扫描 Release」。", "Ready. Enter repos and press Scan releases."),
-                0, 412, 786, 26, 8.5F, false, C_SUB);
+                0, 406, 786, 26, 8.5F, false, C_SUB);
             hubRelease.Controls.Add(hubReleaseStatus);
 
             hubProgressBg = new Panel();
-            hubProgressBg.BackColor = UiKit.Paper ? Color.FromArgb(226, 216, 196) : UiKit.A(31, 40, 52);
-            hubProgressBg.Location = new Point(0, 454);
-            hubProgressBg.Size = new Size(550, 7);
+            hubProgressBg.BackColor = UiKit.Paper ? Color.FromArgb(205, 194, 172) : (UiKit.Current.Light ? Color.FromArgb(202, 211, 216) : UiKit.A(31, 40, 52));
+            hubProgressBg.Location = new Point(0, 438);
+            hubProgressBg.Size = new Size(540, 9);
+            using (System.Drawing.Drawing2D.GraphicsPath trackPath = UiKit.RoundedPath(new Rectangle(0, 0, 540, 9), 5))
+                hubProgressBg.Region = new Region(trackPath);
             hubRelease.Controls.Add(hubProgressBg);
 
             hubProgressFill = new Panel();
             hubProgressFill.BackColor = UiKit.ThemeColor;
             hubProgressFill.Location = new Point(0, 0);
-            hubProgressFill.Size = new Size(0, 7);
+            hubProgressFill.Size = new Size(0, 9);
             hubProgressBg.Controls.Add(hubProgressFill);
 
-            hubReleasePct = HubText("0%", 560, 446, 72, 20, 8F, true, C_SUB);
+            hubReleasePct = HubText("0%", 552, 428, 54, 20, 8.5F, true, C_SUB);
+            hubReleasePct.Visible = false;
             hubRelease.Controls.Add(hubReleasePct);
+            hubProgressReadout = new Panel();
+            hubProgressReadout.BackColor = Color.Transparent;
+            hubProgressReadout.Location = new Point(550, 430);
+            hubProgressReadout.Size = new Size(64, 24);
+            hubProgressReadout.Tag = "dark-surface";
+            hubProgressReadout.Paint += delegate (object s5, PaintEventArgs e5)
+            {
+                try
+                {
+                    e5.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                    TextRenderer.DrawText(e5.Graphics, hubReleasePct.Text, new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold),
+                        hubProgressReadout.ClientRectangle, C_TEXT, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                }
+                catch (Exception dgPct) { Diag.Swallow("MainForm.Hub.cs:pct", dgPct); }
+            };
+            hubRelease.Controls.Add(hubProgressReadout);
 
-            hubChooseDir = MakeBtn(T("保存目录", "Folder"), UiKit.A(38, 46, 60), Color.White, 0, 468, 112, 34);
+            hubChooseDir = MakeBtn(T("保存目录", "Folder"), UiKit.A(38, 46, 60), Color.White, 0, 470, 112, 34);
             hubChooseDir.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             hubChooseDir.Click += delegate { HubChooseFolder(); };
             hubRelease.Controls.Add(hubChooseDir);
 
-            hubOpenDir = MakeBtn(T("打开目录", "Open"), UiKit.A(38, 46, 60), Color.White, 120, 468, 104, 34);
+            hubOpenDir = MakeBtn(T("打开目录", "Open"), UiKit.A(38, 46, 60), Color.White, 120, 470, 104, 34);
             hubOpenDir.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             hubOpenDir.Click += delegate { HubOpenFolder(); };
             hubRelease.Controls.Add(hubOpenDir);
 
-            hubSelectAll = MakeBtn(T("全选", "All"), UiKit.A(38, 46, 60), Color.White, 232, 468, 78, 34);
+            hubSelectAll = MakeBtn(T("全选", "All"), UiKit.A(38, 46, 60), Color.White, 232, 470, 78, 34);
             hubSelectAll.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             hubSelectAll.Click += delegate { HubCheckAll(true); };
             hubRelease.Controls.Add(hubSelectAll);
 
-            hubInvert = MakeBtn(T("清空", "Clear"), UiKit.A(38, 46, 60), Color.White, 318, 468, 78, 34);
+            hubInvert = MakeBtn(T("清空", "Clear"), UiKit.A(38, 46, 60), Color.White, 318, 470, 78, 34);
             hubInvert.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             hubInvert.Click += delegate { HubCheckAll(false); };
             hubRelease.Controls.Add(hubInvert);
 
-            hubDownload = MakeBtn(T("开始下载", "Download"), UiKit.ThemeColor, Color.White, 560, 468, 118, 34);
+            hubDownload = MakeBtn(T("开始下载", "Download"), UiKit.ThemeColor, Color.White, 560, 470, 118, 34);
             hubDownload.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
             hubDownload.Click += delegate { HubStartDownload(); };
             hubRelease.Controls.Add(hubDownload);
 
-            hubStop = MakeBtn(T("停止", "Stop"), UiKit.A(92, 47, 54), Color.White, 686, 468, 100, 34);
+            hubStop = MakeBtn(T("停止", "Stop"), UiKit.A(92, 47, 54), Color.White, 686, 470, 100, 34);
             hubStop.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             hubStop.Enabled = false;
             hubStop.Click += delegate { hubStopFlag = true; HubReleaseStatus(T("正在停止，已下分片会保留…", "Stopping; downloaded parts are kept…"), C_SUB); };
@@ -619,7 +656,7 @@ namespace ShutdownTool
         // ---------- RADAR ----------
         void BuildHubRadar()
         {
-            Panel card = HubCard(0, 0, 786, 80, ActCol("hub"));
+            Panel card = HubCard(0, 0, 786, 80, UiKit.ThemeColor);
             hubRadar.Controls.Add(card);
             card.Controls.Add(HubText(T("福利 / 好价 / 开源雷达", "Freebies · deals · open source"), 18, 10, 430, 24, 11F, true, C_TEXT));
             card.Controls.Add(HubText(T("规则分类，不依赖 AI；公开源失败会降级为本地缓存，不影响其它源。",
@@ -679,7 +716,7 @@ namespace ShutdownTool
         // ---------- LINK ----------
         void BuildHubLink()
         {
-            Panel card = HubCard(0, 0, 786, 104, ActCol("hub"));
+            Panel card = HubCard(0, 0, 786, 104, UiKit.ThemeColor);
             hubLink.Controls.Add(card);
             card.Controls.Add(HubText(T("网卡链路体检", "Network link check"), 18, 10, 420, 24, 11F, true, C_TEXT));
             card.Controls.Add(HubText(T("列出活动网卡、IPv4、网关与速率；体检只发 ICMP，不修改路由、代理或防火墙。",
@@ -723,7 +760,7 @@ namespace ShutdownTool
                 18, 130, 310, 40, 8F, false, C_SUB));
             HubStyleSegs();
 
-            Panel hypo = HubCard(406, 280, 380, 190, UiKit.Paper ? Color.FromArgb(196, 145, 62) : UiKit.A(63, 183, 154));
+            Panel hypo = HubCard(406, 280, 380, 190, UiKit.Paper ? UiKit.Current.Accent : UiKit.A(63, 183, 154));
             hubLink.Controls.Add(hypo);
             hypo.Controls.Add(HubText(T("HypoMux 多网卡聚合", "HypoMux multi-NIC"), 18, 10, 300, 22, 10F, true, C_TEXT));
             hypo.Controls.Add(HubText(T("外部开源工具（AGPL-3.0）。本工具只负责检测与启动，不内置 Wintun / sing-box 内核。",
@@ -801,10 +838,18 @@ namespace ShutdownTool
         {
             if (hubProgressFill == null) return;
             int w = 0;
-            if (total > 0) w = (int)Math.Min(550, Math.Max(0, done * 550 / total));
+            if (total > 0) w = (int)Math.Min(540, Math.Max(0, done * 540 / total));
             hubProgressFill.Width = w;
+            try
+            {
+                hubProgressFill.Region = w > 1
+                    ? new Region(UiKit.RoundedPath(new Rectangle(0, 0, w, 9), Math.Min(5, w / 2)))
+                    : null;
+            }
+            catch (Exception dgProg) { Diag.Swallow("MainForm.Hub.cs:progress", dgProg); }
             if (hubReleasePct != null)
                 hubReleasePct.Text = (total > 0 ? Math.Min(100, Math.Max(0, done * 100 / total)) : 0) + "%";
+            if (hubProgressReadout != null) hubProgressReadout.Invalidate();
         }
 
         void HubChooseFolder()
@@ -946,6 +991,9 @@ namespace ShutdownTool
         }
     }
 }
+
+
+
 
 
 

@@ -32,11 +32,11 @@ namespace ShutdownTool
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
                 | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable | ControlStyles.SupportsTransparentBackColor, true);
             Size = new Size(74, 28);
-            base.BackColor = UiKit.Paper ? Color.FromArgb(243, 236, 220) : UiKit.A(26, 30, 38);
+            base.BackColor = UiKit.Paper ? UiKit.Current.SurfaceAlt : UiKit.A(26, 30, 38);
             base.ForeColor = UiKit.Paper ? UiKit.Ink : UiKit.A(232, 236, 242);
             edit = new TextBox();
             edit.BorderStyle = BorderStyle.None;
-            edit.BackColor = UiKit.Paper ? Color.FromArgb(243, 236, 220) : Ui2.CtlInk(base.BackColor);   // v8.9：内部 TextBox 单独反补
+            edit.BackColor = UiKit.Paper ? UiKit.Current.SurfaceAlt : Ui2.CtlInk(base.BackColor);   // v8.9：内部 TextBox 单独反补
             edit.ForeColor = base.ForeColor;
             edit.Font = new Font("Consolas", 12F, FontStyle.Bold);
             edit.Text = "0";
@@ -104,11 +104,11 @@ namespace ShutdownTool
         {
             try
             {
-                base.BackColor = Color.FromArgb(243, 236, 220);
+                base.BackColor = UiKit.Current.SurfaceAlt;
                 base.ForeColor = UiKit.Ink;
                 if (edit != null)
                 {
-                    edit.BackColor = Color.FromArgb(243, 236, 220);
+                    edit.BackColor = UiKit.Current.SurfaceAlt;
                     edit.ForeColor = Color.FromArgb(18, 16, 14);
                     edit.Font = new Font("Consolas", 13F, FontStyle.Bold);
                     edit.Enabled = true;
@@ -190,7 +190,7 @@ namespace ShutdownTool
             g.SmoothingMode = SmoothingMode.AntiAlias;
             Rectangle rc = new Rectangle(0, 0, Width - 1, Height - 1);
             if (rc.Width < 8 || rc.Height < 8) return;
-            Color c = UiKit.Paper ? Color.FromArgb(243, 236, 220) : (Enabled ? base.BackColor : UiKit.Darken(base.BackColor, 8));
+            Color c = UiKit.Paper ? UiKit.Current.SurfaceAlt : (Enabled ? base.BackColor : UiKit.Darken(base.BackColor, 8));
             // 内部编辑框是一块直角矩形，外框必须有圆角——两边颜色不一致会露出生硬的接缝。
             // 这里让外框整块直接填编辑框的底色（连 PrepInput 的焦点混色也跟着走），
             // 右侧 18px 再单独压一条更深的箭头列，接缝就变成了有意的分区。
@@ -251,3 +251,4 @@ namespace ShutdownTool
         }
     }
 }
+

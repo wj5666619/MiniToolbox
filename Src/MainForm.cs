@@ -199,7 +199,6 @@ namespace ShutdownTool
         Button hbBg, hbCmd, hbCenter;
         Control hbStart1, hbCancel1, hbImm1, hbEn;
         Button btnCond;
-        Label sbSlogan1, sbSlogan2;                // v17.6：Header 右侧三个胶囊按钮
         Label[] convName = new Label[16];
         Panel[] convItem = new Panel[16];
         int sidebarSel = 0;
@@ -509,33 +508,24 @@ namespace ShutdownTool
         }
         Color[] BuildActionColors()
         {
-            if (UiKit.Paper)
-            {
-                return new Color[] {
-                    Color.FromArgb(196, 145, 62),   // home  brass
-                    Color.FromArgb(180, 122, 60),   // power copper
-                    Color.FromArgb(154, 138, 68),   // clean olive
-                    Color.FromArgb(176, 128, 80),   // wm    umber
-                    Color.FromArgb(192, 138, 52),   // val   ochre
-                    Color.FromArgb(128, 118, 101),  // sys   warm slate
-                    Color.FromArgb(181, 106, 70),   // video terracotta
-                    Color.FromArgb(125, 138, 82),   // music moss
-                    Color.FromArgb(165, 106, 80),   // sam   burgundy
-                    Color.FromArgb(158, 126, 74)    // hub   bronze
-                };
-            }
-            return new Color[] {
-                Color.FromArgb(55, 184, 158),   // home  deep teal
-                Color.FromArgb(59, 130, 196),   // power steel blue
-                Color.FromArgb(46, 154, 134),   // clean emerald
-                Color.FromArgb(74, 154, 184),   // wm    ocean
-                Color.FromArgb(123, 123, 200),  // val   periwinkle
-                Color.FromArgb(122, 135, 155),  // sys   slate
-                Color.FromArgb(47, 166, 194),   // video cyan
-                Color.FromArgb(76, 154, 112),   // music leaf
-                Color.FromArgb(139, 111, 196),  // sam   violet
-                Color.FromArgb(188, 92, 116)    // hub   rose
+            // v20.0：功能色不再跟旧双皮肤写死，统一交给主题映射。
+            // 保留 10 个功能色相（青/蓝/绿/海/紫/灰/青/叶/紫/玫），
+            // 明度与饱和度由当前主题决定，10 套主题都各自成立。
+            int[][] raw = new int[][] {
+                new int[] { 55, 184, 158 },
+                new int[] { 59, 130, 196 },
+                new int[] { 46, 154, 134 },
+                new int[] { 74, 154, 184 },
+                new int[] { 123, 123, 200 },
+                new int[] { 122, 135, 155 },
+                new int[] { 47, 166, 194 },
+                new int[] { 76, 154, 112 },
+                new int[] { 139, 111, 196 },
+                new int[] { 188, 92, 116 }
             };
+            Color[] c = new Color[raw.Length];
+            for (int i = 0; i < raw.Length; i++) c[i] = UiKit.A(raw[i][0], raw[i][1], raw[i][2]);
+            return c;
         }
         Color ActCol(string k)
         {
@@ -2818,7 +2808,7 @@ namespace ShutdownTool
 
         void CleanPaintTree(Graphics g, Rectangle rc)
         {
-            using (SolidBrush bbg = new SolidBrush(UiKit.Paper ? Color.FromArgb(250, 245, 233) : UiKit.A(20, 26, 36))) g.FillRectangle(bbg, rc);
+            using (SolidBrush bbg = new SolidBrush(UiKit.Paper ? UiKit.Current.Surface : UiKit.A(20, 26, 36))) g.FillRectangle(bbg, rc);
             if (cleanBlks == null || cleanBlks.Count == 0)
             {
                 // v9.2：空态不再"一张浮在中间的插画 + 底部一行字"（两块各说各的）。
@@ -3453,7 +3443,7 @@ namespace ShutdownTool
                 int band = Math.Max(110, hr.Width / 5);
                 int x = (int)(-band + p * (hr.Width + band * 2));
                 Rectangle strip = new Rectangle(x, 0, band, Math.Min(3, hr.Height));
-                Color c = UiKit.Paper ? Color.FromArgb(214, 176, 86) : Color.FromArgb(45, 212, 191);
+                Color c = UiKit.Paper ? UiKit.Current.Accent : Color.FromArgb(45, 212, 191);
                 ColorBlend cb = new ColorBlend(3);
                 cb.Positions = new float[] { 0f, 0.5f, 1f };
                 cb.Colors = new Color[] { Color.FromArgb(0, c), Color.FromArgb(150, c), Color.FromArgb(0, c) };
@@ -3761,7 +3751,7 @@ namespace ShutdownTool
                 if (UiKit.Paper)
                     convName[i].BackColor = (i == idx) ? Color.FromArgb(44, 40, 33) : Color.FromArgb(31, 29, 24);
                 convName[i].ForeColor = UiKit.Paper
-                    ? (i == idx ? Color.FromArgb(255, 252, 243) : Color.FromArgb(224, 215, 196))
+                    ? (i == idx ? UiKit.Current.Surface : UiKit.Current.Border)
                     : ((i == idx) ? UiKit.Txt(Color.White) : C_TEXT);
                 foreach (Control c in convItem[i].Controls)
                 {
@@ -13600,3 +13590,10 @@ namespace ShutdownTool
         }
     }
 }
+
+
+
+
+
+
+
