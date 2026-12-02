@@ -2,6 +2,19 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.29.0 · 三套材质与 08「星河龙环」启动画面（2026-12-02）
+
+本版把界面收敛为三套材质，并把启动画面从随机场景改为选定的 08「星河龙环」。功能页面、09 资源中枢、更新验签与企业策略链路不变。
+
+- 主题收敛：`Src/ThemeProfile.cs` 删除旧 10 套主题，保留 00 黑色琉璃 `Liquid Obsidian`、01 白色琉璃 `Liquid Pearl` 与 02 云母 `Mica`。黑色为近黑蓝玻璃壳、冷青 / 紫蓝极光强调；白色为珍珠白内容区、深海军蓝侧栏与页头、蓝粉折光；云母为暖白纸面、青灰玻璃与低对比描边。`Src/UiKit.cs`、`Src/AppearanceForm.cs`、`Src/MainForm.Ui.cs`、`Src/FirstRunForm.cs`、`Src/PagePanel.cs` 全部改为三材质令牌。
+- 外观中心：旧 5×2 十主题画廊改为横向三卡；`ThemeCard.DrawHeroCard` 的 `CLARITY` 单位按实际文本宽度动态定位，修复白色卡 `98.6 CLARITY` 重叠。95–115% 缩放与系统 DPI 跟随保留。
+- 启动画面：`Src/SplashForm.cs` 固定 `STAR_SCENE=7`，窗口改为 1000×600；新增 `DrawStarDragon()`，镜头缓慢推进、龙环横移、星屑上浮闪烁、赤红晶核呼吸光，底部保留暗场。启动底图 `08_星河龙环_启动.jpg` 以 `SplashStarDragon.jpg` 嵌入 exe，运行时由 `Assembly.GetManifestResourceStream` 读取。
+- 启动自检：签名、SHA-256、配置目录、磁盘余量、系统时间、启动位置与运行环境逐项检查，继续驱动进度条与底部文案；没有额外假进度，也不再随机抽取场景。
+- 首页铺满：按窗口宽度重排状态卡、新手任务四卡、功能格与最近使用，消除左右空白；Logo 右侧补回品牌名「栖岚匣」，与版本号组成完整标识块。
+- 语言胶囊：顶部「中文」改为单次绘制，删除重复路径，修复文字双影。
+- 清理：旧启动精灵表引用与随机 10 款逻辑移除；`build.ps1` 新增 `SplashStarDragon.jpg` 资源行。
+- 构建结果：主程序 3,947,408 字节，7z 1,531,055 字节；Authenticode Valid，签名者 `CN=MiniToolbox (wj5666619)`，SHA256 `da04fdd860967009de92e2386b2be427836e4b953ac7259c486fcc7015adbccf`；7z SHA256 `00104154d86fdd142a4d3c274f1bfb8c5e3c9282eb58bbf27ac667d59f60a8d2`；文件版本 19.29.0.0。
+- 验证：最终签名 EXE 上，08 启动画面、三套材质工作台、外观中心三卡、电脑配置、C 盘清理与 09 资源中枢实机截图通过；启动窗口实测约 3.824 秒后关闭。
 ## v19.28.0 · 文件指纹与大文件扫描（2026-12-02）
 
 本次在电脑配置页新增两项只读工具，并接入 Ctrl+K 指令面板；不新增页面，不改 10 套主题与既有 10 个页面。

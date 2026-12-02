@@ -851,3 +851,9 @@
 @media (max-width:1100px){.skin-deck{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:760px){.skin-deck{grid-template-columns:repeat(2,1fr)}}
 .theme-board{max-width:none; margin-left:0; margin-right:0}
+
+/* v19.29.0 · three materials */
+.skin-deck{grid-template-columns:repeat(3,1fr)}
+@media (max-width:1100px){.skin-deck{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:680px){.skin-deck{grid-template-columns:1fr}}
+.skin-deck .skin-card{min-height:168px}

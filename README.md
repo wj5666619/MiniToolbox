@@ -3,14 +3,14 @@
 > 品牌名已由「小工具箱」改为「栖岚匣」，英文副名「PerchMist」。仓库路径、AppData 目录、发行资产名仍保留 `MiniToolbox`，用于旧版更新链兼容。
 
 <div align="center">
-  <img src="docs/assets/workbench_v19280.png" alt="栖岚匣 v19.28.0 工作台总览" width="860">
+  <img src="docs/assets/workbench_v1930.png" alt="栖岚匣 v19.29.0 工作台总览" width="860">
   <h3>一台电脑的小事，交给它。</h3>
-  <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 4.61 MB · 免安装 · 十套主题</b></p>
+  <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 3.95 MB · 免安装 · 三套材质</b></p>
   <p>
-    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.28.0</b></a>
+    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.29.0</b></a>
     ｜ <a href="https://github.com/wj5666619/MiniToolbox/releases">7z / 全部版本</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/">官网</a>
-    ｜ <a href="https://wj5666619.github.io/MiniToolbox/#skins">十套主题</a>
+    ｜ <a href="https://wj5666619.github.io/MiniToolbox/#skins">三套材质</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/trust.html">企业信任中心</a>
   </p>
 </div>
@@ -20,14 +20,14 @@
 [![Build](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml/badge.svg)](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml)
 [![Downloads](https://img.shields.io/github/downloads/wj5666619/MiniToolbox/total?color=5ad2ff)](https://github.com/wj5666619/MiniToolbox/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4)](#)
-[![Size](https://img.shields.io/badge/size-4.61%20MB-2ea043)](#)
+[![Size](https://img.shields.io/badge/size-3.95%20MB-2ea043)](#)
 [![License](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 [![Telegram](https://img.shields.io/badge/Telegram-用户交流群-26A5E4?logo=telegram&logoColor=white)](https://t.me/wj5666619)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **十套主题**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.28.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.29.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
-一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……20+ 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.61 MB，双击就跑，不写注册表、不留后台服务，十套主题一键换。v19.28.0 新增两项只读工具：文件指纹一次读取算出 SHA256 / SHA1 / MD5，大文件扫描递归定位大文件并导出 CSV；09 资源中枢四页签与十主题外观中心全部保留，企业环境另有策略管控、审计日志、更新验签与部署脚本。
+一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……20+ 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 3.95 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.29.0 收敛为三套材质，启用固定 08「星河龙环」启动画面，并修正首页铺满、品牌名与语言胶囊双影。文件指纹、大文件扫描、09 资源中枢四页签与企业策略 / 审计 / 更新验签全部保留。
 
 > 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 154 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
@@ -37,17 +37,17 @@
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,608,912 字节 |
-| 压缩包 | [MiniToolbox_v19.28.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.28.0.7z) | 2,202,048 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，3,947,408 字节 |
+| 压缩包 | [MiniToolbox_v19.29.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.29.0.7z) | 1,531,055 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 22,709,509 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包、ToolSite.zip、update.json 与 SBOM 的 SHA256；清单不包含自身 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
 | 全部版本 | [Releases](https://github.com/wj5666619/MiniToolbox/releases) | 全部 tag，可回退旧版 |
 
-校验（v19.28.0）：
+校验（v19.29.0）：
 
 ```
-SHA256  a380cd0742c3edcfc1a95f4641696d87354ac0c488c15772407812d05eaac9dc
+SHA256  da04fdd860967009de92e2386b2be427836e4b953ac7259c486fcc7015adbccf
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -76,19 +76,21 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 | 工具站 | 88 个开源工具：图像、文档、开发、媒体、办公、生活、设计、安全、数据、硬件、趣味 11 类，带搜索与分类；离线包按需加载 |
 | 扩展 | 插件仓库（内置示例 + 远程源 + 离线缓存） |
 
-界面：十套主题（曜石黑 / 深潜蓝 / 苔原绿 / 余烬橙 / 鸢尾紫 / 冷银灰 / 赤霞酒红 / 黄铜棕 / 冰川白 / 纸白），外观中心里可预览、方向键切换、调 95–115% 缩放并跟随系统 DPI。
+界面：黑色琉璃 / 白色琉璃 / 云母三套材质，外观中心横向三卡预览、可切换、调 95–115% 缩放并跟随系统 DPI；旧主题配置会按名称安全迁移。
 
-![外观中心：十套主题缩略预览与界面缩放](docs/assets/appearance_v19280.png)
+![外观中心：黑色琉璃 / 白色琉璃 / 云母三卡预览](docs/assets/appearance_v1930.png)
 
-![纸白工作台](docs/assets/workbench_paper_v19280.png)
+![白色琉璃工作台](docs/assets/workbench_white_v1930.png)\n\n![云母工作台](docs/assets/workbench_mica_v1930.png)
 
 ## 设计系统
 
-- **十套主题**：`Src/ThemeProfile.cs` 定义 10 套完整主题（8 深色 + 2 浅色）的背景、侧栏、页头、卡片、输入、描边与强调色；外观中心支持实时预览、方向键切换、95–115% 缩放与系统 DPI 跟随。总览见 [`docs/assets/themes_v19280.jpg`](docs/assets/themes_v19280.jpg)。
-<img src="docs/assets/themes_v19280.jpg" alt="十套主题工作台总览" width="860">
+- **三套材质**：`Src/ThemeProfile.cs` 定义三套完整主题——黑色琉璃 / 白色琉璃 / 云母，各自拥有独立背景、侧栏、页头、卡片、输入、描边与强调色；外观中心支持实时预览、方向键切换、95–115% 缩放与系统 DPI 跟随。总览见 [`docs/assets/themes_v1930.jpg`](docs/assets/themes_v1930.jpg)。
+<img src="docs/assets/themes_v1930.jpg" alt="三套材质工作台总览" width="860">
 
-- **基础规范**：[`设计系统/MASTER.md`](设计系统/MASTER.md) 与 [`设计系统/tokens.json`](设计系统/tokens.json)：语义色、字号、间距、圆角、5 类页面模板，以及控件状态与可访问性下限；十套主题沿用同一套语义令牌。
-- **九页概念页面系统**：[`设计/静谧便当/README.md`](设计/静谧便当/README.md)：栖岚匣与鹤汀的双品牌九页矩阵，18 张 1440×1000 截图、2 张 3×3 总览、3×3 样张 HTML 与 ZIP。官网不再保留 design.html，实机以十套主题外观中心为准。
+![08 星河龙环启动画面](docs/assets/splash08_v1930.png)
+
+- **基础规范**：[`设计系统/MASTER.md`](设计系统/MASTER.md) 与 [`设计系统/tokens.json`](设计系统/tokens.json)：语义色、字号、间距、圆角、5 类页面模板，以及控件状态与可访问性下限；三套材质沿用同一套语义令牌。
+- **九页概念页面系统**：[`设计/静谧便当/README.md`](设计/静谧便当/README.md)：栖岚匣与鹤汀的双品牌九页矩阵，18 张 1440×1000 截图、2 张 3×3 总览、3×3 样张 HTML 与 ZIP。官网不再保留 design.html，实机以三套材质外观中心为准。
 - **边界**：九页仍是双品牌概念页面系统；其中 09「链接解析」已在 v19.25.1 以资源中枢第 4 个 `PARSE` 页签接入实机，支持解析、格式选择、顺序下载队列与停止，但不接网盘、P2P 与第三方解析接口，也不绕过登录、付费墙或 DRM。
 
 ## 快速上手
@@ -103,7 +105,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 | --- | --- |
 | [源码目录](Src) | 154 个 C# 文件：主窗口、各功能页、主题、音效、配置、诊断、策略、审计、验签 |
 | [build.ps1](build.ps1) | 一键编译、可选签名、计算 SHA256、写 update.json、7z 打包 |
-| [官网源码](docs/index.html) | GitHub Pages 静态站，含下载、功能矩阵、十主题演示、企业说明、校验与 FAQ |
+| [官网源码](docs/index.html) | GitHub Pages 静态站，含下载、功能矩阵、三套材质演示、08 启动画面、企业说明、校验与 FAQ |
 | [CHANGELOG.md](CHANGELOG.md) | 按版本记录功能、修复与破坏性变更 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 构建环境、代码风格、提交与 PR 流程 |
 | [GOVERNANCE.md](GOVERNANCE.md) | 角色、评审规则、发布权限、紧急绕过与回滚 |
@@ -158,6 +160,14 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 诊断包：关于页导出 zip（版本环境 + 最近日志 + 配置），不含聊天记录、密码库、剪贴板内容。
 - 明确边界：不声称 ISO 27001 / SOC 2 / 等保认证，不替代企业 EDR、DLP、网络准入或合同 SLA。
 
+## 本版改动（v19.29.0）
+
+- 三套材质：删除旧十套主题，收敛为黑色琉璃 `Liquid Obsidian`、白色琉璃 `Liquid Pearl` 与云母 `Mica`。黑色为近黑蓝玻璃壳、冷青极光与紫蓝折光；白色为珍珠白内容区、深海军蓝玻璃壳、蓝粉折光；云母为暖白纸面、青灰玻璃与低对比描边。
+- 外观中心：旧 5×2 十卡画廊改为横向三卡，95–115% 缩放与系统 DPI 跟随保留；旧主题配置按名称安全迁移到三套材质。
+- 启动画面：固定 08「星河龙环」，不再随机抽取。`Src/SplashForm.cs` 改为 1000×600 全幅构图，镜头缓慢推进、龙环横移、星屑上浮闪烁、赤红晶核呼吸光；`08_星河龙环_启动.jpg` 作为 `SplashStarDragon.jpg` 嵌入 exe。
+- 真实自检：签名、SHA-256、配置目录、磁盘余量、系统时间、启动位置与运行环境检查继续驱动启动进度与底部文案，没有额外假进度。
+- 首页与会话：工作台按窗口宽度重排并铺满，Logo 右侧补回品牌名「栖岚匣」，顶部语言胶囊改为单次绘制，消除文字双影。
+- 构建：主程序 3,947,408 字节，7z 1,531,055 字节；Authenticode Valid（`CN=MiniToolbox (wj5666619)`），SHA256 `da04fdd860967009de92e2386b2be427836e4b953ac7259c486fcc7015adbccf`；7z SHA256 `00104154d86fdd142a4d3c274f1bfb8c5e3c9282eb58bbf27ac667d59f60a8d2`。C# 文件总数仍为 154。
 ## 本版改动（v19.28.0）
 - 文件指纹：一次顺序读取同时计算 SHA256 / SHA1 / MD5；支持拖放文件、粘贴官方摘要自动比对、双击复制摘要；全程本地计算，不打开网络连接。
 - 大文件扫描：递归扫描所选目录，按 10 MB / 50 MB / 100 MB / 500 MB / 1 GB 阈值列出大文件；跳过 junction / symlink，支持停止、打开位置与 CSV 导出，全程只读。
@@ -337,7 +347,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 .\build.ps1 -NoSign  # 跳过签名，适合本地验证
 ```
 
-> 仓库源码对应 v19.28.0；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
+> 仓库源码对应 v19.29.0；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
 
 `build.ps1` 已包含全部 `Src\*.cs`、WebView2 引用与 10 项内嵌资源；不要只手编 `定时关机.cs`，否则会缺类型和资源。需要手工排查时，以 `build.ps1` 的 `csc` 参数为准。
 
