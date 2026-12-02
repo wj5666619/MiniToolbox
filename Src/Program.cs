@@ -512,7 +512,7 @@ namespace ShutdownTool
             sp.OnDone = delegate { FadeInMain(mf); };
             sp.Show();
             System.Windows.Forms.Timer guard = new System.Windows.Forms.Timer();
-            guard.Interval = 2600;
+            guard.Interval = 4200;
             guard.Tick += delegate
             {
                 try { guard.Stop(); guard.Dispose(); } catch (Exception dg363_1) { Diag.Swallow("Program.cs:363", dg363_1); }

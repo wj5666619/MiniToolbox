@@ -774,7 +774,12 @@ namespace ShutdownTool
                 }
                 int h = (card == null) ? 1 : Math.Max(1, card.Height);
                 double t = Math.Max(0.0, Math.Min(1.0, (double)y / h));
-                return UiKit.Current.Surface;
+                // v19.29：白色琉璃卡片不再是纯白平底；标签实底按它在卡内的纵向位置，
+                // 取同一组“冷光→珠粉”渐变的对应色，避免一块块死白砖压在玻璃面上。
+                ThemeProfile gtp = UiKit.Current;
+                Color gtop = UiKit.Blend(gtp.Surface, gtp.AuraA, 0.24f);
+                Color gbot = UiKit.Blend(gtp.SurfaceAlt, gtp.AuraB, 0.16f);
+                return UiKit.Blend(gtop, gbot, (float)t);
             }
             catch (Exception dgbg_1) { Diag.Swallow("Ui2.cs:paperbgat", dgbg_1); return UiKit.Current.SurfaceAlt; }
         }
@@ -882,6 +887,21 @@ namespace ShutdownTool
             {
                 bool hubFlat = l.Tag is string && (string)l.Tag == "hub-drawstring";
                 try { l.UseCompatibleTextRendering = !hubFlat; } catch (Exception dg703_1) { Diag.Swallow("Ui2.cs:703", dg703_1); }
+            }
+            // 页头/侧栏在白色琉璃下仍是深海军蓝，不能把它们当纸卡去铺浅底、改深字；
+            // 否则标题会变成深色压深色，直接失读。
+            bool darkChromeLbl = false;
+            Control lpc = l.Parent;
+            while (lpc != null)
+            {
+                string ltn = lpc.GetType().Name;
+                if (ltn == "HdrPanel" || ltn == "SidePanel") { darkChromeLbl = true; break; }
+                lpc = lpc.Parent;
+            }
+            if (darkChromeLbl)
+            {
+                if (l.BackColor.A < 200) l.BackColor = Color.Transparent;
+                return;
             }
             if (UiKit.Paper && l.Text == "--:--:--" && l.Font != null && l.Font.Size >= 16F)
             {
@@ -1462,10 +1482,13 @@ namespace ShutdownTool
                 if (paperInputVeils.ContainsKey(tb)) return;
                 if (!force && !tb.Visible) return;
                 bool paper = UiKit.Paper;
-                Color bg = paper ? UiKit.Current.Input : Color.FromArgb(14, 20, 17);
+                Color bg = paper
+                    ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.Accent, 0.24f)
+                    : UiKit.Blend(UiKit.Current.Surface, UiKit.Current.BgBottom, 0.42f);
                 Color ink = paper ? UiKit.Current.Ink : Color.FromArgb(228, 236, 246);
-                Color hint = paper ? Color.FromArgb(126, 112, 92) : Color.FromArgb(148, 162, 182);
-                Color border = paper ? Color.FromArgb(176, 157, 124) : Color.FromArgb(72, 86, 106);
+                Color hint = paper ? Color.FromArgb(96, 104, 126) : Color.FromArgb(148, 162, 182);
+                Color border = paper ? UiKit.Blend(UiKit.Current.Accent, UiKit.Current.Surface, 0.42f)
+                                    : UiKit.Blend(UiKit.Current.AuraA, UiKit.Current.Surface, 0.28f);
                 Control p = tb.Parent;
                 Panel veil = new Panel();
                 veil.Bounds = tb.Bounds;
@@ -1476,7 +1499,13 @@ namespace ShutdownTool
                 {
                     Graphics vg = ve.Graphics;
                     // 纸感输入框不再是一块无边的浅色板；深色页则铺输入底 + 收边，避免 RichEdit 白块。
-                    vg.Clear(bg);
+                    Rectangle vr = new Rectangle(0, 0, Math.Max(2, veil.Width), Math.Max(2, veil.Height));
+                    if (paper)
+                    {
+                        UiKit.PaintLiquidGlass(vg, vr, 6, bg,
+                            UiKit.Blend(bg, UiKit.Current.AuraB, 0.14f), 70);
+                    }
+                    else vg.Clear(bg);
                     vg.SmoothingMode = SmoothingMode.AntiAlias;
                     using (GraphicsPath vp = UiKit.RoundedPath(new Rectangle(0, 0, Math.Max(1, veil.Width - 1), Math.Max(1, veil.Height - 1)), 6))
                     using (Pen vpen = new Pen(border, 1f))

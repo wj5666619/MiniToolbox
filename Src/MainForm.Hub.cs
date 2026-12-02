@@ -125,8 +125,8 @@ namespace ShutdownTool
 
         Panel HubCard(int x, int y, int w, int h, Color accent)
         {
-            Panel c = new Panel();
-            c.BackColor = UiKit.Paper ? DesignTokens.PaperSurface : C_BUBBLE;
+            UiKit.LiquidPanel c = new UiKit.LiquidPanel();
+            c.GlassRadius = 12;
             c.Location = new Point(x, y);
             c.Size = new Size(w, h);
             UiKit.CardBorder(c, 12, Color.Empty);
@@ -147,16 +147,23 @@ namespace ShutdownTool
             }
             l.ForeColor = use;
             l.Font = new Font("Microsoft YaHei UI", size, bold ? FontStyle.Bold : FontStyle.Regular);
-            l.BackColor = UiKit.Paper ? DesignTokens.PaperSurface : C_BUBBLE;
+            // v19.29：无论黑/白琉璃，文字都透底落在自绘玻璃面上；给实底会在玻璃卡上压出一块块白砖。
+            l.BackColor = Color.Transparent;
             l.Tag = "hub-static";
             l.ParentChanged += delegate
             {
                 try
                 {
-                    Color b = UiKit.Paper ? DesignTokens.PaperSurface : HubBgFor(l);
-                    l.BackColor = b;
-                    if (l.ForeColor.A < 200 || UiKit.ContrastRatio(l.ForeColor, b) < 4.2)
-                        l.ForeColor = UiKit.Paper ? DesignTokens.PaperInk : DesignTokens.DarkInk;
+                    l.BackColor = Color.Transparent;
+                    if (UiKit.Paper)
+                    {
+                        if (l.ForeColor.A < 200 || UiKit.ContrastRatio(l.ForeColor, UiKit.Current.Surface) < 4.2)
+                            l.ForeColor = DesignTokens.PaperInk;
+                    }
+                    else
+                    {
+                        if (l.ForeColor.A < 200) l.ForeColor = DesignTokens.DarkInk;
+                    }
                 }
                 catch (Exception dgHubPc) { Diag.Swallow("MainForm.Hub.cs:hubpc", dgHubPc); }
             };
@@ -189,7 +196,9 @@ namespace ShutdownTool
             }
             t.Location = new Point(x, y);
             t.Size = new Size(w, h);
-            t.BackColor = UiKit.Paper ? UiKit.Current.Input : Color.FromArgb(14, 20, 17);
+            t.BackColor = UiKit.Paper
+                ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.Accent, 0.22f)
+                : UiKit.Blend(UiKit.Current.Surface, UiKit.Current.BgBottom, 0.42f);
             t.ForeColor = UiKit.Paper ? UiKit.Current.Ink : Color.White;
             t.Font = new Font("Microsoft YaHei UI", 9F);
             if (multi) t.Tag = "paperveil-ok";
@@ -228,14 +237,14 @@ namespace ShutdownTool
             try { DarkScrollBar.HideVert(lv); } catch (Exception dgHideV) { Diag.Swallow("MainForm.Hub.cs:hidevert", dgHideV); }
             try { DarkScrollBar.HideHorz(lv); } catch (Exception dgHideH) { Diag.Swallow("MainForm.Hub.cs:hidehorz", dgHideH); }
             Panel rail = new Panel();
-            rail.BackColor = UiKit.Paper ? Color.FromArgb(226, 218, 200) : Color.FromArgb(18, 22, 30);
+            rail.BackColor = UiKit.Paper ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraA, 0.22f) : UiKit.A(18, 22, 30);
             rail.Location = new Point(lv.Left + lv.Width - 24, lv.Top + 28);
             rail.Size = new Size(24, lv.Height - 30);
             parent.Controls.Add(rail);
             rail.BringToFront();
 
             Panel thumb = new Panel();
-            thumb.BackColor = UiKit.Paper ? Color.FromArgb(154, 142, 118) : Color.FromArgb(92, 104, 122);
+            thumb.BackColor = UiKit.Paper ? UiKit.Blend(UiKit.Current.Accent, UiKit.Current.Surface, 0.25f) : Color.FromArgb(92, 104, 122);
             thumb.Size = new Size(6, 36);
             thumb.Location = new Point(15, 0);
             rail.Controls.Add(thumb);
@@ -381,7 +390,7 @@ namespace ShutdownTool
                 Label l = c as Label;
                 if (l != null && l.Tag is string && (string)l.Tag == "hub-static")
                 {
-                    l.BackColor = DesignTokens.PaperSurface;
+                    l.BackColor = Color.Transparent;
                     l.Invalidate();
                 }
                 if (c.HasChildren) RepaintHubPaper(c);
@@ -528,7 +537,8 @@ namespace ShutdownTool
             hubToken = HubInput(62, 106, 516, 24, false, T("GitHub Token（可选）", "GitHub token (optional)"));
             card.Controls.Add(hubToken);
             Panel tokenLine = new Panel();
-            tokenLine.BackColor = UiKit.Current.Light ? Color.FromArgb(188, 198, 208) : UiKit.A(64, 78, 96);
+            tokenLine.BackColor = UiKit.Paper ? UiKit.Blend(UiKit.Current.AuraA, UiKit.Current.Surface, 0.42f)
+                                              : UiKit.Blend(UiKit.Current.AuraA, UiKit.Current.Surface, 0.18f);
             tokenLine.Location = new Point(62, 133);
             tokenLine.Size = new Size(516, 1);
             card.Controls.Add(tokenLine);
@@ -562,7 +572,9 @@ namespace ShutdownTool
             hubRelease.Controls.Add(hubReleaseStatus);
 
             hubProgressBg = new Panel();
-            hubProgressBg.BackColor = UiKit.Paper ? Color.FromArgb(205, 194, 172) : (UiKit.Current.Light ? Color.FromArgb(202, 211, 216) : UiKit.A(31, 40, 52));
+            hubProgressBg.BackColor = UiKit.Paper
+                ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraA, 0.20f)
+                : UiKit.A(31, 40, 52);
             hubProgressBg.Location = new Point(0, 438);
             hubProgressBg.Size = new Size(540, 9);
             using (System.Drawing.Drawing2D.GraphicsPath trackPath = UiKit.RoundedPath(new Rectangle(0, 0, 540, 9), 5))

@@ -105,6 +105,23 @@ namespace ShutdownTool
         Color SubText { get { return UiKit.Paper ? Color.FromArgb(92, 82, 66) : UiKit.A(139, 156, 176); } }
         Color Accent { get { return UiKit.ThemeColor; } }
 
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            try
+            {
+                Rectangle rc = ClientRectangle;
+                ThemeProfile tp = UiKit.Current;
+                using (LinearGradientBrush bg = new LinearGradientBrush(rc, tp.BgTop, tp.BgBottom, 90f))
+                    e.Graphics.FillRectangle(bg, rc);
+                PagePanel.PaintPattern(e.Graphics, rc, tp);
+                UiKit.Orb(e.Graphics, rc.Width * 0.74f, rc.Height * 0.82f, Math.Max(220, rc.Width / 5f),
+                    tp.AuraA, tp.Light ? 42 : 58);
+                UiKit.Orb(e.Graphics, rc.Width * 0.28f, rc.Height * 0.94f, Math.Max(190, rc.Width / 6f),
+                    tp.AuraB, tp.Light ? 36 : 48);
+            }
+            catch { base.OnPaintBackground(e); }
+        }
+
         void BuildHeader()
         {
             header = new Panel();
@@ -117,9 +134,11 @@ namespace ShutdownTool
                     Rectangle r = header.ClientRectangle;
                     if (UiKit.Paper)
                     {
-                        using (SolidBrush b = new SolidBrush(UiKit.Ink)) e.Graphics.FillRectangle(b, r);
-                        using (Pen p = new Pen(Color.FromArgb(244, 255, 61), 3f))
-                            e.Graphics.DrawLine(p, 0, r.Height - 3, r.Width, r.Height - 3);
+                        ThemeProfile tp = UiKit.Current;
+                        using (LinearGradientBrush b = new LinearGradientBrush(r, tp.HeadTop, tp.HeadBottom, 90f))
+                            e.Graphics.FillRectangle(b, r);
+                        using (Pen p = new Pen(Color.FromArgb(150, tp.Accent), 2f))
+                            e.Graphics.DrawLine(p, 0, r.Height - 2, r.Width, r.Height - 2);
                     }
                     else
                     {
@@ -326,7 +345,7 @@ namespace ShutdownTool
             Panel head = new Panel();
             head.Location = new Point(x, y);
             head.Size = new Size(w, 24);
-            head.BackColor = UiKit.Paper ? UiKit.PaperCard : UiKit.A(26, 32, 42);
+            head.BackColor = UiKit.Paper ? UiKit.Blend(UiKit.PaperCard, UiKit.Current.AuraA, 0.12f) : UiKit.A(26, 32, 42);
             parent.Controls.Add(head);
             int cx = 4;
             for (int i = 0; i < cols.Length; i++)
@@ -348,7 +367,7 @@ namespace ShutdownTool
             lv.FullRowSelect = true;
             lv.HeaderStyle = ColumnHeaderStyle.None;
             lv.BorderStyle = BorderStyle.None;
-            lv.BackColor = UiKit.Paper ? UiKit.PaperCard : UiKit.A(20, 26, 35);
+            lv.BackColor = UiKit.Paper ? UiKit.Blend(UiKit.PaperCard, UiKit.Current.AuraA, 0.10f) : UiKit.A(20, 26, 35);
             lv.ForeColor = MainText;
             lv.Font = new Font("Microsoft YaHei UI", 9F);
             lv.Location = new Point(x, y + 24);
@@ -1123,6 +1142,17 @@ namespace ShutdownTool
             DoubleBuffered = true;
             BackColor = Color.Transparent;
         }
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            try
+            {
+                Rectangle r = new Rectangle(0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
+                if (r.Width < 8 || r.Height < 8) { base.OnPaintBackground(e); return; }
+                Color gbot = UiKit.Blend(Fill, Accent, UiKit.Current.Light ? 0.14f : 0.22f);
+                UiKit.PaintLiquidGlass(e.Graphics, r, 10, Fill, gbot, 96);
+            }
+            catch { base.OnPaintBackground(e); }
+        }
         protected override void OnPaint(PaintEventArgs e)
         {
             try
@@ -1130,11 +1160,10 @@ namespace ShutdownTool
                 Rectangle r = new Rectangle(0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
                 if (r.Width < 8 || r.Height < 8) return;
                 using (GraphicsPath p = UiKit.RoundedPath(r, 10))
-                using (SolidBrush b = new SolidBrush(Fill))
+                using (Pen pen = new Pen(Line, 1f))
                 {
                     e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                    e.Graphics.FillPath(b, p);
-                    using (Pen pen = new Pen(Line, 1f)) e.Graphics.DrawPath(pen, p);
+                    e.Graphics.DrawPath(pen, p);
                 }
                 if (Accent.A > 0)
                 {

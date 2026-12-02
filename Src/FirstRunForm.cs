@@ -248,7 +248,7 @@ namespace ShutdownTool
             return d;
         }
 
-        readonly RoundBtn[] skinBtns = new RoundBtn[10];
+        readonly RoundBtn[] skinBtns = new RoundBtn[3];
 
         readonly RoundBtn[] levelBtns = new RoundBtn[3];
         readonly RoundBtn[] goalBtns = new RoundBtn[4];
@@ -361,14 +361,17 @@ namespace ShutdownTool
         void BuildPage1()
         {
             Panel p = pages[1];
+            int n = skinBtns.Length;
+            int gap = 12;
+            int cw = (560 - gap * (n - 1)) / n;
             for (int i = 0; i < skinBtns.Length; i++)
             {
                 int si = i;
                 ThemeProfile tp = UiKit.THEMES[i];
-                int x = 4 + (i % 5) * 112, y = (i / 5) * 106;
+                int x = 4 + i * (cw + gap), y = 0;
                 RoundBtn b = new SkinCard(tp.Surface, tp.Ink, i, tp.Zh, tp.TagZh);
-                b.Font = new Font(Ui2.FamilyName, 9.5F, FontStyle.Bold);
-                b.Size = new Size(106, 100);
+                b.Font = new Font(Ui2.FamilyName, 10F, FontStyle.Bold);
+                b.Size = new Size(cw, 140);
                 b.Location = new Point(x, y);
                 b.Mark = (i == pickSkin);
                 b.TextAlign = ContentAlignment.MiddleCenter;
@@ -385,13 +388,13 @@ namespace ShutdownTool
                 p.Controls.Add(b);
             }
             Label note = new Label();
-            note.Text = Lang.T("10 套主题任选其一；现在先进入也可以，之后在外观中心随时切换。",
-                "Pick one of 10 themes. You can also enter first and switch later in Appearance.");
+            note.Text = Lang.T("3 套材质主题任选其一；现在先进入也可以，之后在外观中心随时切换。",
+                "Pick one of 3 material themes. You can also enter first and switch later in Appearance.");
             note.ForeColor = UiKit.A(120, 132, 150);
             note.Font = new Font(Ui2.FamilyName, 8.5F);
             note.BackColor = Color.Transparent;
-            note.Location = new Point(4, 216);
-            note.Size = new Size(560, 34);
+            note.Location = new Point(4, 152);
+            note.Size = new Size(560, 22);
             p.Controls.Add(note);
         }
 
@@ -467,7 +470,7 @@ namespace ShutdownTool
             string[] subs = new string[]
             {
                 Lang.T("只用来给你排首页的任务卡，答案不会上传。", "Only used to order your task cards. Nothing is uploaded."),
-                Lang.T("10 套整站主题：深浅、配色、圆角、纹理一起换。", "10 full themes: light/dark, palette, radii and texture shift together."),
+                Lang.T("3 套材质主题：黑色琉璃、白色琉璃与云母，表面颗粒与圆角一起换。", "3 material themes: black glass, white glass and mica, with surface grain and radii shifting together."),
                 Lang.T("声音很轻，但关键时刻有存在感；夜间自动收敛。", "Soft by default, present when it matters, quiet at night.")
             };
             cap.Text = caps[s];

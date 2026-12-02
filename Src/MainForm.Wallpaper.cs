@@ -25,6 +25,8 @@ namespace ShutdownTool
     {
         // ===== v17.9 壁纸：静态图 / 程序化动效 / 导入型动态壁纸 =====
         string BgDynDir() { return Path.Combine(BASE_DIR, "壁纸缓存", "动态壁纸"); }
+        // 背景弹窗是模态的：文件选择框必须挂在它上面，否则会落到主窗体后面，看起来“点了没反应”。
+        IWin32Window bgDialogOwner;
 
         // 扫描帧序列并挂到 PagePanel 上（不重启即时生效）
         void ApplyDynWall(bool resetPhase)
@@ -60,8 +62,8 @@ namespace ShutdownTool
 
         int CurrentWallMode()
         {
-            if (bgDyn) return 5;
-            if (bgOn) return 1;
+            if (bgDyn && PagePanel.DynFrames != null && PagePanel.DynFrames.Length > 1) return 5;
+            if (bgOn && bgImage != null) return 1;
             if (bgStyle >= 1 && bgStyle <= 3) return bgStyle + 1;
             return 0;
         }
@@ -99,7 +101,17 @@ namespace ShutdownTool
                         if (!PickStaticWall()) return;
                     }
                     if (!File.Exists(Path.Combine(BASE_DIR, "bg.jpg"))) return;
-                    if (bgImage == null) bgImage = SafeLoadImage(Path.Combine(BASE_DIR, "bg.jpg"));
+                    if (bgImage == null)
+                    {
+                        try { bgImage = SafeLoadImage(Path.Combine(BASE_DIR, "bg.jpg")); }
+                        catch
+                        {
+                            MessageBox.Show(bgDialogOwner ?? (IWin32Window)this, T("背景图片读取失败，请重新导入一张图片。", "The background image could not be loaded. Please import another image."),
+                                T("自定义背景", "Custom Background"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                    }
+                    if (bgImage == null) return;
                     bgOn = true; bgStyle = 0; bgDyn = false;
                 }
                 else if (mode >= 2 && mode <= 4)
@@ -136,7 +148,7 @@ namespace ShutdownTool
             ofd.Filter = T("图片文件|*.jpg;*.jpeg;*.png;*.bmp;*.webp|所有文件|*.*",
                 "Images|*.jpg;*.jpeg;*.png;*.bmp;*.webp|All files|*.*");
             ofd.Title = T("选择背景图片", "Choose background image");
-            if (ofd.ShowDialog() != DialogResult.OK) return false;
+            if (ofd.ShowDialog(bgDialogOwner ?? (IWin32Window)this) != DialogResult.OK) return false;
             return ApplyStaticImage(ofd.FileName);
         }
 
@@ -146,7 +158,7 @@ namespace ShutdownTool
             ofd.Filter = T("动态壁纸|*.mp4;*.mkv;*.webm;*.avi;*.mov;*.m4v;*.gif|视频|*.mp4;*.mkv;*.webm;*.avi;*.mov;*.m4v|动图|*.gif|所有文件|*.*",
                 "Animated|*.mp4;*.mkv;*.webm;*.avi;*.mov;*.m4v;*.gif|Video|*.mp4;*.mkv;*.webm;*.avi;*.mov;*.m4v|GIF|*.gif|All files|*.*");
             ofd.Title = T("选择动态壁纸（视频或 GIF）", "Choose animated wallpaper (video or GIF)");
-            if (ofd.ShowDialog() != DialogResult.OK) return false;
+            if (ofd.ShowDialog(bgDialogOwner ?? (IWin32Window)this) != DialogResult.OK) return false;
             string ext = Path.GetExtension(ofd.FileName).ToLower();
             if (ext == ".gif") return ImportDynGifFile(ofd.FileName);
             return ImportDynVideoFile(ofd.FileName);
@@ -333,6 +345,7 @@ namespace ShutdownTool
             {
                 BgForm f = new BgForm();
                 f.BaseDir = BASE_DIR;
+                bgDialogOwner = f;
                 f.GetMode = new Func<int>(CurrentWallMode);
                 f.ApplyMode2 = new Action<int>(ApplyWallMode);
                 f.ImportStatic = new Func<bool>(delegate { return PickStaticWall(); });
@@ -340,10 +353,12 @@ namespace ShutdownTool
                 f.GetAlpha = new Func<int>(delegate { return bgAlpha; });
                 f.ApplyAlpha2 = new Action<int>(delegate (int a) { SetBgAlpha(a); });
                 f.ShowDialog(this);
+                bgDialogOwner = null;
                 RefreshWallpaperVisual();
             }
             catch (Exception ex)
             {
+                bgDialogOwner = null;
                 try { File.AppendAllText(Path.Combine(BASE_DIR, "error.log"), "[bgform] " + ex + "\r\n"); } catch (Exception dg14822_1) { Diag.Swallow("MainForm.Wallpaper.cs:341", dg14822_1); }
             }
         }

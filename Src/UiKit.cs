@@ -41,7 +41,7 @@ namespace ShutdownTool
             catch (Exception dg41_1) { Diag.Swallow("UiKit.cs:41", dg41_1); }
         }
         /// <summary>全程序唯一的版本号来源，改这里即可（侧栏、启动画面、更新公告、更新包清单同步）。</summary>
-        public const string VER = "19.28.0";
+        public const string VER = "19.29.0";
 
         static Icon appIcon;
         /// <summary>应用图标统一从嵌入的 MiniToolbox.ico 读取，避免 Windows 图标缓存或外部 ico 影响窗口/托盘。</summary>
@@ -97,6 +97,160 @@ namespace ShutdownTool
             return p;
         }
 
+        /// <summary>v19.29 液态琉璃面：底色渐变 + 内部折射光斑 + 斜向高光 + 双色玻璃边。</summary>
+        public static void PaintLiquidGlass(Graphics g, Rectangle rc, int radius, Color baseTop, Color baseBottom, int strength)
+        {
+            if (rc.Width < 4 || rc.Height < 4) return;
+            ThemeProfile tp = Current;
+            int s = Math.Max(0, Math.Min(100, strength));
+            float k = s / 100f;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (GraphicsPath path = RoundedPath(rc, radius))
+            {
+                // 卡片内的落影：只在底缘内侧压一层，让玻璃片从背景上浮起来。
+                using (GraphicsPath sp = RoundedPath(new Rectangle(rc.X + 3, rc.Y + 3, Math.Max(2, rc.Width - 6), Math.Max(2, rc.Height - 6)), radius))
+                using (PathGradientBrush sh = new PathGradientBrush(sp))
+                {
+                    sh.CenterColor = Color.FromArgb((int)((tp.Light ? 22 : 34) * k), 0, 0, 0);
+                    sh.SurroundColors = new Color[] { Color.FromArgb(0, 0, 0, 0) };
+                    sh.FocusScales = new PointF(0.92f, 0.86f);
+                    g.FillPath(sh, sp);
+                }
+                using (LinearGradientBrush br = new LinearGradientBrush(rc,
+                    tp.Light ? baseTop : Blend(baseTop, tp.AuraA, 0.11f * k),
+                    tp.Light ? baseBottom : Blend(baseBottom, tp.BgBottom, 0.22f * k), 90f))
+                    g.FillPath(br, path);
+
+                g.SetClip(path);
+                // 三颗低透明折射光斑：右上冷光、左下暖光、中心乳白高光。
+                Orb(g, rc.Right - rc.Width / 5f, rc.Top + rc.Height / 5f, Math.Max(60, rc.Width / 3.4f),
+                    tp.AuraA, (int)((tp.Light ? 48 : 62) * k));
+                Orb(g, rc.Left + rc.Width / 6f, rc.Bottom - rc.Height / 4f, Math.Max(58, rc.Width / 3.8f),
+                    tp.AuraB, (int)((tp.Light ? 42 : 52) * k));
+                Orb(g, rc.Left + rc.Width / 2f, rc.Top + rc.Height / 3f, Math.Max(40, rc.Width / 5.6f),
+                    Color.White, (int)((tp.Light ? 26 : 22) * k));
+
+                // v19.30：云母不是换色，而是在玻璃面上叠真实材质颗粒。
+                MaterialTexture(g, rc, tp, k);
+
+                // 斜向一层很薄的液体高光，边缘再用 1px 亮线收口。
+                GraphicsState st = g.Save();
+                try
+                {
+                    g.TranslateTransform(rc.Left + rc.Width / 2f, rc.Top);
+                    g.RotateTransform(-19f);
+                    Rectangle band = new Rectangle(-rc.Width, -8, rc.Width * 2, Math.Max(26, rc.Height / 4));
+                    using (LinearGradientBrush sh2 = new LinearGradientBrush(band,
+                        Color.FromArgb(0, 255, 255, 255),
+                        Color.FromArgb((int)((tp.Light ? 30 : 24) * k), 255, 255, 255), 90f))
+                        g.FillRectangle(sh2, band);
+                    using (Pen edge = new Pen(Color.FromArgb((int)((tp.Light ? 46 : 40) * k), 255, 255, 255), 1f))
+                        g.DrawLine(edge, band.Left, band.Bottom - 2, band.Right, band.Bottom - 2);
+                }
+                finally { g.Restore(st); }
+
+                // 两条焦散曲线，像液体表面掠过的折射纹。
+                using (Pen c1 = new Pen(Color.FromArgb((int)((tp.Light ? 18 : 20) * k), tp.AuraA), 1.2f))
+                using (Pen c2 = new Pen(Color.FromArgb((int)((tp.Light ? 14 : 16) * k), tp.AuraB), 1f))
+                {
+                    using (GraphicsPath q1 = new GraphicsPath())
+                    {
+                        q1.AddBezier(rc.Left - 10, rc.Top + rc.Height * 0.62f,
+                            rc.Left + rc.Width * 0.32f, rc.Top + rc.Height * 0.40f,
+                            rc.Left + rc.Width * 0.66f, rc.Top + rc.Height * 0.86f,
+                            rc.Right + 10, rc.Top + rc.Height * 0.56f);
+                        g.DrawPath(c1, q1);
+                    }
+                    using (GraphicsPath q2 = new GraphicsPath())
+                    {
+                        q2.AddBezier(rc.Left - 8, rc.Top + rc.Height * 0.24f,
+                            rc.Left + rc.Width * 0.38f, rc.Top + rc.Height * 0.52f,
+                            rc.Left + rc.Width * 0.72f, rc.Top + rc.Height * 0.18f,
+                            rc.Right + 8, rc.Top + rc.Height * 0.44f);
+                        g.DrawPath(c2, q2);
+                    }
+                }
+                g.ResetClip();
+
+                // 底缘内侧压一道很薄的暗部，玻璃片才有厚度，不会像一张贴纸。
+                int dsh = Math.Max(4, Math.Min(10, rc.Height / 10));
+                using (GraphicsPath dpath = RoundedPath(rc, radius))
+                {
+                    g.SetClip(dpath);
+                    Rectangle dr = new Rectangle(rc.X, rc.Bottom - dsh, rc.Width, dsh);
+                    using (LinearGradientBrush dsb = new LinearGradientBrush(dr,
+                        Color.FromArgb(0, 0, 0, 0), Color.FromArgb((int)((tp.Light ? 16 : 30) * k), 0, 0, 0), 90f))
+                        g.FillRectangle(dsb, dr);
+                    g.ResetClip();
+                }
+
+                // 双色玻璃边 + 内侧上亮下暗的厚度线。
+                using (LinearGradientBrush rim = new LinearGradientBrush(
+                    new Rectangle(rc.X, rc.Y, Math.Max(2, rc.Width), 2),
+                    Color.FromArgb((int)((tp.Light ? 208 : 164) * k), tp.AuraA),
+                    Color.FromArgb((int)((tp.Light ? 160 : 122) * k), tp.AuraB), 0f))
+                using (Pen rp = new Pen(rim, 1.2f))
+                    g.DrawPath(rp, path);
+                using (Pen topHi = new Pen(Color.FromArgb((int)((tp.Light ? 128 : 106) * k), 255, 255, 255), 1f))
+                {
+                    int inset = Math.Max(3, radius / 2);
+                    g.DrawLine(topHi, rc.X + inset, rc.Y + 1, rc.Right - inset, rc.Y + 1);
+                }
+                using (Pen bottomSh = new Pen(Color.FromArgb((int)((tp.Light ? 46 : 32) * k), tp.AuraB), 1f))
+                {
+                    int inset = Math.Max(5, radius / 2 + 2);
+                    g.DrawLine(bottomSh, rc.X + inset, rc.Bottom - 2, rc.Right - inset, rc.Bottom - 2);
+                }
+            }
+        }
+
+        /// <summary>v19.30 材质颗粒：云母用片岩碎晶；固定伪随机，重绘不闪。</summary>
+        public static void MaterialTexture(Graphics g, Rectangle rc, ThemeProfile tp, float k)
+        {
+            if (tp.Pattern != 8) return;
+            if (rc.Width < 12 || rc.Height < 12) return;
+            int w = rc.Width, h = rc.Height;
+            int count = Math.Max(70, Math.Min(240, (w * h) / 1100));
+            Color lightGrain = Color.FromArgb((int)((tp.Light ? 18 : 10) * k), 255, 250, 238);
+            Color darkGrain = Color.FromArgb((int)((tp.Light ? 10 : 9) * k), 54, 48, 37);
+            using (SolidBrush b1 = new SolidBrush(lightGrain))
+            using (SolidBrush b2 = new SolidBrush(darkGrain))
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    int x = rc.Left + (i * 73 + 19 + (i / 7) * 31) % w;
+                    int y = rc.Top + (i * 41 + (i * i) * 13 + 7) % h;
+                    g.FillRectangle((i & 1) == 0 ? b1 : b2, x, y, 2, 1);
+                    if (i % 9 == 0) g.FillRectangle(b2, x + 2, y + 1, 1, 1);
+                }
+            }
+            // 云母：几道极淡的解理细线，顺着斜向片层走。
+            using (Pen micaLine = new Pen(Color.FromArgb((int)((tp.Light ? 13 : 9) * k), tp.Ink), 0.7f))
+            {
+                for (int j = 0; j < 3; j++)
+                {
+                    int yy = rc.Top + h * (j + 1) / 4;
+                    g.DrawLine(micaLine, rc.Left, yy, rc.Right, yy - h / 22);
+                }
+            }
+        }
+
+        public static void Orb(Graphics g, float cx, float cy, float r, Color c, int alpha)
+        {
+            if (r <= 1 || alpha <= 1) return;
+            using (GraphicsPath pth = new GraphicsPath())
+            {
+                pth.AddEllipse(cx - r, cy - r, r * 2, r * 2);
+                using (PathGradientBrush pg = new PathGradientBrush(pth))
+                {
+                    pg.CenterColor = Color.FromArgb(alpha, c);
+                    pg.SurroundColors = new Color[] { Color.FromArgb(0, c) };
+                    pg.CenterPoint = new PointF(cx - r * 0.22f, cy - r * 0.30f);
+                    g.FillPath(pg, pth);
+                }
+            }
+        }
+
         // ============ 强调色 ============
         // v19.16 移除主题色切换：不再单独保存/选择强调色，强调色随界面风格色相走。
         public static double ThemeHue = 33.0;
@@ -117,9 +271,8 @@ namespace ShutdownTool
             get { return Current.Accent; }
         }
 
-        // ============ v20.0 主题：10 套独立主题 ============
-        // 0 曜石黑 / 1 深潜蓝 / 2 苔原绿 / 3 余烬橙 / 4 鸢尾紫
-        // 5 冷银灰 / 6 赤霞酒红 / 7 黄铜棕 / 8 冰川白 / 9 纸白
+        // ============ v19.30 主题：三套材质 ============
+        // 0 黑色琉璃 / 1 白色琉璃 / 2 云母。旧 0–9 主题已全部删除，仅保留安全迁移。
         public static int SkinIdx = 0;
         public static bool LaunchSkinOverride;
         public static readonly string SKIN_FILE = "皮肤.txt";
@@ -154,16 +307,29 @@ namespace ShutdownTool
             catch (Exception dg126_1) { Diag.Swallow("UiKit.cs:126", dg126_1); }
         }
 
-        // 旧主题名/编号一律失效并回落到 0；不再保留任何旧主题。
+        // 旧主题名/编号安全迁移：旧浅色（冰川白 / 纸白）落到白色琉璃，
+        // 其余旧深色统一落到黑色琉璃；不能让旧用户重启后无感掉进黑色。
         static int LegacySkin(string name)
         {
             if (string.IsNullOrEmpty(name)) return -1;
+            string raw = name.Trim();
             int num;
-            if (int.TryParse(name, out num)) return (num >= 0 && num < THEMES.Length) ? num : 0;
+            if (int.TryParse(raw, out num))
+            {
+                // 纯数字只认 0/1；旧 2–7 深色统一回落黑色琉璃，8/9 回落白色琉璃。
+                // 云母的配置一定带第一行主题名，不会被这里误判。
+                if (num >= 0 && num <= 1) return num;
+                return (num == 8 || num == 9) ? 1 : 0;
+            }
             for (int i = 0; i < THEMES.Length; i++)
             {
-                if (name == THEMES[i].Zh || name == THEMES[i].En) return i;
+                if (raw == THEMES[i].Zh || raw == THEMES[i].En) return i;
             }
+            if (raw.IndexOf("冰川白", StringComparison.Ordinal) >= 0
+                || raw.IndexOf("纸白", StringComparison.Ordinal) >= 0
+                || raw.IndexOf("Glacier", StringComparison.OrdinalIgnoreCase) >= 0
+                || raw.IndexOf("Paper", StringComparison.OrdinalIgnoreCase) >= 0)
+                return 1;
             return 0;
         }
 
@@ -174,6 +340,14 @@ namespace ShutdownTool
             // v20.0：ApplySkin 写入的是「主题名 + 换行 + 编号」，旧解析只认纯名/纯数字，
             // 导致重启后所有非 0 主题回落到曜石黑。这里先按行取编号，再退回名称。
             string[] lines = raw.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            // 旧文件是「旧主题名 + 换行 + 旧编号」，编号 0/1 恰好与新主题撞车：
+            // 必须先用第一行主题名做迁移，再退回编号，否则旧「深潜蓝 / 1」会被误判成白色琉璃。
+            int byName = LegacySkin(lines.Length > 0 ? lines[0] : raw);
+            if (byName >= 0)
+            {
+                ApplySkin(byName, save);
+                return;
+            }
             if (lines.Length >= 2)
             {
                 int lastNum;
@@ -190,7 +364,7 @@ namespace ShutdownTool
 
         public static void ApplySkin(int idx, bool save)
         {
-            if (idx < 0 || idx >= THEMES.Length) idx = 0;
+            if (idx < 0 || idx >= THEMES.Length) idx = (idx == 8 || idx == 9) ? 1 : 0;
             SkinIdx = idx;
             ThemeHue = Current.AccentHue;
             acCache.Clear();
@@ -328,6 +502,27 @@ namespace ShutdownTool
             R = R < 0 ? 0 : (R > 255 ? 255 : R); G = G < 0 ? 0 : (G > 255 ? 255 : G); B = B < 0 ? 0 : (B > 255 ? 255 : B);
             return Color.FromArgb(255, R, G, B);
         }
+        /// <summary>v19.29：自绘玻璃底板。Panel 的透明子控件只会读取父级的 OnPaintBackground，
+        /// 不会读取父级 Paint 事件里补画的玻璃面；把液面写进背景绘制，透明标签才不会在卡上压出白砖。</summary>
+        public class LiquidPanel : Panel
+        {
+            public int GlassRadius = 12;
+            public int GlassStrength = 96;
+            protected override void OnPaintBackground(PaintEventArgs e)
+            {
+                try
+                {
+                    Rectangle rc = ClientRectangle;
+                    if (rc.Width < 12 || rc.Height < 12) { base.OnPaintBackground(e); return; }
+                    ThemeProfile tp = Current;
+                    Color gtop = tp.Light ? Blend(tp.Surface, tp.AuraA, 0.24f) : Blend(tp.Surface, tp.AuraA, 0.22f);
+                    Color gbot = tp.Light ? Blend(tp.SurfaceAlt, tp.AuraB, 0.16f) : Blend(tp.SurfaceAlt, tp.BgBottom, 0.46f);
+                    PaintLiquidGlass(e.Graphics, rc, GlassRadius, gtop, gbot, GlassStrength);
+                }
+                catch (Exception dgGlassPanel) { Diag.Swallow("UiKit.cs:glasspanel", dgGlassPanel); base.OnPaintBackground(e); }
+            }
+        }
+
         /// <summary>v8.1：给卡片装一条统一的圆角描边（12 圆角 + 顶部一道微弱高光），
         /// 只画边框不填底，卡片原有的底色与子控件一概不动。</summary>
         /// <remarks>v15.1：改成"先铺一层与工作台同样的玻璃渐变，再描边"。这四张卡原来只用平涂 C_BUBBLE，
@@ -349,9 +544,20 @@ namespace ShutdownTool
                     using (GraphicsPath path = RoundedPath(rc, radius))
                     {
                         g.SetClip(path);
-                        if (Paper)
+                        ThemeProfile gp = Current;
+                        if (gp != null && gp.Glass)
                         {
-                            // 浅色主题：平涂纸面，避免渐变与标签实底出现色差接缝
+                            Color gtop = gp.Light
+                                ? Blend(gp.Surface, gp.AuraA, 0.24f)
+                                : Blend(gp.Surface, gp.AuraA, 0.22f);
+                            Color gbot = gp.Light
+                                ? Blend(gp.SurfaceAlt, gp.AuraB, 0.16f)
+                                : Blend(gp.SurfaceAlt, gp.BgBottom, 0.46f);
+                            PaintLiquidGlass(g, rc, radius, gtop, gbot, 96);
+                        }
+                        else if (Paper)
+                        {
+                            // 浅色回退：平涂纸面，避免渐变与标签实底出现色差接缝
                             using (SolidBrush pbr = new SolidBrush(DesignTokens.Surface))
                                 g.FillRectangle(pbr, rc);
                         }
@@ -359,7 +565,7 @@ namespace ShutdownTool
                         using (LinearGradientBrush br = new LinearGradientBrush(rc,
                             UiKit.Lighten(DesignTokens.Surface, 9), DesignTokens.SurfaceAlt, 90f))
                             g.FillRectangle(br, rc);
-                        if (!Paper)
+                        if (!Paper && !(gp != null && gp.Glass))
                         {
                         Rectangle hr2 = new Rectangle(rc.X, rc.Y, rc.Width, Math.Max(6, rc.Height / 2));
                         using (LinearGradientBrush hl2 = new LinearGradientBrush(hr2,
@@ -367,8 +573,13 @@ namespace ShutdownTool
                             g.FillRectangle(hl2, hr2);
                         }
                         g.ResetClip();
-                        using (Pen bp = new Pen(Paper ? DesignTokens.Border : DesignTokens.BorderSoft, Paper ? 1.2f : 1f))
-                            g.DrawPath(bp, path);
+                        if (gp == null || !gp.Glass)
+                        {
+                            Color bpColor = Paper ? DesignTokens.Border : DesignTokens.BorderSoft;
+                            float bpW = Paper ? 1.2f : 1f;
+                            using (Pen bp = new Pen(bpColor, bpW))
+                                g.DrawPath(bp, path);
+                        }
                     }
                     if (accent.A > 0)
                     {

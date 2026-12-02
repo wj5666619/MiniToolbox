@@ -143,7 +143,7 @@ namespace ShutdownTool
             int a = WallAlpha;
             if (a < 0) a = 0;
             if (a > 100) a = 100;
-            return 250 + (100 - a) * 4 / 100;   // 99%+：壁纸只做极淡的暖绿底纹，不让人脸透出来
+            return Math.Max(118, 198 - a * 78 / 100);   // 10%→190，55%→155，85%→132，95%→124：壁纸真实可见，底部再压深保证正文可读
         }
 
         static void PaintWallVeil(Graphics g, Rectangle rc)
@@ -281,6 +281,16 @@ namespace ShutdownTool
         public static void PaintPattern(Graphics g, Rectangle rc, ThemeProfile tp)
         {
             if (tp.Pattern <= 0) return;
+            if (tp.Pattern == 6) // 琉璃液态：大范围折射光 + 斜向玻璃高光 + 极细焦散
+            {
+                PaintLiquidGlass(g, rc, tp);
+                return;
+            }
+            if (tp.Pattern == 8) // 云母：暖灰片岩 + 斜向解理层 + 碎晶颗粒
+            {
+                PaintMica(g, rc, tp);
+                return;
+            }
             int alpha = tp.Light ? 11 : 7;
             Color line = Color.FromArgb(alpha, tp.Ink);
             if (tp.Pattern == 1) // 方格
@@ -317,6 +327,122 @@ namespace ShutdownTool
             {
                 using (Pen p = new Pen(Color.FromArgb(tp.Light ? 8 : 5, tp.Ink), 1f))
                     for (int y = 0; y < rc.Height; y += 4) g.DrawLine(p, 0, y, rc.Width, y);
+            }
+        }
+
+        // v19.30 云母：暖灰片岩靠斜向解理层与碎晶颗粒，光感更哑、更矿物。
+        static void PaintMica(Graphics g, Rectangle rc, ThemeProfile tp)
+        {
+            try
+            {
+                if (rc.Width < 40 || rc.Height < 40) return;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                SoftOrb(g, rc.Right - rc.Width / 10, rc.Top + rc.Height / 8,
+                        Math.Max(170, rc.Width / 4), tp.AuraA, tp.Light ? 24 : 20);
+                SoftOrb(g, rc.Left + rc.Width / 8, rc.Bottom - rc.Height / 7,
+                        Math.Max(170, rc.Width / 4.4f), tp.AuraB, tp.Light ? 22 : 18);
+
+                GraphicsState st = g.Save();
+                try
+                {
+                    g.TranslateTransform(rc.Left + rc.Width / 2f, rc.Top + rc.Height / 2f);
+                    g.RotateTransform(-17f);
+                    int layerH = Math.Max(34, rc.Height / 9);
+                    for (int i = -2; i <= 2; i++)
+                    {
+                        Rectangle layer = new Rectangle(-rc.Width, i * layerH, rc.Width * 2, layerH);
+                        Color lc = (i & 1) == 0 ? tp.AuraA : tp.AuraB;
+                        using (LinearGradientBrush lb = new LinearGradientBrush(layer,
+                            Color.FromArgb(0, lc), Color.FromArgb(0, lc), 90f))
+                        {
+                            // 层内两端淡出，避免相邻片岩层之间出现硬边亮线。
+                            ColorBlend cb = new ColorBlend(3);
+                            cb.Colors = new Color[] {
+                                Color.FromArgb(0, lc),
+                                Color.FromArgb(tp.Light ? 9 : 8, lc),
+                                Color.FromArgb(0, lc)
+                            };
+                            cb.Positions = new float[] { 0f, 0.5f, 1f };
+                            lb.InterpolationColors = cb;
+                            g.FillRectangle(lb, layer);
+                        }
+                    }
+                }
+                finally { g.Restore(st); }
+
+                UiKit.MaterialTexture(g, rc, tp, 1f);
+            }
+            catch (Exception dgMica) { Diag.Swallow("PagePanel.cs:mica", dgMica); }
+        }
+
+        // v19.29 琉璃液态底纹：不画可见纹理，只铺大块低透明折射光。
+        // 黑色琉璃偏冷蓝/淡紫，白色琉璃偏月光蓝/珠粉，保持页面留白仍然干净。
+        static void PaintLiquidGlass(Graphics g, Rectangle rc, ThemeProfile tp)
+        {
+            try
+            {
+                if (rc.Width < 40 || rc.Height < 40) return;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+
+                int a1 = tp.Light ? 30 : 38;
+                int a2 = tp.Light ? 24 : 30;
+                SoftOrb(g, rc.Right - rc.Width / 9, rc.Top + rc.Height / 12,
+                        Math.Max(170, rc.Width / 4), tp.AuraA, a1);
+                SoftOrb(g, rc.Left + rc.Width / 10, rc.Bottom - rc.Height / 10,
+                        Math.Max(190, rc.Width / 4), tp.AuraB, a2);
+                SoftOrb(g, rc.Left + rc.Width / 2, rc.Top + rc.Height / 3,
+                        Math.Max(150, rc.Width / 6), tp.AuraA, tp.Light ? 14 : 18);
+
+                // 斜向一条很薄的玻璃反光，模拟液态表面掠过的一层高光。
+                GraphicsState st = g.Save();
+                try
+                {
+                    g.TranslateTransform(rc.Left + rc.Width / 2, rc.Top + rc.Height / 4);
+                    g.RotateTransform(-16f);
+                    Rectangle band = new Rectangle(-rc.Width / 2, 0, rc.Width, Math.Max(60, rc.Height / 7));
+                    using (LinearGradientBrush sh = new LinearGradientBrush(band,
+                        Color.FromArgb(0, 255, 255, 255),
+                        Color.FromArgb(tp.Light ? 20 : 12, 255, 255, 255), 90f))
+                        g.FillRectangle(sh, band);
+                    using (Pen edge = new Pen(Color.FromArgb(tp.Light ? 28 : 20, 255, 255, 255), 1f))
+                        g.DrawLine(edge, band.Left, band.Bottom, band.Right, band.Bottom);
+                }
+                finally { g.Restore(st); }
+
+                // 两条焦散曲线，只在强调色上取极低透明度，不干扰正文。
+                using (Pen c1 = new Pen(Color.FromArgb(tp.Light ? 14 : 10, tp.AuraA), 1.2f))
+                using (Pen c2 = new Pen(Color.FromArgb(tp.Light ? 10 : 8, tp.AuraB), 1f))
+                {
+                    for (int i = 0; i < 2; i++)
+                    {
+                        int yy = rc.Top + rc.Height * (i == 0 ? 2 : 5) / 8;
+                        using (GraphicsPath pth = new GraphicsPath())
+                        {
+                            pth.AddBezier(rc.Left - 20, yy,
+                                rc.Left + rc.Width / 3, yy - 26,
+                                rc.Left + rc.Width * 2 / 3, yy + 30,
+                                rc.Right + 20, yy - 10);
+                            g.DrawPath(i == 0 ? c1 : c2, pth);
+                        }
+                    }
+                }
+            }
+            catch (Exception dgGlassPattern) { Diag.Swallow("PagePanel.cs:liquidglass", dgGlassPattern); }
+        }
+
+        static void SoftOrb(Graphics g, float cx, float cy, float r, Color c, int alpha)
+        {
+            if (r <= 1) return;
+            using (GraphicsPath pth = new GraphicsPath())
+            {
+                pth.AddEllipse(cx - r, cy - r, r * 2, r * 2);
+                using (PathGradientBrush pg = new PathGradientBrush(pth))
+                {
+                    pg.CenterColor = Color.FromArgb(alpha, c);
+                    pg.SurroundColors = new Color[] { Color.FromArgb(0, c) };
+                    pg.CenterPoint = new PointF(cx - r * 0.22f, cy - r * 0.28f);
+                    g.FillPath(pg, pth);
+                }
             }
         }
 

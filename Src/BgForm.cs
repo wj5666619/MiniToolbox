@@ -92,8 +92,31 @@ namespace ShutdownTool
                 t.Paint += delegate (object s3, PaintEventArgs e3) { PaintTile(e3.Graphics, t, mode); };
                 t.Click += delegate
                 {
+                    // 点「静态图片 / 动态壁纸」但还没有素材时，直接在当前弹窗上导入。
+                    // 以前只改选中状态，用户看到的是“点了没反应”。
+                    if (mode == 1 && !File.Exists(Path.Combine(BaseDir, "bg.jpg")))
+                    {
+                        bool ok = false;
+                        try { if (ImportStatic != null) ok = ImportStatic(); } catch (Exception dg95a) { Diag.Swallow("BgForm.cs:importStatic", dg95a); }
+                        if (!ok) return;
+                        sel = 1;
+                        RefreshThumbs();
+                        RefreshSel();
+                        return;
+                    }
+                    if (mode == 5 && !HasDynFrames())
+                    {
+                        bool ok = false;
+                        try { if (ImportDynamic != null) ok = ImportDynamic(); } catch (Exception dg95b) { Diag.Swallow("BgForm.cs:importDynamic", dg95b); }
+                        if (!ok) return;
+                        sel = 5;
+                        RefreshThumbs();
+                        RefreshSel();
+                        return;
+                    }
                     sel = mode;
                     try { if (ApplyMode2 != null) ApplyMode2(mode); } catch (Exception dg96_1) { Diag.Swallow("BgForm.cs:96", dg96_1); }
+                    RefreshThumbs();
                     RefreshSel();
                 };
                 Controls.Add(t);
@@ -231,6 +254,16 @@ namespace ShutdownTool
         {
             foreach (Panel t in tiles) if (t != null) t.Invalidate();
             foreach (Panel c in alphaChips) if (c != null) c.Invalidate();
+        }
+
+        bool HasDynFrames()
+        {
+            try
+            {
+                string d = Path.Combine(BaseDir, "壁纸缓存", "动态壁纸");
+                return Directory.Exists(d) && Directory.GetFiles(d, "*.jpg").Length > 1;
+            }
+            catch { return false; }
         }
 
         void RefreshThumbs()

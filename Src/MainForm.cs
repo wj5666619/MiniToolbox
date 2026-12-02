@@ -510,7 +510,7 @@ namespace ShutdownTool
         {
             // v20.0：功能色不再跟旧双皮肤写死，统一交给主题映射。
             // 保留 10 个功能色相（青/蓝/绿/海/紫/灰/青/叶/紫/玫），
-            // 明度与饱和度由当前主题决定，10 套主题都各自成立。
+            // 明度与饱和度由当前主题决定，黑色 / 白色琉璃都各自成立。
             int[][] raw = new int[][] {
                 new int[] { 55, 184, 158 },
                 new int[] { 59, 130, 196 },
@@ -2808,7 +2808,14 @@ namespace ShutdownTool
 
         void CleanPaintTree(Graphics g, Rectangle rc)
         {
-            using (SolidBrush bbg = new SolidBrush(UiKit.Paper ? UiKit.Current.Surface : UiKit.A(20, 26, 36))) g.FillRectangle(bbg, rc);
+            if (UiKit.Paper)
+                UiKit.PaintLiquidGlass(g, rc, 10,
+                    UiKit.Blend(UiKit.Current.Surface, UiKit.Current.AuraA, 0.20f),
+                    UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraB, 0.12f), 84);
+            else
+            {
+                using (SolidBrush bbg = new SolidBrush(UiKit.A(20, 26, 36))) g.FillRectangle(bbg, rc);
+            }
             if (cleanBlks == null || cleanBlks.Count == 0)
             {
                 // v9.2：空态不再"一张浮在中间的插画 + 底部一行字"（两块各说各的）。
@@ -3747,22 +3754,16 @@ namespace ShutdownTool
             sidebarSel = idx;
             for (int i = 0; i < ACTIONS.Length; i++)
             {
-                convItem[i].BackColor = UiKit.Paper ? Color.FromArgb(31, 29, 24) : C_SIDE;
-                if (UiKit.Paper)
-                    convName[i].BackColor = (i == idx) ? Color.FromArgb(44, 40, 33) : Color.FromArgb(31, 29, 24);
-                convName[i].ForeColor = UiKit.Paper
-                    ? (i == idx ? UiKit.Current.Surface : UiKit.Current.Border)
-                    : ((i == idx) ? UiKit.Txt(Color.White) : C_TEXT);
+                convItem[i].BackColor = Color.Transparent;
+                convName[i].BackColor = Color.Transparent;
+                convName[i].ForeColor = (i == idx) ? Color.White : Color.FromArgb(190, 205, 220);
                 foreach (Control c in convItem[i].Controls)
                 {
                     if (c is Panel && (c.Tag as string) == "bar") c.Visible = (i == idx);
                     else if (c is Label && c.Font != null && Math.Abs(c.Font.Size - 7F) < 0.1F)
                     {
-                        c.ForeColor = UiKit.Paper
-                            ? (i == idx ? Color.FromArgb(205, 192, 168) : Color.FromArgb(178, 168, 148))
-                            : ((i == idx) ? UiKit.A(174, 190, 214) : C_SUB);
-                        if (UiKit.Paper)
-                            c.BackColor = (i == idx) ? Color.FromArgb(44, 40, 33) : Color.FromArgb(31, 29, 24);
+                        c.ForeColor = (i == idx) ? Color.FromArgb(205, 220, 236) : Color.FromArgb(145, 162, 180);
+                        c.BackColor = Color.Transparent;
                     }
                 }
                 convItem[i].Invalidate();

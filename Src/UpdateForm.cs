@@ -221,8 +221,8 @@ namespace ShutdownTool
             brand.Controls.Add(sg);
 
             Label ds = new Label();
-            ds.Text = T("20+ 个常用工具收在一个 exe：定时、清理、下载、去水印、Steam 成就；\n10 套主题一键切换，双击即用。",
-                "20+ tools in one portable exe; 10 themes, no install.");
+            ds.Text = T("20+ 个常用工具收在一个 exe：定时、清理、下载、去水印、Steam 成就；\n黑色琉璃 / 白色琉璃 / 云母三套材质，一键切换。",
+                "20+ tools in one portable exe; black glass, white glass and mica themes, no install.");
             ds.ForeColor = UiKit.A(146, 158, 176);
             ds.Font = new Font("Microsoft YaHei UI", 8F);
             ds.BackColor = Color.Transparent;
@@ -261,7 +261,7 @@ namespace ShutdownTool
             vbox.Controls.Add(vnum);
 
             Label vcap = new Label();
-            vcap.Text = T("10 套主题 · 深浅双模", "10 themes · light & dark");
+            vcap.Text = T("3 套材质主题 · 黑色琉璃 / 白色琉璃 / 云母", "3 material themes · black & white glass, mica");
             vcap.ForeColor = UiKit.A(140, 156, 178);
             vcap.Font = new Font("Microsoft YaHei UI", 7.5F);
             vcap.BackColor = Color.Transparent;

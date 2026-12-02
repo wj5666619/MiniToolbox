@@ -3,7 +3,7 @@ using System.Drawing;
 
 namespace ShutdownTool
 {
-    // v20.0 设计令牌：由 10 套主题配置实时派生，不再写死两套皮肤颜色。
+    // v19.29 设计令牌：由两套琉璃液态主题实时派生，不再写死旧皮肤颜色。
     static class DesignTokens
     {
         public static bool Paper { get { return UiKit.Paper; } }

@@ -210,31 +210,14 @@ namespace ShutdownTool
                 {
                     e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                     Rectangle cr = new Rectangle(0, 0, cd.Width - 1, cd.Height - 1);
-                    using (GraphicsPath path = UiKit.RoundedPath(cr, 12))
-                    {
-                        if (UiKit.Paper)
-                        {
-                            Rectangle sh = new Rectangle(2, 3, cd.Width - 2, cd.Height - 2);
-                            using (GraphicsPath sp = UiKit.RoundedPath(sh, 12))
-                            using (SolidBrush sb = new SolidBrush(Color.FromArgb(20, 96, 78, 54)))
-                                e.Graphics.FillPath(sb, sp);
-                        }
-                        e.Graphics.SetClip(path);
-                        if (UiKit.Paper)
-                        {
-                            using (LinearGradientBrush br = new LinearGradientBrush(cr,
-                                UiKit.Current.Surface, UiKit.Current.SurfaceAlt, 90F))
-                                e.Graphics.FillRectangle(br, cr);
-                        }
-                        else
-                        {
-                            using (LinearGradientBrush br = new LinearGradientBrush(cr,
-                                UiKit.A(58, 67, 84), UiKit.A(35, 41, 54), 90F))
-                                e.Graphics.FillRectangle(br, cr);
-                        }
-                        Rectangle tr = new Rectangle(0, 0, cd.Width, UiKit.Paper ? 2 : 3);
-                        using (LinearGradientBrush tb = new LinearGradientBrush(tr, hc[ci], UiKit.Lighten(hc[ci], 65), 0F))
-                            e.Graphics.FillRectangle(tb, tr);
+                    Color gt = UiKit.Blend(UiKit.Current.Surface, hc[ci], UiKit.Paper ? 0.14f : 0.22f);
+                    Color gb = UiKit.Paper
+                        ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraB, 0.10f)
+                        : UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.BgBottom, 0.48f);
+                    UiKit.PaintLiquidGlass(e.Graphics, cr, 12, gt, gb, 96);
+                    Rectangle tr = new Rectangle(0, 0, cd.Width, UiKit.Paper ? 2 : 3);
+                    using (LinearGradientBrush tb = new LinearGradientBrush(tr, hc[ci], UiKit.Lighten(hc[ci], 65), 0F))
+                        e.Graphics.FillRectangle(tb, tr);
                         int barW = cd.Width - 28;
                         double pv = homePct[ci];
                         if (pv < 0) pv = 0; if (pv > 100) pv = 100;
@@ -268,10 +251,6 @@ namespace ShutdownTool
                             using (Pen bl = new Pen(UiKit.AA(40, 255, 255, 255), 1f))
                                 e.Graphics.DrawLine(bl, hr.Left, hr.Bottom + 2, hr.Right, hr.Bottom + 2);
                         }
-                        e.Graphics.ResetClip();
-                        using (Pen pp = new Pen(UiKit.Paper ? Color.FromArgb(255, 178, 165, 141) : UiKit.AA(52, 255, 255, 255), 1f))
-                            e.Graphics.DrawPath(pp, path);
-                    }
                 };
                 Label cap = new Label();
                 cap.Text = T(hz[i], he[i]);
@@ -425,31 +404,12 @@ namespace ShutdownTool
                     float hk = TileHoverK(tile);
                     bool over = hk > 0.45f;
                     Color topFill = UiKit.Paper
-                        ? UiKit.Blend(UiKit.Current.Surface, UiKit.Current.Surface, hk)
-                        : UiKit.Blend(UiKit.A(46, 53, 68), UiKit.A(62, 72, 92), hk);
+                        ? UiKit.Blend(UiKit.Current.Surface, tc, 0.12f + 0.05f * hk)
+                        : UiKit.Blend(UiKit.Current.Surface, tc, 0.16f + 0.12f * hk);
                     Color botFill = UiKit.Paper
-                        ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.SurfaceAlt, hk)
-                        : UiKit.Blend(UiKit.A(31, 36, 47), UiKit.A(40, 47, 61), hk);
-                    using (GraphicsPath path = UiKit.RoundedPath(wr, 11))
-                    {
-                        if (UiKit.Paper)
-                        {
-                            Rectangle sh = new Rectangle(2, 3, tile.Width - 2, tile.Height - 2);
-                            using (GraphicsPath sp = UiKit.RoundedPath(sh, 11))
-                            using (SolidBrush sb = new SolidBrush(Color.FromArgb(16, 96, 78, 54)))
-                                e.Graphics.FillPath(sb, sp);
-                        }
-                        e.Graphics.SetClip(path);
-                        using (LinearGradientBrush br = new LinearGradientBrush(wr, topFill, botFill, 90F))
-                            e.Graphics.FillRectangle(br, wr);
-                        e.Graphics.ResetClip();
-                        Color edge = UiKit.Paper
-                            ? UiKit.Blend(UiKit.Current.BorderSoft, tc, hk)
-                            : UiKit.Blend(Color.FromArgb(255, 255, 255), tc, hk);
-                        int ea = UiKit.Paper ? (int)(255 + (190 - 255) * hk) : (int)(44 + (150 - 44) * hk);
-                        using (Pen pp = new Pen(Color.FromArgb(ea, edge), 1f))
-                            e.Graphics.DrawPath(pp, path);
-                    }
+                        ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraB, 0.10f)
+                        : UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.BgBottom, 0.45f);
+                    UiKit.PaintLiquidGlass(e.Graphics, wr, 11, topFill, botFill, (int)(78 + 18 * hk));
                     Rectangle ar = new Rectangle(12, 15, 34, 34);
                     Color ic = UiKit.Paper ? UiKit.Darken(tc, 52) : tc;
                     using (GraphicsPath ap = UiKit.RoundedPath(ar, 9))
@@ -521,114 +481,7 @@ namespace ShutdownTool
                 pageHome.Controls.Add(tile);
             }
 
-            // v19.13：新增「工具站」磁贴——整站 88 个开源工具，独立窗口打开（v19.15 起改为离线包按需加载）
-            Panel siteTile = new Panel();
-            siteTile.BackColor = Color.Transparent;
-            siteTile.Location = new Point(30, 344 + 2 * 74);
-            siteTile.Size = new Size(244, 64);
-            siteTile.Name = "homeWideFull";
-            siteTile.Cursor = Cursors.Hand;
-            siteTile.Paint += (s, e) =>
-            {
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                Rectangle wr = new Rectangle(0, 0, siteTile.Width - 1, siteTile.Height - 1);
-                float hk = TileHoverK(siteTile);
-                bool over = hk > 0.45f;
-                Color tc = UiKit.A(245, 158, 11);
-                Color topFill = UiKit.Paper
-                    ? UiKit.Blend(UiKit.Current.Surface, UiKit.Current.Surface, hk)
-                    : UiKit.Blend(UiKit.A(48, 40, 30), UiKit.A(66, 55, 40), hk);
-                Color botFill = UiKit.Paper
-                    ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.SurfaceAlt, hk)
-                    : UiKit.Blend(UiKit.A(33, 28, 21), UiKit.A(43, 35, 25), hk);
-                using (GraphicsPath path = UiKit.RoundedPath(wr, 11))
-                {
-                    if (UiKit.Paper)
-                    {
-                        Rectangle sh = new Rectangle(2, 3, siteTile.Width - 2, siteTile.Height - 2);
-                        using (GraphicsPath sp = UiKit.RoundedPath(sh, 11))
-                        using (SolidBrush sb = new SolidBrush(Color.FromArgb(16, 96, 78, 54)))
-                            e.Graphics.FillPath(sb, sp);
-                    }
-                    e.Graphics.SetClip(path);
-                    using (LinearGradientBrush br = new LinearGradientBrush(wr, topFill, botFill, 90F))
-                        e.Graphics.FillRectangle(br, wr);
-                    e.Graphics.ResetClip();
-                    Color edge = UiKit.Paper
-                        ? UiKit.Blend(UiKit.Current.BorderSoft, tc, hk)
-                        : UiKit.Blend(Color.FromArgb(245, 158, 11), tc, hk);
-                    int ea = UiKit.Paper ? (int)(255 + (190 - 255) * hk) : (int)(52 + (170 - 52) * hk);
-                    using (Pen pp = new Pen(Color.FromArgb(ea, edge), 1f))
-                        e.Graphics.DrawPath(pp, path);
-                }
-                Rectangle ar = new Rectangle(12, 16, 32, 32);
-                using (GraphicsPath ap = UiKit.RoundedPath(ar, 9))
-                using (LinearGradientBrush ab = new LinearGradientBrush(ar, UiKit.A(251, 191, 36), UiKit.A(146, 64, 14), 90F))
-                    e.Graphics.FillPath(ab, ap);
-                TextRenderer.DrawText(e.Graphics, "88", new Font(Ui2.FamilyName, 11F, FontStyle.Bold), ar,
-                    Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-                if (over)
-                {
-                    using (Font fu = new Font(Ui2.FamilyName, 9F))
-                        TextRenderer.DrawText(e.Graphics, "›", fu, new Rectangle(siteTile.Width - 28, 16, 18, 28),
-                            Color.FromArgb(230, tc), TextFormatFlags.NoPadding | TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
-                }
-                if (UiKit.Paper)
-                {
-                    e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                    using (Font ft = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold))
-                    using (SolidBrush tb = new SolidBrush(Color.FromArgb(36, 32, 27)))
-                        e.Graphics.DrawString(T("工具站", "Tool station"), ft, tb, new PointF(56f, 12f));
-                    using (Font fs = new Font("Microsoft YaHei UI", 8F))
-                    using (SolidBrush sb2 = new SolidBrush(Color.FromArgb(82, 73, 60)))
-                        e.Graphics.DrawString(T("88 个工具 · 首次按需加载", "88 tools, on demand"), fs, sb2, new PointF(56f, 36f));
-                }
-            };
-            Label stl = new Label();
-            stl.Text = T("工具站", "Tool station");
-            stl.BackColor = Color.Transparent;
-            stl.ForeColor = UiKit.Paper ? Color.FromArgb(36, 32, 27) : C_TEXT;
-            stl.Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold);
-            stl.Location = new Point(54, 15);
-            stl.AutoSize = true;
-            stl.Cursor = Cursors.Hand;
-            if (UiKit.Paper) stl.Visible = false;
-            siteTile.Controls.Add(stl);
-            Label ssub = new Label();
-            ssub.Text = T("88 个工具 · 首次按需加载", "88 tools, on demand");
-            ssub.BackColor = Color.Transparent;
-            ssub.ForeColor = UiKit.Paper ? Color.FromArgb(98, 88, 73) : C_SUB;
-            ssub.Font = new Font("Microsoft YaHei UI", 8F);
-            ssub.Location = new Point(54, 37);
-            ssub.Size = new Size(320, 16);
-            ssub.AutoEllipsis = true;
-            ssub.Cursor = Cursors.Hand;
-            if (UiKit.Paper) ssub.Visible = false;
-            siteTile.Controls.Add(ssub);
-            EventHandler siteGo = delegate
-            {
-                try { Sfx.Click(); } catch (Exception dgSite1) { Diag.Swallow("MainForm.HomeValue.cs:site1", dgSite1); }
-                try { ShowToolsSite(); } catch (Exception dgSite2) { Diag.Warn("打开工具站失败：" + dgSite2.Message); }
-            };
-            siteTile.Click += siteGo;
-            stl.Click += siteGo;
-            ssub.Click += siteGo;
-            EventHandler siteHoverOn = delegate { SetTileHover(siteTile, true); };
-            EventHandler siteHoverOff = TileHoverLeave(siteTile);
-            siteTile.MouseEnter += siteHoverOn; siteTile.MouseLeave += siteHoverOff;
-            stl.MouseEnter += siteHoverOn; stl.MouseLeave += siteHoverOff;
-            ssub.MouseEnter += siteHoverOn; ssub.MouseLeave += siteHoverOff;
-            if (navTip != null)
-            {
-                string siteTip = T("工具站：88 个开源小工具，首次打开时按需加载。点击打开",
-                    "Tool station: 88 open-source utilities, loaded on first open. Click to open");
-                navTip.SetToolTip(siteTile, siteTip);
-                navTip.SetToolTip(stl, siteTip);
-                navTip.SetToolTip(ssub, siteTip);
-            }
-            pageHome.Controls.Add(siteTile);
-
-            // —— v14.3：最近使用（读 指令历史.txt，点一下把原话送回指令舱）——
+            // —— v14.3：最近使用
             Label rCap = new Label();
             rCap.Text = T("最近使用", "Recently used");
             rCap.ForeColor = UiKit.Paper ? UiKit.Ink : UiKit.A(166, 180, 200);
@@ -789,23 +642,13 @@ namespace ShutdownTool
                         g.SmoothingMode = SmoothingMode.AntiAlias;
                         float hk = TileHoverK(card);
                         Rectangle cr = new Rectangle(0, 0, card.Width - 1, card.Height - 1);
-                        using (GraphicsPath path = UiKit.RoundedPath(cr, 10))
-                        {
-                            Color top = UiKit.Paper
-                                ? UiKit.Blend(UiKit.Current.Surface, UiKit.Current.Surface, hk)
-                                : UiKit.Blend(UiKit.A(43, 50, 65), UiKit.A(58, 68, 87), hk);
-                            Color bot = UiKit.Paper
-                                ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.SurfaceAlt, hk)
-                                : UiKit.Blend(UiKit.A(30, 35, 46), UiKit.A(38, 45, 59), hk);
-                            using (LinearGradientBrush br = new LinearGradientBrush(cr, top, bot, 90F))
-                                g.FillPath(br, path);
-                            g.ResetClip();
-                            Color edge = UiKit.Paper
-                                ? UiKit.Blend(UiKit.Current.BorderSoft, col, hk)
-                                : Color.FromArgb((int)(44 + 126 * hk), col);
-                            using (Pen pp = new Pen(edge, 1f))
-                                g.DrawPath(pp, path);
-                        }
+                        Color top = UiKit.Paper
+                            ? UiKit.Blend(UiKit.Current.Surface, col, 0.13f + 0.05f * hk)
+                            : UiKit.Blend(UiKit.Current.Surface, col, 0.17f + 0.13f * hk);
+                        Color bot = UiKit.Paper
+                            ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraB, 0.10f)
+                            : UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.BgBottom, 0.46f);
+                        UiKit.PaintLiquidGlass(g, cr, 10, top, bot, (int)(80 + 18 * hk));
                         Rectangle badge = new Rectangle(10, 12, 30, 30);
                         using (GraphicsPath bp = UiKit.RoundedPath(badge, 8))
                         using (LinearGradientBrush bb = new LinearGradientBrush(badge, UiKit.Lighten(col, 12), UiKit.Darken(col, 30), 90F))
@@ -819,10 +662,10 @@ namespace ShutdownTool
                             sf.LineAlignment = StringAlignment.Near;
                             using (Font tf = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold))
                             using (SolidBrush tb = new SolidBrush(UiKit.Paper ? Color.FromArgb(34, 30, 25) : Color.White))
-                                g.DrawString(titles[scenario], tf, tb, new RectangleF(48f, 8f, 120f, 20f), sf);
+                                g.DrawString(titles[scenario], tf, tb, new RectangleF(48f, 8f, Math.Max(70f, card.Width - 72f), 20f), sf);
                             using (Font sf2 = new Font("Microsoft YaHei UI", 7.8F))
                             using (SolidBrush sb = new SolidBrush(UiKit.Paper ? Color.FromArgb(96, 86, 71) : UiKit.A(146, 160, 180)))
-                                g.DrawString(subs[scenario], sf2, sb, new RectangleF(48f, 30f, 124f, 18f), sf);
+                                g.DrawString(subs[scenario], sf2, sb, new RectangleF(48f, 30f, Math.Max(70f, card.Width - 72f), 18f), sf);
                         }
                         using (Font ar = new Font(Ui2.FamilyName, 9F))
                             TextRenderer.DrawText(g, "›", ar, new Rectangle(card.Width - 24, 40, 16, 22),
@@ -971,7 +814,7 @@ namespace ShutdownTool
                     }
                     return;
                 }
-                Color cc = UiKit.Paper ? Color.FromArgb(190, 154, 76) : UiKit.A(129, 140, 248);
+                Color cc = UiKit.Paper ? UiKit.Current.Accent : UiKit.A(129, 140, 248);
                 using (Font f = new Font(Ui2.FamilyName, UiKit.Paper ? 8.5F : 8.5F))
                 using (StringFormat sf = new StringFormat(StringFormatFlags.NoWrap))
                 {
@@ -981,36 +824,22 @@ namespace ShutdownTool
                     {
                         Rectangle cr = HomeRecentRect(i);
                         bool over = (i == homeRecentHover);
-                        using (GraphicsPath path = UiKit.RoundedPath(cr, 8))
-                        {
-                            if (UiKit.Paper)
-                            {
-                                using (LinearGradientBrush br = new LinearGradientBrush(cr,
-                                    over ? UiKit.Current.Surface : UiKit.Current.Surface,
-                                    over ? UiKit.Current.SurfaceAlt : UiKit.Current.SurfaceAlt, 90F))
-                                    g.FillPath(br, path);
-                                using (Pen pp = new Pen(over ? Color.FromArgb(176, 146, 82) : Color.FromArgb(222, 210, 188), 1f))
-                                    g.DrawPath(pp, path);
-                            }
-                            else
-                            {
-                                using (LinearGradientBrush br = new LinearGradientBrush(cr,
-                                    over ? UiKit.A(46, 55, 72) : UiKit.A(32, 38, 50),
-                                    over ? UiKit.A(34, 41, 55) : UiKit.A(27, 32, 42), 90F))
-                                    g.FillPath(br, path);
-                                using (Pen pp = new Pen(over ? Color.FromArgb(150, cc) : UiKit.AA(40, 255, 255, 255), 1f))
-                                    g.DrawPath(pp, path);
-                            }
-                        }
+                        Color rt = UiKit.Paper
+                            ? UiKit.Blend(UiKit.Current.Surface, cc, 0.10f + 0.04f * (over ? 1 : 0))
+                            : UiKit.Blend(UiKit.Current.Surface, cc, 0.14f + 0.10f * (over ? 1 : 0));
+                        Color rb = UiKit.Paper
+                            ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraB, 0.08f)
+                            : UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.BgBottom, 0.38f);
+                        UiKit.PaintLiquidGlass(g, cr, 8, rt, rb, over ? 68 : 52);
                         if (UiKit.Paper)
                         {
                             // 真正的“最近使用”图标：金底小钟表，替代原来那颗看不出含义的圆点
                             Rectangle ir = new Rectangle(cr.X + 9, cr.Y + 7, 14, 14);
                             using (GraphicsPath ip = UiKit.RoundedPath(ir, 7))
                             {
-                                using (SolidBrush ib = new SolidBrush(Color.FromArgb(206, 174, 102)))
+                                using (SolidBrush ib = new SolidBrush(UiKit.Blend(UiKit.Current.Accent, UiKit.Current.AuraA, 0.28f)))
                                     g.FillPath(ib, ip);
-                                using (Pen ipn = new Pen(Color.FromArgb(150, 120, 64), 1f))
+                                using (Pen ipn = new Pen(Color.FromArgb(150, UiKit.Current.Accent), 1f))
                                     g.DrawPath(ipn, ip);
                             }
                             using (Pen hp = new Pen(Color.FromArgb(52, 45, 35), 1.2f))

@@ -70,7 +70,7 @@ namespace ShutdownTool
                     ThemeProfile tp = UiKit.Current;
                     using (LinearGradientBrush hb = new LinearGradientBrush(hr, tp.HeadTop, tp.HeadBottom, 90f))
                         he.Graphics.FillRectangle(hb, hr);
-                    // 右上角主题光晕，10 套主题各有自己的温度，但都只做低透明度
+                    // 右上角主题光晕，两套琉璃主题各有自己的温度，但都只做低透明度
                     Rectangle glowRc = new Rectangle(0, 0, Math.Max(1, hr.Width), 96);
                     using (LinearGradientBrush glow = new LinearGradientBrush(glowRc,
                         Color.FromArgb(0, tp.Accent), Color.FromArgb(0, tp.Accent), 0f))
@@ -83,9 +83,10 @@ namespace ShutdownTool
                     }
                     using (Pen top = new Pen(Color.FromArgb(68, tp.Accent), 1f))
                         he.Graphics.DrawLine(top, 0, 0, hr.Width, 0);
-                    using (Pen vr = new Pen(Color.FromArgb(56, tp.Accent), 1f))
+                    UiKit.MaterialTexture(he.Graphics, hr, tp, 0.9f);
+                    using (Pen vr = new Pen(Color.FromArgb(44, tp.BorderSoft), 1f))
                         he.Graphics.DrawLine(vr, 181, 24, 181, hr.Height - 22);
-                    using (Pen ln = new Pen(Color.FromArgb(90, tp.Accent), 1f))
+                    using (Pen ln = new Pen(Color.FromArgb(62, tp.BorderSoft), 1f))
                         he.Graphics.DrawLine(ln, 0, hr.Height - 1, hr.Width, hr.Height - 1);
                     if (hName != null) hName.ForeColor = Color.White;
                     if (hCode != null) hCode.ForeColor = tp.Accent;
@@ -181,7 +182,10 @@ namespace ShutdownTool
 
             // v19.26.9：语言切换改为 Header 内的玻璃胶囊，深底浅字，避免在深色页头上“消失”。
             Label hbEnPill = new Label();
-            hbEnPill.Text = Lang.SHORT[Lang.Id] + "  ▾";
+            // Label 的 Text 会被系统默认 OnPaint 再画一遍，叠加自绘文字后就成了“双影中文”。
+            // 文字改存 AccessibleName，Text 留空，只由下面的 Paint 画一次。
+            hbEnPill.AccessibleName = Lang.SHORT[Lang.Id] + "  ▾";
+            hbEnPill.Text = "";
             hbEnPill.ForeColor = Color.FromArgb(212, 226, 238);
             hbEnPill.BackColor = Color.Transparent;
             hbEnPill.Tag = "dark-surface";
@@ -210,7 +214,7 @@ namespace ShutdownTool
                         sf4.Alignment = StringAlignment.Center;
                         sf4.LineAlignment = StringAlignment.Center;
                         using (SolidBrush tb4 = new SolidBrush(hbEnHover ? Color.White : Color.FromArgb(212, 226, 238)))
-                            e4.Graphics.DrawString(hbEnPill.Text, hbEnPill.Font, tb4, new RectangleF(0, 0, hbEnPill.Width, hbEnPill.Height), sf4);
+                            e4.Graphics.DrawString(hbEnPill.AccessibleName ?? "", hbEnPill.Font, tb4, new RectangleF(0, 0, hbEnPill.Width, hbEnPill.Height), sf4);
                     }
                 }
                 catch (Exception dgLangPill) { Diag.Swallow("MainForm.Ui.cs:langpill", dgLangPill); }
@@ -250,6 +254,8 @@ namespace ShutdownTool
             Label stSlogan = new Label();
             stSlogan.Text = T("让电脑使用更简单", "Make the PC simpler");
             stSlogan.ForeColor = Color.FromArgb(150, 255, 255, 255);
+            stSlogan.BackColor = Color.Transparent;
+            stSlogan.Tag = "dark-surface";
             stSlogan.Font = new Font("Microsoft YaHei UI", 7.5F);
             stSlogan.AutoSize = true;
             statusbar.Controls.Add(stSlogan);
@@ -299,20 +305,14 @@ namespace ShutdownTool
             sidebar.Paint += delegate (object s9, PaintEventArgs e9)
             {
                 ThemeProfile tp = UiKit.Current;
-                using (LinearGradientBrush sbg = new LinearGradientBrush(sidebar.ClientRectangle,
-                    tp.SideTop, tp.SideBottom, 90f))
-                    e9.Graphics.FillRectangle(sbg, sidebar.ClientRectangle);
-                using (Pen ar = new Pen(Color.FromArgb(190, tp.Accent), 2f))
-                    e9.Graphics.DrawLine(ar, sidebar.ClientSize.Width - 2, 0, sidebar.ClientSize.Width - 2, sidebar.ClientSize.Height);
-                using (Pen gl = new Pen(Color.FromArgb(38, tp.Ink), 1f))
-                    e9.Graphics.DrawLine(gl, 0, 0, 0, sidebar.ClientSize.Height);
+                Graphics sg = e9.Graphics;
                 Ui2.PaperWhiteText(sidebar);
                 try
                 {
                     Rectangle rr = new Rectangle(10, 62, sidebar.ClientSize.Width - 20, 1);
                     using (LinearGradientBrush lb = new LinearGradientBrush(rr,
-                        Color.FromArgb(0, tp.Ink), Color.FromArgb(46, tp.Ink), 0f))
-                        e9.Graphics.FillRectangle(lb, rr);
+                        Color.FromArgb(0, tp.Ink), Color.FromArgb(34, tp.Ink), 0f))
+                        sg.FillRectangle(lb, rr);
                 }
                 catch (Exception dg1636_1) { Diag.Swallow("MainForm.Ui.cs:282", dg1636_1); }
             };
@@ -332,9 +332,8 @@ namespace ShutdownTool
             {
                 ThemeProfile tp = UiKit.Current;
                 Rectangle r = new Rectangle(0, 0, 147, 35);
-                using (LinearGradientBrush bg = new LinearGradientBrush(r,
-                    UiKit.Blend(tp.SideTop, tp.Accent, sbSearchHover ? 0.22f : 0.10f), tp.SideTop, 90f))
-                    se.Graphics.FillRectangle(bg, r);
+                Color st = UiKit.Blend(tp.SideTop, tp.Accent, sbSearchHover ? 0.22f : 0.10f);
+                UiKit.PaintLiquidGlass(se.Graphics, r, 10, st, tp.SideTop, sbSearchHover ? 62 : 48);
                 using (Pen edge = new Pen(Color.FromArgb(sbSearchHover ? 170 : 110, tp.Accent), 1f))
                 using (GraphicsPath rp = UiKit.RoundedPath(r, 10)) se.Graphics.DrawPath(edge, rp);
                 se.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -367,6 +366,18 @@ namespace ShutdownTool
                 catch (Exception dg1712_1) { Diag.Swallow("MainForm.Ui.cs:358", dg1712_1); }
             };
             header.Controls.Add(meAvatar);
+            // v19.29：Logo 右侧补品牌名，和下方版本号组成完整标识块。
+            Label meName = new Label();
+            meName.Text = "栖岚匣";
+            meName.ForeColor = Color.FromArgb(242, 246, 250);
+            meName.BackColor = Color.Transparent;
+            meName.Tag = "dark-surface";
+            meName.Font = new Font("Microsoft YaHei UI", 11.5F, FontStyle.Bold);
+            meName.Location = new Point(80, 25);
+            meName.Size = new Size(100, 24);
+            meName.TextAlign = ContentAlignment.MiddleCenter;
+            meName.AutoSize = false;
+            header.Controls.Add(meName);
             // v19.26.4：版本号回到 Logo 正下方，只保留一处，不再进侧栏品牌卡或状态栏。
             Label meVer = new Label();
             meVer.Text = "v" + UiKit.VER;
@@ -473,7 +484,7 @@ namespace ShutdownTool
                 }
                 navTop[i] = y;
                 Panel item = new Panel();
-                item.BackColor = UiKit.Current.SideTop;
+                item.BackColor = Color.Transparent;
                 item.Tag = "sidenav";   // 纸感不许把导航条自身刷成纸白，否则白字压白底
                 item.Location = new Point(0, y);
                 item.Size = new Size(168, 44);
@@ -484,22 +495,28 @@ namespace ShutdownTool
                 item.Paint += (s, e) =>
                 {
                     e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                    if (UiKit.Paper)
-                        using (SolidBrush bdark = new SolidBrush(Color.FromArgb(44, 37, 28)))
-                            e.Graphics.FillRectangle(bdark, item.ClientRectangle);   // 导航条自身底色，防被纸白覆盖
                     Rectangle pr = new Rectangle(8, 3, 152, 40);
                     using (GraphicsPath path = UiKit.RoundedPath(pr, 10))
                     {
                         if (pi == sidebarSel)
                         {
-                            Color st1 = UiKit.Blend(UiKit.Current.SideTop, UiKit.Current.Accent, 0.22f);
-                            Color st2 = UiKit.Blend(UiKit.Current.SideBottom, UiKit.Current.Accent, 0.05f);
-                            using (LinearGradientBrush br = new LinearGradientBrush(pr, st1, st2, 0f))
-                                e.Graphics.FillPath(br, path);
-                            Rectangle kbsh = new Rectangle(pr.X, pr.Y + pr.Height * 2 / 3, pr.Width, Math.Max(3, pr.Height / 3));
-                            using (GraphicsPath kbsP = UiKit.RoundedPath(pr, 10))
-                            using (LinearGradientBrush kbsb = new LinearGradientBrush(kbsh, UiKit.AA(0, 0, 0, 0), UiKit.AA(44, 0, 0, 0), 90f))
-                                e.Graphics.FillPath(kbsb, kbsP);
+                            Color st1 = UiKit.Blend(UiKit.Current.SideTop, UiKit.Current.Accent, 0.26f);
+                            Color st2 = UiKit.Blend(UiKit.Current.SideBottom, UiKit.Current.Accent, 0.08f);
+                            if (UiKit.Paper)
+                            {
+                                // 白色琉璃 / 云母的侧栏选中态不再叠大面积乳白液态光斑：
+                                // 40px 小胶囊会被洗成一整块浅色，和侧栏产生明显色差。
+                                // 这里直接沿用侧栏自身的深色渐变，只靠强调色描边与左侧滑条表达选中。
+                                using (LinearGradientBrush nb = new LinearGradientBrush(pr,
+                                    UiKit.Current.SideTop, UiKit.Current.SideBottom, 0f))
+                                    e.Graphics.FillPath(nb, path);
+                                using (Pen topGlow = new Pen(Color.FromArgb(52, 255, 255, 255), 1f))
+                                    e.Graphics.DrawLine(topGlow, pr.Left + 12, pr.Top + 1, pr.Right - 12, pr.Top + 1);
+                            }
+                            else
+                            {
+                                UiKit.PaintLiquidGlass(e.Graphics, pr, 10, st1, st2, 78);
+                            }
                             Color edge = Color.FromArgb(132, UiKit.Current.Accent);
                             using (Pen pp = new Pen(edge, 1F))
                                 e.Graphics.DrawPath(pp, path);
@@ -539,11 +556,11 @@ namespace ShutdownTool
                             }
                             else
                             {
-                                int ha = (int)(255 * ht);
-                                using (LinearGradientBrush br = new LinearGradientBrush(pr,
-                                    UiKit.AA(ha, 43, 50, 64), UiKit.AA(ha, 28, 33, 42), 0f))
-                                    e.Graphics.FillPath(br, path);
-                                using (Pen kbp = new Pen(UiKit.AA((int)(38 * ht), 255, 255, 255), 1F))
+                                int ha = (int)(72 * ht);
+                                Color hp1 = UiKit.Composite(UiKit.AA(ha, 255, 255, 255), UiKit.Current.SideTop);
+                                Color hp2 = UiKit.Composite(UiKit.AA((int)(ha * 0.6f), 255, 255, 255), UiKit.Current.SideBottom);
+                                UiKit.PaintLiquidGlass(e.Graphics, pr, 10, hp1, hp2, (int)(28 + 34 * ht));
+                                using (Pen kbp = new Pen(UiKit.AA((int)(42 * ht), 255, 255, 255), 1F))
                                     e.Graphics.DrawPath(kbp, path);
                             }
                         }
@@ -615,7 +632,7 @@ namespace ShutdownTool
 
                 Label nm = new Label();
                 nm.Text = NavShort()[i];
-                nm.BackColor = UiKit.Paper ? Color.FromArgb(44, 37, 28) : Color.Transparent;
+                nm.BackColor = Color.Transparent;
                 nm.Tag = "sidenav";
                 nm.ForeColor = UiKit.Paper
                     ? (i == sidebarSel ? UiKit.Current.Surface : UiKit.Current.Border)
@@ -627,11 +644,11 @@ namespace ShutdownTool
                 nm.AutoEllipsis = true;
                 nm.TextAlign = ContentAlignment.MiddleLeft;
                 item.Controls.Add(nm);
-                if (true) nm.Visible = false;   // 10 套主题导航文字统一由 item 自绘，避免透明/GDI 洗白
+                if (true) nm.Visible = false;   // 双主题导航文字统一由 item 自绘，避免透明/GDI 洗白
 
                 Label sub = new Label();
                 sub.Text = NavSubShort()[i];
-                sub.BackColor = UiKit.Paper ? Color.FromArgb(44, 37, 28) : Color.Transparent;
+                sub.BackColor = Color.Transparent;
                 sub.Tag = "sidenav";
                 sub.ForeColor = UiKit.Paper
                     ? (i == sidebarSel ? Color.FromArgb(205, 192, 168) : Color.FromArgb(178, 168, 148))
@@ -669,7 +686,7 @@ namespace ShutdownTool
                     Label cap = new Label();
                     cap.Text = NAV_GROUP[g];
                     cap.BackColor = Color.Transparent;
-                    cap.ForeColor = UiKit.Paper ? Color.FromArgb(205, 231, 208) : Color.FromArgb(210, 226, 233);
+                    cap.ForeColor = Color.FromArgb(172, 196, 214);
                     cap.Font = new Font(Ui2.FamilyName, 8F, FontStyle.Bold);
                     cap.Tag = "groupcap";
                     cap.Location = new Point(0, cy);
@@ -682,6 +699,7 @@ namespace ShutdownTool
                     ln.Text = "";
                     ln.BackColor = Color.FromArgb(92, UiKit.Current.Accent);
                     ln.Tag = "sidenav";
+                    ln.Visible = false;   // v19.29.1：去掉分组右侧的浅色细线，避免在深色侧栏上形成白色边条
                     int tw = TextRenderer.MeasureText(NAV_GROUP[g], cap.Font, new Size(168, 18), TextFormatFlags.NoPadding).Width;
                     ln.Location = new Point(Math.Min(160, 21 + tw), cy + 9);
                     ln.Size = new Size(Math.Max(0, 160 - ln.Left), 1);
@@ -718,8 +736,9 @@ namespace ShutdownTool
 
             chkAutorun = new RoundCheck();
             chkAutorun.Text = T("开机自启", "Auto-start");
-            chkAutorun.ForeColor = UiKit.Paper ? Color.FromArgb(196, 186, 166) : UiKit.A(150, 160, 176);
-            if (UiKit.Paper) { chkAutorun.BackColor = Color.FromArgb(44, 37, 28); chkAutorun.Tag = "sidenav"; }
+            chkAutorun.ForeColor = Color.FromArgb(168, 184, 202);
+            chkAutorun.BackColor = Color.Transparent;
+            chkAutorun.Tag = "sidenav";
             chkAutorun.Font = new Font("Microsoft YaHei UI", 7.5F);
             chkAutorun.Location = new Point(10, y + 10);
             chkAutorun.AutoSize = true;
@@ -728,8 +747,9 @@ namespace ShutdownTool
 
             chkTray = new RoundCheck();
             chkTray.Text = T("关闭进托盘", "Tray on close");
-            chkTray.ForeColor = UiKit.Paper ? Color.FromArgb(196, 186, 166) : UiKit.A(150, 160, 176);
-            if (UiKit.Paper) { chkTray.BackColor = Color.FromArgb(44, 37, 28); chkTray.Tag = "sidenav"; }
+            chkTray.ForeColor = Color.FromArgb(168, 184, 202);
+            chkTray.BackColor = Color.Transparent;
+            chkTray.Tag = "sidenav";
             chkTray.Font = new Font("Microsoft YaHei UI", 7.5F);
             chkTray.Location = new Point(10, y + 28);
             chkTray.AutoSize = true;
@@ -763,6 +783,38 @@ namespace ShutdownTool
             // v19.16：内容容器不能透明。透明 Panel 在浅色壁纸/纸感皮肤下会把系统灰白底透出来，
             // 表现为页面左右两侧各一条白边；这里铺成与主区一致的不透明底色。
             content.BackColor = UiKit.Paper ? UiKit.PaperBg : Color.FromArgb(11, 16, 13);
+            // v19.29：页面 Panel 一律透明，原先依赖 PagePanel 自绘的液面底纹实际被 content 的平涂底色顶掉，
+            // 白色琉璃只剩一片死白、玻璃卡没有可折射的背景。这里由 content 统一铺渐变+液态折射层，
+            // 页面透明后就能透出同一张液面，卡片、表体、状态条才有统一的玻璃底。
+            content.Paint += delegate (object cs, PaintEventArgs ce)
+            {
+                try
+                {
+                    Rectangle crc = content.ClientRectangle;
+                    if (crc.Width < 40 || crc.Height < 40) return;
+                    ThemeProfile ctp = UiKit.Current;
+                    using (LinearGradientBrush cgb = new LinearGradientBrush(crc, ctp.BgTop, ctp.BgBottom, 90f))
+                        ce.Graphics.FillRectangle(cgb, crc);
+                    PagePanel.PaintPattern(ce.Graphics, crc, ctp);
+                    // v19.29：壳层与页面之间只留 20px 过渡，压一道很窄的冷色内阴影，
+                    // 消除白色琉璃下侧栏右侧那条“白缝”，又不把页面留白整块染灰。
+                    int seamW = Math.Min(ctp.Pattern == 8 ? 22 : 32, crc.Width);
+                    if (seamW > 0)
+                    {
+                        Rectangle seamRc = new Rectangle(0, 0, seamW, crc.Height);
+                        // 云母是暖灰底，冷海军蓝内阴影会在侧栏旁压出一条发灰的脏柱；
+                        // 改用暖褐灰并收窄到 22px，既压住接缝又不改变纸面温度。
+                        Color seamDark = ctp.Pattern == 8
+                            ? Color.FromArgb(92, 80, 62)
+                            : (ctp.Light ? Color.FromArgb(11, 17, 32) : Color.FromArgb(2, 4, 9));
+                        int seamA = ctp.Pattern == 8 ? 86 : (ctp.Light ? 150 : 180);
+                        using (LinearGradientBrush seamBg = new LinearGradientBrush(seamRc,
+                            Color.FromArgb(seamA, seamDark), Color.FromArgb(0, seamDark), 0f))
+                            ce.Graphics.FillRectangle(seamBg, seamRc);
+                    }
+                }
+                catch (Exception dgContentBg) { Diag.Swallow("MainForm.Ui.cs:contentbg", dgContentBg); }
+            };
             content.AutoScroll = false;   // v19.24.2：页面各自滚动，容器再滚会多出一条系统白条
             Controls.Add(header);        // v17.9：Header 升到窗体级，横贯全宽（方案四）
             mainArea.Controls.Add(statusbar);
@@ -931,33 +983,21 @@ namespace ShutdownTool
                 Panel cd = new Panel();
                 cd.BackColor = Color.Transparent;
                 cd.Location = new Point(30 + i * 238, 96);
-                cd.Size = new Size(224, 78);
+                cd.Size = new Size(224, 82);
                 int ci = i;
                 cd.Paint += (s, e) =>
                 {
                     e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                     Rectangle cr = new Rectangle(0, 0, cd.Width - 1, cd.Height - 1);
-                    using (GraphicsPath path = UiKit.RoundedPath(cr, 12))
-                    {
-                        e.Graphics.SetClip(path);
-                        if (UiKit.Paper)
-                        {
-                            using (LinearGradientBrush pbr = new LinearGradientBrush(cr,
-                                UiKit.Current.Surface, UiKit.Current.SurfaceAlt, 90F))
-                                e.Graphics.FillRectangle(pbr, cr);
-                        }
-                        else
-                        using (LinearGradientBrush br = new LinearGradientBrush(cr,
-                            UiKit.A(60, 69, 86), UiKit.A(37, 43, 56), 90F))
-                            e.Graphics.FillRectangle(br, cr);
-                        Rectangle tr = new Rectangle(0, 0, cd.Width, 3);
-                        using (LinearGradientBrush tb = new LinearGradientBrush(tr,
-                            UiKit.A(56, 189, 248), UiKit.A(147, 197, 253), 0F))
-                            e.Graphics.FillRectangle(tb, tr);
-                        e.Graphics.ResetClip();
-                        using (Pen pp = new Pen(UiKit.Paper ? UiKit.PaperLine : UiKit.AA(52, 255, 255, 255), UiKit.Paper ? 1.4f : 1f))
-                            e.Graphics.DrawPath(pp, path);
-                    }
+                    Color ct = UiKit.Blend(UiKit.Current.Surface, UiKit.A(56, 189, 248), UiKit.Paper ? 0.12f : 0.20f);
+                    Color cbo = UiKit.Paper
+                        ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraB, 0.10f)
+                        : UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.BgBottom, 0.46f);
+                    UiKit.PaintLiquidGlass(e.Graphics, cr, 12, ct, cbo, 94);
+                    Rectangle tr = new Rectangle(0, 0, cd.Width, 3);
+                    using (LinearGradientBrush tb = new LinearGradientBrush(tr,
+                        UiKit.A(56, 189, 248), UiKit.A(147, 197, 253), 0F))
+                        e.Graphics.FillRectangle(tb, tr);
                     if (ci == 0 && cleanDiskTotal > 0)
                     {
                         int barW = cd.Width - 28;
@@ -981,16 +1021,16 @@ namespace ShutdownTool
                 vv.BackColor = Color.Transparent;
                 vv.ForeColor = UiKit.A(238, 244, 255);
                 vv.Font = new Font("Microsoft YaHei UI", 16.5F, FontStyle.Bold);
-                vv.Location = new Point(12, 26);
-                vv.Size = new Size(150, 24);
+                vv.Location = new Point(12, 24);
+                vv.Size = new Size(160, 30);
                 cd.Controls.Add(vv);
                 Label sm = new Label();
                 sm.Text = T("等待扫描", "not scanned");
                 sm.BackColor = Color.Transparent;
                 sm.ForeColor = UiKit.A(126, 140, 160);
                 sm.Font = new Font("Microsoft YaHei UI", 7.5F);
-                sm.Location = new Point(13, 52);
-                sm.Size = new Size(150, 14);
+                sm.Location = new Point(13, 56);
+                sm.Size = new Size(160, 14);
                 cd.Controls.Add(sm);
                 if (true)
                 {
@@ -1082,22 +1122,13 @@ namespace ShutdownTool
                     Rectangle cr = new Rectangle(0, 0, card.Width - 1, card.Height - 1);
                     using (GraphicsPath path = UiKit.RoundedPath(cr, 10))
                     {
-                        if (UiKit.Paper)
-                        {
-                            using (LinearGradientBrush pbr = new LinearGradientBrush(cr,
-                                UiKit.Current.Surface, UiKit.Current.SurfaceAlt, 90F))
-                                e.Graphics.FillPath(pbr, path);
-                            using (Pen pl = new Pen(Color.FromArgb(255, 178, 165, 141), 1.1f))
-                                e.Graphics.DrawPath(pl, path);
-                        }
-                        else
-                        {
-                            using (LinearGradientBrush br = new LinearGradientBrush(cr,
-                                UiKit.A(52, 60, 73), UiKit.A(39, 45, 56), 90F))
-                                e.Graphics.FillPath(br, path);
-                            using (Pen pp = new Pen(UiKit.AA(34, 255, 255, 255), 1f))
-                                e.Graphics.DrawPath(pp, path);
-                        }
+                        Color ctop = UiKit.Paper
+                            ? UiKit.Blend(UiKit.Current.Surface, UiKit.Current.AuraA, 0.24f)
+                            : UiKit.Blend(UiKit.Current.Surface, UiKit.Current.AuraA, 0.22f);
+                        Color cbot = UiKit.Paper
+                            ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraB, 0.16f)
+                            : UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.BgBottom, 0.46f);
+                        UiKit.PaintLiquidGlass(e.Graphics, cr, 10, ctop, cbot, 90);
                     }
                 };
                 Label ctn = new Label();
@@ -2341,25 +2372,19 @@ namespace ShutdownTool
                 Panel cd = new Panel();
                 cd.BackColor = Color.Transparent;
                 cd.Location = new Point(30 + i * 238, 146);
-                cd.Size = new Size(224, 74);
+                cd.Size = new Size(224, 82);
                 int ci = i;
                 cd.Paint += (s, e) =>
                 {
                     e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                     Rectangle cr = new Rectangle(0, 0, cd.Width - 1, cd.Height - 1);
                     Color[] lc = { UiKit.A(96, 165, 250), UiKit.A(16, 185, 129), UiKit.A(249, 115, 22) };
-                    using (GraphicsPath path = UiKit.RoundedPath(cr, 12))
+                    Color st = UiKit.Blend(UiKit.Current.Surface, lc[ci], UiKit.Paper ? 0.14f : 0.22f);
+                    Color sb = UiKit.Paper
+                        ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraB, 0.10f)
+                        : UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.BgBottom, 0.46f);
+                    UiKit.PaintLiquidGlass(e.Graphics, cr, 12, st, sb, 94);
                     {
-                        e.Graphics.SetClip(path);
-                        if (UiKit.Paper)
-                        {
-                            using (SolidBrush pbr = new SolidBrush(UiKit.PaperCard))
-                                e.Graphics.FillRectangle(pbr, cr);
-                        }
-                        else
-                        using (LinearGradientBrush br = new LinearGradientBrush(cr,
-                            UiKit.A(60, 69, 86), UiKit.A(37, 43, 56), 90F))
-                            e.Graphics.FillRectangle(br, cr);
                         // 纸感统计卡的顶条统一用黄铜；深色保留各指标的功能色
                         Rectangle tr = new Rectangle(0, 0, cd.Width, 3);
                         if (UiKit.Paper)
@@ -2380,9 +2405,6 @@ namespace ShutdownTool
                             e.Graphics.FillRectangle(bgB, 14, cd.Height - 8, barW, 4);
                         using (SolidBrush fgB = new SolidBrush(lc[ci]))
                             e.Graphics.FillRectangle(fgB, 14, cd.Height - 8, Math.Max(2, fill), 4);
-                        e.Graphics.ResetClip();
-                        using (Pen pp = new Pen(UiKit.Paper ? UiKit.PaperLine : UiKit.AA(52, 255, 255, 255), UiKit.Paper ? 1.4f : 1f))
-                            e.Graphics.DrawPath(pp, path);
                     }
                 };
                 Label cap = new Label();
@@ -2398,16 +2420,16 @@ namespace ShutdownTool
                 vv.BackColor = Color.Transparent;
                 vv.ForeColor = UiKit.A(238, 244, 255);
                 vv.Font = new Font("Microsoft YaHei UI", 16.5F, FontStyle.Bold);
-                vv.Location = new Point(12, 28);
-                vv.Size = new Size(150, 24);
+                vv.Location = new Point(12, 24);
+                vv.Size = new Size(160, 30);
                 cd.Controls.Add(vv);
                 Label sm = new Label();
                 sm.Text = T("采样中", "sampling");
                 sm.BackColor = Color.Transparent;
                 sm.ForeColor = UiKit.A(126, 140, 160);
                 sm.Font = new Font("Microsoft YaHei UI", 7.5F);
-                sm.Location = new Point(13, 52);
-                sm.Size = new Size(150, 14);
+                sm.Location = new Point(13, 56);
+                sm.Size = new Size(160, 14);
                 cd.Controls.Add(sm);
                 PaperLabels(cd, cap, vv, sm);
                 pageSys.Controls.Add(cd);
@@ -3381,7 +3403,9 @@ namespace ShutdownTool
                     hbStart1.Size = new Size(150, 34);
                     hbCancel1.Size = new Size(112, 34);
                     hbImm1.Size = new Size(118, 34);
-                    hbEn.Size = new Size(Math.Max(62, TextRenderer.MeasureText(hbEn.Text, hbEn.Font).Width + 22), 34);
+                    string hbTxt = hbEn.AccessibleName;
+                    if (string.IsNullOrEmpty(hbTxt)) hbTxt = Lang.SHORT[Lang.Id] + "  ▾";
+                    hbEn.Size = new Size(Math.Max(62, TextRenderer.MeasureText(hbTxt, hbEn.Font).Width + 22), 34);
                     // v17.6：Header 里后加进来的装饰控件（Logo 块等）会压在按钮上，统一提到最前
                     hbStart1.BringToFront();
                     hbCancel1.BringToFront();
@@ -3514,7 +3538,10 @@ namespace ShutdownTool
                 statusbar.SetBounds(0, H - sh, rMain.Width, sh);
                 content.SetBounds(0, hh, rMain.Width, Math.Max(0, H - hh - sh));
                 HeaderArrange();
-                BeginInvoke(new MethodInvoker(delegate { HeaderArrange(); }));   // Header 尺寸落定后再贴右一次                CenterContent();
+                BeginInvoke(new MethodInvoker(delegate { HeaderArrange(); }));   // Header 尺寸落定后再贴右一次
+                // v19.29：窗口尺寸变化后必须重算页面宽度。原来只在 mainArea.Resize 里触发，
+                // 首帧 content 尚未落定，首页会停在 879 宽，左右各留 80px 空白。
+                CenterContent();
                 // v19.16：内容区滚动条走深色 Explorer 主题，避免系统白条在深色页面右侧露出来。
                 try { SetWindowTheme(content.Handle, UiKit.Paper ? "Explorer" : "DarkMode_Explorer", null); } catch (Exception dgTheme) { Diag.Swallow("MainForm.Ui.cs:theme", dgTheme); }
                 shellLaid = true;
@@ -3551,6 +3578,29 @@ namespace ShutdownTool
                 if (homeCards != null)
                     for (int i = 0; i < homeCards.Length; i++)
                         if (homeCards[i] != null) { homeCards[i].Left = m + i * (w3 + gap); homeCards[i].Width = w3; }
+                // v19.29：新手任务四卡不再固定 770，跟状态卡和功能格一起铺满页面。
+                if (homeScenarioHost != null)
+                {
+                    int hostW = Math.Max(320, pw - 2 * m);
+                    homeScenarioHost.Left = m;
+                    homeScenarioHost.Width = hostW;
+                    int scN = 0;
+                    foreach (Control c in homeScenarioHost.Controls)
+                        if (c.Name != null && c.Name.StartsWith("homeScenario")) scN++;
+                    if (scN > 0)
+                    {
+                        int sgap = 12;
+                        int sw = (hostW - (scN - 1) * sgap) / scN;
+                        int si = 0;
+                        foreach (Control c in homeScenarioHost.Controls)
+                        {
+                            if (c.Name == null || !c.Name.StartsWith("homeScenario")) continue;
+                            c.Left = si * (sw + sgap);
+                            c.Width = sw;
+                            si++;
+                        }
+                    }
+                }
                 if (homeRecent != null) homeRecent.Width = pw - 2 * m;
                 int tileN = 0;
                 foreach (Control c in pageHome.Controls)
@@ -3611,10 +3661,8 @@ namespace ShutdownTool
                     {
                         Label l = labels[i];
                         if (l == null || l.Parent != host || string.IsNullOrEmpty(l.Text)) continue;
-                        // 纸感用暖墨；深色直接用 Label 原色，避免透明 Label 在自绘渐变卡上被低透明度合成成灰字。
-                        Color lc = UiKit.Paper
-                            ? (l.Font.Bold ? Color.FromArgb(32, 28, 24) : Color.FromArgb(86, 76, 62))
-                            : (l.Font.Bold ? Color.FromArgb(246, 250, 255) : Color.FromArgb(176, 190, 210));
+                        // 琉璃主题：标题与数值统一走当前主题的 Ink / Ink2，不再写死纸感暖墨。
+                        Color lc = l.Font.Bold ? UiKit.Current.Ink : UiKit.Current.Ink2;
                         using (StringFormat sf = new StringFormat())
                         {
                             sf.Trimming = StringTrimming.EllipsisCharacter;
@@ -3711,7 +3759,7 @@ namespace ShutdownTool
             if (w < 40) return;
             // v17.6：content 改成 Dock=Fill，水平居中的活儿交给内边距，
             // 页面自己 Dock=Fill 填进内区，页内绝对坐标一个都不用动。
-            int cw = Math.Max(320, Math.Min(1000, w - 24));
+            int cw = Math.Max(320, Math.Min(1060, w - 24));
             int pad = Math.Max(0, (w - cw) / 2);
             if (content.Padding.Left != pad)
                 content.Padding = new Padding(pad, 0, pad, 0);
@@ -3725,7 +3773,7 @@ namespace ShutdownTool
             int viewH = content.ClientSize.Height;
             bool scroll = designH > viewH + 8;
             int pageH = scroll ? designH : viewH;
-            if (scroll) cw = Math.Max(320, Math.Min(1000, w - 24 - SystemInformation.VerticalScrollBarWidth));
+            if (scroll) cw = Math.Max(320, Math.Min(1060, w - 24 - SystemInformation.VerticalScrollBarWidth));
             for (int i = 0; i < pages.Length; i++)
             {
                 Panel p = pages[i];
@@ -3733,6 +3781,9 @@ namespace ShutdownTool
                 p.Dock = DockStyle.None;
                 p.SetBounds(pad, 0, cw, pageH);
             }
+            // v19.29：页面宽度变化后同步重排首页，否则拖动窗口时卡片只换页宽、不换列宽。
+            LayoutHomePage();
+            LayoutTimerPage();
             // v19.16：滚动条是在页面高度落定后才创建的，主题必须等一帧再套一次；
             // 否则 SetWindowTheme 打在空句柄上，定时页右侧仍会露出系统白条。
             try
@@ -3934,7 +3985,7 @@ namespace ShutdownTool
             lv.BorderStyle = BorderStyle.None;
             // v8.9：列表客户区底色也是经系统刷的，会被提亮（实测设 38,45,58 落成 72,73,83）。
             // 空列表时表头正下方会留一条比页面亮的横带，就是它。这里反补。
-            lv.BackColor = UiKit.Paper ? UiKit.Current.Surface : Ui2.CtlInk(UiKit.A(46, 54, 68));   // 与第一行同色，表头下方不留亮带
+            lv.BackColor = UiKit.Paper ? UiKit.Current.Surface : UiKit.Blend(UiKit.Current.Surface, UiKit.Current.AuraA, 0.05f);   // 与第一行同色，表头下方不留亮带
             lv.ForeColor = C_INPUT_TEXT;
             lv.Font = new Font("Microsoft YaHei UI", 9.5F);   // v12.8：9 → 9.5，中文在大屏上更清楚
             lv.OwnerDraw = true;
@@ -3945,12 +3996,15 @@ namespace ShutdownTool
             // 另外实测：ListView 里的自绘（含表头、行底、表头文字）一样会被那套 +34/+28/+25 提亮
             // ——用洋红 (255,0,255) 试画，落在屏幕上是 (255,29,255)，确实被抬了。
             // 所以这一组颜色也要先反补再画，屏幕上的颜色才是这里写的值。
-            Color headBg = UiKit.Paper ? UiKit.Current.SurfaceAlt : Ui2.CtlInk(UiKit.A(26, 31, 40));
-            Color headLine = UiKit.Paper ? Color.FromArgb(205, 196, 176) : Ui2.CtlInk(UiKit.A(74, 86, 106));
-            Color headText = UiKit.Paper ? Color.FromArgb(76, 69, 55) : Color.FromArgb(198, 212, 232);
-            Color rowBg = UiKit.Paper ? UiKit.Current.Surface : Ui2.CtlInk(UiKit.A(46, 54, 68));
-            Color rowAlt = UiKit.Paper ? Color.FromArgb(245, 239, 225) : Ui2.CtlInk(UiKit.A(39, 45, 57));
-            Color selBg = UiKit.Paper ? Color.FromArgb(233, 222, 199) : Ui2.CtlInk(UiKit.A(46, 72, 118));
+            Color headBg = UiKit.Paper ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraB, 0.10f)
+                                      : UiKit.Blend(UiKit.Current.Surface, UiKit.Current.AuraA, 0.16f);
+            Color headLine = Color.FromArgb(UiKit.Paper ? 132 : 96, UiKit.Current.AuraA);
+            Color headText = UiKit.Paper ? UiKit.Current.Ink : Color.FromArgb(214, 240, 255);
+            Color rowBg = UiKit.Paper ? UiKit.Current.Surface : UiKit.Blend(UiKit.Current.Surface, UiKit.Current.AuraA, 0.05f);
+            Color rowAlt = UiKit.Paper ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraB, 0.06f)
+                                      : UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.BgBottom, 0.30f);
+            Color selBg = UiKit.Paper ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.Accent, 0.16f)
+                                     : UiKit.Blend(UiKit.Current.Surface, UiKit.Current.Accent, 0.30f);
             // v8.6：系统会把列表里那截"没有行"的区域涂成灰白，LVM_SETBKCOLOR 和 WM_ERASEBKGND 都压不住
             //（它在 WM_PAINT 里自己画）。所以空列表的下半截直接盖一块自绘深色面板，里面写一行「暂无数据」；
             // 有数据时面板自动隐藏，见到的是真正的列表行。
@@ -3958,7 +4012,7 @@ namespace ShutdownTool
             // 这样空列表下半截和页面连成一片，只有一行淡淡的提示字。
             Label cover = new Label();
             cover.AutoSize = false;
-            cover.BackColor = UiKit.Paper ? UiKit.Current.Surface : UiKit.A(32, 39, 50);
+            cover.BackColor = UiKit.Paper ? Color.Transparent : UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.BgBottom, 0.55f);
             // v10.1：空态那行字原来 116,128,146，实测对比度只有 3.6:1（全界面最低），提亮到 4.9:1
             cover.ForeColor = UiKit.A(146, 158, 178);
             cover.Font = new Font("Microsoft YaHei UI", 9F);
@@ -3973,7 +4027,14 @@ namespace ShutdownTool
                 try
                 {
                     Graphics g2 = e2.Graphics;
-                    if (UiKit.Paper) g2.Clear(UiKit.Current.Surface);
+                    if (UiKit.Paper)
+                    {
+                        // v19.29：空表体不再是一整块死白，铺一层与页面同源的琉璃面，表格与卡片连成一体。
+                        Rectangle brc2 = new Rectangle(0, 0, Math.Max(2, cover.ClientSize.Width), Math.Max(2, cover.ClientSize.Height));
+                        UiKit.PaintLiquidGlass(g2, brc2, 8,
+                            UiKit.Blend(UiKit.Current.Surface, UiKit.Current.AuraA, 0.22f),
+                            UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraB, 0.12f), 88);
+                    }
                     g2.SmoothingMode = SmoothingMode.AntiAlias;
                     Rectangle cr2 = cover.ClientRectangle;
                     int cx2 = cr2.X + cr2.Width / 2;
@@ -4084,8 +4145,12 @@ namespace ShutdownTool
                 }
                 catch (Exception dg4927_1) { Diag.Swallow("MainForm.Ui.cs:3573", dg4927_1); }
                 int fullW = r.Width + tail;
-                using (SolidBrush b = new SolidBrush(headBg))
-                    e.Graphics.FillRectangle(b, r.Left, r.Top, fullW, r.Height);
+                using (LinearGradientBrush hg = new LinearGradientBrush(
+                    new Rectangle(r.Left, r.Top, Math.Max(2, fullW), Math.Max(2, r.Height)),
+                    UiKit.Blend(headBg, UiKit.Current.AuraA, 0.08f), headBg, 90f))
+                    e.Graphics.FillRectangle(hg, r.Left, r.Top, fullW, r.Height);
+                using (Pen topH = new Pen(Color.FromArgb(UiKit.Paper ? 46 : 34, 255, 255, 255), 1f))
+                    e.Graphics.DrawLine(topH, r.Left, r.Top + 1, r.Left + fullW, r.Top + 1);
                 using (Pen p = new Pen(headLine))
                     e.Graphics.DrawLine(p, r.Left, r.Bottom - 1, r.Left + fullW, r.Bottom - 1);
                 using (Font f = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold))
@@ -4480,35 +4545,11 @@ namespace ShutdownTool
         void DrawGlassCard(Graphics g, Rectangle rc, int radius, Color baseTop, Color baseBottom)
         {
             ThemeProfile tp = UiKit.Current;
-            // v20.0：卡片不再有二套皮肤的硬分支。10 套主题共用一张“主题卡”：
-            // 表面色做底、描边色收边、强调色只压一条顶线；浅色主题不投硬纸影，深色主题保留一层低透明高光。
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (GraphicsPath path = UiKit.RoundedPath(rc, radius))
-            {
-                g.SetClip(path);
-                using (LinearGradientBrush br = new LinearGradientBrush(rc,
-                    tp.Light ? tp.Surface : UiKit.Blend(tp.Surface, tp.BgTop, 0.10f),
-                    tp.Light ? tp.SurfaceAlt : UiKit.Blend(tp.SurfaceAlt, tp.BgBottom, 0.16f), 90f))
-                    g.FillRectangle(br, rc);
-                Rectangle gl = new Rectangle(rc.X, rc.Y, rc.Width, Math.Max(26, rc.Height / 2));
-                using (LinearGradientBrush hl = new LinearGradientBrush(gl,
-                    Color.FromArgb(tp.Light ? 38 : 20, 255, 255, 255),
-                    Color.FromArgb(0, 255, 255, 255), 90f))
-                    g.FillRectangle(hl, gl);
-                g.ResetClip();
-                using (Pen pp = new Pen(Color.FromArgb(tp.Light ? 190 : 90, tp.Border), 1f))
-                    g.DrawPath(pp, path);
-                using (Pen topLine = new Pen(Color.FromArgb(tp.Light ? 100 : 70, tp.Accent), 1f))
-                    g.DrawLine(topLine, rc.X + 8, rc.Y + 1, rc.Right - 8, rc.Y + 1);
-                if (!tp.Light)
-                {
-                    Rectangle sh = new Rectangle(rc.X + 3, rc.Y + rc.Height - 4, rc.Width - 6, 4);
-                    using (GraphicsPath sp = UiKit.RoundedPath(rc, radius))
-                    using (LinearGradientBrush sb = new LinearGradientBrush(sh,
-                        Color.FromArgb(0, 0, 0, 0), Color.FromArgb(30, 0, 0, 0), 90f))
-                        g.FillRectangle(sb, sh);
-                }
-            }
+            // v19.29：十套旧皮肤已收敛为黑色/白色琉璃两套。所有卡片统一走“液态琉璃”面：
+            // 底色保留调用方给的冷暖倾向，内部再叠折射光斑、斜向高光与双色玻璃边。
+            Color top = tp.Light ? UiKit.Blend(tp.Surface, tp.AuraA, 0.24f) : UiKit.Blend(tp.Surface, tp.AuraA, 0.22f);
+            Color bot = tp.Light ? UiKit.Blend(tp.SurfaceAlt, tp.AuraB, 0.16f) : UiKit.Blend(tp.SurfaceAlt, tp.BgBottom, 0.46f);
+            UiKit.PaintLiquidGlass(g, rc, radius, top, bot, tp.Light ? 96 : 96);
         }
 
         void RingPaint(object s, PaintEventArgs e)
@@ -4867,26 +4908,35 @@ namespace ShutdownTool
         public SidePanel()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.Opaque | ControlStyles.ResizeRedraw |
-                     ControlStyles.OptimizedDoubleBuffer, true);
+                     ControlStyles.ResizeRedraw | ControlStyles.OptimizedDoubleBuffer, true);
+            BackColor = Color.FromArgb(19, 24, 39);
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            Rectangle rc = ClientRectangle;
+            if (rc.Width <= 0 || rc.Height <= 0) return;
+            ThemeProfile tp = UiKit.Current;
+            using (LinearGradientBrush b = new LinearGradientBrush(rc, tp.SideTop, tp.SideBottom, 90f))
+                e.Graphics.FillRectangle(b, rc);
+            // 侧栏与页面共用同一套液态折射，不再保留旧纸感的暖棕立柱。
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            UiKit.Orb(e.Graphics, rc.Width + 18, 96, 190, tp.AuraA, tp.Light ? 40 : 58);
+            UiKit.Orb(e.Graphics, -8, rc.Height * 0.72f, 170, tp.AuraB, tp.Light ? 32 : 46);
+            UiKit.MaterialTexture(e.Graphics, rc, tp, 1f);
+            Rectangle band = new Rectangle(-rc.Width / 2, 0, rc.Width * 2, Math.Max(120, rc.Height / 5));
+            using (LinearGradientBrush sh = new LinearGradientBrush(band,
+                Color.FromArgb(0, 255, 255, 255),
+                Color.FromArgb(tp.Light ? 18 : 22, 255, 255, 255), 90f))
+                e.Graphics.FillRectangle(sh, band);
+            using (Pen ar = new Pen(Color.FromArgb(46, tp.Light ? tp.AuraA : tp.BorderSoft), 1f))
+                e.Graphics.DrawLine(ar, rc.Width - 1, 0, rc.Width - 1, rc.Height);
+            using (Pen gl = new Pen(Color.FromArgb(38, tp.Ink), 1f))
+                e.Graphics.DrawLine(gl, 0, 0, 0, rc.Height);
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            Color top = UiKit.Paper ? Color.FromArgb(51, 43, 32) : Color.FromArgb(32, 43, 37);
-            Color bottom = UiKit.Paper ? Color.FromArgb(27, 23, 18) : Color.FromArgb(15, 22, 18);
-            if (ClientRectangle.Width > 0 && ClientRectangle.Height > 0)
-            {
-                using (LinearGradientBrush b = new LinearGradientBrush(ClientRectangle, top, bottom, 90f))
-                    e.Graphics.FillRectangle(b, ClientRectangle);
-                // v19.18：窗口左缘一道 1px 低亮度收边，和页头/状态条的横线接成同一个框。
-                Color edge = UiKit.Paper ? Color.FromArgb(58, 196, 145, 62) : Color.FromArgb(46, 63, 183, 154);
-                using (Pen ep = new Pen(edge, 1f))
-                    e.Graphics.DrawLine(ep, 0, 0, 0, ClientSize.Height - 1);
-                // 靠主区的一侧再压一条暖白细线，便当的“盒沿”更清楚
-                using (Pen rp = new Pen(UiKit.Paper ? Color.FromArgb(18, 255, 246, 226) : Color.FromArgb(24, 206, 232, 211), 1f))
-                    e.Graphics.DrawLine(rp, ClientSize.Width - 1, 0, ClientSize.Width - 1, ClientSize.Height - 1);
-            }
             base.OnPaint(e);
         }
     }

@@ -7,14 +7,14 @@ using System.Text;
 
 namespace ShutdownTool
 {
-    // v20.0 外观中心：10 套主题的 5×2 画廊 + 缩放。
-    // 旧「主题包 / 两套皮肤预览」全部删除，窗口本体与预览卡都改走当前 ThemeProfile。
+    // v19.30 外观中心：三套材质主题横向画廊 + 缩放。
+    // 黑色琉璃 / 白色琉璃 / 云母，窗口本体与预览卡走当前 ThemeProfile。
     class AppearanceForm : Form
     {
         int pickSkin = UiKit.SkinIdx;
         int pickScale = (int)Math.Round(Ui2.UiScale * 100);
         bool wasSkinChanged, wasScaleChanged;
-        readonly ThemeCard[] cards = new ThemeCard[10];
+        readonly ThemeCard[] cards = new ThemeCard[UiKit.THEMES.Length];
         Label currentLbl;
         ScaleSlider slider;
 
@@ -24,7 +24,7 @@ namespace ShutdownTool
         {
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(984, 714);
+            ClientSize = new Size(984, 660);
             BackColor = UiKit.Current.BgTop;
             ShowInTaskbar = false;
             DoubleBuffered = true;
@@ -60,7 +60,7 @@ namespace ShutdownTool
             capScale.ForeColor = UiKit.Current.Ink2;
             capScale.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             capScale.BackColor = Color.Transparent;
-            capScale.Location = new Point(38, 514);
+            capScale.Location = new Point(38, 424);
             capScale.AutoSize = true;
             Controls.Add(capScale);
 
@@ -68,7 +68,7 @@ namespace ShutdownTool
             slider.Minimum = 95;
             slider.Maximum = 115;
             slider.Value = Math.Max(95, Math.Min(115, pickScale));
-            slider.Location = new Point(38, 540);
+            slider.Location = new Point(38, 450);
             slider.Size = new Size(360, 28);
             slider.ValueChanged += delegate
             {
@@ -83,7 +83,7 @@ namespace ShutdownTool
             pct.ForeColor = UiKit.Current.Accent;
             pct.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             pct.BackColor = Color.Transparent;
-            pct.Location = new Point(410, 541);
+            pct.Location = new Point(410, 451);
             pct.Size = new Size(70, 26);
             Controls.Add(pct);
             slider.ValueChanged += delegate { pct.Text = pickScale + "%"; };
@@ -91,7 +91,7 @@ namespace ShutdownTool
             Button sysBtn = new RoundBtn(UiKit.Current.Surface, UiKit.Current.Ink);
             sysBtn.Text = T("跟随系统 DPI", "Match system DPI");
             sysBtn.Font = new Font("Microsoft YaHei UI", 8.5F);
-            sysBtn.Location = new Point(490, 538);
+            sysBtn.Location = new Point(490, 448);
             sysBtn.Size = new Size(128, 30);
             sysBtn.Click += delegate
             {
@@ -107,14 +107,14 @@ namespace ShutdownTool
             sysTip.ForeColor = UiKit.Current.Ink3;
             sysTip.Font = new Font("Microsoft YaHei UI", 8F);
             sysTip.BackColor = Color.Transparent;
-            sysTip.Location = new Point(38, 578);
+            sysTip.Location = new Point(38, 488);
             sysTip.Size = new Size(620, 20);
             Controls.Add(sysTip);
 
             Button apply = new RoundBtn(UiKit.Current.Accent, UiKit.Current.AccentInk);
             apply.Text = T("应用并重启", "Apply & restart");
             apply.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
-            apply.Location = new Point(722, 646);
+            apply.Location = new Point(722, 592);
             apply.Size = new Size(132, 38);
             apply.Click += delegate { Apply(true); };
             Controls.Add(apply);
@@ -122,7 +122,7 @@ namespace ShutdownTool
             Button cancel = new RoundBtn(UiKit.Current.SurfaceAlt, UiKit.Current.Ink);
             cancel.Text = T("关闭", "Close");
             cancel.Font = new Font("Microsoft YaHei UI", 9F);
-            cancel.Location = new Point(862, 646);
+            cancel.Location = new Point(862, 592);
             cancel.Size = new Size(92, 38);
             cancel.Click += delegate { Apply(false); };
             Controls.Add(cancel);
@@ -132,8 +132,6 @@ namespace ShutdownTool
                 if (e2.KeyCode == Keys.Escape) Close();
                 else if (e2.KeyCode == Keys.Left) SelectTheme(Math.Max(0, pickSkin - 1));
                 else if (e2.KeyCode == Keys.Right) SelectTheme(Math.Min(cards.Length - 1, pickSkin + 1));
-                else if (e2.KeyCode == Keys.Up) SelectTheme(Math.Max(0, pickSkin - 5));
-                else if (e2.KeyCode == Keys.Down) SelectTheme(Math.Min(cards.Length - 1, pickSkin + 5));
             };
             SyncFlags();
             UpdateCurrentLabel();
@@ -141,12 +139,14 @@ namespace ShutdownTool
 
         void BuildCards()
         {
-            int startX = 38, startY = 136, gapX = 12, gapY = 12;
-            int cw = 172, ch = 170;
-            for (int i = 0; i < cards.Length; i++)
+            int startX = 38, startY = 136, gapX = 14;
+            int n = cards.Length;
+            int cw = (ClientSize.Width - startX * 2 - gapX * (n - 1)) / n;
+            int ch = 258;
+            for (int i = 0; i < n; i++)
             {
                 ThemeCard c = new ThemeCard(i, UiKit.THEMES[i]);
-                c.Location = new Point(startX + (i % 5) * (cw + gapX), startY + (i / 5) * (ch + gapY));
+                c.Location = new Point(startX + i * (cw + gapX), startY);
                 c.Size = new Size(cw, ch);
                 c.Cursor = Cursors.Hand;
                 c.TabStop = true;
@@ -214,6 +214,10 @@ namespace ShutdownTool
             using (LinearGradientBrush bg = new LinearGradientBrush(rc, tp.BgTop, tp.BgBottom, 90f))
                 e.Graphics.FillRectangle(bg, rc);
             PagePanel.PaintPattern(e.Graphics, rc, tp);
+            UiKit.Orb(e.Graphics, rc.Width * 0.78f, rc.Height * 0.72f, Math.Max(170, rc.Width / 4.6f),
+                tp.AuraA, tp.Light ? 44 : 58);
+            UiKit.Orb(e.Graphics, rc.Width * 0.28f, rc.Height * 0.9f, Math.Max(150, rc.Width / 5.4f),
+                tp.AuraB, tp.Light ? 38 : 50);
             using (LinearGradientBrush hb = new LinearGradientBrush(
                 new Rectangle(0, 0, rc.Width, 52), tp.HeadTop, tp.HeadBottom, 90f))
                 e.Graphics.FillRectangle(hb, 0, 0, rc.Width, 52);
@@ -232,18 +236,19 @@ namespace ShutdownTool
                 g.DrawString(T("界面主题", "Interface themes"), tf, tb, 24, 12);
             using (Font sf = new Font("Microsoft YaHei UI", 8F))
             using (Brush sb = new SolidBrush(Color.FromArgb(190, 255, 255, 255)))
-                g.DrawString(T("10 套独立主题 · 配色 / 圆角 / 纹理 / 明暗一起换", "10 independent themes — palette, radius, texture, light/dark"), sf, sb, 150, 31);
+                g.DrawString(T("3 套材质主题 · 黑色琉璃 / 白色琉璃 / 云母", "3 material themes — black glass, white glass and mica"), sf, sb, 150, 31);
 
             using (Font hf = new Font("Microsoft YaHei UI", 12F, FontStyle.Bold))
-                TextRenderer.DrawText(g, T("选一套，先看缩略界面，再应用。", "Pick one, preview the mini interface, then apply."),
+                TextRenderer.DrawText(g, T("选一套材质，先看缩略界面，再应用。",
+                                            "Pick a material, preview the mini interface, then apply."),
                     hf, new Point(38, 70), tp.Ink, TextFormatFlags.NoPrefix);
             using (Font sub = new Font("Microsoft YaHei UI", 8.5F))
-                TextRenderer.DrawText(g, T("点击卡片即可预览；方向键可移动选择。应用并重启后全程序生效。",
-                                            "Click a card to select. Arrow keys move selection. Apply & restart to apply everywhere."),
+                TextRenderer.DrawText(g, T("点击卡片即可预览；左右方向键切换。应用并重启后全程序生效。",
+                                            "Click a card to select. Left/right arrows switch. Apply & restart to apply everywhere."),
                     sub, new Point(38, 96), tp.Ink2, TextFormatFlags.NoPrefix);
 
             using (Font cnt = new Font("Microsoft YaHei UI", 8F))
-                TextRenderer.DrawText(g, "THEME GALLERY / 10", cnt, new Point(38, 118),
+                TextRenderer.DrawText(g, "THEME GALLERY / " + UiKit.THEMES.Length.ToString("00"), cnt, new Point(38, 118),
                     tp.Ink3, TextFormatFlags.NoPrefix);
             using (Pen pl = new Pen(Color.FromArgb(90, tp.Border), 1f))
                 g.DrawLine(pl, 38, 128, ClientSize.Width - 38, 128);
@@ -302,6 +307,14 @@ namespace ShutdownTool
                         g.FillPath(bg, path);
                     g.SetClip(path);
 
+                    if (P.Glass)
+                    {
+                        // 预览卡同样叠真实材质：云母碎晶，不靠换色冒充。
+                        Orb(g, Width - 86, 76, 180, P.AuraA, P.Light ? 34 : 46);
+                        Orb(g, Width - 18, Height - 64, 130, P.AuraB, P.Light ? 26 : 38);
+                        UiKit.MaterialTexture(g, r, P, 1f);
+                    }
+
                     // 顶栏
                     using (LinearGradientBrush hd = new LinearGradientBrush(
                         new Rectangle(0, 0, Width, 30), P.HeadTop, P.HeadBottom, 90f))
@@ -343,6 +356,10 @@ namespace ShutdownTool
                     DrawMiniCard(g, c1);
                     DrawMiniCard(g, c2);
 
+                    Rectangle hero = new Rectangle(content.X, c1.Bottom + 8,
+                        content.Width, Math.Max(40, content.Bottom - c1.Bottom - 8));
+                    DrawHeroCard(g, hero);
+
                     // 底部信息
                     int fy = Height - 48;
                     using (SolidBrush fb = new SolidBrush(Color.FromArgb(150, P.BgTop)))
@@ -382,11 +399,11 @@ namespace ShutdownTool
                 }
             }
 
-            void DrawMiniCard(Graphics g, Rectangle r)
-            {
+            void DrawMiniCard(Graphics g, Rectangle r)            {
                 using (GraphicsPath p = UiKit.RoundedPath(r, 4))
                 {
-                    using (SolidBrush b = new SolidBrush(P.Surface))
+                    using (LinearGradientBrush b = new LinearGradientBrush(r,
+                        UiKit.Lighten(P.Surface, P.Light ? 0 : 8), P.SurfaceAlt, 90f))
                         g.FillPath(b, p);
                     using (Pen e = new Pen(Color.FromArgb(150, P.Border), 1f))
                         g.DrawPath(e, p);
@@ -401,6 +418,73 @@ namespace ShutdownTool
                 }
                 using (SolidBrush dot = new SolidBrush(Color.FromArgb(180, P.Accent)))
                     g.FillEllipse(dot, r.Right - 14, r.Y + 7, 7, 7);
+                using (Pen hi = new Pen(Color.FromArgb(P.Light ? 80 : 34, 255, 255, 255), 1f))
+                    g.DrawLine(hi, r.X + 4, r.Y + 1, r.Right - 4, r.Y + 1);
+            }
+
+            void DrawHeroCard(Graphics g, Rectangle r)
+            {
+                using (GraphicsPath path = UiKit.RoundedPath(r, 7))
+                {
+                    using (LinearGradientBrush b = new LinearGradientBrush(r,
+                        UiKit.Lighten(P.Surface, P.Light ? 0 : 8),
+                        UiKit.Blend(P.SurfaceAlt, P.BgBottom, P.Light ? 0.04f : 0.12f), 100f))
+                        g.FillPath(b, path);
+                    g.SetClip(path);
+                    Orb(g, r.Right - 46, r.Y + 26, 62, P.AuraA, P.Light ? 52 : 64);
+                    Orb(g, r.Right - 12, r.Bottom - 8, 48, P.AuraB, P.Light ? 42 : 52);
+                    using (SolidBrush a = new SolidBrush(P.Accent))
+                        g.FillRectangle(a, r.X + 10, r.Y + 9, 20, 2);
+                    using (Font hf = new Font(Ui2.FamilyName, 8.5F, FontStyle.Bold))
+                        TextRenderer.DrawText(g, P.Zh, hf, new Point(r.X + 10, r.Y + 14), P.Ink, TextFormatFlags.NoPrefix);
+                    string val = P.Light ? "98.6" : "12.4";
+                    string unit = P.Light ? "CLARITY" : "GB / FREE";
+                    int vw;
+                    using (Font vf = new Font("Segoe UI", 15F, FontStyle.Bold))
+                    {
+                        TextRenderer.DrawText(g, val, vf, new Point(r.X + 10, r.Y + 31), P.Ink, TextFormatFlags.NoPrefix);
+                        vw = TextRenderer.MeasureText(val, vf).Width;
+                    }
+                    using (Font uf = new Font("Segoe UI", 6.8F))
+                        TextRenderer.DrawText(g, unit, uf, new Point(r.X + 10 + vw + 6, r.Y + 41), P.Ink3, TextFormatFlags.NoPrefix);
+
+                    // 迷你折线
+                    int chartY = r.Bottom - 18;
+                    int x0 = r.X + 10, x1 = r.Right - 64;
+                    using (Pen ln = new Pen(Color.FromArgb(P.Light ? 48 : 38, P.Border), 1f))
+                        g.DrawLine(ln, x0, chartY, x1, chartY);
+                    PointF[] pts = new PointF[7];
+                    for (int i = 0; i < 7; i++)
+                        pts[i] = new PointF(x0 + (x1 - x0) * i / 6f, chartY - 4 - (i % 3) * 4 - (i == 5 ? 5 : 0));
+                    using (Pen line = new Pen(P.Accent, 1.4f)) g.DrawLines(line, pts);
+                    using (SolidBrush dot = new SolidBrush(P.Accent)) g.FillEllipse(dot, pts[6].X - 2, pts[6].Y - 2, 4, 4);
+
+                    // 两条玻璃胶囊
+                    using (Pen pill = new Pen(Color.FromArgb(P.Light ? 70 : 48, P.AuraA), 1f))
+                    {
+                        Rectangle p1 = new Rectangle(r.Right - 54, r.Y + 10, 42, 10);
+                        Rectangle p2 = new Rectangle(r.Right - 48, r.Y + 25, 36, 10);
+                        using (GraphicsPath gp1 = UiKit.RoundedPath(p1, 5)) g.DrawPath(pill, gp1);
+                        using (GraphicsPath gp2 = UiKit.RoundedPath(p2, 5)) g.DrawPath(pill, gp2);
+                    }
+                    g.ResetClip();
+                    using (Pen edge = new Pen(Color.FromArgb(150, P.Border), 1f)) g.DrawPath(edge, path);
+                }
+            }
+
+            static void Orb(Graphics g, float cx, float cy, float rr, Color c, int alpha)
+            {
+                using (GraphicsPath p = new GraphicsPath())
+                {
+                    p.AddEllipse(cx - rr, cy - rr, rr * 2, rr * 2);
+                    using (PathGradientBrush pg = new PathGradientBrush(p))
+                    {
+                        pg.CenterColor = Color.FromArgb(alpha, c);
+                        pg.SurroundColors = new Color[] { Color.FromArgb(0, c) };
+                        pg.CenterPoint = new PointF(cx - rr * 0.25f, cy - rr * 0.3f);
+                        g.FillPath(pg, p);
+                    }
+                }
             }
         }
 
