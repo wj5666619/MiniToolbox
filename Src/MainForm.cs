@@ -9999,6 +9999,16 @@ namespace ShutdownTool
             AddPal(list, "快捷指令面板", "Command palette", "Ctrl+Alt+Space", "kuaijie zhiling mianban kzzl kzml", delegate { ShowPalette(); });
             AddPal(list, "系统监控悬浮条", "System HUD", "", "xitong jiankong xuantiaotiao xtjk", delegate { ShowSysHud(); });
             AddPal(list, "批量重命名 / 格式转换", "Batch rename / convert", "", "piliang chongmingming geshi zhuanhuan plcm gszh", delegate { ShowBatchTool(); });
+            AddPal(list, "文件指纹 / 哈希校验", "File hash check", "", "wenjian zhiwen haxi jiaoyan hash sha256 md5", delegate
+            {
+                try { using (HashToolForm hf = new HashToolForm(Lang.Id != Lang.ZH)) hf.ShowDialog(this); }
+                catch (Exception dgPalHash) { Diag.Swallow("MainForm.cs:palette-hash", dgPalHash); }
+            });
+            AddPal(list, "大文件扫描", "Large file scan", "", "dawenjian saomiao dwjsm large file disk", delegate
+            {
+                try { using (LargeFileForm lf = new LargeFileForm(Lang.Id != Lang.ZH)) lf.ShowDialog(this); }
+                catch (Exception dgPalBig) { Diag.Swallow("MainForm.cs:palette-big", dgPalBig); }
+            });
             AddPal(list, "插件仓库", "Plugin store", "", "chajian cangku cangku pluginstore plugin store", delegate { ShowPluginStore(); });
             AddPal(list, "键鼠宏录制", "Macro recorder", "", "jianshu hong luzhi jshl hong", delegate { ShowMacroRecorder(); });
             AddPal(list, "离线密码本 / 两步验证", "Password book and 2FA", "", "mimaben liangbu yanzheng mmb 2fa totp", delegate { ShowPwdBook(); });

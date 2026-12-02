@@ -2452,6 +2452,28 @@ namespace ShutdownTool
             Button btnWg = MakeBtn(T("常用软件一键装", "Install Apps"), UiKit.A(45, 212, 191), Color.Black, 210, 594, 180, 34);
             btnWg.Click += (s, e) => OpenWingetDialog();
             pageSys.Controls.Add(btnWg);
+
+            // v19.28.0：两个只读系统工具，放在电脑配置页底部，不新增页面、不增加侧栏负担
+            Color hashBg = UiKit.Paper ? UiKit.Current.SurfaceAlt : UiKit.A(52, 60, 74);
+            Color hashFg = UiKit.Paper ? UiKit.Current.Ink : UiKit.A(198, 208, 222);
+            Button btnHash = MakeBtn(T("文件指纹", "File Hash"), hashBg, hashFg, 400, 594, 150, 34);
+            btnHash.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
+            btnHash.Click += delegate
+            {
+                try { using (HashToolForm hf = new HashToolForm(Lang.Id != Lang.ZH)) hf.ShowDialog(this); }
+                catch (Exception dgHash) { Diag.Swallow("MainForm.Ui.cs:hash", dgHash); }
+            };
+            pageSys.Controls.Add(btnHash);
+
+            Button btnBig = MakeBtn(T("大文件扫描", "Large Files"), hashBg, hashFg, 560, 594, 150, 34);
+            btnBig.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
+            btnBig.Click += delegate
+            {
+                try { using (LargeFileForm lf = new LargeFileForm(Lang.Id != Lang.ZH)) lf.ShowDialog(this); }
+                catch (Exception dgBig) { Diag.Swallow("MainForm.Ui.cs:bigfile", dgBig); }
+            };
+            pageSys.Controls.Add(btnBig);
+
             sTip.Size = new Size(700, 18);
             sTip.AutoEllipsis = true;
             pageSys.Controls.Add(sTip);
