@@ -22,6 +22,89 @@ namespace ShutdownTool
 {
     class DupCore
     {
+        [StructLayout(LayoutKind.Sequential)]
+        private struct FileIdInfo
+        {
+            public uint VolumeSerialNumber;
+            public uint FileIndexHigh;
+            public uint FileIndexLow;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct ByHandleFileInformation
+        {
+            public uint FileAttributes;
+            public System.Runtime.InteropServices.ComTypes.FILETIME CreationTime;
+            public System.Runtime.InteropServices.ComTypes.FILETIME LastAccessTime;
+            public System.Runtime.InteropServices.ComTypes.FILETIME LastWriteTime;
+            public uint VolumeSerialNumber;
+            public uint FileSizeHigh;
+            public uint FileSizeLow;
+            public uint NumberOfLinks;
+            public uint FileIndexHigh;
+            public uint FileIndexLow;
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern IntPtr CreateFileW(string lpFileName, uint dwDesiredAccess, uint dwShareMode,
+            IntPtr lpSecurityAttributes, uint dwCreationDisposition, uint dwFlagsAndAttributes, IntPtr hTemplateFile);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetFileInformationByHandle(IntPtr hFile, out ByHandleFileInformation lpFileInformation);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool CloseHandle(IntPtr hObject);
+
+        private const uint FILE_READ_ATTRIBUTES = 0x0080;
+        private const uint FILE_SHARE_READ_WRITE_DELETE = 0x00000007;
+        private const uint OPEN_EXISTING = 3;
+        private const uint FILE_FLAG_BACKUP_SEMANTICS = 0x02000000;
+
+        // Windows 上硬链接指向同一物理文件，真实占用只算一份；按卷序列号 + 文件索引识别。
+        public static bool SamePhysicalFile(string a, string b)
+        {
+            if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return false;
+            string pa = Path.GetFullPath(a);
+            string pb = Path.GetFullPath(b);
+            if (StringComparer.OrdinalIgnoreCase.Equals(pa, pb)) return true;
+            IntPtr ha = CreateFileW(pa, FILE_READ_ATTRIBUTES, FILE_SHARE_READ_WRITE_DELETE,
+                IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
+            if (ha == new IntPtr(-1)) return false;
+            try
+            {
+                IntPtr hb = CreateFileW(pb, FILE_READ_ATTRIBUTES, FILE_SHARE_READ_WRITE_DELETE,
+                    IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
+                if (hb == new IntPtr(-1)) return false;
+                try
+                {
+                    ByHandleFileInformation ia, ib;
+                    if (!GetFileInformationByHandle(ha, out ia)) return false;
+                    if (!GetFileInformationByHandle(hb, out ib)) return false;
+                    return ia.VolumeSerialNumber == ib.VolumeSerialNumber
+                        && ia.FileIndexHigh == ib.FileIndexHigh
+                        && ia.FileIndexLow == ib.FileIndexLow;
+                }
+                finally { CloseHandle(hb); }
+            }
+            finally { CloseHandle(ha); }
+        }
+
+        private static List<string> DistinctPhysicalFiles(List<string> files)
+        {
+            List<string> unique = new List<string>();
+            List<string> seen = new List<string>();
+            foreach (string f in files)
+            {
+                bool duplicateLink = false;
+                foreach (string s in seen)
+                {
+                    if (SamePhysicalFile(f, s)) { duplicateLink = true; break; }
+                }
+                if (!duplicateLink) { unique.Add(f); seen.Add(f); }
+            }
+            return unique;
+        }
+
         public static string Md5Of(string path, int firstBytes)
         {
             try
@@ -125,7 +208,8 @@ namespace ShutdownTool
                     }
                     foreach (List<string> g in full.Values)
                     {
-                        if (g.Count >= 2) groups.Add(g);
+                        List<string> distinct = DistinctPhysicalFiles(g);
+                        if (distinct.Count >= 2) groups.Add(distinct);
                     }
                 }
             }

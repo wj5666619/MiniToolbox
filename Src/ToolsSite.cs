@@ -72,13 +72,13 @@ namespace ShutdownTool
         public const string SITE_HOST = "tools.local";
         public const string HOME_URL = "https://tools.local/index.html";
         const string SiteVersion = UiKit.VER;
-        static readonly string Stamp = "3top-88|20261203|v19.30|" + SiteVersion;
+        static readonly string Stamp = "3top-88|20261204|v19.31|" + SiteVersion;
 
         public static string EnsureSite(Action<int> progress)
         {
             string baseDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "MiniToolbox", "工具站");
-            string dir = Path.Combine(baseDir, "3top-88");
+            string dir = Path.Combine(baseDir, "3top-88_v" + SiteVersion.Replace(".", ""));
             string marker = Path.Combine(dir, ".ready");
             if (File.Exists(marker) && File.Exists(Path.Combine(dir, "index.html")))
             {
@@ -119,12 +119,20 @@ namespace ShutdownTool
             File.WriteAllText(Path.Combine(tmp, ".ready"), Stamp + (fallbackUsed ? "|fallback" : ""));
             try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch (Exception dg) { Diag.Swallow("ToolsSite.cs:olddel", dg); }
             Directory.Move(tmp, dir);
+            // 版本目录隔离后，清理旧版解压目录；被 WebView 占用时静默跳过，不阻塞本次升级。
+            try
+            {
+                foreach (string old in Directory.GetDirectories(baseDir, "3top-88*"))
+                    if (!StringComparer.OrdinalIgnoreCase.Equals(old, dir))
+                        try { Directory.Delete(old, true); } catch (Exception dgOld) { Diag.Swallow("ToolsSite.cs:oldclean", dgOld); }
+            }
+            catch (Exception dgClean) { Diag.Swallow("ToolsSite.cs:oldclean2", dgClean); }
             if (progress != null) progress(n);
             return dir;
         }
 
         // v19.15：主程序不再内嵌 22.7MB 工具站；优先用同目录离线包，没有就按需下载。
-        // v19.30：离线包按版本校验并缓存，旧包可离线兜底，但下次启动会重试更新。
+        // v19.31：离线包按版本校验并缓存，旧包可离线兜底，但下次启动会重试更新。
         const string SiteAssetUrl = "https://wj5666619.github.io/MiniToolbox/ToolSite.zip?v=" + SiteVersion;
         static bool fallbackUsed;
 

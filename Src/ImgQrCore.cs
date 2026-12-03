@@ -63,9 +63,57 @@ namespace ShutdownTool
             using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             {
                 byte[] buf = new byte[fs.Length];
-                fs.Read(buf, 0, buf.Length);
-                using (MemoryStream ms = new MemoryStream(buf))
-                    return Image.FromStream(ms);
+                int read = 0;
+                while (read < buf.Length)
+                {
+                    int n = fs.Read(buf, read, buf.Length - read);
+                    if (n <= 0) break;
+                    read += n;
+                }
+                using (MemoryStream ms = new MemoryStream(buf, 0, read))
+                using (Image src = Image.FromStream(ms, true, true))
+                {
+                    // 上游压缩器（Caesium / ImageMagick）都会在缩放前应用 EXIF 方向；
+                    // 这里先解码为独立位图，避免 GDI+ 依赖已释放的流，并纠正手机照片旋转。
+                    Bitmap copy = new Bitmap(src.Width, src.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+                    using (Graphics g = Graphics.FromImage(copy))
+                    {
+                        g.Clear(Color.Transparent);
+                        g.CompositingMode = CompositingMode.SourceCopy;
+                        g.InterpolationMode = InterpolationMode.NearestNeighbor;
+                        g.PixelOffsetMode = PixelOffsetMode.Half;
+                        g.DrawImage(src, 0, 0, src.Width, src.Height);
+                    }
+                    ApplyExifOrientation(copy, ReadExifOrientation(src));
+                    return copy;
+                }
+            }
+        }
+
+        static int ReadExifOrientation(Image img)
+        {
+            try
+            {
+                System.Drawing.Imaging.PropertyItem p = img.GetPropertyItem(0x0112);
+                if (p != null && p.Value != null && p.Value.Length >= 2)
+                    return BitConverter.ToUInt16(p.Value, 0);
+            }
+            catch (Exception dgOri_1) { Diag.Swallow("ImgQrCore.cs:exif", dgOri_1); }
+            return 1;
+        }
+
+        static void ApplyExifOrientation(Bitmap bmp, int orientation)
+        {
+            switch (orientation)
+            {
+                case 2: bmp.RotateFlip(RotateFlipType.RotateNoneFlipX); break;
+                case 3: bmp.RotateFlip(RotateFlipType.Rotate180FlipNone); break;
+                case 4: bmp.RotateFlip(RotateFlipType.RotateNoneFlipY); break;
+                case 5: bmp.RotateFlip(RotateFlipType.Rotate90FlipX); break;
+                case 6: bmp.RotateFlip(RotateFlipType.Rotate90FlipNone); break;
+                case 7: bmp.RotateFlip(RotateFlipType.Rotate270FlipX); break;
+                case 8: bmp.RotateFlip(RotateFlipType.Rotate270FlipNone); break;
+                default: break;
             }
         }
 

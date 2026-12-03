@@ -2,6 +2,16 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.31.0 · 上游开源同步（2026-12-04）
+
+- KaTeX 0.16.22 升级到 0.19.1（MIT）；离线公式 CSS、JS、60 个字体与 License 同步替换，浏览器渲染回归通过。
+- 7-Zip 构建工具从 26.04 升级到 26.06（Public Domain），7z 极限压缩继续用于发布包。
+- 重复文件清理新增 Windows 卷序列号 + 文件索引识别：NTFS 硬链接指向同一物理文件时不再进入可删除重复组；`/duptest` 新增 `hardlink_excluded=True` 断言。
+- 图片批量压缩改为先读取 EXIF Orientation、纠正方向再缩放，修复手机竖拍照片输出被旋转 90°；`/imgtest` 反射验证 200×100 Orientation=6 输出 100×200，红/蓝色块位置正确。
+- 离线工具站解压目录改为 `3top-88_v19310` 版本隔离，避免 WebView 占用旧目录时升级失败；旧目录清理为 best-effort，不阻塞启动。
+- 新增 [UPSTREAM-SYNC.md](UPSTREAM-SYNC.md)：逐项记录 GitHub 上游、SPDX 许可、同步状态；GPL/AGPL 项目只做行为对标，不复制进 MIT 主程序。
+- 构建：主程序 3,957,136 字节，7z 1,535,302 字节，ToolSite.zip 23,958,757 字节；SHA256 `db56b01e9342e132e2e0352b3d614f35a1ffae302cbb4d2a67c89f4ac14fb90a`；Authenticode Valid。
+
 ## v19.30.0 · 全功能巡检与企业级加固（2026-12-03）
 
 本版不新增页面，集中修复真实缺陷并把巡检口径补齐到三档 DPI 与离线工具站资源完整性。

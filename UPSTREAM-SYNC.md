@@ -1,0 +1,41 @@
+# 上游开源同步台账
+
+栖岚匣主程序使用 MIT 许可。下表的“同步”只包含三类动作：升级可直接分发的宽松许可组件、按上游公开算法重写本项目的原生实现、以及仅做行为对标的 GPL 项目。**GPL / AGPL 项目的代码不复制进 MIT 主程序**，避免许可污染。
+
+| 功能模块 | GitHub 上游 | 许可 | 本轮状态 | 说明 |
+| --- | --- | --- | --- | --- |
+| 文件加密 `.mtbx` | [age](https://github.com/FiloSottile/age) / [Picocrypt](https://github.com/Picocrypt/Picocrypt) | BSD-3-Clause / GPL-3.0 | 已对齐 | MTBX2 采用版本化文件头、PBKDF2-HMAC-SHA256、AES-256-CBC、HMAC-SHA256 与原子换入；age 为行为参考，未复制代码 |
+| 重复文件清理 | [jdupes](https://github.com/jbruchon/jdupes) / [rmlint](https://github.com/sahib/rmlint) | MIT / GPL-3.0 | 已同步 | 沿用“大小 → 首段哈希 → 全文哈希”分层；新增卷序列号 + 文件索引识别，硬链接不再计为可释放重复 |
+| 端口与进程 | Windows `IPGlobalProperties` / `GetProcessById` | 系统 API | 已加固 | 异步读取、真实超时、结束进程后验证；不引入第三方托管库 |
+| 图片批量压缩 | [ImageMagick](https://github.com/ImageMagick/ImageMagick) / [Caesium](https://github.com/Lymphatus/caesium-image-compressor) | ImageMagick 许可 / GPL-3.0 | 已同步 | 解码后应用 EXIF Orientation 再缩放，修正手机竖拍照片被压成横图；Caesium 仅做行为参考 |
+| 二维码与 WiFi 卡 | [ZXing](https://github.com/zxing/zxing) / [ZXing.Net](https://github.com/micjahn/ZXing.Net) | Apache-2.0 | 行为对标 | 当前生成逻辑保持轻量，不引入约 1 MB 的 ZXing 依赖 |
+| 密码本 / TOTP | [KeePassXC](https://github.com/KeePassXC/KeePassXC) / [Bitwarden](https://github.com/bitwarden/clients) | GPL / 多许可 | 行为对标 | 保持本地加密存储；不复制 GPL 代码 |
+| 剪贴板历史 | [CopyQ](https://github.com/hluk/CopyQ) / [Ditto](https://github.com/sabrogden/Ditto) | GPL-3.0 | 行为对标 | 本地历史、搜索、固定项、敏感掩码已具备；不引入 GPL 代码 |
+| 便签 / 笔记 | [Joplin](https://github.com/laurent22/joplin) | AGPL 系 | 不引入 | 本项目便签是轻量本地实现，避免引入大型同步数据库 |
+| 壁纸 / 动态桌面 | [Lively](https://github.com/lively-community/lively) | GPL-3.0 | 行为对标 | 保留系统壁纸与静态/动态切换，不复制 GPL 播放器 |
+| 保险箱 | [Bitwarden](https://github.com/bitwarden/clients) | 多许可 | 行为对标 | 保持本地文件保险箱，不引入账户体系 |
+| ADB / 手机互传 | [scrcpy](https://github.com/Genymobile/scrcpy) / [LocalSend](https://github.com/localsend/localsend) | Apache-2.0 | 行为对标 | ADB 仍依赖用户本机 adb；局域网传输走自有 HTTP 分片 |
+| 热键 / 宏 | [AutoHotkey](https://github.com/AutoHotkey/AutoHotkey) | GPL-2.0 | 行为对标 | 使用 RegisterHotKey + SendInput 原生实现，不复制 GPL 代码 |
+| 桌面整理 / 窗口管理 | [PowerToys](https://github.com/microsoft/PowerToys) | MIT | 行为对标 | FancyZones / PowerToys Run 的分区与窗口吸附思路可继续借鉴 |
+| 截图标注 | [ShareX](https://github.com/ShareX/ShareX) / [Flameshot](https://github.com/flameshot-org/flameshot) | GPL-3.0 | 行为对标 | 标注画布与快捷键为原生实现；不引入 GPL 代码 |
+| 拼音面板 | [pinyin](https://github.com/hotoo/pinyin) | MIT | 已对齐 | 拼音首字母、模糊匹配与 `cpl` 等指令别名已通过断言 |
+| 系统悬浮窗 / 硬件 | [TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor) / [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | 多许可 / MPL-2.0 | 行为对标 | 使用系统性能计数器，避免内核驱动依赖 |
+| 视频下载 / 合并 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) / [FFmpeg](https://github.com/FFmpeg/FFmpeg) | Unlicense / LGPL 系 | 行为对标 | 解析与合并按站点公开接口实现；FFmpeg 由用户按需部署 |
+| 音频 / 录屏 / GIF | [FFmpeg](https://github.com/FFmpeg/FFmpeg) / [OBS Studio](https://github.com/obsproject/obs-studio) | LGPL 系 / GPL-2.0 | 行为对标 | 录屏走 FFmpeg gdigrab；不复制 OBS 代码 |
+| 代理 / 网络 | [mihomo](https://github.com/MetaCubeX/mihomo) / [sing-box](https://github.com/SagerNet/sing-box) | MIT / 多许可 | 行为对标 | 仅作为代理配置与连通性参考，不内置内核 |
+| 更新中心 | [Velopack](https://github.com/velopack/velopack) | MIT | 行为对标 | 现有 SHA-256 + Authenticode + 静默更新链路已覆盖核心能力 |
+| Steam 工具 | [SteamTools](https://github.com/BeyondDimension/SteamTools) / [ArchiSteamFarm](https://github.com/JustArchiNET/ArchiSteamFarm) | GPL-3.0 / Apache-2.0 | 行为对标 | 库清单、愿望单、节点测速为公开接口实现 |
+| UPnP / 端口映射 | [miniupnp](https://github.com/miniupnp/miniupnp) | BSD-3-Clause | 行为对标 | 使用 Windows 原生 UPnP 发现 |
+| 哈希 / 校验 | [RHash](https://github.com/rhash/RHash) | 0BSD | 行为对标 | 支持 MD5 / SHA-1 / SHA-256 文本校验 |
+| 7z 打包 | [7-Zip](https://github.com/ip7z/7zip) | Public Domain / LGPL | 已同步 | 构建工具升级到 26.06；仅用于打包，不打包进主程序 |
+| 离线工具站公式 | [KaTeX](https://github.com/KaTeX/KaTeX) | MIT | 已同步 | 0.16.22 → 0.19.1；公式 DOM、字体与静态引用均已回归 |
+| 离线工具站 Markdown | [markdown-it](https://github.com/markdown-it/markdown-it) | MIT | 保持 | 当前页面逻辑稳定，未做无收益替换 |
+| HEIC / TIFF 解码 | [heic2any](https://github.com/alexcorvi/heic2any) / [UTIF.js](https://github.com/photopea/UTIF.js) | MIT | 已最新 | 0.0.4 / 3.1.0，均为上游当前版本 |
+| ISO 制作 | [Rufus](https://github.com/pbatard/rufus) | GPL-3.0 | 不引入 | 现有 ISO 页面只做轻量写入，不复制 Rufus 代码 |
+
+## 同步规则
+
+1. **宽松许可可直接分发**：MIT / BSD / Apache-2.0 / 0BSD / Unlicense / MPL-2.0 的组件，保留 LICENSE 与来源说明后可升级或引用。
+2. **GPL / AGPL 只做行为对标**：不复制源码、不静态链接、不把其二进制并入主程序；需要时由用户自行安装或按需下载独立组件。
+3. **每次发版前核对上游最新 Release**：至少检查 7-Zip、KaTeX、heic2any、UTIF.js、FFmpeg 组件与 yt-dlp 的版本；版本变化写入 `来源.txt` 与本台账。
+4. **第三方组件必须有回退路径**：离线工具站保留旧包兜底；FFmpeg / adb 缺失时给出明确部署入口，不把外部依赖伪装成内置能力。

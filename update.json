@@ -1,7 +1,7 @@
 {
-  "version": "19.30.0",
-  "size": 3954064,
-  "sha256": "36ecf324cc6e7c6154165b87caf892971d67b57c9977811c0ebdaf2522cf391c",
+  "version": "19.31.0",
+  "size": 3957136,
+  "sha256": "db56b01e9342e132e2e0352b3d614f35a1ffae302cbb4d2a67c89f4ac14fb90a",
   "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
-  "notes": "v19.30.0：全功能巡检与企业级加固。文件加密升级为 MTBX2 认证加密（PBKDF2-HMAC-SHA256 120000 次 + AES-256-CBC + HMAC-SHA256，版本化文件头、临时文件原子换入、旧 MTBX1 兼容，拒绝同路径与篡改）；端口工具改为异步读取并验证结束进程；50 个独立窗体与 10 个主页面在 100%/125%/150% 三档 DPI 下复测，越界、裁切、文字相交均为 0；离线工具站补齐模板渲染测试器、KaTeX 字体、HEIC/TIFF 解码库并修正 Markdown 样式路径，88 个网页工具全部可打开。"
+  "notes": "v19.31.0：上游开源同步。KaTeX 0.16.22 升级至 0.19.1；7-Zip 构建工具升级至 26.06；重复文件清理识别 NTFS 硬链接，避免把同一物理文件误报为可释放重复；图片压缩先应用 EXIF 方向再缩放，修正手机竖拍照片旋转；离线工具站改为按版本目录解压，升级时不再被 WebView 占用阻塞。"
 }

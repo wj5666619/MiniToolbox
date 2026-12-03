@@ -8260,6 +8260,15 @@ namespace ShutdownTool
                 File.WriteAllText(Path.Combine(dir, "sub", "a3.txt"), big);
                 File.WriteAllText(Path.Combine(dir, "b1.txt"), big2);
                 File.WriteAllText(Path.Combine(dir, "c.txt"), "unique-" + DateTime.Now.Ticks);
+                string hard = Path.Combine(dir, "a1_hard.txt");
+                try
+                {
+                    Process hp = Process.Start(new ProcessStartInfo("cmd.exe",
+                        "/c mklink /H \"" + hard + "\" \"" + Path.Combine(dir, "a1.txt") + "\"")
+                    { UseShellExecute = false, CreateNoWindow = true });
+                    if (hp != null) hp.WaitForExit(3000);
+                }
+                catch (Exception dgHard_1) { Diag.Swallow("MainForm.cs:dup-hardlink", dgHard_1); }
                 Directory.CreateDirectory(Path.Combine(dir, "emptydir"));
 
                 List<string> files = DupCore.Collect(dir, 0, null, null);
@@ -8270,6 +8279,11 @@ namespace ShutdownTool
                 {
                     sb.AppendLine("  group(" + g.Count + ")=" + Path.GetFileName(g[0]) + " size=" + new FileInfo(g[0]).Length);
                 }
+                bool hardInGroup = false;
+                foreach (List<string> g in groups)
+                    foreach (string p in g)
+                        if (string.Equals(Path.GetFileName(p), "a1_hard.txt", StringComparison.OrdinalIgnoreCase)) hardInGroup = true;
+                sb.AppendLine("hardlink_excluded=" + (!hardInGroup));
                 sb.AppendLine("md5_same=" + (DupCore.Md5Of(Path.Combine(dir, "a1.txt"), 0) == DupCore.Md5Of(Path.Combine(dir, "a2.txt"), 0)));
                 sb.AppendLine("md5_diff=" + (DupCore.Md5Of(Path.Combine(dir, "a1.txt"), 0) != DupCore.Md5Of(Path.Combine(dir, "b1.txt"), 0)));
                 sb.AppendLine("recycle_api=" + (RecycleHelper.Delete(Path.Combine(dir, "c.txt")) ? "ok" : "failed"));
