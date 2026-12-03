@@ -7155,6 +7155,7 @@ namespace ShutdownTool
                 T("延迟优选", "Latency picker"),
                 T("Wi-Fi 信号分析", "Wi-Fi analyzer"),
                 T("插件仓库", "Plugin store"),
+                T("2027 新工具包", "2027 New Tools"),
             };
             string[] DD = new string[]
             {
@@ -7171,6 +7172,7 @@ namespace ShutdownTool
                 T("Steam / Epic / WeGame 各节点 TCP 测速，挑最快下载区", "TCP timing across Steam, Epic, WeGame"),
                 T("周围 AP 的信号与信道占用，算出最空信道固定过去", "Nearby AP signal and channel load"),
                 T("4 个示例插件 + 远程源 + 本地缓存，断网也能浏览安装", "Built-ins, sources, offline cache"),
+                T("OCR、PDF、媒体、窗口、取色、语音、转码、互传、清理、磁盘、搜索", "OCR, PDF, media, windows, color, speech, transcode, LAN, cleanup, disk, search"),
             };
             Color[] AC = new Color[]
             {
@@ -7194,9 +7196,12 @@ namespace ShutdownTool
                 delegate { ShowLatencyTool(); },
                 delegate { ShowWifiTool(); },
                 delegate { ShowPluginStore(); },
+                delegate { ShowEnhanceHub(); },
             };
 
             int cw = 272, chh = 108, gap = 15, x0 = 24, y0 = 110;
+            int capCount = TT.Length;
+            cnt.Text = T(capCount + " 项", capCount + " tools");
             Panel[] cards = new Panel[TT.Length];
             string[] keys = new string[TT.Length];
             for (int i = 0; i < TT.Length; i++) keys[i] = (TT[i] + " " + DD[i]).ToLower();
@@ -7227,7 +7232,7 @@ namespace ShutdownTool
                     using (LinearGradientBrush ab = new LinearGradientBrush(new Rectangle(0, 0, 5, p.Height),
                         Color.FromArgb(235, ac), Color.FromArgb(60, ac), 90F))
                         g.FillRectangle(ab, 1, 18, 4, p.Height - 36);
-                    TextRenderer.DrawText(g, "0" + ni, fNum, new Rectangle(p.Width - 48, 10, 34, 18),
+                    TextRenderer.DrawText(g, ni < 10 ? "0" + ni : ni.ToString(), fNum, new Rectangle(p.Width - 48, 10, 34, 18),
                         Color.FromArgb(hot[0] ? 240 : 148, ac), TextFormatFlags.NoPadding | TextFormatFlags.Right);
                     TextRenderer.DrawText(g, t1, fCardT, new Rectangle(22, 12, p.Width - 76, 24), UiKit.A(238, 244, 252),
                         TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
@@ -7307,6 +7312,22 @@ namespace ShutdownTool
 
             relayout();
             ShowOrTrack(f);
+        }
+
+        void ShowEnhanceHub()
+        {
+            try
+            {
+                using (EnhanceHubForm f = new EnhanceHubForm())
+                {
+                    f.ShowDialog(this);
+                }
+                EnhanceRuntime.TrimQuiet();
+            }
+            catch (Exception ex)
+            {
+                EnhanceUi.Bad(this, T("打开新工具包失败：", "Failed to open new tools: ") + ex.Message);
+            }
         }
 
         void ShowHotkeys()
@@ -10028,6 +10049,7 @@ namespace ShutdownTool
             AddPal(list, "自动化触发器", "Triggers", "", "zidonghua chufaqi zdhcfq trigger auto automation", delegate { ShowTriggers(); });
             AddPal(list, "电源方案", "Power plan", "", "dianyuan fangan dyfa power plan dianyuan", delegate { ShowPowerPlan(); });
             AddPal(list, "增强工具中心", "Power tools center", "Ctrl+Alt+G", "zengqiang gongju zqgj", delegate { ShowPlusCenter(); });
+            AddPal(list, "2027 新工具包", "2027 new tools", "", "2027 xin gongju xgj ocr pdf tiqu wenzi quse biaochi yuyin zhuanwen zhuama huchuan qingli cipan jiankang quanwen jiansuo", delegate { ShowEnhanceHub(); });
             AddPal(list, "剪贴板历史", "Clipboard history", "Ctrl+Alt+V", "jiantieban lishi jtb", delegate { ShowClipHist(); });
             AddPal(list, "录屏 / 停止录屏", "Recorder toggle", "Ctrl+Alt+R", "luping tingzhi lp", delegate { ToggleRecord(); });
             AddPal(list, "一键体检", "One-click checkup", "", "yijian tijian yjtj", delegate { ShowCheckup(); });

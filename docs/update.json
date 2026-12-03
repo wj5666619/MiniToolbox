@@ -1,7 +1,7 @@
 {
-  "version": "19.31.0",
-  "size": 3957136,
-  "sha256": "db56b01e9342e132e2e0352b3d614f35a1ffae302cbb4d2a67c89f4ac14fb90a",
+  "version": "19.33.0",
+  "size": 3952128,
+  "sha256": "db69916b7575aa8c71d2bfe6093f9c45d18c5c1466e509ec2eb10ce2bb2e0952",
   "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
-  "notes": "v19.31.0：上游开源同步。KaTeX 0.16.22 升级至 0.19.1；7-Zip 构建工具升级至 26.06；重复文件清理识别 NTFS 硬链接，避免把同一物理文件误报为可释放重复；图片压缩先应用 EXIF 方向再缩放，修正手机竖拍照片旋转；离线工具站改为按版本目录解压，升级时不再被 WebView 占用阻塞。"
+  "notes": "v19.33.0：在 2027 新工具包基础上补齐三项企业级能力——清理第二季（大文件、空文件夹、重复文件、临时文件）、磁盘健康（WMI 基础信息 + smartctl 可选深度 SMART）、全文搜索（ripgrep 按内容检索，支持忽略大小写、隐藏文件与 glob 过滤）。主程序 3,952,128 字节；smartctl、ripgrep 仍按需下载，GPL 组件独立存放，不静态链接进 MIT 主程序。"
 }
