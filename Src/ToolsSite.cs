@@ -71,7 +71,8 @@ namespace ShutdownTool
     {
         public const string SITE_HOST = "tools.local";
         public const string HOME_URL = "https://tools.local/index.html";
-        static readonly string Stamp = "3top-88|20261127|v19.13";
+        const string SiteVersion = UiKit.VER;
+        static readonly string Stamp = "3top-88|20261203|v19.30|" + SiteVersion;
 
         public static string EnsureSite(Action<int> progress)
         {
@@ -115,7 +116,7 @@ namespace ShutdownTool
                 }
             }
             finally { try { zs.Dispose(); } catch (Exception dg) { Diag.Swallow("ToolsSite.cs:zipclose", dg); } }
-            File.WriteAllText(Path.Combine(tmp, ".ready"), Stamp);
+            File.WriteAllText(Path.Combine(tmp, ".ready"), Stamp + (fallbackUsed ? "|fallback" : ""));
             try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch (Exception dg) { Diag.Swallow("ToolsSite.cs:olddel", dg); }
             Directory.Move(tmp, dir);
             if (progress != null) progress(n);
@@ -123,9 +124,29 @@ namespace ShutdownTool
         }
 
         // v19.15：主程序不再内嵌 22.7MB 工具站；优先用同目录离线包，没有就按需下载。
-        const string SiteAssetUrl = "https://wj5666619.github.io/MiniToolbox/ToolSite.zip";
+        // v19.30：离线包按版本校验并缓存，旧包可离线兜底，但下次启动会重试更新。
+        const string SiteAssetUrl = "https://wj5666619.github.io/MiniToolbox/ToolSite.zip?v=" + SiteVersion;
+        static bool fallbackUsed;
+
+        static bool IsCurrentZip(string path)
+        {
+            try
+            {
+                using (FileStream fs = File.OpenRead(path))
+                using (ZipArchive za = new ZipArchive(fs, ZipArchiveMode.Read))
+                {
+                    ZipArchiveEntry e = za.GetEntry("toolsite-version.txt");
+                    if (e == null) return false;
+                    using (StreamReader r = new StreamReader(e.Open()))
+                        return r.ReadToEnd().Trim() == SiteVersion;
+                }
+            }
+            catch (Exception dg) { Diag.Swallow("ToolsSite.cs:zipver", dg); return false; }
+        }
+
         static Stream OpenSiteZip(string cacheDir)
         {
+            fallbackUsed = false;
             try
             {
                 Stream emb = Assembly.GetExecutingAssembly().GetManifestResourceStream("SiteZip");
@@ -134,6 +155,7 @@ namespace ShutdownTool
             catch (Exception dg) { Diag.Swallow("ToolsSite.cs:embed", dg); }
 
             string appDir = Path.GetDirectoryName(Application.ExecutablePath);
+            string fallback = null;
             string[] local = new string[] {
                 Path.Combine(appDir, "工具站.zip"),
                 Path.Combine(appDir, "ToolSite.zip"),
@@ -141,37 +163,56 @@ namespace ShutdownTool
             };
             for (int i = 0; i < local.Length; i++)
             {
-                try { if (File.Exists(local[i]) && new FileInfo(local[i]).Length > 1048576) return File.OpenRead(local[i]); }
+                try
+                {
+                    if (!File.Exists(local[i]) || new FileInfo(local[i]).Length <= 1048576) continue;
+                    if (IsCurrentZip(local[i])) return File.OpenRead(local[i]);
+                    if (fallback == null) fallback = local[i];
+                }
                 catch (Exception dg) { Diag.Swallow("ToolsSite.cs:localzip", dg); }
             }
 
             Directory.CreateDirectory(cacheDir);
-            string cache = Path.Combine(cacheDir, "ToolSite.zip");
-            if (!(File.Exists(cache) && new FileInfo(cache).Length > 1048576))
+            string cache = Path.Combine(cacheDir, "ToolSite_v" + SiteVersion.Replace(".", "") + ".zip");
+            if (File.Exists(cache) && new FileInfo(cache).Length > 1048576)
             {
-                string part = cache + ".part";
+                if (IsCurrentZip(cache)) return File.OpenRead(cache);
+                if (fallback == null) fallback = cache;
+            }
+
+            string oldCache = Path.Combine(cacheDir, "ToolSite.zip");
+            if (fallback == null && File.Exists(oldCache) && new FileInfo(oldCache).Length > 1048576)
+                fallback = oldCache;
+
+            string part = cache + ".part";
+            try { if (File.Exists(part)) File.Delete(part); } catch { }
+            try
+            {
+                try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)(0xF00 | 0xC00); } catch { }
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(SiteAssetUrl);
+                req.UserAgent = "MiniToolbox";
+                req.Timeout = 30000;
+                req.ReadWriteTimeout = 60000;
+                using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                using (Stream rs = resp.GetResponseStream())
+                using (FileStream fs = File.Create(part))
+                    rs.CopyTo(fs);
+                if (new FileInfo(part).Length < 1048576) throw new Exception("下载到的离线包不完整");
+                if (!IsCurrentZip(part)) throw new Exception("离线包版本与当前程序不一致");
+                if (File.Exists(cache)) File.Delete(cache);
+                File.Move(part, cache);
+            }
+            catch (Exception ex)
+            {
                 try { if (File.Exists(part)) File.Delete(part); } catch { }
-                try
+                if (fallback != null)
                 {
-                    try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)(0xF00 | 0xC00); } catch { }
-                    HttpWebRequest req = (HttpWebRequest)WebRequest.Create(SiteAssetUrl);
-                    req.UserAgent = "MiniToolbox";
-                    req.Timeout = 30000;
-                    req.ReadWriteTimeout = 60000;
-                    using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
-                    using (Stream rs = resp.GetResponseStream())
-                    using (FileStream fs = File.Create(part))
-                        rs.CopyTo(fs);
-                    if (new FileInfo(part).Length < 1048576) throw new Exception("下载到的离线包不完整");
-                    if (File.Exists(cache)) File.Delete(cache);
-                    File.Move(part, cache);
+                    fallbackUsed = true;
+                    Diag.Warn("工具站离线包更新失败，使用旧版兜底：" + ex.Message);
+                    return File.OpenRead(fallback);
                 }
-                catch (Exception ex)
-                {
-                    try { if (File.Exists(part)) File.Delete(part); } catch { }
-                    throw new Exception("工具站离线包未安装，自动下载失败：" + ex.Message
-                        + "\r\n可手动下载 ToolSite.zip 放到程序目录后重试。");
-                }
+                throw new Exception("工具站离线包未安装，自动下载失败：" + ex.Message
+                    + "\r\n可手动下载 ToolSite.zip 放到程序目录后重试。");
             }
             return File.OpenRead(cache);
         }

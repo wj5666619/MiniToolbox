@@ -9829,6 +9829,34 @@ namespace ShutdownTool
                 bool bad = FileCryptoCore.Decrypt(box, outFile, "wrongpwd", out err2);
                 sb.AppendLine("wrong_pwd=" + (bad ? "FAIL" : "rejected(" + err2 + ")") + " dst_exists=" + File.Exists(outFile));
 
+                // v19.30：同路径必须拒绝，且原文件不能先被截断；认证标签必须拦住篡改。
+                string sameFile = V69Temp("same_secret.txt");
+                File.Copy(src, sameFile, true);
+                string errSame = "";
+                bool same = FileCryptoCore.Encrypt(sameFile, sameFile, "pass1234", out errSame);
+                sb.AppendLine("same_path=" + (same ? "FAIL" : "rejected(" + errSame + ")") + " size=" + new FileInfo(sameFile).Length);
+
+                string tamper = V69Temp("secret_tamper.mtbx");
+                File.Copy(box, tamper, true);
+                byte[] raw = File.ReadAllBytes(tamper);
+                raw[raw.Length - 1] ^= 1;
+                File.WriteAllBytes(tamper, raw);
+                string tout = V69Temp("tamper_out.txt");
+                try { File.Delete(tout); } catch (Exception dgTamper1) { Diag.Swallow("MainForm.cs:fctest-tamper", dgTamper1); }
+                string terr = "";
+                bool td = FileCryptoCore.Decrypt(tamper, tout, "pass1234", out terr);
+                sb.AppendLine("tamper=" + (td ? "FAIL" : "rejected(" + terr + ")") + " dst_exists=" + File.Exists(tout));
+
+                // 旧 MTBX1 兼容：审计目录里保留了一份 19.29 生成的样本，升级后必须还能打开。
+                string legacy = Path.Combine(BASE_DIR, "验收", "legacy_v1.mtbx");
+                if (File.Exists(legacy))
+                {
+                    string lout = V69Temp("legacy_out.txt");
+                    string le = "";
+                    bool lok = FileCryptoCore.Decrypt(legacy, lout, "pass1234", out le);
+                    sb.AppendLine("legacy_v1=" + (lok ? "ok" : "FAIL(" + le + ")"));
+                }
+
                 string err3 = "";
                 bool d = FileCryptoCore.Decrypt(box, outFile, "pass1234", out err3);
                 sb.AppendLine("decrypt=" + d + " err=" + err3);
@@ -10380,7 +10408,7 @@ namespace ShutdownTool
                     if (pf.ItemCount <= 0) mustFail++;
                     sb.AppendLine("must[" + mustZh[i] + "] items=" + pf.ItemCount + " " + (pf.ItemCount > 0 ? "PASS" : "FAIL"));
                 }
-                string[] mustPy = new string[] { "qdql", "sjk", "pztb", "spdl", "jtys", "duankou", "yinpin" };
+                string[] mustPy = new string[] { "cpl", "sjk", "pztb", "spdl", "jtys", "duankou", "yinpin" };
                 int pyFail = 0;
                 for (int i = 0; i < mustPy.Length; i++)
                 {
@@ -11629,8 +11657,8 @@ namespace ShutdownTool
                 r.AppendLine("family=" + Ui2.FamilyName + "  client=" + ClientSize.Width + "x" + ClientSize.Height + "  sidebar=" + sidebar.Width);
                 r.AppendLine("bounds hdr=" + header.Bounds + " st=" + statusbar.Bounds + " main=" + mainArea.Bounds + " page=" + pageTimer.Bounds);
                 r.AppendLine("shell mainClient=" + mainArea.ClientSize + " content=" + content.Bounds + " cDock=" + content.Dock + " pDock=" + pageTimer.Dock + " cParent=" + (content.Parent == mainArea));
-                string[] keys = new string[] { "home", "timer", "clean", "wm", "val", "sys", "video", "music", "sam" };
-                Control[] pgs = new Control[] { pageHome, pageTimer, pageClean, pageWatermark, pageValue, pageSys, pageVideo, pageMusic, pageSam };
+                string[] keys = new string[] { "home", "timer", "clean", "wm", "val", "sys", "video", "music", "sam", "hub" };
+                Control[] pgs = new Control[] { pageHome, pageTimer, pageClean, pageWatermark, pageValue, pageSys, pageVideo, pageMusic, pageSam, pageHub };
                 Dictionary<string, int> fonts = new Dictionary<string, int>();
                 int totCtrl = 0, totOvf = 0, totClp = 0, totOvl = 0;
                 for (int i = 0; i < keys.Length; i++)
@@ -11646,7 +11674,7 @@ namespace ShutdownTool
                     List<string> ovl = new List<string>();
                     int ctrl = 0;
                     AuditNode(pgs[i], pgs[i], ref ctrl, ovf, clp, ovl, fonts, 0);
-                    r.AppendLine("[" + keys[i] + "] ctrl=" + ctrl + " overflow=" + ovf.Count + " clipped=" + clp.Count + " overlap=" + ovl.Count);
+                    r.AppendLine("[" + keys[i] + "] ctrl=" + ctrl + " overflow=" + ovf.Count + " clipped=" + clp.Count + " overlap=" + ovl.Count + " scroll=" + ((ScrollableControl)pgs[i]).AutoScroll);
                     int lim = 0;
                     for (int k = 0; k < ovf.Count && lim < 8; k++, lim++) r.AppendLine("    OVF " + ovf[k]);
                     for (int k = 0; k < clp.Count && k < 8; k++) r.AppendLine("    CLP " + clp[k]);
@@ -11821,7 +11849,15 @@ namespace ShutdownTool
                     {
                         Control pc = la.Parent;
                         ScrollableControl sc = pc as ScrollableControl;
-                        if (pc != null && (sc == null || !sc.AutoScroll)
+                        bool ancScroll = false;
+                        Control ap = pc;
+                        while (ap != null)
+                        {
+                            ScrollableControl asc = ap as ScrollableControl;
+                            if (asc != null && asc.AutoScroll) { ancScroll = true; break; }
+                            ap = ap.Parent;
+                        }
+                        if (pc != null && !ancScroll && (sc == null || !sc.AutoScroll)
                             && (la.Right > pc.ClientSize.Width + 1 || la.Bottom > pc.ClientSize.Height + 1))
                             clp.Add(la.Parent.Name + "/" + Short(txt) + " at=" + la.Left + "," + la.Top + " " + la.Width + "x" + la.Height
                                 + " parent=" + pc.ClientSize.Width + "x" + pc.ClientSize.Height);

@@ -521,10 +521,10 @@ namespace ShutdownTool
             Panel card = HubCard(0, 0, 786, 140, UiKit.ThemeColor);
             hubRelease.Controls.Add(card);
 
-            card.Controls.Add(HubText(T("GitHub Release 批量下载", "Batch GitHub releases"), 18, 10, 420, 24, 11F, true, C_TEXT));
+            card.Controls.Add(HubText(T("GitHub Release 批量下载", "Batch GitHub releases"), 18, 6, 420, 22, 11F, true, C_TEXT));
             card.Controls.Add(HubText(T("一行一个 owner/repo；扫描后勾选资产，按仓库 / 平台自动归档。分片默认 6 路，支持断点续传与镜像回退。",
                 "One owner/repo per line. Pick assets after scanning; archive by repo/platform. Six segments by default; resume and mirror fallback supported."),
-                18, 30, 660, 18, 8F, false, C_SUB));
+                18, 29, 660, 18, 8F, false, C_SUB));
 
             hubRepos = HubInput(18, 50, 560, 48, true, T("owner/repo，每行一个，例如 microsoft/vscode", "owner/repo, one per line, e.g. microsoft/vscode"));
             card.Controls.Add(hubRepos);
@@ -534,22 +534,22 @@ namespace ShutdownTool
             hubScan.Click += delegate { HubScanReleases(); };
             card.Controls.Add(hubScan);
 
-            hubToken = HubInput(62, 106, 516, 24, false, T("GitHub Token（可选）", "GitHub token (optional)"));
+            hubToken = HubInput(82, 106, 496, 24, false, T("GitHub Token（可选）", "GitHub token (optional)"));
             card.Controls.Add(hubToken);
             Panel tokenLine = new Panel();
             tokenLine.BackColor = UiKit.Paper ? UiKit.Blend(UiKit.Current.AuraA, UiKit.Current.Surface, 0.42f)
                                               : UiKit.Blend(UiKit.Current.AuraA, UiKit.Current.Surface, 0.18f);
-            tokenLine.Location = new Point(62, 133);
-            tokenLine.Size = new Size(516, 1);
+            tokenLine.Location = new Point(82, 133);
+            tokenLine.Size = new Size(496, 1);
             card.Controls.Add(tokenLine);
             HubPlaceholder(hubToken, T("可选，提高 API 限额", "Optional, raises API limit"), card);
             card.Controls.Add(HubText("Token", 18, 110, 40, 16, 8F, false, C_SUB));
 
-            hubLatestOnly = HubCheck(T("仅最新版", "Latest only"), 596, 106, 92);
+            hubLatestOnly = HubCheck(T("仅最新版", "Latest only"), 596, 106, 80);
             hubLatestOnly.Checked = true;
             card.Controls.Add(hubLatestOnly);
 
-            hubMirror = HubCheck(T("镜像回退", "Mirror fallback"), 686, 106, 90);
+            hubMirror = HubCheck(T("镜像回退", "Mirror fallback"), 682, 106, 96);
             hubMirror.Checked = true;
             card.Controls.Add(hubMirror);
 

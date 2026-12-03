@@ -1536,7 +1536,7 @@ namespace ShutdownTool
             vProxyL.Text = T("代理（可选）", "Proxy (optional)");
             vProxyL.ForeColor = C_TEXT;
             vProxyL.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
-            vProxyL.Location = new Point(30, 326);
+            vProxyL.Location = new Point(30, 318);
             if (UiKit.Paper) { vProxyL.Tag = "paper-on-card"; vProxyL.BackColor = UiKit.PaperCard; }
             pageVideo.Controls.Add(vProxyL);
 
@@ -3766,12 +3766,27 @@ namespace ShutdownTool
 
             // v19.16：页面不是 Dock=Fill，而是按内容最低点给高度；高 DPI 超出可视区时由 content 滚。
             Panel[] pages = new Panel[] { pageHome, pageTimer, pageClean, pageSam, pageVideo,
-                pageMusic, pageWatermark, pageValue, pageSys };
+                pageMusic, pageWatermark, pageValue, pageSys, pageHub };
             int designH = 0;
             for (int i = 0; i < pages.Length; i++)
-                if (pages[i] != null) designH = Math.Max(designH, pages[i].Height);
+            {
+                if (pages[i] == null) continue;
+                int bottom = 0;
+                foreach (Control ch in pages[i].Controls)
+                {
+                    if (!ch.Visible) continue;
+                    bottom = Math.Max(bottom, ContentLeafBottom(ch, ch.Top));
+                }
+                designH = Math.Max(designH, bottom + 6);
+            }
             int viewH = content.ClientSize.Height;
             bool scroll = designH > viewH + 8;
+            if (content.AutoScroll != scroll)
+            {
+                content.AutoScrollPosition = new Point(0, 0);
+                content.AutoScroll = scroll;
+                if (scroll) { try { DarkScrollBar.HideVert(content); } catch (Exception dgScroll) { Diag.Swallow("MainForm.Ui.cs:content-scroll", dgScroll); } }
+            }
             int pageH = scroll ? designH : viewH;
             if (scroll) cw = Math.Max(320, Math.Min(1060, w - 24 - SystemInformation.VerticalScrollBarWidth));
             for (int i = 0; i < pages.Length; i++)

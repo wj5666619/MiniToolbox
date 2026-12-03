@@ -266,6 +266,8 @@ namespace ShutdownTool
             vcap.Font = new Font("Microsoft YaHei UI", 7.5F);
             vcap.BackColor = Color.Transparent;
             vcap.Location = new Point(16, 50);
+            // v19.30：宽度上限锁在版本卡内，长文案自动换行；不再横向溢出到卡片外。
+            vcap.MaximumSize = new Size(160, 0);
             vcap.AutoSize = true;
             vbox.Controls.Add(vcap);
 

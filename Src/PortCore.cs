@@ -47,11 +47,38 @@ namespace ShutdownTool
                 psi.RedirectStandardError = true;
                 psi.StandardOutputEncoding = Encoding.UTF8;
                 psi.StandardErrorEncoding = Encoding.UTF8;
-                Process p = Process.Start(psi);
-                string o = p.StandardOutput.ReadToEnd();
-                try { p.StandardError.ReadToEnd(); } catch (Exception dg52_1) { Diag.Swallow("PortCore.cs:52", dg52_1); }
-                if (timeoutMs > 0) p.WaitForExit(timeoutMs);
-                return o;
+                StringBuilder so = new StringBuilder();
+                StringBuilder se = new StringBuilder();
+                using (Process p = new Process())
+                {
+                    p.StartInfo = psi;
+                    p.OutputDataReceived += delegate (object s, DataReceivedEventArgs e)
+                    {
+                        if (e.Data != null) so.AppendLine(e.Data);
+                    };
+                    p.ErrorDataReceived += delegate (object s, DataReceivedEventArgs e)
+                    {
+                        if (e.Data != null) se.AppendLine(e.Data);
+                    };
+                    if (!p.Start()) return "ERR 无法启动进程";
+                    // 异步读管道：避免子进程不退出且写满 stdout 时，ReadToEnd 把超时机制彻底卡死。
+                    p.BeginOutputReadLine();
+                    p.BeginErrorReadLine();
+                    bool exited;
+                    if (timeoutMs > 0) exited = p.WaitForExit(timeoutMs);
+                    else { p.WaitForExit(); exited = true; }
+                    if (!exited)
+                    {
+                        try { p.Kill(); } catch (Exception dgKillTimeout) { Diag.Swallow("PortCore.ExecText.kill", dgKillTimeout); }
+                        try { p.WaitForExit(2000); } catch (Exception dgKillWait) { Diag.Swallow("PortCore.ExecText.wait", dgKillWait); }
+                        return "ERR 命令超时";
+                    }
+                    // 等异步事件把最后几行冲完；WaitForExit() 无参版本会等待 OutputDataReceived 结束。
+                    try { p.WaitForExit(); } catch (Exception dgFlush) { Diag.Swallow("PortCore.ExecText.flush", dgFlush); }
+                    string o = so.ToString();
+                    if (se.Length > 0) o += (o.Length > 0 ? "\n" : "") + se.ToString();
+                    return o;
+                }
             }
             catch (Exception ex) { return "ERR " + ex.Message; }
         }
@@ -140,8 +167,14 @@ namespace ShutdownTool
             try
             {
                 string o = ExecText("taskkill.exe", "/PID " + pid + " /F", 10000);
-                if (o.IndexOf("ERR", StringComparison.Ordinal) >= 0 && o.IndexOf("ERR ", StringComparison.Ordinal) == 0) { err = o; return false; }
+                if (o.StartsWith("ERR ", StringComparison.Ordinal)) { err = o; return false; }
                 cache.Remove(pid);
+                if (IsAlive(pid))
+                {
+                    err = CleanTaskkill(o);
+                    if (err.Length == 0) err = "结束进程失败（可能需要管理员权限）";
+                    return false;
+                }
                 return true;
             }
             catch (Exception ex) { err = ex.Message; return false; }
@@ -154,10 +187,39 @@ namespace ShutdownTool
             try
             {
                 string o = ExecText("taskkill.exe", "/PID " + pid + " /T /F", 12000);
+                if (o.StartsWith("ERR ", StringComparison.Ordinal)) { err = o; return false; }
                 cache.Remove(pid);
+                if (IsAlive(pid))
+                {
+                    err = CleanTaskkill(o);
+                    if (err.Length == 0) err = "结束进程树失败（可能需要管理员权限）";
+                    return false;
+                }
                 return true;
             }
             catch (Exception ex) { err = ex.Message; return false; }
+        }
+
+        static string CleanTaskkill(string o)
+        {
+            string s = (o ?? "").Trim();
+            if (s.Length > 260) s = s.Substring(0, 260);
+            return s.Replace("\r", " ").Replace("\n", " ");
+        }
+
+        static bool IsAlive(int pid)
+        {
+            try
+            {
+                using (Process p = Process.GetProcessById(pid))
+                {
+                    try { return !p.HasExited; }
+                    catch (Exception) { return true; }
+                }
+            }
+            catch (ArgumentException) { return false; }
+            catch (InvalidOperationException) { return false; }
+            catch (Exception) { return true; }
         }
 
         // 自测用：不依赖窗体的纯逻辑

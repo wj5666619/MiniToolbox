@@ -139,8 +139,8 @@ namespace ShutdownTool
             list.RunRequested = delegate { RunSel(); };
             edge.Controls.Add(list);
 
-            tipDefault = en ? "> actions  / pages  ? help  ·  qdql  ·  Up/Down  Tab  Enter"
-                           : "「>」动作「/」页面「?」语法 · 拼音 qdql · ↑↓ · Tab 补全 · Enter 执行";
+            tipDefault = en ? "> actions  / pages  ? help  ·  cpl  ·  Up/Down  Tab  Enter"
+                           : "「>」动作「/」页面「?」语法 · 拼音 cpl · ↑↓ · Tab 补全 · Enter 执行";
             tip = new Label();
             tip.Text = tipDefault;
             tip.ForeColor = UiKit.A(150, 162, 182);
@@ -215,7 +215,7 @@ namespace ShutdownTool
             {
                 // v13.0：语法帮助直接用同一个列表渲染，按 Esc / 回车都不执行任何动作
                 string[] hz = { "「>」只在动作里找（如 >关机）", "「/」只在页面跳转里找（如 /视频）",
-                                "空格分词＝都要匹配（如 截图 延时）", "中文 / 英文 / 拼音缩写都能搜（qdql = 清盘清理）",
+                                "空格分词＝都要匹配（如 截图 延时）", "中文 / 英文 / 拼音缩写都能搜（cpl = C盘清理）",
                                 "↑↓ 逐条 · PgUp/PgDn 翻六条 · Tab 补全 · Enter 执行", "Esc 或点空白处关闭面板" };
                 for (int h = 0; h < hz.Length; h++)
                 {

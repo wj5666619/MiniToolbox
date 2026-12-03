@@ -230,6 +230,25 @@ class RoundBtn : Button
             // 页面里那几层容器的 BackColor 其实是白/系统色（渐变是另外画上去的），
             // 取到就会重新变白。四角已由 Region 圆角裁掉，露出来的是真正的页面底。
             Color fb = UiKit.Current.Light ? UiKit.Current.BgTop : UiKit.A(24, 32, 44);
+            // 白色琉璃下，页头/侧栏仍是深海军蓝，不能按“浅色页”给按钮套浅玻璃，否则白字会失读。
+            Control pcBg = Parent;
+            Color parentBg = UiKit.Current.Light ? UiKit.Current.BgTop : UiKit.A(24, 32, 44);
+            while (pcBg != null)
+            {
+                Color bc = pcBg.BackColor;
+                if (bc.A > 0 && bc != Color.Transparent) { parentBg = bc; break; }
+                pcBg = pcBg.Parent;
+            }
+            bool darkChrome = false;
+            Control anc0 = Parent;
+            while (anc0 != null)
+            {
+                string tn0 = anc0.GetType().Name;
+                if (tn0 == "HdrPanel" || tn0 == "SidePanel") { darkChrome = true; break; }
+                anc0 = anc0.Parent;
+            }
+            bool onLightSurface = UiKit.Current.Light && UiKit.Lum(parentBg) >= 0.55 && !darkChrome;
+            if (onLightSurface) fb = parentBg;
             using (SolidBrush b0 = new SolidBrush(fb)) g.FillRectangle(b0, ClientRectangle);
             Rectangle rc = ClientRectangle;
             if (down_) rc.Offset(0, 1);
@@ -256,18 +275,30 @@ class RoundBtn : Button
                 }
                 else if (ghost)
                 {
-                    // v17.6：次级按钮改成实心深底，不再用低 alpha 白叠加 ——
-                    // 在这套自绘环境里 alpha 叠加不可靠（会把系统白底透出来，成了一颗白按钮）。
-                    // 观感仍是草稿里的「深底 + 一道亮描边」，和整页底色融为一体。
+                    // v19.29：次级按钮也做成一块薄琉璃：深底里带冷光/紫光折射，
+                    // 不再是一层平灰。alpha 最终仍合成到不透明底色，避免露出系统白。
                     int fa2 = !Enabled ? 8 : (down_ ? 22 : (hover_ ? 46 : 34));
-                    Color gfill = UiKit.Composite(UiKit.AA(fa2, 255, 255, 255), UiKit.Current.HeadTop);
-                    using (SolidBrush gb = new SolidBrush(gfill))
-                        g.FillPath(gb, path);
+                    Color gfill = onLightSurface
+                        ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraA, 0.18f)
+                        : UiKit.Composite(UiKit.AA(fa2, 255, 255, 255), UiKit.Current.HeadTop);
+                    Color gtop = UiKit.Blend(gfill, UiKit.Current.AuraA, onLightSurface ? 0.26f : 0.16f);
+                    Color gbot = UiKit.Blend(gfill, UiKit.Current.AuraB, onLightSurface ? 0.14f : 0.22f);
+                    UiKit.PaintLiquidGlass(g, rc, cr, gtop, gbot, hover_ ? 74 : 58);
+                }
+                else if (onLightSurface && UiKit.Lum(c) > 0.80f)
+                {
+                    // 白色琉璃下原本的“深灰次级键”会被映射成近白，再走实心分支就成了一块平白。
+                    // 这里按浅色玻璃处理：保留按钮自身色相，叠冷光/珠粉折射，和卡片同一套语言。
+                    Color gtop2 = UiKit.Blend(c, UiKit.Current.AuraA, 0.26f);
+                    Color gbot2 = UiKit.Blend(c, UiKit.Current.AuraB, 0.16f);
+                    UiKit.PaintLiquidGlass(g, rc, cr, gtop2, gbot2, hover_ ? 78 : 64);
                 }
                 else
                 {
-                    using (LinearGradientBrush br = new LinearGradientBrush(rc, UiKit.Lighten(c, 8), UiKit.Darken(c, 5), 90f))
-                        g.FillPath(br, path);
+                    // 实心强调按钮保留原色相，只把表面做成液态玻璃的厚度与高光。
+                    Color bt = UiKit.Lighten(c, 10);
+                    Color bb = UiKit.Darken(c, 6);
+                    UiKit.PaintLiquidGlass(g, rc, cr, bt, bb, 52);
                 }
                 if (!UiKit.Current.Warm)
                 {
