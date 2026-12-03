@@ -2,6 +2,18 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.30.0 · 全功能巡检与企业级加固（2026-12-03）
+
+本版不新增页面，集中修复真实缺陷并把巡检口径补齐到三档 DPI 与离线工具站资源完整性。
+
+- 文件加密：`Src/FileCryptoCore.cs` 重写为 MTBX2 认证加密。文件头版本化，PBKDF2-HMAC-SHA256 120,000 次（迭代数写入文件头）+ AES-256-CBC + HMAC-SHA256 Encrypt-then-MAC；所有输出先写临时文件，成功后 `File.Replace` 原子换入；同路径加密/解密直接拒绝；篡改、错误密码均拒绝且不落明文；旧 MTBX1 文件仍可解密。
+- 端口与进程：`Src/PortCore.cs` 的 `ExecText` 改为异步读取 stdout/stderr，超时会真正 kill 并返回 `ERR 命令超时`；`KillPid/KillTree` 结束后用 `Process.GetProcessById` 验证进程确实消失，未消失返回失败和 taskkill 输出。
+- 布局：`CenterContent` 纳入 `pageHub`；`UiAudit` 页面数组加入 `hub`；`UpdateForm` 版本卡说明标签加宽度上限；`MainForm.Hub.cs` 修正 Release 卡标题/描述压字、Token 输入与下划线位置、镜像回退复选框 2px 相交；视频页代理标签上移，消除 125%/150% 下与占位提示的相交。
+- 巡检结果：`/formaudit` 50 个独立窗体 `ovf=0 clip=0`；`/uiaudit`、`/uiaudit125`、`/uiaudit150` 均为 `overflow=0 clipped=0 overlap=0`；`/fctest` 通过 MTBX2 回环、同路径拒绝、篡改拒绝、旧 MTBX1 兼容；`/porttest` 通过。
+- 指令舱：拼音模糊用例从已下线的 `qdql`（清盘清理）更新为 `cpl`（C盘清理），`search_assert must_fail=0 fuzzy_fail=0`。
+- 离线工具站：补齐 `tools/template-tool/index.html`；修正 Markdown 工具 KaTeX 样式路径；新增 KaTeX 0.16.22 全套字体、`heic2any` 0.0.4、`UTIF.js` 3.1.0 与 MIT 许可说明；88 个工具、90 个 HTML 页面静态引用缺失为 0；离线包改用版本化缓存，旧包可离线兜底并在下次启动重试更新。
+- 构建结果：主程序 3,954,064 字节，7z 1,533,738 字节，ToolSite.zip 23,958,414 字节；Authenticode Valid，签名者 `CN=MiniToolbox (wj5666619)`，SHA256 `36ecf324cc6e7c6154165b87caf892971d67b57c9977811c0ebdaf2522cf391c`；7z SHA256 `86873f520ab88897a6f76b5fc31ab2015916c714e1cb55e1ea96b3c86aaf3ecf`；文件版本 19.30.0.0。
+
 ## v19.29.0 · 三套材质与 08「星河龙环」启动画面（2026-12-02）
 
 本版把界面收敛为三套材质，并把启动画面从随机场景改为选定的 08「星河龙环」。功能页面、09 资源中枢、更新验签与企业策略链路不变。
