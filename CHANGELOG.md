@@ -2,7 +2,7 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
-## v19.31.0 · 上游开源同步（2026-12-04）
+## v19.31.0 · 上游开源同步（2026-12-03）
 
 - KaTeX 0.16.22 升级到 0.19.1（MIT）；离线公式 CSS、JS、60 个字体与 License 同步替换，浏览器渲染回归通过。
 - 7-Zip 构建工具从 26.04 升级到 26.06（Public Domain），7z 极限压缩继续用于发布包。
