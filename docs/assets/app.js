@@ -350,7 +350,7 @@
       if(size){
         document.querySelectorAll('[data-size]').forEach(el => { el.textContent = nfmt(size) + ' 字节'; });
         document.querySelectorAll('[data-size-bytes]').forEach(el => { el.textContent = nfmt(size) + ' BYTES'; });
-        document.querySelectorAll('[data-size-mb]').forEach(el => { el.textContent = (size / 1000000).toFixed(2) + ' MB'; });
+        document.querySelectorAll('[data-size-mb]').forEach(el => { el.textContent = (size / 1048576).toFixed(2) + ' MB'; });
       }
       if(sha){
         document.querySelectorAll('[data-sha]').forEach(el => { el.textContent = sha; });
