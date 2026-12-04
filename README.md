@@ -5,9 +5,9 @@
 <div align="center">
   <img src="docs/assets/workbench_v1930.png" alt="栖岚匣工作台总览" width="860">
   <h3>一台电脑的小事，交给它。</h3>
-  <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 3.91 MB · 免安装 · 三套材质</b></p>
+  <p><b>26 项原生工具 · 88 个网页工具 · 单文件 4.18 MB · 免安装 · 三套材质</b></p>
   <p>
-    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.35.4</b></a>
+    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.36.0</b></a>
     ｜ <a href="https://github.com/wj5666619/MiniToolbox/releases">7z / 全部版本</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/">官网</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/#skins">三套材质</a>
@@ -20,14 +20,14 @@
 [![Build](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml/badge.svg)](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml)
 [![Downloads](https://img.shields.io/github/downloads/wj5666619/MiniToolbox/total?color=5ad2ff)](https://github.com/wj5666619/MiniToolbox/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4)](#)
-[![Size](https://img.shields.io/badge/size-3.91%20MB-2ea043)](#)
+[![Size](https://img.shields.io/badge/size-4.18%20MB-2ea043)](#)
 [![License](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 [![Telegram](https://img.shields.io/badge/Telegram-用户交流群-26A5E4?logo=telegram&logoColor=white)](https://t.me/wj5666619)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.35.4 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.36.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
-一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……20+ 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 3.91 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.35.4 新增文件快速预览、卸载残留只读扫描、窗口四分区与命令面板计算器；资源管理器选中文件按空格即可预览，文本 / 图片 / ZIP / Office 容器按类型处理。文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
+一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……26 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.18 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.36.0 新增文件快速预览、卸载残留只读扫描、窗口四分区与命令面板计算器；资源管理器选中文件按空格即可预览，文本 / 图片 / ZIP / Office 容器按类型处理。文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
 
 > 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 173 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
@@ -37,17 +37,17 @@
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,096,512 字节 |
-| 压缩包 | [MiniToolbox_v19.35.4.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.35.4.7z) | 1,619,565 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,184,976 字节 |
+| 压缩包 | [MiniToolbox_v19.36.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.36.0.7z) | 1,637,724 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 23,958,757 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包、ToolSite.zip、update.json 与 SBOM 的 SHA256；清单不包含自身 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
 | 全部版本 | [Releases](https://github.com/wj5666619/MiniToolbox/releases) | 全部 tag，可回退旧版 |
 
-校验（v19.35.4）：
+校验（v19.36.0）：
 
 ```
-SHA256  e51e0addc60ff00b9be0b9d4f546e222cac0225ed3aeeb0ea9d0f28811077c36
+SHA256  e32e0d81ca314727249959ddae81d31aba660922119634fde4e9e386a8a26cb4
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -163,17 +163,22 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 诊断包：关于页导出 zip（版本环境 + 最近日志 + 配置），不含聊天记录、密码库、剪贴板内容。
 - 明确边界：不声称 ISO 27001 / SOC 2 / 等保认证，不替代企业 EDR、DLP、网络准入或合同 SLA。
 
+## 本版改动（v19.36.0）
+
+- 文本 / 文件夹对比：新增 `Src/DiffForm.cs`。文本按行做 LCS 差异，目录递归比较大小与 SHA256；状态分为相同、大小不同、内容不同、仅左、仅右、无法读取；可忽略空白和大小写。单文件文本逐行着色，二进制只比哈希；只读，不覆盖原文件。
+- 文件拆分 / 合并：新增 `Src/SplitJoinForm.cs`。按 MB 切片，生成 `原名.part001` 与 `原名.split.json`，清单记录整体 SHA256 和每片 SHA256；合并前逐片核对大小与哈希，再核对整体哈希，缺片、错片、整体不符都中止；先写 `.joining`，成功后才改名，不静默覆盖已有目标。
+- 文件哈希基线：新增 `Src/HashBaselineForm.cs`。扫描目录生成 SHA256 基线 JSON，巡检输出新增、缺失、内容变化与仅时间变化；默认基线放在「文档\栖岚匣哈希基线\目录名.hash.json」，可导出 CSV；只读巡检，不删除目标文件。
+- 图片元数据清理：新增 `Src/ExifCleanForm.cs`。JPEG 删除 APP1（EXIF / XMP）、APP13（IPTC）与 COM 注释；PNG 删除 `tEXt` / `zTXt` / `iTXt` / `eXIf` / `tIME`；不重新编码、保留 ICC，输出文件名加 `_clean`；会同时移除方向标记，界面提示先备份。
+- 事件日志查看器：新增 `Src/EventLogForm.cs`。只读读取 Application / System / Setup / Security，按最近 1 小时 / 24 小时 / 7 天 / 30 天 / 全部、级别、Event ID 过滤，最多 200 / 500 / 1000 / 2000 条；详情区显示完整消息，可导出 CSV；不清理、不停用、不修改日志。
+- ISO 挂载 / 卸载：新增 `Src/IsoMountForm.cs`。通过隐藏 PowerShell 调用 Windows `Mount-DiskImage` / `Dismount-DiskImage`，只读挂载，返回盘符并刷新 `DriveType=5` 光驱列表，可直接打开盘符；不安装第三方虚拟光驱，不写引导盘。挂载通常需要管理员权限，界面已提示。
+- 增强工具中心扩到 26 项：`Src/EnhanceHub.cs` 改为 26 张卡、`Canvas + AutoScroll`，新增上述 6 张卡；窗口尺寸不变，卡片区可滚动，底部“整理内存 / 组件目录 / 关闭”固定。
+- 搜索框命中修复：`Src/MainForm.Ui.cs` 的 `MakeInput` 增加透明命中层，单行输入框只有约 17px 编辑区，点击外圈槽位也会把焦点交给输入框；`Src/PaletteForm.cs` 打开全局搜索后强制 `Activate`、`Focus`、`SelectAll`。
+- 构建：主程序 4,184,976 字节，7z 1,637,724 字节；SHA256 `e32e0d81ca314727249959ddae81d31aba660922119634fde4e9e386a8a26cb4`；已签名构建，Authenticode 状态 Valid。
+
 ## 本版改动（v19.35.4）
 
-- 文件快速预览：新增 `Src/FilePreviewForm.cs`。资源管理器选中单个文件 / 文件夹按空格直接预览；文本、代码、Markdown、日志按扩展名直读，图片用 GDI+ 解码，ZIP / DOCX / XLSX / PPTX / JAR / APK / EPUB 按 ZIP 目录列出，文件夹列出顶层内容；PDF / Office 只显示文件信息，按 Enter 用默认程序打开，不在主程序内嵌 PDF / Office 引擎。预览窗支持同目录文件列表、↑↓ 切换、Esc 关闭和拖放。
-- 卸载残留只读扫描：新增 `Src/UninstallResidueForm.cs`。扫描 HKCU / HKLM 的 Uninstall 与 Wow6432Node、Services，标记安装目录或卸载程序缺失的孤立卸载项、ImagePath 指向不存在 exe 的孤立服务，以及名称相近的疑似残留目录；不自动删除，结果可导出 CSV。裸命令名先按 System32 / PATH 解析，解析不到按系统命令跳过，并对 Microsoft / Windows / NVIDIA 等通用目录做过滤，减少误报。
-- 窗口增强四分区：`WinCore.Snap` 新增左上、右上、左下、右下模式，保留左半屏、右半屏、最大化和最小化；窗口增强页补四个分区按钮。
-- 命令面板：新增四则运算计算器（自写递归下降解析器，只支持 `+ - * /`、括号与负数，不执行脚本、不联网）、选择文件并预览、快速打开文件 / 文件夹。
-- 工具包扩到 20 项：新增右键菜单管理、显示 / 音频切换、文件夹备份、压缩包管理、驱动备份、系统护栏、文件快速预览等本地能力；主程序仍是单文件。
-- 关于页反馈：点击反馈与建议弹出 QQ 群（1090095824）/ 电报群、GitHub 反馈与建议、发送至作者邮箱三条入口；版本卡移除“复制版本号”，只保留“更新日志”。
-- 搜索框：整条输入区改为可点击的按钮承载，文字与 `Ctrl+K` 提示不再覆盖输入命中区域；点击直接打开全局搜索。
-- 构建：主程序 4,096,512 字节，7z 1,619,565 字节；SHA256 `e51e0addc60ff00b9be0b9d4f546e222cac0225ed3aeeb0ea9d0f28811077c36`；当前构建未签名。文件预览的全局空格链路、窗口四分区在多种 DPI / 多显示器下的表现仍建议按目标机复验。
-
+- 文件快速预览、卸载残留只读扫描、窗口四分区、命令面板四则运算计算器；工具包扩到 20 项；关于页反馈三条入口；版本卡只留更新日志；搜索框改为整条输入区可点击。
+- 构建：主程序 4,096,512 字节，7z 1,619,565 字节；SHA256 `e51e0addc60ff00b9be0b9d4f546e222cac0225ed3aeeb0ea9d0f28811077c36`；未签名。
 ## 本版改动（v19.35.0）
 
 - 视频下载新增 `Src/BilibiliCore.cs`：直接调用 B 站公开 Web API，支持 `b23.tv` 短链、`BV` / `av` 号与完整链接；解析标题、作者、分 P、封面、DASH 清晰度与字幕列表。
@@ -290,7 +295,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 
 - 工作台移除「实用工具」磁贴与独立小窗，托盘移除「主题色」菜单；`主题色.txt` 的读取、保存与同步一并删除。
 - 工具站磁贴改为首页整行，避免左侧空洞；五套皮肤与皮肤色相联动保持原样。
-- 官网同步改为 20+ 项原生工具、系统 / 媒体 / 文件 / 效率四类能力；移除旧的「05 实用」入口。
+- 官网同步改为 26 项原生工具、系统 / 媒体 / 文件 / 效率四类能力；移除旧的「05 实用」入口。
 - 主程序 3,377,552 字节，7z 包 1,236,862 字节；更新清单、SHA256 与 SBOM 已同步。
 
 ### v19.15 改动

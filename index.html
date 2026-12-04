@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>栖岚匣 PerchMist（wj5666619）— Windows 单文件小工具集</title>
+<meta name="description" content="栖岚匣 PerchMist（wj5666619）：26 项 Windows 小工具 + 88 个网页工具，单文件 4.18 MB 免安装；三套材质、清理、关机、下载、录屏、局域网互传，09 资源中枢含 Release 下载、福利雷达、网卡体检与链接解析，企业策略与审计就绪，源码公开。" />
+<meta name="author" content="wj5666619" />
+<meta name="google-site-verification" content="ehN9gDaKJhBNHEwX4bjn6dvEaeN8VIRN9mMpE8fydCk" />
+<meta name="robots" content="index,follow" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<link rel="canonical" href="https://wj5666619.github.io/MiniToolbox/" />
+<link rel="license" href="https://github.com/wj5666619/MiniToolbox/blob/main/LICENSE" />
+<link rel="preload" as="image" href="assets/workbench_v1930.png" fetchpriority="high" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:site_name" content="栖岚匣 · PerchMist" />
+<meta property="og:title" content="栖岚匣 PerchMist（wj5666619）— 一台电脑的小事，交给它" />
+<meta property="og:description" content="wj5666619/MiniToolbox：26 项 Windows 小工具 + 88 个网页工具，主程序单文件 4.18 MB，免安装、三套材质，09 资源中枢含 Release 下载、福利雷达、网卡体检与链接解析，企业策略与审计就绪。" />
+<meta property="og:url" content="https://wj5666619.github.io/MiniToolbox/" />
+<meta property="og:image" content="https://wj5666619.github.io/MiniToolbox/assets/og-v1930.png?v=1930" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="栖岚匣 PerchMist（wj5666619）：一台电脑的小事，交给它" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="栖岚匣 PerchMist（wj5666619）— 一台电脑的小事，交给它" />
+<meta name="twitter:description" content="wj5666619/MiniToolbox：26 项 Windows 小工具 + 88 个网页工具，主程序 4.18 MB 免安装，三套材质，源码公开。" />
+<meta name="twitter:image" content="https://wj5666619.github.io/MiniToolbox/assets/og-v1930.png?v=1930" />
+<meta name="theme-color" content="#ffffff" />
+<link rel="icon" href="assets/favicon.ico?v=1928a" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=1928a" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1928a" />
+<link rel="manifest" href="assets/site.webmanifest?v=1928a" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "栖岚匣 PerchMist（wj5666619）",
+  "alternateName": "PerchMist by wj5666619",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "softwareVersion": "19.36.0",
+  "fileSize": "3958272",
+  "inLanguage": "zh-CN",
+  "isAccessibleForFree": true,
+  "softwareRequirements": "Windows 10/11；.NET Framework 4.x；可选 WebView2",
+  "url": "https://wj5666619.github.io/MiniToolbox/",
+  "downloadUrl": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
+  "codeRepository": "https://github.com/wj5666619/MiniToolbox",
+  "sameAs": ["https://github.com/wj5666619/MiniToolbox", "https://github.com/wj5666619", "https://t.me/wj5666619"],
+  "softwareHelp": "https://github.com/wj5666619/MiniToolbox/blob/main/ENTERPRISE.md",
+  "license": "https://github.com/wj5666619/MiniToolbox/blob/main/LICENSE",
+  "author": { "@type": "Person", "name": "wj5666619", "url": "https://github.com/wj5666619" },
+  "screenshot": "https://wj5666619.github.io/MiniToolbox/assets/workbench_v1930.png",
+  "releaseNotes": "https://github.com/wj5666619/MiniToolbox/releases/latest",
+  "subjectOf": [
+    { "@type": "WebPage", "name": "企业信任中心", "url": "https://wj5666619.github.io/MiniToolbox/trust.html" }
+  ],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+  "description": "wj5666619/MiniToolbox：26 项 Windows 小工具 + 88 个网页工具按需加载，主程序单文件 4.18 MB：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频音乐下载、去水印、录屏、局域网互传，以及 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析；带诊断日志、企业策略、审计日志、更新验签与部署脚本。"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "需要安装吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "不需要。主程序单个 exe 双击就跑，退出不写注册表、不留后台服务；88 个网页工具首次打开按需下载 24.0 MB 离线包，之后本地缓存。想卸载直接删文件。" }
+    },
+    {
+      "@type": "Question",
+      "name": "会联网吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "只在检查更新、查 Steam 价格、下载你指定的内容时联网；工具站与剪贴板、清理记录、配置都只存本地。" }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么提示未知发布者？",
+      "acceptedAnswer": { "@type": "Answer", "text": "当前构建为项目自签名，Authenticode Valid，但证书不在公共信任链中，Windows SmartScreen 仍可能提示。可对照官网 SHA256 确认文件未被改动，再决定是否运行。" }
+    },
+    {
+      "@type": "Question",
+      "name": "工具站需要 WebView2 吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "绝大多数 Win 10 / 11 已带 Edge WebView2 运行时。纯精简系统若缺失会提示重试，也可点窗口右上角「↗」用系统浏览器打开在线版。" }
+    },
+    {
+      "@type": "Question",
+      "name": "企业级有哪些可核验的？",
+      "acceptedAnswer": { "@type": "Answer", "text": "分支保护、Windows CI、SHA256、SBOM、源码与发布链记录、MIT 许可证、私密漏洞披露、策略与审计说明都给出可点开的入口，详见企业信任中心 /trust.html。当前 v19.36.0 为自签名构建；项目不声称 ISO、SOC 2 或等保认证。" }
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="assets/site.css?v=1930a" />
+
+</head>
+<body data-theme="light">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="noise" aria-hidden="true"></div>
+<div class="progress" id="progress"></div>
+
+<header class="site-header" id="siteHeader">
+  <a class="brand" href="#hero" aria-label="栖岚匣首页">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-txt"><b>栖岚匣</b><small>PERCHMIST / TOOLS</small></span>
+  </a>
+  <nav class="navlinks" aria-label="主导航">
+    <a href="#system">02 系统</a>
+    <a href="#matrix">03 能力</a>
+    <a href="#station">04 工具站</a>
+    <a href="#skins">05 主题</a>
+    <a href="#enterprise">06 企业</a>
+    <a href="#community">07 开源</a>
+    <a href="#download">08 下载</a>
+    <a href="release.html">09 发布台</a>
+  </nav>
+  <button class="sfx-btn" id="sfxBtn" type="button" aria-pressed="false" aria-label="开启界面音效"><i aria-hidden="true"></i><span>SFX</span></button>
+  <a class="hdr-cta" href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe" data-download-link data-track="download">下载 v<span data-ver>19.36.0</span></a>
+  <button class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="#system"><small>02</small>系统</a>
+  <a href="#matrix"><small>03</small>能力矩阵</a>
+  <a href="#station"><small>04</small>工具站 88</a>
+  <a href="#skins"><small>05</small>三套材质</a>
+  <a href="#enterprise"><small>06</small>企业管控</a>
+  <a href="#community"><small>07</small>开源与安全</a>
+  <a href="#download"><small>08</small>下载与部署</a>
+  <a href="release.html"><small>09</small>发布台</a>
+</div>
+
+<aside class="rail" aria-label="章节导航">
+  <a href="#hero" data-target="hero" class="active"><i>1</i><b>ENTRY</b></a>
+  <a href="#system" data-target="system"><i>2</i><b>SYSTEM</b></a>
+  <a href="#matrix" data-target="matrix"><i>3</i><b>MATRIX</b></a>
+  <a href="#station" data-target="station"><i>4</i><b>STATION</b></a>
+  <a href="#skins" data-target="skins"><i>5</i><b>SKINS</b></a>
+  <a href="#enterprise" data-target="enterprise"><i>6</i><b>CONTROL</b></a>
+  <a href="#community" data-target="community"><i>7</i><b>OPEN</b></a>
+  <a href="#download" data-target="download"><i>8</i><b>DEPLOY</b></a>
+</aside>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="hero" data-theme="light">
+    <canvas id="dust" aria-hidden="true"></canvas>
+    <div class="hero-ghost" aria-hidden="true">TOOLBOX</div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-kicker"><span>WINDOWS UTILITY SUITE / BUILD <b data-ver>19.36.0</b></span></div>
+        <h1>一台电脑的<br>小事，交给它<span class="dot">。</span></h1>
+        <p class="hero-manifesto">EVERY SMALL THING / BECOMES SPEED.</p>
+        <p class="hero-lead">26 项原生工具装进一个 4.18&nbsp;MB 的 exe；88 个网页工具首次打开按需下载 24.0&nbsp;MB，之后本地缓存秒开。v19.36.0 新增文本 / 文件夹对比、文件拆分 / 合并、文件哈希基线、图片元数据清理、事件日志查看器与 ISO 挂载 / 卸载；增强工具中心扩到 26 项并可滚动。搜索框命中层覆盖整个输入槽，点边框或留白也能聚焦。B 站原生下载、文件快速预览、文件占用急救、新机硬件验收与保持唤醒全部保留。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe" data-download-link data-track="download"><span>获取 EXE</span><span class="ar">↓</span></a>
+          <a class="btn btn-ghost" href="#station"><span>查看工具站</span><span class="ar">→</span></a>
+          <a class="btn btn-ghost dot-entry" href="#dotplay"><span>黑点拼字</span><span class="ar">↗</span></a>
+        </div>
+        <div class="hero-pick" aria-label="下载选择提示">
+          <span><b>第一次来</b> 直接拿 EXE</span>
+          <span><b>要离线带走</b> 选 7z 包</span>
+          <span><b>批量部署</b> 看信任中心</span>
+        </div>
+        <div class="hero-meta">
+          <span class="brandnote"><b>体积精简</b> 栖岚匣 v19.36.0 正式版</span>
+          <span><b>三套材质</b> · 黑 / 白 / 云母</span>
+          <span><b data-size-bytes>4,184,976 BYTES</b></span>
+          <span>SHA256 <b data-sha-short>e32e0d8…26cb</b></span>
+        </div>
+      </div>
+      <div class="hero-stage">
+        <span class="stage-tag tl"><b>88</b> / OFFLINE TOOLS</span>
+        <figure class="figure">
+          <div class="fig-bar"><span>LIVE / DASHBOARD</span><span class="dots"><i></i><i></i><i></i></span><span>MT–<b data-ver>19.36.0</b></span></div>
+          <div class="scan" aria-hidden="true"></div>
+          <img src="assets/workbench_v1930.png" alt="栖岚匣 v19.36.0 工作台总览：系统概况、新手任务与全部功能" width="1120" height="815" fetchpriority="high" decoding="async" />
+        </figure>
+        <span class="stage-tag br">SINGLE FILE / <b data-size-mb>4.18 MB</b></span>
+        <button class="hotspot" type="button" style="--x:36%;--y:58%" data-jump="#system" data-sound="click" title="热点：C 盘清理" aria-label="跳到 C 盘清理章节"><span>C 盘清理</span>01</button>
+        <button class="hotspot" type="button" style="--x:36%;--y:72%" data-jump="#matrix" data-jump-tab="media" data-sound="click" title="热点：视频下载" aria-label="跳到视频下载能力"><span>视频下载</span>02</button>
+        <button class="hotspot spot-3" type="button" style="--x:86%;--y:14%" data-jump="#skins" data-sound="click" title="热点：主题" aria-label="跳到主题章节"><span>换主题</span>03</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><b>88<em>个</em></b><span>TOOL STATION / 按需工具包</span></div>
+      <div class="hstat"><b>26<em>项</em></b><span>NATIVE MODULES / 原生功能</span></div>
+      <div class="hstat"><b>4.18<em>MB</em></b><span>SINGLE BINARY / 单文件</span></div>
+      <div class="hstat"><b>3<em>套</em></b><span>THEMES / 黑 / 白 / 云母</span></div>
+    </div>
+    <div class="hero-foot">
+      <span>“环门” / THE LAUNCHER · <a href="#dotplay">黑点拼字 ↗</a></span>
+      <span class="mid">向下 <span class="mouse" aria-hidden="true"></span> 滑动</span>
+      <span class="right"><a href="#download">最新版本 v<span data-ver>19.36.0</span></a> / <a href="https://github.com/wj5666619/MiniToolbox">查看源码</a></span>
+    </div>
+  </section>
+
+  <!-- DOT LAB -->
+  <section class="dotlab" id="dotplay" data-theme="light" aria-labelledby="dotlabTitle">
+    <div class="sec-head reveal">
+      <span class="idx">PLAY<br>DOT LAB</span>
+      <div>
+        <span class="kicker">INTERACTIVE / LOCAL CANVAS</span>
+        <h2 id="dotlabTitle">黑点，<br>听你的。</h2>
+      </div>
+      <p class="lead">输入 1–8 个字，黑点会排成你的句子；点一下画布或按“抖散”，它们会散开，再自己聚拢。只在本机绘制，不上传。</p>
+    </div>
+    <div class="dotlab-stage reveal">
+      <div class="dotlab-panel">
+        <span class="dotlab-kicker">TYPE / SCATTER / REPEAT</span>
+        <form class="dotlab-form" id="dotLabForm">
+          <label for="dotLabInput">让黑点拼一句</label>
+          <div class="dotlab-row">
+            <input id="dotLabInput" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="例如：下班 / 搞快点 / 88" />
+            <button type="submit">拼字 →</button>
+          </div>
+        </form>
+        <div class="dotlab-quick" aria-label="快捷短语">
+          <button type="button" data-dot-quick="88">88</button>
+          <button type="button" data-dot-quick="下班">下班</button>
+          <button type="button" data-dot-quick="清干净">清干净</button>
+          <button type="button" data-dot-quick="双击就跑">双击就跑</button>
+          <button type="button" data-dot-quick="周五">周五</button>
+        </div>
+        <div class="dotlab-actions">
+          <button type="button" id="dotLabScatter">抖散一下</button>
+          <button type="button" id="dotLabReset">还原 88</button>
+          <span class="dotlab-status" id="dotLabStatus" aria-live="polite">当前：88</span>
+        </div>
+      </div>
+      <div class="dotlab-canvas">
+        <canvas id="dotCanvas" aria-label="黑点拼字画布，点击可抖散"></canvas>
+        <span class="dotlab-hint" aria-hidden="true">CLICK / SCATTER</span>
+        <span class="dotlab-count" id="dotLabCount" aria-hidden="true">DOT / 88</span>
+      </div>
+    </div>
+
+    <div class="dotarena reveal" id="duel">
+      <div class="dotarena-head">
+        <span class="idx">LIVE<br>DUEL</span>
+        <div>
+          <span class="dotarena-kicker">DOT SPARRING / TWO FIGHTERS</span>
+          <h3>两个火柴人，<br>全用黑点。</h3>
+        </div>
+        <div class="dotarena-side">
+          <p class="dotarena-copy">三回合、八次命中，拳、腿、头轮番上场，全部由黑点组成，没有一根实线。命中处会先散成点尘，再重新凝聚。点擂台补一拳，也可以换招、开声音或直接叫停。</p>
+          <div class="dotarena-tools">
+            <button type="button" id="duelSound">声音 OFF</button>
+            <button type="button" id="duelSkip">换一招 →</button>
+            <button type="button" id="duelToggle" class="solo">停手</button>
+          </div>
+        </div>
+      </div>
+      <div class="duel-legend" aria-hidden="true">
+        <span><b>01</b> 点阵成骨</span>
+        <span><b>02</b> 命中散尘</span>
+        <span><b>03</b> 收束重聚</span>
+        <span><b>04</b> 三回合 / 八次命中</span>
+      </div>
+      <div class="dotarena-stage">
+        <canvas id="duelCanvas" aria-label="两个由黑点组成的火柴人正在对打，被击中的部位会散成点尘再重新凝聚；点击擂台可以补一拳，按钮可暂停或换招"></canvas>
+        <span class="dotarena-round" id="duelRound" aria-hidden="true">ROUND / 01</span>
+        <span class="dotarena-move" id="duelMove" aria-hidden="true">GUARD / 对峙</span>
+        <span class="dotarena-big" id="duelBig" aria-hidden="true"></span>
+        <span class="dotarena-big-zh" id="duelBigZh" aria-hidden="true"></span>
+        <span class="dotarena-combo" id="duelCombo" aria-hidden="true">COMBO / 00</span>
+        <span class="dotarena-hint" aria-hidden="true">CLICK / 补一拳</span>
+        <span class="dotarena-sig" aria-hidden="true">DOTS ONLY / NO LINES</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 SYSTEM -->
+  <section class="sec s-dark" id="system" data-theme="dark">
+    <div class="sec-head reveal">
+      <span class="idx">02<br>SYSTEM OPS</span>
+      <div>
+        <span class="kicker">MISSION / DESKTOP SANITATION</span>
+        <h2>先把系统，<br>清干净。</h2>
+      </div>
+      <p class="lead">C 盘占用、后台残留、重复文件、忘记关机——这些不应该占据你的注意力。开机之后，先让系统回到干净状态。</p>
+    </div>
+    <div class="system-layout">
+      <div class="spec-list reveal">
+        <div class="spec">
+          <span class="spec-num">01</span>
+          <div><h3>定时关机</h3><p>30 分钟、1 小时、今晚 22:00，到点自动收尾；关机前 60 秒弹出撤销，不会把没保存的东西一起带走。</p></div>
+        </div>
+        <div class="spec">
+          <span class="spec-num">02</span>
+          <div><h3>C 盘清理</h3><p>缓存、日志、缩略图、回收站分类扫描，按大小排序。删进回收站，清错了还能捞回来。</p></div>
+        </div>
+        <div class="spec">
+          <span class="spec-num">03</span>
+          <div><h3>电脑配置</h3><p>CPU、内存、磁盘、显卡、系统版本一屏读全；底部新增文件指纹与大文件扫描，校验 SHA256 / SHA1 / MD5、定位大文件，只读不上传。</p></div>
+        </div>
+        <div class="spec">
+          <span class="spec-num">04</span>
+          <div><h3>一键重装</h3><p>系统崩了也能从桌面重来，保留驱动与常用设置；装在口袋里的恢复入口。</p></div>
+        </div>
+        <div class="system-ribbon">
+          <span>UAC AWARE</span><span>RECYCLE SAFE</span><span>NO BACKGROUND SERVICE</span><span>NO REGISTRY WRITE</span>
+        </div>
+      </div>
+      <div class="system-visual reveal" style="--d:.12s">
+        <span class="callout c1">RECLAIMABLE / <b>17.8 GB</b></span>
+        <span class="callout c2">INDEXED / <b>404,279 FILES</b></span>
+        <figure class="figure" data-zoom="assets/clean_detail.png" role="button" tabindex="0" aria-label="放大查看 C 盘清理截图">
+          <div class="fig-bar"><span>MODULE / CLEAN</span><span class="dots"><i></i><i></i><i></i></span><span>SCAN COMPLETE / ＋ ZOOM</span></div>
+          <div class="scan" aria-hidden="true"></div>
+          <span class="zoom-hint"><b>＋</b> 点击放大</span>
+          <picture>
+            <source type="image/avif" srcset="assets/clean_detail_v1913-640.avif 640w, assets/clean_detail_v1913-960.avif 960w" sizes="(max-width:860px) 92vw, 620px" />
+            <source type="image/webp" srcset="assets/clean_detail_v1913-640.webp 640w, assets/clean_detail_v1913-960.webp 960w" sizes="(max-width:860px) 92vw, 620px" />
+            <img src="assets/clean_detail.png" alt="C 盘清理：磁盘占用、分类清理与文件列表" width="960" height="660" loading="lazy" decoding="async" />
+          </picture>
+        </figure>
+        <div class="caption"><span>磁盘热力图 · 分类勾选 · 回收站撤回</span><span>REAL CAPTURE / 2026</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 MATRIX -->
+  <section class="sec s-dark" id="matrix" data-theme="dark" style="background:#0d0e0d">
+    <div class="sec-head reveal">
+      <span class="idx">03<br>CAPABILITY</span>
+      <div>
+        <span class="kicker">LOADOUT / 25+ MODULES</span>
+        <h2>能力不是堆的，<br>是排好的。</h2>
+      </div>
+      <p class="lead">系统、媒体、文件、效率、资源，五个模块各就各位。切一个标签，看这一类到底能替你做什么。</p>
+    </div>
+    <div class="matrix-layout reveal">
+      <div class="mtabs" role="tablist" aria-label="能力分类">
+        <button class="mtab active" data-tab="sys" id="tab-sys" aria-controls="panel-sys" role="tab" aria-selected="true"><span class="no">01</span><span class="nm">系统</span><span class="en">SYSTEM</span></button>
+        <button class="mtab" data-tab="media" id="tab-media" aria-controls="panel-media" role="tab" aria-selected="false"><span class="no">02</span><span class="nm">媒体</span><span class="en">MEDIA</span></button>
+        <button class="mtab" data-tab="file" id="tab-file" aria-controls="panel-file" role="tab" aria-selected="false"><span class="no">03</span><span class="nm">文件</span><span class="en">FILE</span></button>
+        <button class="mtab" data-tab="flow" id="tab-flow" aria-controls="panel-flow" role="tab" aria-selected="false"><span class="no">04</span><span class="nm">效率</span><span class="en">FLOW</span></button>
+        <button class="mtab" data-tab="hub" id="tab-hub" aria-controls="panel-hub" role="tab" aria-selected="false"><span class="no">05</span><span class="nm">资源</span><span class="en">HUB</span></button>
+
+      </div>
+      <div class="mstage">
+        <div class="mpanel active" data-panel="sys" id="panel-sys" role="tabpanel" aria-labelledby="tab-sys">
+          <div class="big-no">01</div>
+          <h3>系统 / SYSTEM</h3>
+          <p class="desc">把电脑的日常维护压成几个按钮：清理、关机、看清配置、必要时重装。没有后台常驻，也没有看不懂的进程树。</p>
+          <div class="chips">
+            <div class="chip" data-tip="定好时间自动关机，关机前 60 秒可撤销"><small>SYS–01</small><b>定时关机 / 撤销</b></div>
+            <div class="chip" data-tip="缓存、日志、缩略图、回收站分类扫描，按大小排序"><small>SYS–02</small><b>C 盘分类清理</b></div>
+            <div class="chip" data-tip="CPU、内存、磁盘、显卡、系统版本一屏读全"><small>SYS–03</small><b>硬件配置总览</b></div>
+            <div class="chip" data-tip="从桌面直接重装，保留驱动与常用设置"><small>SYS–04</small><b>一键重装系统</b></div>
+            <div class="chip" data-tip="按文件夹找出最占空间的东西，不靠猜"><small>SYS–05</small><b>磁盘占用分析</b></div>
+            <div class="chip" data-tip="看清开机启动项，关掉不必要的常驻"><small>SYS–06</small><b>开机自启管理</b></div>
+            <div class="chip" data-tip="WMI 读型号、容量、健康度；smartctl 可选 NVMe/SATA 深度 SMART"><small>SYS–07</small><b>磁盘健康</b></div>
+          </div>
+        </div>
+        <div class="mpanel" data-panel="media" id="panel-media" role="tabpanel" aria-labelledby="tab-media">
+          <div class="big-no">02</div>
+          <h3>媒体 / MEDIA</h3>
+          <p class="desc">从链接到本地文件，下载、去水印、录屏、转 GIF、压图片，一条链路走完。支持队列，不用守在电脑前。</p>
+          <div class="chips">
+            <div class="chip" data-tip="粘贴链接，批量排队下载，不用守在电脑前"><small>MED–01</small><b>视频下载 / 队列</b></div>
+            <div class="chip" data-tip="搜索或粘贴链接，把音轨保存到本地"><small>MED–02</small><b>音乐下载</b></div>
+            <div class="chip" data-tip="框选水印区域，视频和图片都能处理"><small>MED–03</small><b>视频 / 图片去水印</b></div>
+            <div class="chip" data-tip="窗口或全屏录制，可同时收麦克风"><small>MED–04</small><b>高清录屏</b></div>
+            <div class="chip" data-tip="从视频截一段转 GIF，帧率和尺寸可调"><small>MED–05</small><b>GIF 工坊</b></div>
+            <div class="chip" data-tip="整文件夹压缩，尽量保住观感"><small>MED–06</small><b>图片批量压缩</b></div>
+          </div>
+        </div>
+        <div class="mpanel" data-panel="file" id="panel-file" role="tabpanel" aria-labelledby="tab-file">
+          <div class="big-no">03</div>
+          <h3>文件 / FILE</h3>
+          <p class="desc">改名、转换、查重、加密、算哈希。处理一整文件夹，不是一个个点。敏感文件只在本地加密，密钥不离开这台机器。</p>
+          <div class="chips">
+            <div class="chip" data-tip="按规则批量改名，先预览再执行"><small>FIL–01</small><b>批量重命名</b></div>
+            <div class="chip" data-tip="图片、文档常用格式互转，不丢结构"><small>FIL–02</small><b>格式转换</b></div>
+            <div class="chip" data-tip="按内容哈希找重复，不靠文件名误判"><small>FIL–03</small><b>重复文件清理</b></div>
+            <div class="chip" data-tip="本地 AES 加密，密钥不离开这台机器"><small>FIL–04</small><b>单文件加密 .mtbx</b></div>
+            <div class="chip" data-tip="SHA256 / MD5 计算与比对，校验下载包"><small>FIL–05</small><b>文件哈希校验</b></div>
+            <div class="chip" data-tip="多个文件任务排队处理，进度可见"><small>FIL–06</small><b>批量处理队列</b></div>
+            <div class="chip" data-tip="相似图、大文件、空文件夹、重复文件、临时文件、坏文件六类扫描"><small>FIL–07</small><b>清理第二季</b></div>
+          </div>
+        </div>
+        <div class="mpanel" data-panel="flow" id="panel-flow" role="tabpanel" aria-labelledby="tab-flow">
+          <div class="big-no">04</div>
+          <h3>效率 / FLOW</h3>
+          <p class="desc">用热键、指令舱和局域网剪贴板，把重复动作压到一次按键。手机和电脑在同一 Wi-Fi 下，复制粘贴不用发微信。</p>
+          <div class="chips">
+            <div class="chip" data-tip="一个面板管所有全局快捷键，冲突会提示"><small>FLW–01</small><b>全局热键中心</b></div>
+            <div class="chip" data-tip="同一 Wi-Fi 下，手机和电脑直接互贴文字"><small>FLW–02</small><b>局域网剪贴板</b></div>
+            <div class="chip" data-tip="最近复制过的内容可回找，支持固定"><small>FLW–03</small><b>剪贴板历史</b></div>
+            <div class="chip" data-tip="键盘呼出，搜索功能、命令和设置" data-key="Ctrl+K"><small>FLW–04</small><b>指令舱 Ctrl+K</b></div>
+            <div class="chip" data-tip="扫码传文件，走局域网，不经过外网"><small>FLW–05</small><b>手机互传</b></div>
+            <div class="chip" data-tip="按需安装扩展能力，不用等主程序重编译"><small>FLW–06</small><b>插件仓库</b></div>
+            <div class="chip" data-tip="ripgrep 按内容检索，支持忽略大小写、隐藏文件与 glob 过滤"><small>FLW–07</small><b>全文搜索</b></div>
+          </div>
+        </div>
+        <div class="mpanel" data-panel="hub" id="panel-hub" role="tabpanel" aria-labelledby="tab-hub">
+          <div class="big-no">05</div>
+          <h3>资源 / HUB</h3>
+          <p class="desc">把分散在 GitHub、福利站和本机网卡里的东西收进一个原生页面。Release 批量下载支持分片与断点续传；雷达五源并行、规则分类；网卡只做体检，不在系统里塞内核或驱动。</p>
+          <div class="chips">
+            <div class="chip" data-tip="输入 owner/repo，扫描公开 Release 与全部资产"><small>HUB–01</small><b>Release 仓库扫描</b></div>
+            <div class="chip" data-tip="4/6/8 分片并行，.part 文件可断点续传"><small>HUB–02</small><b>分片 / 断点续传</b></div>
+            <div class="chip" data-tip="直连失败自动切 gh-proxy / ghproxy / gh-proxy.org"><small>HUB–03</small><b>三路镜像回退</b></div>
+            <div class="chip" data-tip="Epic、GamerPower、CheapShark、GitHub、Steam 并行采集"><small>HUB–04</small><b>五源福利雷达</b></div>
+            <div class="chip" data-tip="活动网卡、IPv4、网关、速率、网关与公网延迟"><small>HUB–05</small><b>网卡链路体检</b></div>
+            <div class="chip" data-tip="检测本机 HypoMux，只提供启动与官网入口"><small>HUB–06</small><b>HypoMux 检测 / 入口</b></div>
+          </div>
+        </div>
+        <div class="matrix-note"><span>SELECTED LOADOUT / LIVE</span><span>05 MODULES / 30+ TOOLS</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 STATION -->
+  <section class="sec station" id="station" data-theme="light">
+    <div class="station-top reveal">
+      <div class="station-number">8<span>8</span></div>
+      <div class="station-copy">
+        <span class="kicker">TOOL STATION / 11 CATEGORIES</span>
+        <h2>一整座工具站，<br>离线装进口袋。</h2>
+        <p>图像、文档、开发、媒体、办公、生活、设计、安全、数据、硬件、趣味——11 类，88 个开源工具。自带搜索与分类，文件不上传，断网也能开。</p>
+      </div>
+    </div>
+    <div class="station-layout">
+      <div class="reveal">
+        <div class="cats">
+          <a class="cat" href="https://3top.top/tools/image-filter/index.html" target="_blank" rel="noopener" data-track="tool_category" title="打开图像类示例工具：图片调色与滤镜"><span>图像 / IMAGE</span><small>12 <i>↗</i></small></a>
+          <a class="cat" href="https://3top.top/tools/pdf/index.html" target="_blank" rel="noopener" data-track="tool_category" title="打开文档类示例工具：PDF 处理转换器"><span>文档 / DOC</span><small>09 <i>↗</i></small></a>
+          <a class="cat" href="https://3top.top/tools/regex-tool/index.html" target="_blank" rel="noopener" data-track="tool_category" title="打开开发类示例工具：正则与选择测试"><span>开发 / DEV</span><small>14 <i>↗</i></small></a>
+          <a class="cat" href="https://3top.top/tools/video-to-gif/index.html" target="_blank" rel="noopener" data-track="tool_category" title="打开媒体类示例工具：视频转动态图片"><span>媒体 / MEDIA</span><small>08 <i>↗</i></small></a>
+          <a class="cat" href="https://3top.top/tools/table-tool/index.html" target="_blank" rel="noopener" data-track="tool_category" title="打开办公类示例工具：表格解析与处理"><span>办公 / OFFICE</span><small>07 <i>↗</i></small></a>
+          <a class="cat" href="https://3top.top/tools/todo/index.html" target="_blank" rel="noopener" data-track="tool_category" title="打开生活类示例工具：待办清单"><span>生活 / LIFE</span><small>06 <i>↗</i></small></a>
+          <a class="cat" href="https://3top.top/tools/color-tool/index.html" target="_blank" rel="noopener" data-track="tool_category" title="打开设计类示例工具：颜色处理工具箱"><span>设计 / DESIGN</span><small>09 <i>↗</i></small></a>
+          <a class="cat" href="https://3top.top/tools/file-hash/index.html" target="_blank" rel="noopener" data-track="tool_category" title="打开安全类示例工具：文件哈希校验器"><span>安全 / SECURITY</span><small>05 <i>↗</i></small></a>
+          <a class="cat" href="https://3top.top/tools/generator-tool/index.html" target="_blank" rel="noopener" data-track="tool_category" title="打开数据类示例工具：数据密码生成器"><span>数据 / DATA</span><small>08 <i>↗</i></small></a>
+          <a class="cat" href="https://3top.top/tools/hardware-test/index.html" target="_blank" rel="noopener" data-track="tool_category" title="打开硬件类示例工具：外设与硬件测试"><span>硬件 / HARDWARE</span><small>04 <i>↗</i></small></a>
+          <a class="cat" href="https://3top.top/tools/wheel/index.html" target="_blank" rel="noopener" data-track="tool_category" title="打开趣味类示例工具：幸运抽奖大转盘"><span>趣味 / FUN</span><small>06 <i>↗</i></small></a>
+          <a class="cat" href="https://3top.top/" target="_blank" rel="noopener" data-track="tool_category" style="background:#fff;color:var(--ink)" title="打开工具站首页"><span>全部 / ALL</span><small>88 <i>↗</i></small></a>
+        </div>
+        <div class="station-metrics">
+          <div class="smetric"><b>30,895<em>条</em></b><span>成语词库 / LOCAL DICTIONARY</span></div>
+          <div class="smetric"><b>11<em>类</em></b><span>CATEGORIES / 搜索直达</span></div>
+          <div class="smetric"><b>0<em>上传</em></b><span>LOCAL ONLY / 文件不出机</span></div>
+        </div>
+        <div class="station-actions">
+          <a class="btn btn-primary" href="https://3top.top/" target="_blank" rel="noopener"><span>查看在线工具站</span><span class="ar">↗</span></a>
+          <a class="btn btn-ghost" href="#download"><span>下载后从磁贴打开</span><span class="ar">↓</span></a>
+        </div>
+      </div>
+      <div class="reveal" style="--d:.12s">
+        <figure class="figure" data-zoom="assets/toolsite.png" role="button" tabindex="0" aria-label="放大查看工具站截图">
+          <div class="fig-bar"><span>TOOL STATION / HOME</span><span class="dots"><i></i><i></i><i></i></span><span>88 ONLINE / ＋ ZOOM</span></div>
+          <div class="scan" aria-hidden="true"></div>
+          <span class="zoom-hint"><b>＋</b> 点击放大</span>
+          <picture>
+            <source type="image/avif" srcset="assets/toolsite_v1913-640.avif 640w, assets/toolsite_v1913-1170.avif 1170w" sizes="(max-width:860px) 92vw, 620px" />
+            <source type="image/webp" srcset="assets/toolsite_v1913-640.webp 640w, assets/toolsite_v1913-1170.webp 1170w" sizes="(max-width:860px) 92vw, 620px" />
+            <img src="assets/toolsite.png" alt="工具站首页：搜索、11 类分类与 88 个工具卡片" width="1170" height="880" loading="lazy" decoding="async" />
+          </picture>
+        </figure>
+        <div class="caption"><span>独立深色窗口 · 搜索 / 分类 · 离线可用</span><span>MIT / 3TOP.TOP</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 SKINS -->
+  <section class="sec s-dark" id="skins" data-theme="dark">
+    <div class="sec-head reveal">
+      <span class="idx">05<br>APPEARANCE</span>
+      <div>
+        <span class="kicker">THREE MATERIALS / LIQUID GLASS</span>
+        <h2 style="line-height:1.12">黑是夜，白是光，<br>云母是纸。</h2>
+      </div>
+      <p class="lead">三套从零重做的材质主题：黑色琉璃用近黑蓝玻璃、冷青极光与紫蓝折光；白色琉璃用珍珠白内容区、深海军蓝玻璃壳与蓝粉折光；云母以暖白纸面、青灰玻璃与低对比描边还原纸感手绘。三套共用一套语义令牌，外观中心横向三卡预览，95–115% 缩放跟随系统 DPI。</p>
+    </div>
+    <figure class="theme-board figure reveal" data-zoom="assets/themes_v1930.jpg" role="button" tabindex="0" aria-label="放大查看三套材质总览">
+      <div class="fig-bar"><span>THEME GALLERY / 3</span><span class="dots"><i></i><i></i><i></i></span><span>CLICK TO ZOOM</span></div>
+      <div class="scan" aria-hidden="true"></div>
+      <span class="zoom-hint"><b>＋</b> 点击放大</span>
+      <img src="assets/themes_v1930.jpg" alt="栖岚匣三套材质工作台总览：黑色琉璃、白色琉璃与云母" width="3000" height="800" />
+    </figure>
+    <div class="skins-layout">
+      <div class="skins-copy reveal">
+        <h3>不用先重启，<br>看完再换。</h3>
+        <p>黑色琉璃适合夜间挂机与沉浸使用，白色琉璃适合白天、投屏与打印，云母适合长时间阅读与纸感桌面。主题、音色、缩放都在外观中心；三套主题共享同一套布局、图标与语义令牌，切主题不会把页面拆散。</p>
+        <div class="skin-demo" id="skinDemo" role="group" aria-label="主题示意预览" style="--demo-bg:#080b10;--demo-fg:#f6fbff;--demo-accent:#a8ecff;--demo-ink:#0b1016;--demo-radius:12px">
+          <div class="demo-top"><span>PREVIEW / <b id="demoName">黑色琉璃</b></span><span><i></i> LIVE</span></div>
+          <div class="demo-body">
+            <span class="demo-kicker">SYSTEM / CLEAN</span>
+            <div class="demo-title">系统清理</div>
+            <div class="demo-sub">缓存 6.8 GB · 日志 2.4 GB · 缩略图 1.1 GB</div>
+            <div class="demo-meter"><i></i></div>
+            <div class="demo-lines"><i style="width:72%"></i><i style="width:54%"></i><i style="width:63%"></i></div>
+            <span class="demo-btn">开始扫描 <span>→</span></span>
+          </div>
+        </div>
+        <p class="demo-note">示意预览 / 实际主题以程序内为准</p>
+      </div>
+      <div class="skins-figure reveal" style="--d:.12s">
+        <figure class="figure" data-zoom="assets/appearance_v1930.png" role="button" tabindex="0" aria-label="放大查看外观中心">
+          <div class="fig-bar"><span>SETTINGS / APPEARANCE</span><span class="dots"><i></i><i></i><i></i></span><span>CLICK TO ZOOM</span></div>
+          <div class="scan" aria-hidden="true"></div>
+          <span class="zoom-hint"><b>＋</b> 点击放大</span>
+          <img src="assets/appearance_v1930.png" alt="外观中心：黑色琉璃 / 白色琉璃 / 云母三卡预览与界面缩放" width="1000" height="667" />
+        </figure>
+        <div class="caption"><span>三套材质 · 实时预览 · 95–115% 缩放</span><span>LIVE / 3 THEMES</span></div>
+      </div>
+    </div>
+    <div class="skin-deck reveal" role="group" aria-label="三套材质预览">
+      <button class="skin-card active" type="button" aria-pressed="true" data-skin="obsidian" data-name="黑色琉璃" data-code="00 / LIQUID OBSIDIAN" data-bg="#080b10" data-fg="#f6fbff" data-accent="#a8ecff" data-ink="#0b1016" data-radius="12" style="--sw:linear-gradient(135deg,#080b10,#080b10 50%,#76d0ff 50%,#ba9aff 72%,#080b10 72%)">
+        <span class="skin-no">00 / LIQUID OBSIDIAN</span>
+        <span class="skin-swatch"><i></i><i></i><i></i></span>
+        <span class="skin-name"><b>黑色琉璃</b><small>NEAR-BLACK / COOL AURORA</small></span>
+      </button>
+      <button class="skin-card" type="button" aria-pressed="false" data-skin="pearl" data-name="白色琉璃" data-code="01 / LIQUID PEARL" data-bg="#f7fafd" data-fg="#0f141c" data-accent="#4a68ff" data-ink="#ffffff" data-radius="10" style="--sw:linear-gradient(135deg,#f7fafd,#f7fafd 50%,#6ed0ff 50%,#ffb0d6 72%,#f7fafd 72%)">
+        <span class="skin-no">01 / LIQUID PEARL</span>
+        <span class="skin-swatch"><i></i><i></i><i></i></span>
+        <span class="skin-name"><b>白色琉璃</b><small>PEARL WHITE / GLASS SHELL</small></span>
+      </button>
+      <button class="skin-card" type="button" aria-pressed="false" data-skin="mica" data-name="云母" data-code="02 / MICA" data-bg="#eee9df" data-fg="#2b2721" data-accent="#2f6f68" data-ink="#ffffff" data-radius="8" style="--sw:linear-gradient(135deg,#f4efe6,#eee9df 50%,#b9d6cf 50%,#d9c7ae 72%,#eee9df 72%)">
+        <span class="skin-no">02 / MICA</span>
+        <span class="skin-swatch"><i></i><i></i><i></i></span>
+        <span class="skin-name"><b>云母</b><small>WARM PAPER / QUIET GLASS</small></span>
+      </button>
+    </div>
+    <figure id="splashGallery" class="theme-board figure reveal" data-zoom="assets/splash08_v1930.png" role="button" tabindex="0" aria-label="放大查看 08 星河龙环启动画面" style="margin:clamp(30px,5vw,60px) 0 0">
+      <div class="fig-bar"><span>SPLASH / 08 STAR DRAGON</span><span class="dots"><i></i><i></i><i></i></span><span>FIXED · REAL CHECK</span></div>
+      <div class="scan" aria-hidden="true"></div>
+      <span class="zoom-hint"><b>＋</b> 点击放大</span>
+      <img src="assets/splash08_v1930.png" alt="栖岚匣 v19.36.0 启动画面：08 星河龙环，白色龙环与赤红晶核，底部为真实自检进度" width="1000" height="600" />
+    </figure>
+    <p style="margin:14px 0 0; font-size:12px; line-height:1.85; opacity:.55; max-width:62em">启动不再抽签。当前版本固定 08「星河龙环」：1000×600 全幅构图，白色龙环与赤红晶核悬在星海中央，镜头缓慢推进、龙环横移、星屑上浮闪烁；下方仍是真实启动自检，签名状态、SHA-256、配置目录、磁盘余量、系统时间与启动位置逐项通过后才进入工作台。</p>
+  </section>
+  <!-- 06 ENTERPRISE -->
+  <section class="sec s-dark" id="enterprise" data-theme="dark" style="background:#111312">
+    <div class="sec-head reveal">
+      <span class="idx">06<br>CONTROL</span>
+      <div>
+        <span class="kicker">ENTERPRISE / POLICY + AUDIT + SUPPLY CHAIN</span>
+        <h2>公司电脑，<br>也能放心铺开。</h2>
+      </div>
+      <p class="lead">策略可下发、敏感动作留痕、更新包验签、发布链有 SHA256SUMS 与 SBOM。每条企业级声明都在信任中心给出可核验入口。个人用户不配置，就完全不受影响。</p>
+    </div>
+    <div class="ent-grid reveal">
+      <div class="ent-panel" data-no="CTL–01">
+        <h3>策略管控 / POLICY</h3>
+        <p>程序目录或 <code>%ProgramData%\MiniToolbox\策略.json</code> 可禁用在线更新、禁用诊断导出、禁用指定功能页、强制详细日志。</p>
+        <div class="kv"><span>读取顺序</span><b>ProgramData → 程序目录</b></div>
+        <div class="kv"><span>规则</span><b>只收紧，不放宽</b></div>
+      </div>
+      <div class="ent-panel" data-no="CTL–02">
+        <h3>审计留痕 / AUDIT</h3>
+        <p>启动退出、系统清理、一键重装、安装更新、拒绝更新、导出诊断，逐条写入 <code>日志\审计.log</code>。</p>
+        <div class="kv"><span>滚动</span><b>1 MB × 2</b></div>
+        <div class="kv"><span>内容</span><b>时间 / 动作 / 结果</b></div>
+      </div>
+      <div class="ent-panel" data-no="CTL–03">
+        <h3>更新验签 / VERIFY</h3>
+        <p>下载后先比对 SHA256；当前构建使用项目自签名证书，Authenticode 状态 Valid，但证书不在公共信任链中。哈希或签名不符就不要替换。</p>
+        <div class="kv"><span>哈希</span><b>SHA256</b></div>
+        <div class="kv"><span>签名</span><b>自签名 · Valid</b></div>
+      </div>
+      <div class="ent-panel" data-no="CTL–04">
+        <h3>部署脚本 / DEPLOY</h3>
+        <p><code>部署.ps1</code> 支持安装、卸载、状态、机器级策略模板，装到 <code>%LOCALAPPDATA%</code>，无需管理员。</p>
+        <div class="kv"><span>命令</span><b>-Install / -Uninstall / -Status</b></div>
+        <div class="kv"><span>入口</span><b>开始菜单 + 应用和功能</b></div>
+      </div>
+      <div class="ent-panel" data-no="CTL–05">
+        <h3>发布可核验 / SUPPLY</h3>
+        <p>源码公开、Windows CI 每次编译；新版本 Release 附 <code>SHA256SUMS</code>、<code>SBOM</code>、发布链记录与可复现源码，v19.15 旧资产已补清单与 SBOM；当前 v19.36.0 为自签名构建，tag 必须与源码版本一致。</p>
+        <div class="kv"><span>校验</span><b>SHA256 + SBOM</b></div>
+        <div class="kv"><span>供应链</span><b>SBOM / SHA256</b></div>
+      </div>
+      <div class="ent-panel" data-no="CTL–06">
+        <h3>治理与支持 / GOVERNANCE</h3>
+        <p>分支保护、评审规则、私密漏洞披露、版本支持与回滚流程都有文档；不声称 ISO、SOC 2 或等保认证。</p>
+        <div class="kv"><span>治理</span><b>GOVERNANCE / SECURITY</b></div>
+        <div class="kv"><span>支持</span><b>社区尽力而为 · 无默认 SLA</b></div>
+      </div>
+    </div>
+    <div class="policy reveal">
+      <div class="policy-bar"><span>策略示例 / POLICY.JSON</span><div class="policy-actions"><button class="copy-btn" type="button" data-copy-source="#policyJson" aria-label="复制策略 JSON">复制</button><button class="copy-btn" type="button" data-download-source="#policyJson" data-filename="MiniToolbox-策略示例.json" aria-label="下载策略 JSON 模板">下载 .json</button></div></div>
+<pre id="policyCode"><span class="c">// 只收紧，不放宽；删掉文件即恢复默认</span>
+{
+  <span class="o">"禁用在线更新"</span>: true,
+  <span class="o">"禁用诊断导出"</span>: false,
+  <span class="o">"详细日志"</span>: false,
+  <span class="o">"禁用功能"</span>: [<span class="o">"video"</span>, <span class="o">"music"</span>]
+}</pre>
+      <script type="application/json" id="policyJson">{
+  "禁用在线更新": true,
+  "禁用诊断导出": false,
+  "详细日志": false,
+  "禁用功能": ["video", "music"]
+}</script>
+    </div>
+    <details class="policy-doc reveal">
+      <summary>策略字段说明 / FIELD NOTES</summary>
+      <p><b>禁用在线更新</b> 关闭程序内更新检查；<b>禁用诊断导出</b> 阻止“关于”页导出诊断包；<b>详细日志</b> 记录更细的运行事件；<b>禁用功能</b> 按功能 ID 隐藏入口。策略只收紧权限，不会放宽默认行为。</p>
+    </details>
+    <div class="ent-actions reveal">
+      <a class="btn btn-primary" href="trust.html"><span>企业信任中心</span><span class="ar">↗</span></a>
+      <a class="btn btn-ghost" href="https://github.com/wj5666619/MiniToolbox/blob/main/ENTERPRISE.md" target="_blank" rel="noopener"><span>企业部署基线</span><span class="ar">↗</span></a>
+      <a class="btn btn-ghost" href="https://github.com/wj5666619/MiniToolbox/blob/main/企业管理指南.md" target="_blank" rel="noopener"><span>企业管理指南</span><span class="ar">↗</span></a>
+      <a class="btn btn-ghost" href="https://github.com/wj5666619/MiniToolbox/blob/main/部署.ps1" target="_blank" rel="noopener"><span>部署脚本</span><span class="ar">↗</span></a>
+    </div>
+  </section>
+
+  <!-- 07 COMMUNITY -->
+  <section class="sec s-dark" id="community" data-theme="dark">
+    <div class="sec-head reveal">
+      <span class="idx">07<br>OPEN SOURCE</span>
+      <div>
+        <span class="kicker">SOURCE / LICENSE / SECURITY</span>
+        <h2>代码公开，<br>问题有人接。</h2>
+      </div>
+      <p class="lead">完整 C# 源码、构建脚本、GitHub Actions、许可证与安全披露流程都在仓库里。不是只放一个 exe 的下载页。</p>
+    </div>
+    <div class="ent-grid">
+      <div class="ent-panel reveal" data-no="SRC–01">
+        <h3>源码可构建 / SOURCE</h3>
+        <p><code>定时关机.cs</code> + <code>Src/</code> 189 个 C# 文件，入口、功能页、主题、诊断、策略与验签分层；<code>build.ps1</code> 一键编译、可选签名、算哈希、打包。</p>
+        <div class="kv"><span>依赖</span><b>.NET Framework 4.x · 无 NuGet</b></div>
+        <div class="kv"><span>CI</span><b>GitHub Actions / Windows</b></div>
+      </div>
+      <div class="ent-panel reveal" data-no="LIC–02">
+        <h3>许可证 / LICENSE</h3>
+        <p>原始代码采用 MIT，允许读、改、二次分发；FFmpeg、7-Zip、工具站等第三方组件保留各自许可证，单独列明。</p>
+        <div class="kv"><span>原始代码</span><b>MIT</b></div>
+        <div class="kv"><span>第三方</span><b>THIRD-PARTY-NOTICES</b></div>
+      </div>
+      <div class="ent-panel reveal" data-no="SEC–03">
+        <h3>安全披露 / SECURITY</h3>
+        <p>可被利用的漏洞请不要开公开 Issue。走 GitHub 私密安全公告或备用邮箱，附版本、SHA256、复现步骤与影响范围。</p>
+        <div class="kv"><span>响应</span><b>7 天内确认</b></div>
+        <div class="kv"><span>细节</span><b>与报告者协商公开</b></div>
+      </div>
+      <div class="ent-panel reveal" data-no="COM–04">
+        <h3>贡献与反馈 / CONTRIBUTE</h3>
+        <p>Issue 模板要求版本、复现与脱敏日志；PR 模板要求构建结果、体积变化与许可证检查。版本变更统一记在 CHANGELOG。</p>
+        <div class="kv"><span>Issue</span><b>Bug / Feature 模板</b></div>
+        <div class="kv"><span>PR</span><b>构建 + 体积 + 许可</b></div>
+        <div class="kv"><span>群组</span><b>Telegram 用户交流</b></div>
+      </div>
+    </div>
+    <div class="ent-actions reveal">
+      <a class="btn btn-ghost" href="https://github.com/wj5666619/MiniToolbox/tree/main/Src" target="_blank" rel="noopener"><span>浏览源码</span><span class="ar">↗</span></a>
+      <a class="btn btn-ghost" href="https://github.com/wj5666619/MiniToolbox/blob/main/build.ps1" target="_blank" rel="noopener"><span>构建脚本</span><span class="ar">↗</span></a>
+      <a class="btn btn-ghost" href="https://github.com/wj5666619/MiniToolbox/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span>更新日志</span><span class="ar">↗</span></a>
+      <a class="btn btn-ghost" href="https://github.com/wj5666619/MiniToolbox/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"><span>贡献指南</span><span class="ar">↗</span></a>
+      <a class="btn btn-ghost" href="https://t.me/wj5666619" target="_blank" rel="noopener"><span>Telegram 交流群</span><span class="ar">↗</span></a>
+    </div>
+  </section>
+
+  <!-- 08 DOWNLOAD -->
+  <section class="sec download" id="download" data-theme="light">
+    <div class="sec-head reveal">
+      <span class="idx">08<br>DEPLOY</span>
+      <div>
+        <span class="kicker">ONE BINARY / ZERO INSTALL</span>
+        <h2>下下来，<br>直接开跑。</h2>
+      </div>
+      <p class="lead">不写注册表、不留后台服务、不要求管理员。想卸载，删掉 exe 就行。</p>
+    </div>
+    <div class="download-grid">
+      <div class="reveal">
+        <div class="download-word">EXE<span>.</span><small>WINDOWS 10 / 11 · X64 / X86</small></div>
+      </div>
+      <div class="download-card reveal" style="--d:.1s">
+        <h2>栖岚匣 v<span data-ver>19.36.0</span></h2>
+        <p>单文件主程序 4.18 MB，内置 26 项原生工具、10 个页面与黑色琉璃 / 白色琉璃 / 云母三套材质；88 个网页工具首次打开按需下载离线包（24.0 MB），之后本地缓存秒开。v19.36.0 新增文本 / 文件夹对比、文件拆分 / 合并、文件哈希基线、图片元数据清理、事件日志查看器与 ISO 挂载 / 卸载；搜索框命中层覆盖整个输入槽。B 站原生下载、文件快速预览、文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留；主程序单文件，重组件按需下载。</p>
+        <div class="latest-notes">
+          <h4>THIS UPDATE / 本次更新</h4>
+          <ul id="latestNotes"><li><b>文本 / 文件夹对比 + 拆分 / 合并：</b>逐行差异、目录递归比较；切片清单记录整体与逐片 SHA256，合并前逐片核对。</li><li><b>哈希基线 + 元数据清理：</b>建立 SHA256 基线并巡检新增 / 缺失 / 变化；删除 JPEG / PNG 元数据，不重新编码。</li><li><b>事件日志 + ISO：</b>只读筛选 Application / System / Setup / Security；调用 Windows 原生挂载 ISO，不装第三方虚拟光驱。</li><li><b>二十六项工具包 + 搜索框：</b>增强中心扩到 26 项可滚动；搜索输入槽整块可点，打开后强制聚焦并全选。</li></ul>
+        </div>
+        <p class="dl-pick"><b>不确定下哪个？</b> 普通电脑拿 EXE；要拷进离线机器或压缩传输，用 7z；多台部署先看<a href="trust.html">企业信任中心</a>。</p>
+        <div class="download-actions">
+          <a class="btn btn-primary" href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe" data-download-link data-track="download"><span>下载 EXE</span><span class="ar">↓</span></a>
+          <a class="btn btn-ghost" href="https://github.com/wj5666619/MiniToolbox/releases" target="_blank" rel="noopener" data-track="release_history"><span>7z / 历史版本</span><span class="ar">↗</span></a>
+        </div>
+        <p style="font-size:12px;opacity:.65;margin-top:10px;">离线环境可另下 Release 资产 <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip" style="color:inherit;text-decoration:underline;">ToolSite.zip</a>，放到程序目录即可免下载。</p>
+        <div class="dl-meta">
+          <div class="dl-row"><span>VERSION</span><b data-ver>19.36.0</b></div>
+          <div class="dl-row"><span>EXE SIZE</span><b data-size>4,184,976 字节</b></div>
+          <div class="dl-row"><span>7Z SIZE</span><b>1,637,724 字节</b></div>
+          <div class="dl-row"><span>SHA256</span><div class="hash-wrap"><b class="hash" data-sha>e32e0d81ca314727249959ddae81d31aba660922119634fde4e9e386a8a26cb4</b><button class="copy-btn" type="button" data-copy="e32e0d81ca314727249959ddae81d31aba660922119634fde4e9e386a8a26cb4" aria-label="复制 SHA256 校验值">复制</button></div></div>
+          <div class="dl-row"><span>SIGNATURE</span><b>自签名 · Authenticode Valid · 请核对 SHA256</b></div>
+        </div>
+        <div class="security-note">
+          <span class="ico" aria-hidden="true">!</span>
+          <div>
+            <b>首次运行提示“未知发布者”？</b>
+            <p>当前构建已用项目自签名证书签名，但证书不在 Windows 公共信任链中，SmartScreen 仍可能提示“未知发布者”。先核对哈希与签名状态，再决定是否运行。</p>
+            <a href="#verify">查看 3 步校验 ↓</a> · <a href="https://github.com/wj5666619/MiniToolbox/blob/main/SECURITY.md" target="_blank" rel="noopener">安全披露政策 ↗</a>
+          </div>
+        </div>
+        <div class="verify-box" id="verify">
+          <label>POWERSHELL / VERIFY SHA256</label>
+          <div class="verify-line">
+            <code id="verifyCmd">Get-FileHash .\MiniToolbox.exe -Algorithm SHA256</code>
+            <button class="copy-btn" type="button" data-copy="Get-FileHash .\MiniToolbox.exe -Algorithm SHA256" aria-label="复制校验命令">复制</button>
+          </div>
+          <p>在下载目录打开 PowerShell 运行，输出应与上方 SHA256 完全一致；不一致就不要运行。哈希一致只能证明文件完整，不能替代杀毒扫描。Release 资产另附 <a href="https://github.com/wj5666619/MiniToolbox/releases/latest" target="_blank" rel="noopener">SHA256SUMS 与 SBOM</a>。</p>
+        </div>
+      </div>
+    </div>
+    <div class="download-bottom">
+      <div class="reveal">
+        <h4>QUICK START / 常见问题</h4>
+        <details open><summary>需要安装吗？</summary><p>不需要。主程序单个 exe 双击就跑，退出不写注册表、不留后台服务；88 个网页工具首次打开按需下载 24.0 MB 离线包，之后本地缓存。想卸载直接删文件。</p></details>
+        <details><summary>会联网吗？</summary><p>只在检查更新、查 Steam 价格、下载你指定的内容时联网；工具站与剪贴板、清理记录、配置都只存本地。</p></details>
+        <details><summary>为什么提示“未知发布者”？</summary><p>当前构建已用项目自签名证书签名，Authenticode 状态 Valid；证书不在公共信任链中，SmartScreen 仍可能提示。可对照上面的 SHA256 与签名状态确认文件未被改动。</p></details>
+        <details><summary>GitHub 直链慢怎么办？</summary><p>先换 7z 包，体积更小；仍慢可换网络或 DNS，再去 Releases 页重试。无论走哪个入口，下载后都要对照同一个 SHA256。站点不放第三方镜像，避免镜像被替换后哈希对不上。</p></details>
+        <details><summary>工具站需要 WebView2 吗？</summary><p>绝大多数 Win10 / 11 已带 Edge WebView2 运行时。纯精简系统若缺失会提示重试，也可点窗口右上角「↗」用系统浏览器打开在线版。</p></details>
+        <details><summary>企业级有哪些可核验的？</summary><p>分支保护、Windows CI、SHA256、SBOM、源码与发布链记录、MIT、私密漏洞披露、策略与审计都有可点开的入口；当前 v19.36.0 为自签名构建；项目不声称 ISO、SOC 2 或等保认证。详见 <a href="trust.html">企业信任中心 ↗</a>。</p></details>
+      </div>
+      <div class="reveal" style="--d:.08s">
+        <h4>CHANGELOG / 最近版本</h4>
+        <details open><summary>v19.36.0 · 六项原生能力 / 二十六项工具包 / 搜索命中修复</summary><p>新增文本 / 文件夹对比：文本逐行 LCS，目录递归比较大小与 SHA256，可忽略空白与大小写；新增文件拆分 / 合并：按 MB 切片并生成整体与逐片 SHA256 清单，合并前逐片核对，缺片 / 错片 / 整体不符都中止；新增文件哈希基线：建立 SHA256 基线后巡检新增 / 缺失 / 内容变化 / 仅时间变化；新增图片元数据清理：删除 JPEG APP1 / APP13 / COM 与 PNG 文本 / eXIf / tIME，不重新编码、保留 ICC；新增事件日志查看器：只读读取 Application / System / Setup / Security，按时间、级别、Event ID 过滤并可导出 CSV；新增 ISO 挂载 / 卸载：调用 Windows 原生 Mount-DiskImage，只读挂载、返回盘符，不装第三方虚拟光驱。增强工具中心扩到 26 项并可滚动；搜索框命中层覆盖整个输入槽，点边框或留白也能聚焦，打开全局搜索强制聚焦并全选。主程序 4,184,976 字节，7z 1,637,724 字节；SHA256 e32e0d8…26cb，Authenticode Valid。</p></details><details><summary>v19.35.0 · B 站原生下载 / 多 P 合集 / 封面字幕</summary><p>视频下载新增 B 站原生解析：粘贴 b23.tv 短链、BV / av 号或完整 bilibili.com 链接即可读取标题、作者、分 P、封面和清晰度；多 P / 合集可下拉选择，支持下载视频、SRT 字幕和封面，高清音视频分离流用 FFmpeg 合并。匿名状态最高约 480P；把浏览器 Cookie 写入本机 bilibili_cookie.txt 可读取账号有权访问的 1080P，不绕过登录、付费墙或 DRM。主程序 4,012,544 字节，7z 1,592,951 字节；SHA256 f25e40c…dccc6。</p></details><details><summary>v19.33.0 · 清理第二季 / 磁盘健康 / 全文搜索</summary><p>清理第二季加入大文件、空文件夹、重复文件、临时文件扫描，删除走回收站；磁盘健康用 WMI 读取基础信息，smartctl 可选深度 SMART（NVMe 非管理员会明确提示）；全文搜索接入 ripgrep，支持忽略大小写、隐藏文件与 glob 过滤，实测 137 条匹配。主程序 3,952,128 字节，7z 1,574,222 字节；SHA256 db69916…e0952。</p></details><details><summary>v19.31.0 · 上游开源同步</summary><p>KaTeX 0.16.22 升级 0.19.1，7-Zip 26.04 升级 26.06；重复文件按卷序列号 + 文件索引识别 NTFS 硬链接，不再误报可释放重复；图片压缩先纠正 EXIF Orientation 再缩放；离线工具站改为版本目录解压，避免 WebView 占用旧目录导致升级失败。exe 3,957,136 字节，7z 1,535,302 字节，ToolSite.zip 23,958,757 字节；SHA256 db56b01e…4fb90a，Authenticode Valid。</p></details><details><summary>v19.30.0 · 全功能巡检与企业级加固</summary><p>文件加密升级为 MTBX2 认证加密：版本化文件头、PBKDF2-HMAC-SHA256 120,000 次、AES-256-CBC、HMAC-SHA256，临时文件原子换入，同路径与篡改直接拒绝，旧 MTBX1 继续可读。端口工具改为异步读取并验证结束进程；50 个独立窗体与 10 个主页面在 100% / 125% / 150% DPI 下越界、裁切、文字相交均为 0。离线工具站补齐模板渲染测试器、KaTeX 字体、HEIC/TIFF 解码库，88 个网页工具全部可打开。主程序 3,954,064 字节，7z 1,533,738 字节，离线包 23,958,414 字节；签名 Valid，SHA256 36ecf324…22cf391c。</p></details><details><summary>v19.29.0 · 三套材质与 08「星河龙环」启动画面</summary><p>界面收敛为三套材质主题：黑色琉璃、白色琉璃、云母。黑色为近黑蓝玻璃壳、冷青极光强调；白色为珍珠白内容区、深海军蓝玻璃壳；云母为暖白纸面、青灰玻璃与低对比描边。全界面卡片、按钮、侧栏、搜索框、列表表头、状态卡、场景卡、功能入口与资源中枢大卡统一为液态玻璃面。启动画面不再随机抽取：固定 08「星河龙环」，1000×600 全幅构图，镜头缓慢推进、龙环横移、星屑上浮闪烁、赤红晶核呼吸光；签名、SHA-256、配置目录、磁盘余量、系统时间、启动位置与运行环境自检继续驱动真实进度。外观中心改为横向三卡，95–115% 缩放跟随系统 DPI。首页按窗口宽度重排并铺满，Logo 右侧补回品牌名「栖岚匣」，顶部语言胶囊改为单次绘制以消除双影。主程序 3,947,408 字节，7z 1,531,055 字节；签名 Valid，SHA256 da04fdd8…15adbccf；7z SHA256 00104154…60a8d2。</p><details><summary>v19.28.0 · 文件指纹与大文件扫描</summary><p>电脑配置页底部新增两项只读工具：文件指纹一次读取同时计算 SHA256 / SHA1 / MD5，支持拖放、期望摘要比对与复制；大文件扫描递归定位大文件，10 MB–1 GB 阈值筛选、跳过 junction / symlink、可导出 CSV，不删除任何文件。两项工具同时接入 Ctrl+K 指令面板，不新增页面，10 套主题与 10 个页面保持不变。源码 152 → 154 个 C# 文件；主程序 4,589,968 → 4,608,912 字节，7z 2,197,064 → 2,202,048 字节。签名 Valid，SHA256 a380cd07…eaac9dc。</p></details><details><summary>v19.27.0 · 体积精简到 4.59 MB</summary><p>只压资源、不改功能：启动画面 30 帧精灵表与静态母图改用优化后的渐进式 JPEG，内存占用与解码路径不变；主程序从 5,024,656 压到 4,589,968 字节，7z 从 2,633,978 压到 2,197,064 字节。10 套主题、10 个原生页面、09 资源中枢四页签、侧栏搜索与更新验签全部保留。签名 Valid，SHA256 c296d71b…470fff3。</p></details><details><summary>v19.26.9 · 资源中枢与右上控件收口</summary><p>09 资源中枢四个页签改为同页底色分段胶囊，未选中描边浅底、选中实心强调；浅色主题不再吞字，金色底自动改用深墨字。结果区空态固定 250px，进度条、百分比读数与按钮重新对齐；Token 输入补下划线；卡片去掉旧红色强调线。右上语言切换改为深底玻璃胶囊，最小化 / 关闭改为 30×30 描边按钮并拉开 8px。</p></details><details><summary>v19.26.8 · 侧栏分组标题与选中态</summary><p>常用 / 工具 / 系统 / 资源四个分组标题改为透明 Label 并置顶，纸白与曜石黑下都能读清；选中项只保留柔光胶囊、1px 强调描边与左侧竖条，删除顶线 / 底线两道重复描边。</p></details><details><summary>v19.26.0 · 十主题引擎与外观中心</summary><p>界面从两套皮肤扩展为十套完整主题：曜石黑、深潜蓝、苔原绿、余烬橙、鸢尾紫、冷银灰、赤霞酒红、黄铜棕、冰川白、纸白。每套主题拥有独立背景、侧栏、页头、卡片、输入、描边与强调色；外观中心改为十主题画廊，支持实时预览、方向键移动、95–115% 缩放与跟随系统 DPI。页面结构收敛为 9 个功能页，版本号只在左上 Logo 下方显示。</p></details><details><summary>v19.25.1 · 资源中枢接入链接解析</summary><p>把「静谧便当」第 09 页的链接解析接进 09 资源中枢，新增第 4 个页签 PARSE：公开视频、音乐与直链可解析标题、时长、来源和格式，选择后进入单 worker 顺序下载队列，显示进度、可停止，支持断点续传与分片；默认保存到「下载\链接解析」。不绕过登录、付费墙或 DRM，不接网盘、P2P、第三方解析接口。深色皮肤完成公开直链下载与 ffmpeg 解码闭环，纸感皮肤修正 PARSE 页白条与输入框白底。exe 4,991,376 字节，7z 2,605,841 字节，签名 Valid。</p></details><details><summary>v19.25.0 · 双皮肤设计系统</summary><p>把双皮肤从“通用配色建议”收敛为栖岚匣自己的设计系统：新增 DesignTokens 与工作台 / 工具页 / 数据页 / 资源中枢 / 设置与关于 5 类页面模板；深色保持深青画布 + 翡翠强调，纸感明确为黑色硬壳 + 米白纸内页。统计卡、表格滚动槽、视频页字段标签与深色输入黑块一并修正，纸感资源中枢空表不再留下右缘滚动槽残带；应用与官网图标统一为「龙脊折线」。中文名改为「栖岚匣 / PerchMist」，技术标识与发行资产名保持不变。exe 4,971,408 字节，7z 2,600,460 字节，签名 Valid。</p></details><details><summary>v19.24 · 新人维护台</summary><p>首启三问、首页 4 张场景任务卡、只读一键体检三件事落地：三问答案只写本机配置，跳过不保存；场景卡按痛点排序，点卡进入对应焦点的 9 项只读体检；体检窗体深色 / 纸感双皮肤，去掉白底与横向滚动条，评分、摘要、结果行不再重叠。exe 5,097,360 字节，7z 2,666,910 字节，签名 Valid。</p></details><details><summary>v19.23.1 · 图标去黑边</summary><p>图标从黑色方形底改为透明圆形徽记：1536 px 母图裁圆、8× 超采样 Alpha 蒙版内缩 1.2 px，16–256 px 十档全部重做，桌面、任务栏、窗口与快捷方式不再出现黑边。启动画面仍是 30 帧动态龙：龙头、龙身、龙尾独立偏相，15 fps、2 秒无缝循环，淡入 0.32 秒、停留 2.35 秒、淡出 0.35 秒。exe 5,060,496 字节，7z 2,654,378 字节，签名 Valid。</p></details><details><summary>v19.22 · 龙主题视觉</summary><p>应用图标换为“玄绿赤印”：墨绿底、朱砂圆印、象牙白龙环、暖金工具箱，任务栏 16–48 px 均可读；官网 favicon / Apple Touch / PWA / 品牌标统一为极简朱砂印；启动画面改为“单龙横贯”：水墨龙从工具箱升起、穿金色龙门、尾部化星河，文字与进度由 SplashForm 实时绘制。exe 3,685,776 字节，7z 1,501,454 字节，签名 Valid。</p></details><details><summary>v19.21 · 资源中枢</summary><p>新增 09 资源中枢，十个页面：RELEASE 下载支持 4/6/8 分片、.part 断点续传、三路镜像回退；RADAR 雷达并行五源、规则分类、本地缓存；LINK 网卡枚举活动网卡、测网关与公网延迟，并检测本机 HypoMux。不复制三方代码，不依赖 Node / Docker / Go，不内置 Wintun / sing-box。exe 3,443,600 字节，7z 1,255,856 字节，签名 Valid。</p></details>
+        <details><summary>v19.20 · 企业级界面与音效审计</summary><p>修复纸感皮肤 Steam 控制台整块变白、保存纸感后功能色块沿用便当冷色、九页编号与侧栏顺序不一致；修复音效关闭再开启无声、成功 / 完成试听同音；首页“取消当前任务”在无任务时改为禁用。官网与 GitHub 同步收敛为两套皮肤口径。</p></details>
+        <details><summary>v19.18 · 启动边缘光</summary><p>启动瞬间页头一道约 650ms 的柔光从左侧扫到右侧后收掉，窗口左缘补 1px 低亮度收边，与页头、状态条横线接成同一个框。布局、功能与更新链路不变。exe 3.38 MB，7z 1.24 MB。</p></details>
+        <details><summary>v19.17 · 交互质感升级</summary><p>首页磁贴悬停改为 16ms 缓动渐变，鼠标经过文字不再误判离开；页头按上午 / 下午 / 晚上显示问候，磁贴补充 Alt+数字直达提示。功能、皮肤系统与纸感 / 深色视觉语言不变。exe 3.38 MB，7z 1.24 MB。</p></details>
+        <details><summary>v19.16 · 移除实用工具与主题色</summary><p>首页移除「实用工具」磁贴与独立小窗；托盘移除「主题色」菜单，主题色配置与同步项一并删除；工具站磁贴改为首页整行。exe 3.38 MB，7z 1.24 MB。</p></details>
+        <details><summary>v19.15 · 体积精简到 3.37 MB</summary><p>整站工具包从 exe 中移出，改为同目录离线包或首次打开按需下载；清理旧版本、测试程序与临时数据，exe 由 26.08 MB 降至 3.37 MB，7z 仅 1.23 MB。</p></details>
+        <details><summary>v19.13 · 工具站 88 个</summary><p>工作台新增「工具站」磁贴，整站 88 个开源工具离线内置；11 类、搜索、分类、离线可用。该版曾因整站资源使主程序增至 26 MB，v19.15 已外置。</p></details>
+        <details><summary>v19.12 · 反馈邮箱</summary><p>诊断包导出后可自动预填邮件并打开邮箱，收件人为作者邮箱；无桌面邮件应用时打开 163 网页邮箱。</p></details>
+        </details>
+
+        <div class="foot-links">
+          <a href="https://github.com/wj5666619/MiniToolbox" target="_blank" rel="noopener">源码仓库</a>
+          <a href="https://github.com/wj5666619/MiniToolbox/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证</a>
+          <a href="https://github.com/wj5666619/MiniToolbox/blob/main/CHANGELOG.md" target="_blank" rel="noopener">更新日志</a>
+          <a href="https://github.com/wj5666619/MiniToolbox/releases" target="_blank" rel="noopener">全部版本</a>
+          <a href="https://github.com/wj5666619/MiniToolbox/blob/main/企业管理指南.md" target="_blank" rel="noopener">企业管理指南</a>
+          <a href="https://github.com/wj5666619/MiniToolbox/blob/main/SECURITY.md" target="_blank" rel="noopener">安全披露</a>
+          <a href="https://github.com/wj5666619/MiniToolbox/issues" target="_blank" rel="noopener">问题反馈</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer" data-theme="dark">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="#hero" aria-label="回到顶部">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-txt"><b>栖岚匣</b><small>PERCHMIST / TOOLS</small></span>
+      </a>
+      <p>一台电脑的小事，交给它就行。26 项原生工具，88 个网页工具按需加载，一个 4.18 MB 的 exe。</p>
+    </div>
+    <nav class="foot-nav" aria-label="页脚导航">
+      <a href="#system">系统</a><a href="#matrix">能力</a><a href="#station">工具站</a><a href="#skins">主题</a><a href="#enterprise">企业</a><a href="trust.html">信任中心</a><a href="#community">开源</a><a href="https://t.me/wj5666619" target="_blank" rel="noopener">交流群 ↗</a><a href="#download">下载</a><a href="release.html">发布台</a>
+    </nav>
+  </div>
+  <div class="foot-legal">
+    <span>© 2026 PERCHMIST / WINDOWS 10–11 / V<span data-ver>19.36.0</span> / MIT</span>
+    <span>独立作品 · 与腾讯无关 · 视觉语言参考工业游戏站点，未使用其素材</span>
+  </div>
+</footer>
+
+<div class="mobile-dock" id="mobileDock" aria-label="快速下载">
+  <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe" data-download-link data-track="download"><span>下载 EXE</span><small>v<span data-ver>19.36.0</span> · <span data-size-mb>4.18 MB</span></small></a>
+  <button id="dockClose" type="button" aria-label="关闭快速下载">×</button>
+</div>
+<div class="chip-tip" id="chipTip" role="tooltip"></div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="查看截图">
+  <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+  <img id="lbImg" alt="" />
+</div>
+
+<script src="assets/app.js?v=1933"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

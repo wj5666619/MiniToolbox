@@ -4030,7 +4030,35 @@ namespace ShutdownTool
                 Ui2.Cue(t, cue);
             }
             t.ParentChanged += (s9, e9) => { if (UiKit.Paper && t.Multiline) Ui2.InstallPaperInputVeil(t); };
+            // v19.36：单行 TextBox 的实际编辑区只有约 17px，外圈 34px 槽位属于父容器。
+            // 在槽位里补一层透明命中区，点到边框/留白也能把焦点交给输入框。
+            t.ParentChanged += (s10, e10) => { InstallInputHit(t, x, y, w, h); };
             return t;
+        }
+
+        void InstallInputHit(TextBox t, int x, int y, int w, int h)
+        {
+            try
+            {
+                Control p = t.Parent;
+                if (p == null || t.Multiline) return;
+                for (int i = 0; i < p.Controls.Count; i++)
+                {
+                    Panel old = p.Controls[i] as Panel;
+                    if (old != null && old.Tag == t) return;
+                }
+                Panel hit = new Panel();
+                hit.Bounds = new Rectangle(x, y, w, h);
+                hit.BackColor = Color.Transparent;
+                hit.Cursor = Cursors.IBeam;
+                hit.Tag = t;
+                hit.MouseDown += delegate { try { t.Focus(); t.Select(); } catch { } };
+                hit.DoubleClick += delegate { try { t.Focus(); t.Select(); } catch { } };
+                p.Controls.Add(hit);
+                hit.BringToFront();
+                t.BringToFront();
+            }
+            catch (Exception dgHit) { Diag.Swallow("MainForm.Ui.cs:input-hit", dgHit); }
         }
 
         ListView MakeDarkList(string[] cols, int[] widths, int x, int y, int w, int h)

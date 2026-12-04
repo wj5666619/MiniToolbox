@@ -45,6 +45,17 @@ namespace ShutdownTool
             }
             catch (Exception dg41_1) { Diag.Swallow("PaletteForm.cs:41", dg41_1); }
         }
+
+        /// <summary>v19.36：从侧栏搜索按钮打开后，强制把输入焦点交给指令框。</summary>
+        public void FocusInput()
+        {
+            try
+            {
+                Activate();
+                if (box != null) { box.Visible = true; box.Focus(); box.SelectAll(); }
+            }
+            catch (Exception dgFocus) { Diag.Swallow("PaletteForm.cs:focus", dgFocus); }
+        }
         public Func<List<string>> RecentProvider;
         public Action<PaletteItem> AfterRun;
 

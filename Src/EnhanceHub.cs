@@ -8,6 +8,7 @@ namespace ShutdownTool
     class EnhanceHubForm : Form
     {
         Label mem;
+        Panel canvas;
 
         public EnhanceHubForm()
         {
@@ -21,9 +22,17 @@ namespace ShutdownTool
             Font = new Font("Microsoft YaHei UI", 9F);
             Shown += delegate { try { UiKit.DarkCaption(this); } catch { } ShowMem(); };
 
-            EnhanceUi.Head(this, "2027 新工具包", "二十项本地能力：新增文件快速预览、卸载残留扫描；右键菜单、显示/音频、文件夹备份已接入");
+            EnhanceUi.Head(this, "2027 新工具包", "二十六项本地能力：新增文本对比、文件拆分合并、哈希基线、元数据清理、事件日志、ISO 挂载");
 
-            int x0 = 24, y0 = 104, cw = 250, ch = 150, gx = 14, gy = 10;
+            canvas = new Panel();
+            canvas.Location = new Point(0, 104);
+            canvas.Size = new Size(1110, 840);
+            canvas.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
+            canvas.AutoScroll = true;
+            canvas.BackColor = EnhanceUi.BG;
+            Controls.Add(canvas);
+
+            int x0 = 24, y0 = 0, cw = 250, ch = 150, gx = 14, gy = 10;
             Card(x0, y0, cw, ch, "OCR 取字", "截图、图片、扫描件直接认字；Windows 引擎，零组件。", "打开 OCR", delegate { Open(new OcrForm()); });
             Card(x0 + cw + gx, y0, cw, ch, "PDF 工具箱", "合并、拆分、旋转、加密；PDF 转文字走 OCR。", "打开 PDF", delegate { Open(new PdfForm()); });
             Card(x0 + (cw + gx) * 2, y0, cw, ch, "媒体信息", "分辨率、帧率、码率、音轨、编码一次看清。", "查看媒体", delegate { Open(new MediaForm()); });
@@ -49,6 +58,14 @@ namespace ShutdownTool
             Card(x0 + (cw + gx) * 2, y0 + (ch + gy) * 4, cw, ch, "文件夹备份", "单向备份、先试运行、覆盖保留旧版本；不双向同步、不静默删除。", "开始备份", delegate { Open(new FolderBackupForm()); });
             Card(x0 + (cw + gx) * 3, y0 + (ch + gy) * 4, cw, ch, "文件快速预览", "资源管理器选中文件按空格预览；文本、图片、压缩包目录、文件夹；Esc 关闭。", "打开预览", delegate { Open(new FilePreviewForm()); });
 
+            Card(x0, y0 + (ch + gy) * 5, cw, ch, "文本 / 文件夹对比", "只读比较两个文件或两个目录；忽略空白/大小写；差异逐行展开。", "打开对比", delegate { Open(new DiffForm()); });
+            Card(x0 + cw + gx, y0 + (ch + gy) * 5, cw, ch, "文件拆分 / 合并", "按 MB 切片，生成 SHA256 清单；合并前逐片校验，缺片/错片不落盘。", "打开拆分", delegate { Open(new SplitJoinForm()); });
+            Card(x0 + (cw + gx) * 2, y0 + (ch + gy) * 5, cw, ch, "文件哈希基线", "建立一次 SHA256 基线；巡检新增、缺失、内容变化与仅时间变化。", "打开基线", delegate { Open(new HashBaselineForm()); });
+            Card(x0 + (cw + gx) * 3, y0 + (ch + gy) * 5, cw, ch, "图片元数据清理", "删除 JPEG 的 EXIF/XMP/IPTC/注释、PNG 文本；不重新编码。", "打开清理", delegate { Open(new ExifCleanForm()); });
+
+            Card(x0, y0 + (ch + gy) * 6, cw, ch, "事件日志查看器", "只读查看 System / Application / Setup；按级别、时间、Event ID 过滤。", "查看日志", delegate { Open(new EventLogForm()); });
+            Card(x0 + cw + gx, y0 + (ch + gy) * 6, cw, ch, "ISO 挂载 / 卸载", "调用 Windows 原生虚拟光驱，只读挂载；不安装第三方光驱。", "打开 ISO", delegate { Open(new IsoMountForm()); });
+
             mem = new Label();
             mem.Text = "";
             mem.ForeColor = EnhanceUi.SUB;
@@ -56,18 +73,22 @@ namespace ShutdownTool
             mem.Location = new Point(28, 960);
             mem.Size = new Size(420, 20);
             Controls.Add(mem);
+            mem.BringToFront();
 
             Button trim = EnhanceUi.Btn("整理内存", UiKit.A(56, 189, 248), 470, 952, 100, 32);
             trim.Click += delegate { TrimNow(); };
             Controls.Add(trim);
+            trim.BringToFront();
 
             Button comp = EnhanceUi.Btn("组件目录", UiKit.A(148, 163, 184), 582, 952, 96, 32);
             comp.Click += delegate { EnhanceRuntime.OpenPath(EnhanceRuntime.ComponentDir); };
             Controls.Add(comp);
+            comp.BringToFront();
 
             Button close = EnhanceUi.Btn("关闭", UiKit.A(51, 65, 85), 986, 952, 96, 34);
             close.Click += delegate { Close(); };
             Controls.Add(close);
+            close.BringToFront();
         }
 
         void Open(Form f)
@@ -94,7 +115,7 @@ namespace ShutdownTool
         void Card2(int x, int y, int w, int h, string title, string desc, string btn1, EventHandler act1, string btn2, EventHandler act2)
         {
             Panel card = EnhanceUi.Card(x, y, w, h);
-            Controls.Add(card);
+            canvas.Controls.Add(card);
 
             Label t = new Label();
             t.Text = title;
@@ -124,7 +145,7 @@ namespace ShutdownTool
         void Card(int x, int y, int w, int h, string title, string desc, string btn, EventHandler act)
         {
             Panel card = EnhanceUi.Card(x, y, w, h);
-            Controls.Add(card);
+            canvas.Controls.Add(card);
 
             Label t = new Label();
             t.Text = title;

@@ -2,6 +2,19 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.36.0 · 六项原生能力 / 二十六项工具包 / 搜索命中修复（2026-12-04）
+
+- 文本 / 文件夹对比：新增 `Src/DiffForm.cs`。文本逐行 LCS，目录递归比较大小与 SHA256；状态分为相同 / 大小不同 / 内容不同 / 仅左 / 仅右 / 无法读取；可忽略空白与大小写。单文件文本逐行着色，二进制只比哈希；只读，不覆盖原文件。
+- 文件拆分 / 合并：新增 `Src/SplitJoinForm.cs`。按 MB 切片，生成 `原名.part001` 与 `原名.split.json`；清单记录整体 SHA256 与每片 SHA256；合并前逐片核对大小和哈希，再核对整体哈希，缺片 / 错片 / 整体不符都中止；先写 `.joining`，成功后才改名，不静默覆盖。
+- 文件哈希基线：新增 `Src/HashBaselineForm.cs`。建立 SHA256 基线 JSON，巡检新增 / 缺失 / 内容变化 / 仅时间变化；默认基线在「文档\栖岚匣哈希基线\目录名.hash.json」，可导出 CSV；只读巡检，不删除目标文件。
+- 图片元数据清理：新增 `Src/ExifCleanForm.cs`。JPEG 删除 APP1（EXIF / XMP）、APP13（IPTC）与 COM 注释；PNG 删除 `tEXt` / `zTXt` / `iTXt` / `eXIf` / `tIME`；不重新编码、保留 ICC，输出文件名加 `_clean`；会移除方向标记，界面提示先备份。
+- 事件日志查看器：新增 `Src/EventLogForm.cs`。只读读取 Application / System / Setup / Security，按最近 1 小时 / 24 小时 / 7 天 / 30 天 / 全部、级别、Event ID 过滤，最多 200 / 500 / 1000 / 2000 条；详情与 CSV 导出；不清理、不停用、不修改日志。
+- ISO 挂载 / 卸载：新增 `Src/IsoMountForm.cs`。调用 Windows `Mount-DiskImage` / `Dismount-DiskImage`，只读挂载、返回盘符、刷新 `DriveType=5` 光驱列表、打开盘符；不装第三方虚拟光驱，不写引导盘。挂载通常需要管理员权限。
+- 增强工具中心扩到 26 项：`Src/EnhanceHub.cs` 改为 26 张卡与 `Canvas + AutoScroll`，新增上述 6 张卡；底部“整理内存 / 组件目录 / 关闭”固定。
+- 搜索框命中修复：`Src/MainForm.Ui.cs` 的 `MakeInput` 增加透明命中层，点击输入框外圈槽位也会聚焦；`Src/PaletteForm.cs` 打开全局搜索后强制 `Activate`、`Focus`、`SelectAll`。
+- 新工具统一输入槽：新增 `Src/ToolUi.cs`，外圈圆角面板可点、内圈无边框单行框，避免只点到 17px 编辑区。
+- 构建：主程序 4,184,976 字节，7z 1,637,724 字节；SHA256 `e32e0d81ca314727249959ddae81d31aba660922119634fde4e9e386a8a26cb4`；Authenticode 状态 Valid。
+
 ## v19.35.4 · 文件快速预览 / 卸载残留 / 四分区 / 二十项工具包（2026-12-04）
 
 本次合并 v19.35.1–v19.35.4 的改动。

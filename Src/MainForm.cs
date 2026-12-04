@@ -5497,7 +5497,7 @@ namespace ShutdownTool
             {
                 if (globalPalette != null && !globalPalette.IsDisposed)
                 {
-                    try { globalPalette.Activate(); globalPalette.Focus(); } catch (Exception dgRe) { Diag.Swallow("MainForm.cs:palette-reopen", dgRe); }
+                    try { globalPalette.Activate(); globalPalette.FocusInput(); } catch (Exception dgRe) { Diag.Swallow("MainForm.cs:palette-reopen", dgRe); }
                     return;
                 }
                 List<PaletteItem> items = BuildGlobalItems();
@@ -5510,6 +5510,7 @@ namespace ShutdownTool
                 globalPalette = f;
                 f.FormClosed += delegate { if (globalPalette == f) globalPalette = null; };
                 f.Show();
+                f.FocusInput();
                 Log("[全局搜索] 条目 " + items.Count);
             }
             catch (Exception ex)
