@@ -2,6 +2,14 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.37.0 · 日常效率包 / Office 元数据 / 数据格式 / 时间戳（2026-12-04）
+
+- Office 元数据清理：新增 `Src/OfficeMetaCore.cs` + `Src/OfficeMetaForm.cs`。支持 docx / docm / xlsx / xlsm / pptx / pptm；清除作者、最后修改者、公司 / 管理器、自定义属性、创建 / 修改 / 修订时间；只操作 `docProps`，正文、样式、关系与媒体不动；输出同目录 `_clean` 文件，原文件保留；ZIP 失败自动回滚，不覆盖源文件。
+- 数据格式工具箱：新增 `Src/DataToolCore.cs` + `Src/DataToolForm.cs`。JSON 格式化 / 压缩、JSON → CSV、CSV → JSON、XML 格式化；CSV 支持引号、逗号、CRLF 与字段内换行；全部本地解析，不装 Python、不联网。
+- 文件时间戳批量：新增 `Src/StampCore.cs` + `Src/StampForm.cs`。按文件夹设置或整体偏移创建 / 修改 / 访问时间；先预览、应用前确认、可撤销最近一次；只改文件时间属性，不打开或改写内容。
+- 入口：新增 `Src/DailyPackForm.cs`；2027 新工具包底部新增“日常效率包”按钮，Ctrl+K 增加“日常效率包 / Office 元数据清理 / 数据格式工具箱 / 文件时间戳批量”四项。二维码生成、端口与进程、屏幕取色 / 标尺已有，不重复造。
+- 细节：增强工具中心标题更新为“二十九项本地能力”；画布滚动条接入 `DarkScrollBar`。
+- 构建：主程序 4,227,984 字节，7z 1,650,457 字节；SHA256 `22a6906e95f624fbc29845c1755511b68e1dbccdf556bf6590c994705b519a19`；Authenticode 状态 Valid。
 ## v19.36.1 · 事件日志深色列表 / 自绘数字步进器（2026-12-04）
 
 - 事件日志查看器：`DarkListView` 全自绘表头、数据行、隔行底色、选中态与空区；不再依赖系统 `ListView` 白底，横向/纵向原生滚动条一并收起，滚轮仍可浏览。

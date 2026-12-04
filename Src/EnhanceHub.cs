@@ -22,7 +22,7 @@ namespace ShutdownTool
             Font = new Font("Microsoft YaHei UI", 9F);
             Shown += delegate { try { UiKit.DarkCaption(this); } catch { } ShowMem(); };
 
-            EnhanceUi.Head(this, "2027 新工具包", "二十六项本地能力：新增文本对比、文件拆分合并、哈希基线、元数据清理、事件日志、ISO 挂载");
+            EnhanceUi.Head(this, "2027 新工具包", "二十九项本地能力：新增 Office 元数据、JSON/CSV/XML、文件时间戳三项日常效率工具");
 
             canvas = new Panel();
             canvas.Location = new Point(0, 104);
@@ -31,6 +31,7 @@ namespace ShutdownTool
             canvas.AutoScroll = true;
             canvas.BackColor = EnhanceUi.BG;
             Controls.Add(canvas);
+            try { DarkScrollBar.Attach(canvas); } catch { }
 
             int x0 = 24, y0 = 0, cw = 250, ch = 150, gx = 14, gy = 10;
             Card(x0, y0, cw, ch, "OCR 取字", "截图、图片、扫描件直接认字；Windows 引擎，零组件。", "打开 OCR", delegate { Open(new OcrForm()); });
@@ -84,6 +85,16 @@ namespace ShutdownTool
             comp.Click += delegate { EnhanceRuntime.OpenPath(EnhanceRuntime.ComponentDir); };
             Controls.Add(comp);
             comp.BringToFront();
+
+            Button daily = EnhanceUi.Btn("日常效率包", EnhanceUi.CYAN, 690, 952, 116, 32);
+            daily.Click += delegate
+            {
+                using (DailyPackForm f = new DailyPackForm()) f.ShowDialog(this);
+                EnhanceRuntime.TrimQuiet();
+                ShowMem();
+            };
+            Controls.Add(daily);
+            daily.BringToFront();
 
             Button close = EnhanceUi.Btn("关闭", UiKit.A(51, 65, 85), 986, 952, 96, 34);
             close.Click += delegate { Close(); };

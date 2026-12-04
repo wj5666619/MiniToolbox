@@ -5,9 +5,9 @@
 <div align="center">
   <img src="docs/assets/workbench_v1930.png" alt="栖岚匣工作台总览" width="860">
   <h3>一台电脑的小事，交给它。</h3>
-  <p><b>26 项原生工具 · 88 个网页工具 · 单文件 4.19 MB · 免安装 · 三套材质</b></p>
+  <p><b>29 项原生工具 · 88 个网页工具 · 单文件 4.23 MB · 免安装 · 三套材质</b></p>
   <p>
-    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.36.1</b></a>
+    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.37.0</b></a>
     ｜ <a href="https://github.com/wj5666619/MiniToolbox/releases">7z / 全部版本</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/">官网</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/#skins">三套材质</a>
@@ -25,11 +25,11 @@
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 [![Telegram](https://img.shields.io/badge/Telegram-用户交流群-26A5E4?logo=telegram&logoColor=white)](https://t.me/wj5666619)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.36.1 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.37.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
-一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……26 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.19 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.36.1 在 26 项能力基础上只做视觉收口：事件日志列表改为全自绘深色，拆分/合并的每片大小改为深色自绘步进器。v19.36.0 新增文本/文件夹对比、拆分/合并、哈希基线、元数据清理、事件日志与 ISO 挂载；资源管理器选中文件按空格即可预览，文本 / 图片 / ZIP / Office 容器按类型处理。文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
+一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……29 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.23 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.37.0 新增日常效率包：Office 元数据清理、JSON/CSV/XML 工具箱、文件时间戳批量；v19.36.1 的深色事件日志与自绘步进器继续保留。v19.36.0 新增文本/文件夹对比、拆分/合并、哈希基线、元数据清理、事件日志与 ISO 挂载；资源管理器选中文件按空格即可预览，文本 / 图片 / ZIP / Office 容器按类型处理。文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
 
-> 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 190 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
+> 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 197 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
 ## 下载
 
@@ -37,17 +37,17 @@
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,190,096 字节 |
-| 压缩包 | [MiniToolbox_v19.36.1.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.36.1.7z) | 1,639,841 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,227,984 字节 |
+| 压缩包 | [MiniToolbox_v19.37.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.37.0.7z) | 1,650,457 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 23,958,757 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包、ToolSite.zip、update.json 与 SBOM 的 SHA256；清单不包含自身 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
 | 全部版本 | [Releases](https://github.com/wj5666619/MiniToolbox/releases) | 全部 tag，可回退旧版 |
 
-校验（v19.36.1）：
+校验（v19.37.0）：
 
 ```
-SHA256  2c2c2ebe3bce4c106b973f8e7229db69f6c5a911e326ab90ec5737f7ac406801
+SHA256  22a6906e95f624fbc29845c1755511b68e1dbccdf556bf6590c994705b519a19
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -105,7 +105,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 
 | 入口 | 用途 |
 | --- | --- |
-| [源码目录](Src) | 190 个 C# 文件：主窗口、各功能页、主题、音效、配置、诊断、策略、审计、验签 |
+| [源码目录](Src) | 197 个 C# 文件：主窗口、各功能页、主题、音效、配置、诊断、策略、审计、验签 |
 | [build.ps1](build.ps1) | 一键编译、可选签名、计算 SHA256、写 update.json、7z 打包 |
 | [官网源码](docs/index.html) | GitHub Pages 静态站，含下载、功能矩阵、三套材质演示、08 启动画面、企业说明、校验与 FAQ |
 | [CHANGELOG.md](CHANGELOG.md) | 按版本记录功能、修复与破坏性变更 |
@@ -163,6 +163,13 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 诊断包：关于页导出 zip（版本环境 + 最近日志 + 配置），不含聊天记录、密码库、剪贴板内容。
 - 明确边界：不声称 ISO 27001 / SOC 2 / 等保认证，不替代企业 EDR、DLP、网络准入或合同 SLA。
 
+## 本版改动（v19.37.0）
+
+- 日常效率包：新增 `Src/OfficeMetaCore.cs` + `Src/OfficeMetaForm.cs`，清理 docx / docm / xlsx / xlsm / pptx / pptm 的作者、最后修改者、公司 / 管理器、自定义属性与创建 / 修改 / 修订时间；只改 `docProps`，正文不动，输出 `_clean` 文件，原文件保留。
+- 数据格式工具箱：新增 `Src/DataToolCore.cs` + `Src/DataToolForm.cs`，支持 JSON 格式化 / 压缩、JSON ↔ CSV、XML 格式化；纯本地解析，不装 Python、不上传。
+- 文件时间戳批量：新增 `Src/StampCore.cs` + `Src/StampForm.cs`，按文件夹批量设置或整体偏移创建 / 修改 / 访问时间；先预览、应用前确认、可撤销上次应用。
+- 日常效率包入口：新增 `Src/DailyPackForm.cs`，在 2027 新工具包底部与 Ctrl+K 指令面板提供入口；已有二维码生成、端口与进程、屏幕取色 / 标尺不重复造。
+- 构建：主程序 4,227,984 字节，7z 1,650,457 字节；SHA256 `22a6906e95f624fbc29845c1755511b68e1dbccdf556bf6590c994705b519a19`；Authenticode 状态 Valid。
 ## 本版改动（v19.36.1）
 
 - 事件日志查看器：列表改为 `DarkListView` 全自绘，表头、数据行、隔行底色、选中态与空区统一深色；收起原生横向/纵向滚动条，滚轮浏览保留。

@@ -7342,6 +7342,26 @@ namespace ShutdownTool
             ShowOrTrack(f);
         }
 
+        void ShowDailyPack()
+        {
+            using (DailyPackForm f = new DailyPackForm()) f.ShowDialog(this);
+        }
+
+        void ShowOfficeMeta()
+        {
+            using (OfficeMetaForm f = new OfficeMetaForm(langEn)) f.ShowDialog(this);
+        }
+
+        void ShowDataTool()
+        {
+            using (DataToolForm f = new DataToolForm(langEn)) f.ShowDialog(this);
+        }
+
+        void ShowStamp()
+        {
+            using (StampForm f = new StampForm(langEn)) f.ShowDialog(this);
+        }
+
         void ShowEnhanceHub()
         {
             try
@@ -10057,6 +10077,10 @@ namespace ShutdownTool
             AddPal(list, "电源方案", "Power plan", "", "dianyuan fangan dyfa power plan dianyuan", delegate { ShowPowerPlan(); });
             AddPal(list, "增强工具中心", "Power tools center", "Ctrl+Alt+G", "zengqiang gongju zqgj", delegate { ShowPlusCenter(); });
             AddPal(list, "2027 新工具包", "2027 new tools", "", "2027 xin gongju xgj ocr pdf tiqu wenzi quse biaochi yuyin zhuanwen zhuama huchuan qingli cipan jiankang quanwen jiansuo wenjian zhanyong yingjian yanshou", delegate { ShowEnhanceHub(); });
+            AddPal(list, "日常效率包", "Daily efficiency pack", "", "richang xiaolvbao Office yuanshuju JSON CSV XML shijianchuo", delegate { ShowDailyPack(); });
+            AddPal(list, "Office 元数据清理", "Office metadata cleaner", "", "office yuanshuju qingli docx xlsx pptx zuozhe gongsi", delegate { ShowOfficeMeta(); });
+            AddPal(list, "数据格式工具箱", "Data format toolbox", "", "shuju geshi json csv xml zhuanhuan geshihua", delegate { ShowDataTool(); });
+            AddPal(list, "文件时间戳批量", "Batch timestamps", "", "wenjian shijianchuo piliang chuanggai shijian", delegate { ShowStamp(); });
             AddPal(list, "文件快速预览", "Quick file preview", "Space", "wenjian kuaishu yulan wjksyl preview space kongge", delegate { using (FilePreviewForm f = new FilePreviewForm()) f.ShowDialog(this); });
             AddPal(list, "卸载残留扫描", "Uninstall leftovers", "", "xiezai canliu saomiao xzclsm uninstall leftover residue", delegate { using (UninstallResidueForm f = new UninstallResidueForm()) f.ShowDialog(this); });
             AddPal(list, "计算器 / 四则运算", "Calculator", "", "jisuanqi sizhe yunsuan jsq calc calculator", delegate { using (QuickCalcForm f = new QuickCalcForm()) f.ShowDialog(this); });
