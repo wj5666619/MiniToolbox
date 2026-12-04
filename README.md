@@ -7,7 +7,7 @@
   <h3>一台电脑的小事，交给它。</h3>
   <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 3.77 MB · 免安装 · 三套材质</b></p>
   <p>
-    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.33.0</b></a>
+    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.33.1</b></a>
     ｜ <a href="https://github.com/wj5666619/MiniToolbox/releases">7z / 全部版本</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/">官网</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/#skins">三套材质</a>
@@ -25,9 +25,9 @@
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 [![Telegram](https://img.shields.io/badge/Telegram-用户交流群-26A5E4?logo=telegram&logoColor=white)](https://t.me/wj5666619)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.33.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.33.1 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
-一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……20+ 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 3.77 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.33.0 在 2027 新工具包基础上补齐清理第二季、磁盘健康与全文搜索：大文件/空文件夹/重复/临时文件扫描、WMI + smartctl 深度 SMART、ripgrep 内容检索；主程序单文件，重组件按需下载。
+一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……20+ 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 3.77 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.33.1 在 v19.33.0 基础上收口关于页反馈入口与版本卡；清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
 
 > 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 168 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
@@ -37,17 +37,17 @@
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，3,952,128 字节 |
-| 压缩包 | [MiniToolbox_v19.33.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.33.0.7z) | 1,574,222 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，3,958,272 字节 |
+| 压缩包 | [MiniToolbox_v19.33.1.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.33.1.7z) | 1,576,133 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 23,958,757 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包、ToolSite.zip、update.json 与 SBOM 的 SHA256；清单不包含自身 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
 | 全部版本 | [Releases](https://github.com/wj5666619/MiniToolbox/releases) | 全部 tag，可回退旧版 |
 
-校验（v19.33.0）：
+校验（v19.33.1）：
 
 ```
-SHA256  db69916b7575aa8c71d2bfe6093f9c45d18c5c1466e509ec2eb10ce2bb2e0952
+SHA256  5847424f4428d56944eb94337b817aa7bdc6c13beec5636c6822dc49876d174d
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -163,6 +163,12 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 诊断包：关于页导出 zip（版本环境 + 最近日志 + 配置），不含聊天记录、密码库、剪贴板内容。
 - 明确边界：不声称 ISO 27001 / SOC 2 / 等保认证，不替代企业 EDR、DLP、网络准入或合同 SLA。
 
+## 本版改动（v19.33.1）
+
+- 反馈与建议：关于页点击后弹出三入口——QQ 群（1090095824）/ 电报群、GitHub Issues、发送至作者邮箱；QQ 入口复制群号并尝试唤起客户端，失败时提示手动搜索。
+- 版本卡：移除“复制版本号”按钮，只保留“更新日志”入口。
+- 细节修复：关于页与反馈弹窗的关闭按钮改为无边框 `×`，避免部分主题下显示为方框。
+- 构建：主程序 3,958,272 字节，7z 1,576,133 字节；SHA256 `5847424…d174d`；当前构建未签名。
 ## 本版改动（v19.33.0）
 
 - 清理第二季：`CleanCore` 新增大文件、空文件夹、重复文件（大小分组 + SHA-256）、临时文件扫描；`CleanForm` 改为单一「开始扫描」+ 六种扫描类型，删除仍走回收站。
@@ -376,7 +382,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 .\build.ps1 -NoSign  # 跳过签名，适合本地验证
 ```
 
-> 仓库源码对应 v19.33.0；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
+> 仓库源码对应 v19.33.1；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
 
 `build.ps1` 已包含全部 `Src\*.cs`、WebView2 引用与 10 项内嵌资源；不要只手编 `定时关机.cs`，否则会缺类型和资源。需要手工排查时，以 `build.ps1` 的 `csc` 参数为准。
 

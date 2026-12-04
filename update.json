@@ -1,7 +1,7 @@
 {
-  "version": "19.33.0",
-  "size": 3952128,
-  "sha256": "db69916b7575aa8c71d2bfe6093f9c45d18c5c1466e509ec2eb10ce2bb2e0952",
+  "version": "19.33.1",
+  "size": 3958272,
+  "sha256": "5847424f4428d56944eb94337b817aa7bdc6c13beec5636c6822dc49876d174d",
   "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
-  "notes": "v19.33.0：在 2027 新工具包基础上补齐三项企业级能力——清理第二季（大文件、空文件夹、重复文件、临时文件）、磁盘健康（WMI 基础信息 + smartctl 可选深度 SMART）、全文搜索（ripgrep 按内容检索，支持忽略大小写、隐藏文件与 glob 过滤）。主程序 3,952,128 字节；smartctl、ripgrep 仍按需下载，GPL 组件独立存放，不静态链接进 MIT 主程序。"
+  "notes": "v19.33.1：关于页“反馈与建议”改为三入口——QQ 群（1090095824）/ 电报群、GitHub Issues、发送至作者邮箱；版本卡移除“复制版本号”，只保留“更新日志”；关于页与反馈弹窗的关闭按钮改为无边框 ×，不再显示方框。主程序 3,958,272 字节，未签名构建。"
 }

@@ -28,6 +28,10 @@ namespace ShutdownTool
         const string APP_VER = UiKit.VER;
         // v19.12：反馈统一发到作者邮箱；mailto 会打开系统默认邮件应用并预填主题与正文
         const string FEEDBACK_MAIL = "m18371900557@163.com";
+        // v19.33.1：反馈入口拆成社区群组、GitHub Issues、邮件三条渠道
+        const string QQ_GROUP = "1090095824";
+        const string TELEGRAM_GROUP = "https://t.me/wj5666619";
+        const string GITHUB_FEEDBACK = "https://github.com/wj5666619/MiniToolbox/issues/new/choose";
         Label lblState;
         Panel stateDot;
         Button btnCheck;
@@ -115,6 +119,68 @@ namespace ShutdownTool
             return card;
         }
 
+        Panel MakeFeedbackCard(string title, string sub, int x, int y, int w, int h, EventHandler onClick)
+        {
+            Panel card = new Panel();
+            card.Location = new Point(x, y);
+            card.Size = new Size(w, h);
+            card.BackColor = UiKit.Paper ? UiKit.PaperBg : UiKit.A(26, 30, 38);
+            card.Cursor = Cursors.Hand;
+            card.TabStop = false;
+            card.Paint += (s2, e2) =>
+            {
+                Graphics g = e2.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                Rectangle rc = new Rectangle(0, 0, card.Width - 1, card.Height - 1);
+                using (GraphicsPath path = UiKit.RoundedPath(rc, 12))
+                {
+                    using (SolidBrush br = new SolidBrush(UiKit.Paper ? Color.White : UiKit.A(34, 40, 52)))
+                        g.FillPath(br, path);
+                    using (Pen pen = new Pen(UiKit.Paper ? UiKit.PaperLine : UiKit.AA(46, 255, 255, 255), 1f))
+                        g.DrawPath(pen, path);
+                }
+            };
+            card.Click += onClick;
+
+            Label ti = new Label();
+            ti.Text = title;
+            ti.TabStop = false;
+            ti.ForeColor = UiKit.Paper ? UiKit.Ink : UiKit.A(232, 236, 242);
+            ti.Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold);
+            ti.BackColor = Color.Transparent;
+            ti.Location = new Point(16, 12);
+            ti.AutoSize = true;
+            ti.Cursor = Cursors.Hand;
+            ti.Click += onClick;
+            card.Controls.Add(ti);
+
+            Label su = new Label();
+            su.Text = sub;
+            su.TabStop = false;
+            su.ForeColor = UiKit.Paper ? UiKit.A(88, 98, 112) : UiKit.A(122, 132, 148);
+            su.Font = new Font("Microsoft YaHei UI", 8.2F);
+            su.BackColor = Color.Transparent;
+            su.Location = new Point(16, h - 30);
+            su.Size = new Size(w - 44, 18);
+            su.AutoEllipsis = true;
+            su.Cursor = Cursors.Hand;
+            su.Click += onClick;
+            card.Controls.Add(su);
+
+            Label ar = new Label();
+            ar.Text = "\uE8A7";
+            ar.TabStop = false;
+            ar.ForeColor = UiKit.Paper ? UiKit.A(120, 130, 146) : UiKit.A(96, 108, 126);
+            ar.Font = new Font("Segoe MDL2 Assets", 9F);
+            ar.BackColor = Color.Transparent;
+            ar.Location = new Point(w - 26, h - 24);
+            ar.AutoSize = true;
+            ar.Cursor = Cursors.Hand;
+            ar.Click += onClick;
+            card.Controls.Add(ar);
+            return card;
+        }
+
         public UpdateForm(bool langEn)
         {
             en = langEn;
@@ -154,16 +220,15 @@ namespace ShutdownTool
             ti.AutoSize = true;
             bar.Controls.Add(ti);
 
-            Button btnX = new Button();
-            btnX.Text = "✕";
-            btnX.FlatStyle = FlatStyle.Standard;
-            btnX.FlatAppearance.BorderSize = 0;
-            btnX.BackColor = UiKit.A(26, 30, 38);
+            Label btnX = new Label();
+            btnX.Text = "×";
+            btnX.TextAlign = ContentAlignment.MiddleCenter;
+            btnX.BackColor = Color.Transparent;
             btnX.ForeColor = UiKit.A(150, 158, 172);
-            btnX.Font = new Font("Segoe UI", 10F);
+            btnX.Font = new Font("Segoe UI", 13F);
+            btnX.Cursor = Cursors.Hand;
             btnX.Location = new Point(598, 9);
             btnX.Size = new Size(32, 26);
-            btnX.TabStop = false;
             btnX.Click += (s2, e2) => Close();
             bar.Controls.Add(btnX);
 
@@ -411,22 +476,6 @@ namespace ShutdownTool
             logsAr.Click += (s2, e2) => ShowInlineLog();
             ver.Controls.Add(logsAr);
 
-            Button btnCopy = new RoundBtn(UiKit.A(44, 52, 66), UiKit.A(226, 232, 240));
-            btnCopy.Text = T("复制版本号", "Copy version");
-            btnCopy.Font = new Font("Microsoft YaHei UI", 8.5F);
-            btnCopy.Location = new Point(462, 38);
-            btnCopy.Size = new Size(118, 28);
-            btnCopy.Click += (s2, e2) =>
-            {
-                try { Clipboard.SetText(T("栖岚匣 v" + APP_VER, "PerchMist v" + APP_VER)); } catch (Exception dg417_1) { Diag.Swallow("UpdateForm.cs:417", dg417_1); }
-                btnCopy.Text = T("已复制", "Copied");
-                System.Windows.Forms.Timer t1 = new System.Windows.Forms.Timer();
-                t1.Interval = 1400;
-                t1.Tick += (s3, e3) => { t1.Stop(); t1.Dispose(); try { btnCopy.Text = T("复制版本号", "Copy version"); } catch (Exception dg421_1) { Diag.Swallow("UpdateForm.cs:421", dg421_1); } };
-                t1.Start();
-            };
-            ver.Controls.Add(btnCopy);
-
             Panel line = new Panel();
             line.BackColor = UiKit.A(44, 50, 62);
             line.Location = new Point(20, 86);
@@ -475,8 +524,8 @@ namespace ShutdownTool
                 170, 422, 152, 76, (s2, e2) => { try { Process.Start("explorer.exe", Path.GetDirectoryName(Application.ExecutablePath)); } catch (Exception dg471_1) { Diag.Swallow("UpdateForm.cs:471", dg471_1); } }));
             Controls.Add(MakeLinkCard(T("源码与编译", "Source & build"), T("csc 编译说明", "Single-file csc"), "\uE943",
                 324, 422, 152, 76, (s2, e2) => ShowSourceInfo()));
-            Controls.Add(MakeLinkCard(T("反馈与建议", "Feedback"), T("诊断包发到我的邮箱", "Email diag bundle"), "\uE715",
-                478, 422, 152, 76, (s2, e2) => ExportInfo()));
+            Controls.Add(MakeLinkCard(T("反馈与建议", "Feedback"), T("选择反馈渠道", "Choose a channel"), "\uE715",
+                478, 422, 152, 76, (s2, e2) => ShowFeedbackMenu()));
 
             Label srcLbl = new Label();
             srcLbl.ForeColor = UiKit.Paper ? UiKit.Ink : UiKit.A(112, 124, 142);
@@ -500,8 +549,8 @@ namespace ShutdownTool
             Controls.Add(srcSet);
 
             Label foot = new Label();
-            foot.Text = T("栖岚匣 v" + APP_VER + " · 单文件绿软 · 无需安装即可运行 · 自签名证书",
-                "PerchMist v" + APP_VER + " · portable · self-signed");
+            foot.Text = T("栖岚匣 v" + APP_VER + " · 单文件绿软 · 无需安装即可运行 · 未签名构建",
+                "PerchMist v" + APP_VER + " · portable · unsigned");
             foot.ForeColor = UiKit.Paper ? UiKit.Ink : UiKit.A(96, 106, 122);
             foot.Font = new Font("Microsoft YaHei UI", 7.5F);
             foot.BackColor = Color.Transparent;
@@ -1461,16 +1510,15 @@ namespace ShutdownTool
             chipV.Size = new Size(52, 20);
             bar.Controls.Add(chipV);
 
-            Button btnX = new Button();
-            btnX.Text = "✕";
-            btnX.FlatStyle = FlatStyle.Standard;
-            btnX.FlatAppearance.BorderSize = 0;
-            btnX.BackColor = UiKit.A(26, 30, 38);
+            Label btnX = new Label();
+            btnX.Text = "×";
+            btnX.TextAlign = ContentAlignment.MiddleCenter;
+            btnX.BackColor = Color.Transparent;
             btnX.ForeColor = UiKit.A(150, 158, 172);
-            btnX.Font = new Font("Segoe UI", 10F);
+            btnX.Font = new Font("Segoe UI", 13F);
+            btnX.Cursor = Cursors.Hand;
             btnX.Location = new Point(558, 9);
             btnX.Size = new Size(32, 26);
-            btnX.TabStop = false;
             btnX.Click += (s2, e2) => onBack(s2, e2);
             bar.Controls.Add(btnX);
 
@@ -2021,6 +2069,140 @@ namespace ShutdownTool
                 + "    /out:toolbox.exe main.cs Src\\*.cs\n\n"
                 + "Issues and PRs welcome; sign your own builds.");
             MessageBox.Show(this, s, T("源码与编译", "Source & build"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        // v19.33.1：反馈与建议先弹三选一菜单；邮件项继续复用诊断包与邮件流程
+        void ShowFeedbackMenu()
+        {
+            int pick = 0;
+            using (Form dlg = new Form())
+            {
+                dlg.FormBorderStyle = FormBorderStyle.None;
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.ClientSize = new Size(480, 350);
+                dlg.BackColor = UiKit.Paper ? UiKit.PaperBg : UiKit.A(17, 21, 27);
+                dlg.ShowInTaskbar = false;
+                dlg.KeyPreview = true;
+                dlg.KeyDown += (s2, e2) => { if (e2.KeyCode == Keys.Escape) dlg.Close(); };
+                dlg.Paint += (s2, e2) =>
+                {
+                    using (Pen pen = new Pen(UiKit.Paper ? UiKit.PaperLine : UiKit.A(58, 66, 80), 1f))
+                        e2.Graphics.DrawRectangle(pen, 0, 0, dlg.Width - 1, dlg.Height - 1);
+                };
+
+                Panel bar = new Panel();
+                bar.BackColor = UiKit.Paper ? Color.White : UiKit.A(26, 30, 38);
+                bar.Location = new Point(0, 0);
+                bar.Size = new Size(480, 44);
+                dlg.Controls.Add(bar);
+
+                Label ti = new Label();
+                ti.Text = T("反馈与建议", "Feedback & suggestions");
+                ti.ForeColor = UiKit.Paper ? UiKit.Ink : UiKit.A(232, 236, 242);
+                ti.Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold);
+                ti.BackColor = Color.Transparent;
+                ti.Location = new Point(18, 11);
+                ti.AutoSize = true;
+                bar.Controls.Add(ti);
+
+                Label bx = new Label();
+                bx.Text = "×";
+                bx.TextAlign = ContentAlignment.MiddleCenter;
+                bx.ForeColor = UiKit.Paper ? UiKit.A(92, 102, 118) : UiKit.A(150, 158, 172);
+                bx.Font = new Font("Segoe UI", 13F);
+                bx.BackColor = Color.Transparent;
+                bx.Cursor = Cursors.Hand;
+                bx.Location = new Point(438, 8);
+                bx.Size = new Size(32, 27);
+                bx.Click += (s2, e2) => dlg.Close();
+                bar.Controls.Add(bx);
+
+                Panel barLine = new Panel();
+                barLine.BackColor = UiKit.Paper ? UiKit.PaperLine : UiKit.A(44, 50, 62);
+                barLine.Location = new Point(0, 43);
+                barLine.Size = new Size(480, 1);
+                bar.Controls.Add(barLine);
+
+                Point dragPt = Point.Empty;
+                bar.MouseDown += (s2, e2) => { dragPt = e2.Location; };
+                bar.MouseMove += (s2, e2) =>
+                {
+                    if (e2.Button == MouseButtons.Left && dragPt != Point.Empty)
+                        dlg.Location = new Point(dlg.Location.X + e2.X - dragPt.X, dlg.Location.Y + e2.Y - dragPt.Y);
+                };
+                bar.MouseUp += (s2, e2) => { dragPt = Point.Empty; };
+
+                Label cap = new Label();
+                cap.Text = T("选一个渠道，带上版本号与复现步骤会更快", "Pick a channel; include version and steps");
+                cap.ForeColor = UiKit.Paper ? UiKit.A(88, 98, 112) : UiKit.A(130, 140, 156);
+                cap.Font = new Font("Microsoft YaHei UI", 8.5F);
+                cap.BackColor = Color.Transparent;
+                cap.Location = new Point(20, 58);
+                cap.AutoSize = true;
+                dlg.Controls.Add(cap);
+
+                EventHandler qqPick = (s2, e2) => { pick = 1; dlg.Close(); };
+                EventHandler tgPick = (s2, e2) => { pick = 2; dlg.Close(); };
+                EventHandler ghPick = (s2, e2) => { pick = 3; dlg.Close(); };
+                EventHandler mailPick = (s2, e2) => { pick = 4; dlg.Close(); };
+
+                dlg.Controls.Add(MakeFeedbackCard(T("QQ 群", "QQ group"),
+                    T("群号 " + QQ_GROUP + " · 点击复制", "Group " + QQ_GROUP + " · click to copy"),
+                    20, 80, 212, 82, qqPick));
+                dlg.Controls.Add(MakeFeedbackCard(T("电报群", "Telegram"),
+                    T("@wj5666619 · 点击打开", "@wj5666619 · click to open"),
+                    248, 80, 212, 82, tgPick));
+                dlg.Controls.Add(MakeFeedbackCard(T("GitHub 反馈与建议", "GitHub feedback"),
+                    T("在 Issues 里描述问题或建议", "Open an issue on GitHub"),
+                    20, 174, 440, 62, ghPick));
+                dlg.Controls.Add(MakeFeedbackCard(T("发送至我的邮箱", "Send to my email"),
+                    T("导出诊断包并打开邮件草稿", "Export diagnostics and open a mail draft"),
+                    20, 246, 440, 62, mailPick));
+
+                Label note = new Label();
+                note.Text = T("诊断包只在你确认后生成，不会自动上传。", "The diagnostics bundle is generated only after you confirm; it is never uploaded automatically.");
+                note.ForeColor = UiKit.Paper ? UiKit.A(120, 130, 146) : UiKit.A(100, 110, 126);
+                note.Font = new Font("Microsoft YaHei UI", 8F);
+                note.BackColor = Color.Transparent;
+                note.Location = new Point(20, 322);
+                note.Size = new Size(440, 18);
+                dlg.Controls.Add(note);
+
+                dlg.ShowDialog(this);
+            }
+
+            if (pick == 1)
+            {
+                try { Clipboard.SetText(QQ_GROUP); }
+                catch (Exception dgQQClip) { Diag.Swallow("UpdateForm.cs:Feedback:qq:clip", dgQQClip); }
+                bool opened = false;
+                try
+                {
+                    Process.Start(new ProcessStartInfo(
+                        "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=" + QQ_GROUP + "&card_type=group&source=qrcode")
+                    { UseShellExecute = true });
+                    opened = true;
+                }
+                catch (Exception dgQQOpen) { Diag.Swallow("UpdateForm.cs:Feedback:qq:open", dgQQOpen); }
+                Ui2.Toast(this, opened
+                    ? T("QQ 群号 " + QQ_GROUP + " 已复制，正在打开 QQ", "QQ group " + QQ_GROUP + " copied; opening QQ")
+                    : T("QQ 群号 " + QQ_GROUP + " 已复制，请在 QQ 中搜索加入", "QQ group " + QQ_GROUP + " copied; search it in QQ"),
+                    opened ? Ui2.ACCENT : Ui2.WARN, 4200);
+            }
+            else if (pick == 2)
+            {
+                try { Process.Start(new ProcessStartInfo(TELEGRAM_GROUP) { UseShellExecute = true }); }
+                catch (Exception dgTG) { Diag.Swallow("UpdateForm.cs:Feedback:tg", dgTG); Ui2.ToastBad(this, T("没打开电报群，请手动访问 " + TELEGRAM_GROUP, "Could not open Telegram; visit " + TELEGRAM_GROUP)); }
+            }
+            else if (pick == 3)
+            {
+                try { Process.Start(new ProcessStartInfo(GITHUB_FEEDBACK) { UseShellExecute = true }); }
+                catch (Exception dgGH) { Diag.Swallow("UpdateForm.cs:Feedback:gh", dgGH); Ui2.ToastBad(this, T("没打开 GitHub，请手动访问仓库 Issues", "Could not open GitHub; visit the repo Issues")); }
+            }
+            else if (pick == 4)
+            {
+                ExportInfo();
+            }
         }
 
         void ExportInfo()
