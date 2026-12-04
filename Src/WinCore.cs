@@ -140,7 +140,17 @@ namespace ShutdownTool
                 RECT r;
                 GetWindowRect(h, out r);
                 if (mode == 1) SetWindowPos(h, IntPtr.Zero, wa.Left, wa.Top, wa.Width / 2, wa.Height, SWP_NOZORDER | SWP_NOACTIVATE);
-                else if (mode == 2) SetWindowPos(h, IntPtr.Zero, wa.Left + wa.Width / 2, wa.Top, wa.Width / 2, wa.Height, SWP_NOZORDER | SWP_NOACTIVATE);
+                else if (mode == 2) SetWindowPos(h, IntPtr.Zero, wa.Left + wa.Width / 2, wa.Top, wa.Width - wa.Width / 2, wa.Height, SWP_NOZORDER | SWP_NOACTIVATE);
+                else if (mode >= 5 && mode <= 8)
+                {
+                    int w2 = wa.Width / 2;
+                    int h2 = wa.Height / 2;
+                    int x = (mode == 6 || mode == 8) ? wa.Left + w2 : wa.Left;
+                    int y = (mode == 7 || mode == 8) ? wa.Top + h2 : wa.Top;
+                    int ww = (mode == 6 || mode == 8) ? wa.Width - w2 : w2;
+                    int hh = (mode == 7 || mode == 8) ? wa.Height - h2 : h2;
+                    SetWindowPos(h, IntPtr.Zero, x, y, ww, hh, SWP_NOZORDER | SWP_NOACTIVATE);
+                }
             }
             catch (Exception dg145_1) { Diag.Swallow("WinCore.cs:145", dg145_1); }
         }

@@ -201,15 +201,15 @@ footer{color:var(--sub)}
 
   <section id="supply">
     <div class="wrap">
-      <div class="sec-head"><span class="idx">04<br>SUPPLY</span><div><h2>发布链，<br>不是“传个 exe”。</h2><p class="sub">从源码到 Release，每一步都有产物或记录；新版本由维护者构建，Release 附 SHA256SUMS 与 SBOM。当前 v19.35.0 未签名，请以 SHA256 为准。</p></div></div>
+      <div class="sec-head"><span class="idx">04<br>SUPPLY</span><div><h2>发布链，<br>不是“传个 exe”。</h2><p class="sub">从源码到 Release，每一步都有产物或记录；新版本由维护者构建，Release 附 SHA256SUMS 与 SBOM。当前 v19.35.4 未签名，请以 SHA256 为准。</p></div></div>
       <div class="flow">
         <div class="step"><b>01 / SOURCE</b><span>公开源码与构建脚本，提交可追溯。</span></div>
         <div class="step"><b>02 / CI</b><span>Windows runner 编译，权限按作业最小化。</span></div>
-        <div class="step"><b>03 / SIGN</b><span>可选 Authenticode；当前 v19.35.0 未签名，发布以 SHA256 为准。</span></div>
+        <div class="step"><b>03 / SIGN</b><span>可选 Authenticode；当前 v19.35.4 未签名，发布以 SHA256 为准。</span></div>
         <div class="step"><b>04 / HASH</b><span>SHA256SUMS + SBOM + update.json。</span></div>
         <div class="step"><b>05 / RELEASE</b><span>新版本 tag 与 VER 一致；SHA256SUMS 与 SBOM 随资产发布。</span></div>
       </div>
-      <p class="note">当前 v19.35.0 是未签名构建，没有 Authenticode 证书链。SHA256 与 SBOM 只能证明产物一致，不等于公共 CA 信任；企业分发前应把 SHA256、内部软件白名单一起核对。</p>
+      <p class="note">当前 v19.35.4 是未签名构建，没有 Authenticode 证书链。SHA256 与 SBOM 只能证明产物一致，不等于公共 CA 信任；企业分发前应把 SHA256、内部软件白名单一起核对。</p>
     </div>
   </section>
 

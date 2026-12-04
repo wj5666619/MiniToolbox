@@ -211,6 +211,12 @@ namespace ShutdownTool
         void HubPlaceholder(TextBoxBase tb, string hint, Control parent)
         {
             if (tb == null || parent == null || hint == null || hint.Length == 0) return;
+            if (!tb.Multiline)
+            {
+                // 单行输入统一用原生 cue，提示画在输入框内部，不另盖 Label。
+                Ui2.Cue(tb, hint);
+                return;
+            }
             Label ph = new Label();
             ph.Text = hint;
             ph.ForeColor = UiKit.Paper ? Color.FromArgb(126, 112, 92) : Color.FromArgb(156, 170, 190);
@@ -227,6 +233,7 @@ namespace ShutdownTool
             tb.TextChanged += delegate { ph.Visible = (tb.TextLength == 0); };
             tb.Leave += delegate { ph.Visible = (tb.TextLength == 0); };
             parent.Controls.Add(ph);
+            Ui2.HardenPlaceholder(ph, tb);
             ph.BringToFront();
         }
 

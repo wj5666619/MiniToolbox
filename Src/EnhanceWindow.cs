@@ -37,14 +37,14 @@ namespace ShutdownTool
             Text = "窗口增强 · 栖岚匣";
             BackColor = EnhanceUi.BG;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(1040, 660);
-            MinimumSize = new Size(1040, 660);
+            ClientSize = new Size(1040, 700);
+            MinimumSize = new Size(1040, 700);
             ShowIcon = false;
             MaximizeBox = false;
             Font = new Font("Microsoft YaHei UI", 9F);
             Shown += delegate { try { UiKit.DarkCaption(this); } catch { } Reload(); };
 
-            EnhanceUi.Head(this, "窗口增强", "置顶 · 半屏 · 最大化 · 透明度 · 截图 · 复制标题；对任意可见窗口生效");
+            EnhanceUi.Head(this, "窗口增强", "置顶 · 半屏 · 四分区 · 透明度 · 截图 · 复制标题；对任意可见窗口生效");
 
             lv = V71Ui.List(new string[] { "窗口标题", "进程", "PID", "状态" }, new int[] { 360, 140, 70, 110 }, 24, 110, 680, 430);
             lv.FullRowSelect = true;
@@ -95,7 +95,22 @@ namespace ShutdownTool
             };
             Controls.Add(copy);
 
-            Button closeWin = EnhanceUi.Btn("关闭窗口", EnhanceUi.RED, 724, 310, 272, 38);
+            Label zoneLbl = EnhanceUi.Note("四分区", 724, 306, 80, 18);
+            Controls.Add(zoneLbl);
+            Button z1 = EnhanceUi.Btn("左上", UiKit.A(45, 212, 191), 724, 326, 62, 30);
+            z1.Click += delegate { SnapZone(5); };
+            Controls.Add(z1);
+            Button z2 = EnhanceUi.Btn("右上", UiKit.A(45, 212, 191), 790, 326, 62, 30);
+            z2.Click += delegate { SnapZone(6); };
+            Controls.Add(z2);
+            Button z3 = EnhanceUi.Btn("左下", UiKit.A(45, 212, 191), 856, 326, 62, 30);
+            z3.Click += delegate { SnapZone(7); };
+            Controls.Add(z3);
+            Button z4 = EnhanceUi.Btn("右下", UiKit.A(45, 212, 191), 922, 326, 62, 30);
+            z4.Click += delegate { SnapZone(8); };
+            Controls.Add(z4);
+
+            Button closeWin = EnhanceUi.Btn("关闭窗口", EnhanceUi.RED, 724, 580, 272, 34);
             closeWin.Click += delegate
             {
                 WinCore.Item it = Sel();
@@ -142,7 +157,7 @@ namespace ShutdownTool
             Controls.Add(close);
 
             status = EnhanceUi.Status(this);
-            status.Location = new Point(24, 604);
+            status.Location = new Point(24, 640);
             status.Size = new Size(900, 20);
         }
 
@@ -167,9 +182,17 @@ namespace ShutdownTool
             return lv.SelectedItems[0].Tag as WinCore.Item;
         }
 
-        void ApplyAlpha()
+        void SnapZone(int mode)
         {
             WinCore.Item it = Sel();
+            if (it == null) return;
+            WinCore.Snap(it, mode);
+            Thread.Sleep(250);
+            Reload();
+        }
+
+        void ApplyAlpha()
+        {            WinCore.Item it = Sel();
             if (it == null) return;
             try
             {
@@ -240,3 +263,4 @@ namespace ShutdownTool
         }
     }
 }
+

@@ -38,7 +38,12 @@ namespace ShutdownTool
         // v11.0：全局搜索复用同一个面板外壳，只把提示语换掉
         public void SetHint(string s)
         {
-            try { if (ph != null) ph.Text = s; } catch (Exception dg41_1) { Diag.Swallow("PaletteForm.cs:41", dg41_1); }
+            try
+            {
+                if (ph != null) ph.Text = s;
+                if (box != null) Ui2.Cue(box, s);
+            }
+            catch (Exception dg41_1) { Diag.Swallow("PaletteForm.cs:41", dg41_1); }
         }
         public Func<List<string>> RecentProvider;
         public Action<PaletteItem> AfterRun;
@@ -96,7 +101,7 @@ namespace ShutdownTool
             box.Font = new Font("Microsoft YaHei UI", 13F);
             box.Location = new Point(52, 19);
             box.Size = new Size(543, 23);
-            box.TextChanged += delegate { ph.Visible = (box.Text.Length == 0); Filter(); };
+            box.TextChanged += delegate { Filter(); };
             box.KeyDown += delegate (object s, KeyEventArgs e)
             {
                 if (e.KeyCode == Keys.Enter) { RunSel(); e.SuppressKeyPress = true; }
@@ -117,20 +122,12 @@ namespace ShutdownTool
                 else if (e.KeyCode == Keys.PageDown) { list.Step(6); e.SuppressKeyPress = true; }
                 else if (e.KeyCode == Keys.PageUp) { list.Step(-6); e.SuppressKeyPress = true; }
             };
-            box.Leave += delegate { ph.Visible = (box.Text.Length == 0); };
             edge.Controls.Add(box);
+            Ui2.Cue(box, en ? "Search features / pages / hotkeys / notes…" : "搜索功能 / 页面 / 热键 / 便签…");
 
-            ph = new Label();
-            ph.Text = en ? "Function name / pinyin / try: shutdown 30" : "功能名 · 拼音首字母 · 试试「关机 30」";
-            ph.ForeColor = UiKit.A(118, 132, 152);
-            ph.BackColor = UiKit.A(30, 36, 45);
-            ph.Font = new Font("Microsoft YaHei UI", 10.5F);
-            ph.AutoSize = true;
-            ph.Location = new Point(56, 25);
-            ph.Cursor = Cursors.IBeam;
-            ph.Click += delegate { box.Focus(); };
-            edge.Controls.Add(ph);
-            ph.BringToFront();
+            // v19.35.1：不再创建覆盖在输入框上的占位 Label。
+            // 空态提示交给原生 EM_SETCUEBANNER，画在输入框内部；鼠标点到的永远是输入框。
+            ph = null;
 
             list = new PalList();
             list.Font = new Font("Microsoft YaHei UI", 10F);
@@ -163,11 +160,6 @@ namespace ShutdownTool
             {
                 Filter();
                 box.Focus();
-                if (ph != null)
-                {
-                    ph.Visible = (box.TextLength == 0);
-                    ph.BringToFront();
-                }
                 Sfx.Click();
             };
         }
@@ -199,11 +191,7 @@ namespace ShutdownTool
         // ---------- 过滤：意图条目置顶 → 最近用过 → 常规匹配（多词“与”匹配） ----------
         void Filter()
         {
-            if (ph != null)
-            {
-                ph.Visible = (box.TextLength == 0);
-                if (ph.Visible) ph.BringToFront();
-            }
+            // 空态提示由原生 cue 处理，这里不再碰任何占位层。
             string raw = box.Text.Trim();
             string mode = "";
             if (raw.Length > 0 && (raw[0] == '>' || raw[0] == '/'))
@@ -359,7 +347,7 @@ namespace ShutdownTool
             StringBuilder sb = new StringBuilder();
             sb.Append("client=" + ClientSize.Width + "x" + ClientSize.Height);
             sb.Append("  box=" + box.Left + "," + box.Top + " " + box.Width + "x" + box.Height);
-            sb.Append("  ph=" + ph.Left + "," + ph.Top + (ph.Visible ? " shown" : " hidden"));
+            sb.Append("  ph=" + (ph == null ? "none" : ph.Left + "," + ph.Top + (ph.Visible ? " shown" : " hidden")));
             sb.Append("  list=" + list.Left + "," + list.Top + " " + list.Width + "x" + list.Height + " rows=" + list.VisibleCount);
             sb.Append("  tip=" + tip.Left + "," + tip.Top + "  cnt=" + cnt.Left + "," + cnt.Top + " " + cnt.Width + "x" + cnt.Height);
             sb.Append("  glyph=" + glyph.Left + "," + glyph.Top);

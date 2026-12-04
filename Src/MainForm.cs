@@ -35,6 +35,7 @@ namespace ShutdownTool
         string curDesc = "";
         System.Windows.Forms.Timer uiTimer;
         ConfirmForm confirmWin;
+        PaletteForm globalPalette;
         NotifyIcon trayIcon;
         ContextMenuStrip trayMenu;
 
@@ -604,6 +605,12 @@ namespace ShutdownTool
             HookPageAnim();
             InitTray();
             InitReminders();
+            // v19.35.4：资源管理器空格预览钩子；失败不影响主程序，只是退回手动选文件。
+            this.Shown += delegate
+            {
+                try { FilePreviewHook.Start(this); }
+                catch (Exception dgPrev) { Diag.Swallow("MainForm.cs:preview-hook", dgPrev); }
+            };
             // v10.0：开机 6 秒后托盘点一下"今日一句"，不打断启动，也不弹模态窗
             this.Shown += delegate
             {
@@ -5488,15 +5495,26 @@ namespace ShutdownTool
         {
             try
             {
+                if (globalPalette != null && !globalPalette.IsDisposed)
+                {
+                    try { globalPalette.Activate(); globalPalette.Focus(); } catch (Exception dgRe) { Diag.Swallow("MainForm.cs:palette-reopen", dgRe); }
+                    return;
+                }
                 List<PaletteItem> items = BuildGlobalItems();
                 PaletteForm f = new PaletteForm(items, langEn);
-                try { f.SetHint(T("全局搜索：功能 / 页面 / 热键 / 便签 / 剪贴板 / 口令…", "Global search: features / pages / hotkeys / notes / clipboard…")); } catch (Exception dg16062_1) { Diag.Swallow("MainForm.cs:5273", dg16062_1); }
-                ShowOrTrack(f);
+                try { f.SetHint(T("搜索功能 / 页面 / 热键 / 便签…", "Search features / pages / hotkeys / notes…")); } catch (Exception dg16062_1) { Diag.Swallow("MainForm.cs:5273", dg16062_1); }
+                // v19.35.1：全局搜索是常驻浮层，不能走 ShowOrTrack 的模态 ShowDialog；
+                // 否则在搜索结果面板里再点条目会卡在模态循环里，部分 DPI 下还会在
+                // 禁用主窗体的回调里抛 NullReferenceException。这里直接非模态显示。
+                // 必须由字段持有引用：局部变量被回收后窗口会在下一次 GC 时消失。
+                globalPalette = f;
+                f.FormClosed += delegate { if (globalPalette == f) globalPalette = null; };
                 f.Show();
                 Log("[全局搜索] 条目 " + items.Count);
             }
             catch (Exception ex)
             {
+                globalPalette = null;
                 Log("[全局搜索] " + ex.Message);
                 MessageBox.Show(this, T("全局搜索打开失败：" + ex.Message, "Global search failed: " + ex.Message), "全局搜索", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
@@ -5564,10 +5582,11 @@ namespace ShutdownTool
             phQ.Tag = "placeholder";
             phQ.Click += delegate { tb.Focus(); };
             paneIn.Controls.Add(phQ);
+            Ui2.HardenPlaceholder(phQ, tb);
             phQ.Visible = tb.TextLength == 0;
             phQ.BringToFront();
-            tb.TextChanged += delegate { phQ.Visible = tb.TextLength == 0; if (phQ.Visible) phQ.BringToFront(); };
-            tb.GotFocus += delegate { if (tb.TextLength == 0) { phQ.Visible = true; phQ.BringToFront(); } };
+            tb.TextChanged += delegate { phQ.Visible = (tb.TextLength == 0 && !tb.Focused); if (phQ.Visible) phQ.BringToFront(); };
+            tb.GotFocus += delegate { phQ.Visible = false; };
 
             ListView lv = MakeDarkList(new string[] { T("链接", "Link"), T("状态", "State"), T("进度", "Progress"), T("保存文件", "File") },
                 new int[] { 330, 110, 80, 210 }, 20, 228, 720, 236);
@@ -8453,29 +8472,8 @@ namespace ShutdownTool
             tbSearch.Width = 322;
             sbSearch.Controls.Add(tbSearch);
 
-            // v12.8：搜索框加占位提示（原来空框没有任何提示，不知道能输入什么）
-            Label phSearch = new Label();
-            phSearch.Text = T("输入关键词筛选（内容、时间都行）", "Type to filter…");
-            phSearch.ForeColor = UiKit.A(128, 140, 160);
-            phSearch.Font = new Font("Microsoft YaHei UI", 9F);
-            phSearch.BackColor = Color.Transparent;
-            phSearch.AutoSize = false;
-            phSearch.TextAlign = ContentAlignment.MiddleLeft;
-            phSearch.Location = new Point(30, (28 - 18) / 2);
-            phSearch.Size = new Size(308, 18);
-            phSearch.Cursor = Cursors.IBeam;
-            phSearch.Tag = "placeholder";
-            phSearch.Click += delegate { tbSearch.Focus(); };
-            tbSearch.TextChanged += delegate { phSearch.Visible = (tbSearch.TextLength == 0); };
-            // 搜索框聚焦时也要保留空态提示：原来一聚焦就把 hint 隐藏，空框看起来像没地方输入。
-            tbSearch.GotFocus += delegate
-            {
-                phSearch.Visible = (tbSearch.TextLength == 0);
-                if (phSearch.Visible) phSearch.BringToFront();
-            };
-            tbSearch.LostFocus += delegate { phSearch.Visible = (tbSearch.TextLength == 0); };
-            sbSearch.Controls.Add(phSearch);
-            phSearch.BringToFront();
+            // 空态提示走原生 cue，不覆盖一个会截获鼠标的 Label。
+            Ui2.Cue(tbSearch, T("搜索内容或时间", "Search content or time"));
 
             ListView lv = MakeDarkList(new string[] { T("时间", "Time"), T("类型", "Kind"), T("内容摘要", "Preview"), T("钉住", "Pinned") },
                 new int[] { 118, 72, 556, 52 }, 20, 140, 842, 272);
@@ -10058,6 +10056,24 @@ namespace ShutdownTool
             AddPal(list, "电源方案", "Power plan", "", "dianyuan fangan dyfa power plan dianyuan", delegate { ShowPowerPlan(); });
             AddPal(list, "增强工具中心", "Power tools center", "Ctrl+Alt+G", "zengqiang gongju zqgj", delegate { ShowPlusCenter(); });
             AddPal(list, "2027 新工具包", "2027 new tools", "", "2027 xin gongju xgj ocr pdf tiqu wenzi quse biaochi yuyin zhuanwen zhuama huchuan qingli cipan jiankang quanwen jiansuo wenjian zhanyong yingjian yanshou", delegate { ShowEnhanceHub(); });
+            AddPal(list, "文件快速预览", "Quick file preview", "Space", "wenjian kuaishu yulan wjksyl preview space kongge", delegate { using (FilePreviewForm f = new FilePreviewForm()) f.ShowDialog(this); });
+            AddPal(list, "卸载残留扫描", "Uninstall leftovers", "", "xiezai canliu saomiao xzclsm uninstall leftover residue", delegate { using (UninstallResidueForm f = new UninstallResidueForm()) f.ShowDialog(this); });
+            AddPal(list, "计算器 / 四则运算", "Calculator", "", "jisuanqi sizhe yunsuan jsq calc calculator", delegate { using (QuickCalcForm f = new QuickCalcForm()) f.ShowDialog(this); });
+            AddPal(list, "选择文件并预览", "Pick and preview", "", "xuanze wenjian yulan xzwjyl pick preview", delegate
+            {
+                string p = EnhanceUi.PickOpen(this, "所有文件|*.*");
+                if (p.Length > 0) FilePreviewForm.OpenPreview(p);
+            });
+            AddPal(list, "快速打开文件", "Quick open file", "", "kuaishu dakai wenjian ksdkwj open file", delegate
+            {
+                string p = EnhanceUi.PickOpen(this, "所有文件|*.*");
+                if (p.Length > 0) { try { System.Diagnostics.Process.Start(p); } catch (Exception ex) { Log("[快速打开] " + ex.Message); } }
+            });
+            AddPal(list, "快速打开文件夹", "Quick open folder", "", "kuaishu dakai wenjianjia ksdkwjj open folder", delegate
+            {
+                string p = EnhanceUi.PickFolder(this, "选择要打开的文件夹");
+                if (p.Length > 0) { try { System.Diagnostics.Process.Start("explorer.exe", p); } catch (Exception ex) { Log("[快速打开] " + ex.Message); } }
+            });
             AddPal(list, "文件占用急救", "File lock rescue", "", "wenjian zhanyong jijiu wjzy flock lock", delegate { using (FileLockForm f = new FileLockForm()) f.ShowDialog(this); });
             AddPal(list, "新机硬件验收", "Hardware check", "", "xinji yingjian yanshou xjyj screen battery keyboard", delegate { using (HardwareCheckForm f = new HardwareCheckForm()) f.ShowDialog(this); });
             AddPal(list, "保持唤醒", "Keep awake", "", "baochi huanxing bc hx awake sleep", delegate { AwakeForm.Open(this); });

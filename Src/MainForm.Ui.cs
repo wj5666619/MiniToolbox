@@ -320,7 +320,14 @@ namespace ShutdownTool
             // 位置由 LayoutShell 统一分配
             sidebar.Width = 168;
             // v19.26.2：顶部空白改成常驻搜索框，填住视觉空档，也给 Ctrl+K 一个可点的入口。
-            Panel sbSearch = new Panel();
+            // v19.35.1：Panel 在部分主题/DPI 下点文字区域不触发 Click，改用无边框 Button 承载，
+            // 视觉仍由下面的 Paint 自绘，点击命中稳定。
+            Button sbSearch = new Button();
+            sbSearch.FlatStyle = FlatStyle.Flat;
+            sbSearch.FlatAppearance.BorderSize = 0;
+            sbSearch.UseVisualStyleBackColor = false;
+            sbSearch.Text = "";
+            sbSearch.TabStop = false;
             sbSearch.Size = new Size(148, 36);
             sbSearch.Location = new Point(10, 16);
             sbSearch.BackColor = UiKit.Current.SideTop;
@@ -351,8 +358,9 @@ namespace ShutdownTool
             };
             sbSearch.MouseEnter += delegate { sbSearchHover = true; sbSearch.Invalidate(); };
             sbSearch.MouseLeave += delegate { sbSearchHover = false; sbSearch.Invalidate(); };
-            sbSearch.Click += delegate { try { ShowGlobalSearch(); } catch (Exception dgSbSearch) { Diag.Swallow("MainForm.Ui.cs:sbsearch", dgSbSearch); } };
+            sbSearch.Click += delegate { ShowGlobalSearch(); };
             sidebar.Controls.Add(sbSearch);
+            sbSearch.BringToFront();
             // v17.9：品牌区不再垫 Panel —— Panel 设透明会退化成系统灰底，改成控件直接压在 Header 渐变上
 
             Label meAvatar = new Label();
@@ -1473,7 +1481,7 @@ namespace ShutdownTool
             if (UiKit.Paper) { vUrlL.Tag = "paper-on-card"; vUrlL.BackColor = UiKit.PaperCard; }
             pageVideo.Controls.Add(vUrlL);
 
-            txtVUrl = MakeInput(30, 124, 560, 34, T("视频链接 · 粘贴视频 / 播放列表链接，如 https://www.bilibili.com/video/BVxxxx", "Video URL · paste a video / playlist link"));
+            txtVUrl = MakeInput(30, 124, 560, 34, T("粘贴视频链接", "Paste video URL"));
             txtVUrl.TabStop = false;   // v19.19：视频页不自动抢焦点，避免深色输入框出现一条高亮横条
             pageVideo.Controls.Add(txtVUrl);
             txtVUrl.TextChanged += delegate { if (biliVideo != null) ClearBiliResult(); };
@@ -1579,7 +1587,7 @@ namespace ShutdownTool
             if (UiKit.Paper) { vProxyL.Tag = "paper-on-card"; vProxyL.BackColor = UiKit.PaperCard; }
             pageVideo.Controls.Add(vProxyL);
 
-            txtVProxy = MakeInput(30, 344, 390, 30, T("留空自动探测 10808/10809/7890", "Blank = auto-detect 10808/10809/7890"));
+            txtVProxy = MakeInput(30, 344, 390, 30, T("留空自动探测", "Blank = auto-detect"));
             txtVProxy.TabStop = false;
             pageVideo.Controls.Add(txtVProxy);
 
@@ -4012,46 +4020,16 @@ namespace ShutdownTool
             Ui2.PadTextBox(t, 7);
             if (hint != null && hint.Length > 0)
             {
-                if (!UiKit.Paper)
-                {
-                    // 深色用原生 cue：画在 TextBox 客户区内部，不会被同页控件切出一段原生黑底。
-                    // cue 只承担短提示，完整字段名由上方可见标签承担。
-                    string cue = hint;
-                    if (cue.IndexOf("视频链接") >= 0) cue = "粘贴链接";
-                    else if (cue.IndexOf("代理") >= 0) cue = "留空自动探测";
-                    else if (cue.Length > 8) cue = cue.Substring(0, 8);
-                    t.ParentChanged += (s9, e9) => { if (t.Parent != null) Ui2.Cue(t, cue); };
-                    Ui2.Cue(t, cue);
-                }
-                else
-                {
-                    Label ph = new Label();
-                    ph.Text = hint;
-                    ph.ForeColor = Color.FromArgb(126, 114, 94);
-                    ph.Font = new Font("Microsoft YaHei UI", 9F);
-                    ph.BackColor = UiKit.Current.Input;
-                    ph.Padding = new Padding(6, 0, 0, 0);
-                    ph.AutoSize = false;
-                    ph.TextAlign = ContentAlignment.MiddleLeft;
-                    ph.Size = new Size(Math.Max(w - 2, 20), 20);
-                    ph.Cursor = Cursors.IBeam;
-                    ph.Tag = "placeholder";
-                    ph.Click += (s9, e9) => { t.Focus(); };
-                    t.TextChanged += (s9, e9) => { if (ph.Parent != null) ph.Visible = (t.Text.Length == 0); };
-                    t.GotFocus += (s9, e9) => { if (ph.Parent != null) ph.Visible = false; };
-                    t.LostFocus += (s9, e9) => { if (ph.Parent != null) ph.Visible = (t.Text.Length == 0); };
-                    t.ParentChanged += (s9, e9) =>
-                    {
-                        if (t.Parent == null || ph.Parent != null) return;
-                        ph.Location = new Point(t.Left + 1, t.Top + (t.Height - 20) / 2);
-                        ph.AutoSize = false;
-                        ph.Size = new Size(Math.Max(t.Width - 2, 20), 20);
-                        t.Parent.Controls.Add(ph);
-                        ph.BringToFront();
-                    };
-                }
+                // v19.35.1：深色/纸感统一走系统原生 cue，不再在纸感下盖一层占位 Label。
+                // 占位文字画在输入框客户区内部，天然不会截获鼠标；输入框本体始终可见。
+                string cue = hint;
+                if (cue.IndexOf("视频链接") >= 0) cue = "粘贴链接";
+                else if (cue.IndexOf("代理") >= 0) cue = "留空自动探测";
+                else if (cue.Length > 12) cue = cue.Substring(0, 12);
+                t.ParentChanged += (s9, e9) => { if (t.Parent != null) Ui2.Cue(t, cue); };
+                Ui2.Cue(t, cue);
             }
-            t.ParentChanged += (s9, e9) => { if (UiKit.Paper) Ui2.InstallPaperInputVeil(t); };
+            t.ParentChanged += (s9, e9) => { if (UiKit.Paper && t.Multiline) Ui2.InstallPaperInputVeil(t); };
             return t;
         }
 

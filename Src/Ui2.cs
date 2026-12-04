@@ -60,6 +60,68 @@ namespace ShutdownTool
             catch (Exception dg60_1) { Diag.Swallow("Ui2.cs:60", dg60_1); }
         }
 
+        // v19.35.1：占位文字原先是一个盖在 TextBox 上的 Label。用户点到的是“文字”，
+        // 不是下面的输入框；文字层一旦留在上面，输入的文字还会被它挡住。
+        // 这里把占位 Label 变成鼠标穿透层：点击直接落到下面的 TextBox；输入框获得焦点即隐藏提示。
+        sealed class ClickThroughWindow : NativeWindow
+        {
+            protected override void WndProc(ref Message m)
+            {
+                if (m.Msg == 0x84) { m.Result = new IntPtr(-1); return; } // WM_NCHITTEST -> HTTRANSPARENT
+                base.WndProc(ref m);
+            }
+        }
+
+        static readonly Dictionary<Control, ClickThroughWindow> clickThroughLabels = new Dictionary<Control, ClickThroughWindow>();
+
+        public static void ClickThrough(Control c)
+        {
+            try
+            {
+                if (c == null || c.IsDisposed) return;
+                ClickThroughWindow w;
+                if (!clickThroughLabels.TryGetValue(c, out w))
+                {
+                    w = new ClickThroughWindow();
+                    clickThroughLabels[c] = w;
+                    c.HandleCreated += delegate
+                    {
+                        try { if (!c.IsDisposed) w.AssignHandle(c.Handle); }
+                        catch (Exception dgCth) { Diag.Swallow("Ui2.cs:clickthrough", dgCth); }
+                    };
+                }
+                if (c.IsHandleCreated) w.AssignHandle(c.Handle);
+            }
+            catch (Exception dgCt) { Diag.Swallow("Ui2.cs:clickthrough", dgCt); }
+        }
+
+        // 统一收拾占位提示：鼠标穿透 + 聚焦即隐藏 + 失焦空值恢复。
+        // 调用方已有的 Click/TextChanged 事件可以保留，这里只补关键行为，不覆盖原样式。
+        public static void HardenPlaceholder(Label ph, TextBoxBase tb)
+        {
+            try
+            {
+                if (ph == null || tb == null) return;
+                ph.Tag = "placeholder";
+                ph.Cursor = Cursors.IBeam;
+                ClickThrough(ph);
+                ph.Click += delegate
+                {
+                    try { tb.Focus(); tb.SelectionStart = tb.TextLength; }
+                    catch (Exception dgPhFocus) { Diag.Swallow("Ui2.cs:phfocus", dgPhFocus); }
+                };
+                tb.GotFocus += delegate { if (ph.Parent != null) ph.Visible = false; };
+                tb.LostFocus += delegate { if (ph.Parent != null) ph.Visible = (tb.TextLength == 0); };
+                tb.TextChanged += delegate
+                {
+                    if (ph.Parent == null) return;
+                    ph.Visible = (tb.TextLength == 0 && !tb.Focused);
+                    if (ph.Visible) ph.BringToFront();
+                };
+            }
+            catch (Exception dgPh) { Diag.Swallow("Ui2.cs:placeholder", dgPh); }
+        }
+
         // 输入框左右内边距：原生 TextBox 的字符是贴着边框起笔的，深色圆角框里显得挤。
         // EM_SETMARGINS(0xD3) + EC_LEFTMARGIN|EC_RIGHTMARGIN(0x3)，lParam 高 16 位是右边距。
         public static void PadTextBox(TextBoxBase tb, int lr)
@@ -1438,8 +1500,8 @@ namespace ShutdownTool
                         tb.BackColor = UiKit.Current.Input;
                         tb.ForeColor = UiKit.Current.Ink;
                         ForceEditBack(tb, UiKit.Current.Input);
-                        InstallPaperInputVeil(tb, true);
-                        if (!paperInputVeils.ContainsKey(tb)) RegisterInputRim(tb);
+                        if (!tb.Multiline) { tb.Visible = true; RegisterInputRim(tb); }
+                        else InstallPaperInputVeil(tb, true);
                         tb.Invalidate();
                     }
                     if (c.HasChildren) RefreshPaperInputs(c);
@@ -1474,6 +1536,14 @@ namespace ShutdownTool
                 if (tb == null || tb.IsDisposed || tb.Parent == null) return;
                 // 多行框默认不做遮罩（日志/报告需要直编直看）；只有被显式标记的纸感多行框才套纸面遮罩。
                 if (tb.Multiline && !(tb.Tag is string && (string)tb.Tag == "paperveil-ok")) return;
+                // v19.35.1：单行输入框绝不再走“隐藏 TextBox + 盖 Panel”的遮罩。
+                // 单行框保持可见，空态交给原生 cue；遮罩只保留给显式允许的多行框。
+                if (!tb.Multiline)
+                {
+                    try { tb.Visible = true; } catch (Exception dgV) { Diag.Swallow("Ui2.cs:veil-single", dgV); }
+                    RegisterInputRim(tb);
+                    return;
+                }
                 // 深色皮肤只处理多行 RichEdit（原生白底）；普通单行 TextBox 深色底本身正常。
                 if (!UiKit.Paper && !tb.Multiline) return;
                 if (tb.Parent is NumSpin) return;
@@ -1699,11 +1769,13 @@ namespace ShutdownTool
                     // 纸感单行框不要 SetWindowTheme(" "," ")：EDIT 会回落到系统白底，BackColor 失效。
                     try { tb.Enabled = true; tb.ReadOnly = false; } catch (Exception dgen) { Diag.Swallow("Ui2.cs:enable", dgen); }
                     tb.ForeColor = UiKit.Current.Ink;
+                    // v19.35.1：不再用「隐藏 TextBox + 盖一层 Panel」的遮罩方案。
+                    // 那层 Panel 会吃掉点击，用户点到的是遮罩/占位文字而不是输入框。
+                    // 单行框保持可见，背景直接由 TextBox 自己画，边框交给父容器描边。
+                    try { tb.Visible = true; } catch (Exception dgVis) { Diag.Swallow("Ui2.cs:paper-visible", dgVis); }
+                    tb.BackColor = UiKit.Current.Input;
                     tb.Invalidate();
-                    InstallPaperInputVeil(tb);
-                    // 隐藏页里的输入框创建时没有可见句柄，装不上遮罩；这里补一层父容器描边，
-                    // 页面第一次显示时输入框仍有清晰边界。
-                    if (!paperInputVeils.ContainsKey(tb)) RegisterInputRim(tb);
+                    RegisterInputRim(tb);
                     TryCue(tb);
                     return;
                 }
