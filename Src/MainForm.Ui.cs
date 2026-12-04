@@ -3007,6 +3007,12 @@ namespace ShutdownTool
             btnRem.Click += (s, e) => ShowReminders();
             bubble3.Controls.Add(btnRem);
 
+            // v19.34：保持唤醒放在定时页，跟定时任务同一块设置区；不新增页面。
+            Button btnAwake = MakeBtn(T("保持唤醒", "Keep Awake"), UiKit.A(51, 58, 70), C_TEXT, 14, 138, 114, 28);
+            btnAwake.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            btnAwake.Click += (s, e) => AwakeForm.Open(this);
+            bubble3.Controls.Add(btnAwake);
+
             // v10.0：完成动作链入口。到点先做静音/锁屏/收进程/清临时，再把主任务交给系统。
             Button btnChain = MakeBtn(T("完成动作", "Action chain"), UiKit.A(51, 58, 70), C_TEXT, 140, 138, 114, 28);
             btnChain.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);

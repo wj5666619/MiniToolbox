@@ -2,6 +2,15 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.34.0 · 文件占用 / 硬件验收 / 保持唤醒（2026-12-04）
+
+- 文件占用急救：新增 `Src/FileLockCore.cs`、`Src/FileLockForm.cs`。使用 Windows Restart Manager（`RmStartSession` / `RmRegisterResources` / `RmGetList` / `RmEndSession`）登记文件或递归收集文件夹内文件，列出进程、PID、类型与可执行路径；支持拖放、多选结束并复测。PID ≤ 4、会话 0、当前进程与 system / csrss / wininit / winlogon / services / lsass / smss / dwm / fontdrvhost / sihost / svchost 标记为受保护并跳过，结束前二次确认。
+- 新机硬件验收：新增 `Src/HardwareCheckForm.cs`。屏幕检测提供黑、白、红、绿、蓝、灰、渐变、棋盘、文字网格九页，点击或空格切换、Esc 退出；键鼠检测只在本窗口内统计按键种类、次数、鼠标按键与坐标，不装全局钩子；电池健康调用 `powercfg /batteryreport` 解析设计容量、满充容量、健康度与循环次数，台式机明确显示无电池。
+- 保持唤醒：新增 `Src/AwakeForm.cs`，用 `SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED [| ES_DISPLAY_REQUIRED])` 临时阻止系统睡眠；支持 30 分钟 / 1 小时 / 2 小时 / 一直保持，可保持屏幕常亮；关闭窗口或手动停止自动释放，不写服务、不改电源计划。
+- 集成：增强工具中心由 12 张卡扩为 4 列 4 行 14 张卡，头部改为“十三项本地能力”；定时页新增“保持唤醒”按钮；Ctrl+K 指令舱新增三条独立入口。
+- 修复：键鼠检测过滤 IME 的 `ProcessKey`，避免中文输入法把最后按键显示成 `ProcessKey`；电池读取去掉 stdout/stderr 重定向，避免 `powercfg` 输出句柄导致的卡死。
+- 构建：主程序 3,985,920 字节，7z 1,584,749 字节；SHA256 `3f71bb7fbf87e3f4c6ad5d4dd5375fc14fdee31b52f3ab439414ee0854c5b84c`；当前构建未签名。
+
 ## v19.33.1 · 关于页反馈入口与版本卡（2026-12-04）
 
 - 反馈与建议：关于页点击后弹出三入口——QQ 群（1090095824）/ 电报群、GitHub Issues、发送至作者邮箱；QQ 入口复制群号并尝试唤起客户端，失败时提示手动搜索。

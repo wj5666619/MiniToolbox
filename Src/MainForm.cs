@@ -7172,7 +7172,7 @@ namespace ShutdownTool
                 T("Steam / Epic / WeGame 各节点 TCP 测速，挑最快下载区", "TCP timing across Steam, Epic, WeGame"),
                 T("周围 AP 的信号与信道占用，算出最空信道固定过去", "Nearby AP signal and channel load"),
                 T("4 个示例插件 + 远程源 + 本地缓存，断网也能浏览安装", "Built-ins, sources, offline cache"),
-                T("OCR、PDF、媒体、窗口、取色、语音、转码、互传、清理、磁盘、搜索", "OCR, PDF, media, windows, color, speech, transcode, LAN, cleanup, disk, search"),
+                T("OCR、PDF、媒体、窗口、取色、语音、转码、互传、清理、磁盘、搜索、文件占用、硬件验收", "OCR, PDF, media, windows, color, speech, transcode, LAN, cleanup, disk, search, file locks, hardware"),
             };
             Color[] AC = new Color[]
             {
@@ -10049,7 +10049,10 @@ namespace ShutdownTool
             AddPal(list, "自动化触发器", "Triggers", "", "zidonghua chufaqi zdhcfq trigger auto automation", delegate { ShowTriggers(); });
             AddPal(list, "电源方案", "Power plan", "", "dianyuan fangan dyfa power plan dianyuan", delegate { ShowPowerPlan(); });
             AddPal(list, "增强工具中心", "Power tools center", "Ctrl+Alt+G", "zengqiang gongju zqgj", delegate { ShowPlusCenter(); });
-            AddPal(list, "2027 新工具包", "2027 new tools", "", "2027 xin gongju xgj ocr pdf tiqu wenzi quse biaochi yuyin zhuanwen zhuama huchuan qingli cipan jiankang quanwen jiansuo", delegate { ShowEnhanceHub(); });
+            AddPal(list, "2027 新工具包", "2027 new tools", "", "2027 xin gongju xgj ocr pdf tiqu wenzi quse biaochi yuyin zhuanwen zhuama huchuan qingli cipan jiankang quanwen jiansuo wenjian zhanyong yingjian yanshou", delegate { ShowEnhanceHub(); });
+            AddPal(list, "文件占用急救", "File lock rescue", "", "wenjian zhanyong jijiu wjzy flock lock", delegate { using (FileLockForm f = new FileLockForm()) f.ShowDialog(this); });
+            AddPal(list, "新机硬件验收", "Hardware check", "", "xinji yingjian yanshou xjyj screen battery keyboard", delegate { using (HardwareCheckForm f = new HardwareCheckForm()) f.ShowDialog(this); });
+            AddPal(list, "保持唤醒", "Keep awake", "", "baochi huanxing bc hx awake sleep", delegate { AwakeForm.Open(this); });
             AddPal(list, "剪贴板历史", "Clipboard history", "Ctrl+Alt+V", "jiantieban lishi jtb", delegate { ShowClipHist(); });
             AddPal(list, "录屏 / 停止录屏", "Recorder toggle", "Ctrl+Alt+R", "luping tingzhi lp", delegate { ToggleRecord(); });
             AddPal(list, "一键体检", "One-click checkup", "", "yijian tijian yjtj", delegate { ShowCheckup(); });

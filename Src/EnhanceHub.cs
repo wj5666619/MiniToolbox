@@ -14,14 +14,14 @@ namespace ShutdownTool
             Text = "2027 新工具包 · 栖岚匣";
             BackColor = EnhanceUi.BG;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(1110, 720);
-            MinimumSize = new Size(1110, 720);
+            ClientSize = new Size(1110, 900);
+            MinimumSize = new Size(1110, 900);
             ShowIcon = false;
             MaximizeBox = false;
             Font = new Font("Microsoft YaHei UI", 9F);
             Shown += delegate { try { UiKit.DarkCaption(this); } catch { } ShowMem(); };
 
-            EnhanceUi.Head(this, "2027 新工具包", "十一项本地能力，重组件按需下载，不把安装包撑大；用完即回收内存");
+            EnhanceUi.Head(this, "2027 新工具包", "十三项本地能力：新增文件占用急救、新机硬件验收；重组件仍按需下载，不把安装包撑大");
 
             int x0 = 24, y0 = 104, cw = 250, ch = 176, gx = 14, gy = 14;
             Card(x0, y0, cw, ch, "OCR 取字", "截图、图片、扫描件直接认字；Windows 引擎，零组件。", "打开 OCR", delegate { Open(new OcrForm()); });
@@ -39,23 +39,26 @@ namespace ShutdownTool
             Card(x0 + (cw + gx) * 2, y0 + (ch + gy) * 2, cw, ch, "清理第二季", "相似图、坏文件、大文件、空目录、重复、临时文件。", "开始清理", delegate { Open(new CleanForm()); });
             Card(x0 + (cw + gx) * 3, y0 + (ch + gy) * 2, cw, ch, "组件与许可", "qpdf / whisper / smartctl / ripgrep 按需下载；GPL 组件独立存放，许可与来源见 SBOM。", "查看组件", delegate { EnhanceRuntime.OpenPath(EnhanceRuntime.ComponentDir); });
 
+            Card(x0, y0 + (ch + gy) * 3, cw, ch, "文件占用急救", "选中删不掉的文件或文件夹，查出占用进程；只读扫描，确认后才结束。", "开始排查", delegate { Open(new FileLockForm()); });
+            Card(x0 + cw + gx, y0 + (ch + gy) * 3, cw, ch, "新机硬件验收", "屏幕坏点、键盘鼠标、电池健康一次测完；只读，不装驱动。", "开始验收", delegate { Open(new HardwareCheckForm()); });
+
             mem = new Label();
             mem.Text = "";
             mem.ForeColor = EnhanceUi.SUB;
             mem.Font = new Font("Consolas", 9F);
-            mem.Location = new Point(28, 676);
+            mem.Location = new Point(28, 862);
             mem.Size = new Size(420, 20);
             Controls.Add(mem);
 
-            Button trim = EnhanceUi.Btn("整理内存", UiKit.A(56, 189, 248), 470, 668, 100, 32);
+            Button trim = EnhanceUi.Btn("整理内存", UiKit.A(56, 189, 248), 470, 854, 100, 32);
             trim.Click += delegate { TrimNow(); };
             Controls.Add(trim);
 
-            Button comp = EnhanceUi.Btn("组件目录", UiKit.A(148, 163, 184), 582, 668, 96, 32);
+            Button comp = EnhanceUi.Btn("组件目录", UiKit.A(148, 163, 184), 582, 854, 96, 32);
             comp.Click += delegate { EnhanceRuntime.OpenPath(EnhanceRuntime.ComponentDir); };
             Controls.Add(comp);
 
-            Button close = EnhanceUi.Btn("关闭", UiKit.A(51, 65, 85), 986, 668, 96, 34);
+            Button close = EnhanceUi.Btn("关闭", UiKit.A(51, 65, 85), 986, 854, 96, 34);
             close.Click += delegate { Close(); };
             Controls.Add(close);
         }
