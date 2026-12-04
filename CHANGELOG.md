@@ -2,6 +2,12 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.37.1 · Office 清理时间戳收口（2026-12-04）
+
+- Office 元数据清理：docProps 清理后，统一重置 OOXML 内部 ZIP 条目的修改时间为 2000-01-01，避免作者 / 公司清掉后仍能从 ZIP 时间还原原始修改时间；正文、样式、关系与媒体不动。
+- 新增 ZIP 时间戳测试：合成 OOXML 清理 emoved=8，输出条目时间全部 2000 年，正文保留，源文件不动。
+- 构建：主程序 4,228,496 字节，7z 1,650,942 字节；SHA256 88ec76128820222d26c2b5218fbf48393f3a7b5915cecf664fca3d5204b5b3d9；Authenticode Valid。
+
 ## v19.37.0 · 日常效率包 / Office 元数据 / 数据格式 / 时间戳（2026-12-04）
 
 - Office 元数据清理：新增 `Src/OfficeMetaCore.cs` + `Src/OfficeMetaForm.cs`。支持 docx / docm / xlsx / xlsm / pptx / pptm；清除作者、最后修改者、公司 / 管理器、自定义属性、创建 / 修改 / 修订时间；只操作 `docProps`，正文、样式、关系与媒体不动；输出同目录 `_clean` 文件，原文件保留；ZIP 失败自动回滚，不覆盖源文件。

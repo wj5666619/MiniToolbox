@@ -135,6 +135,7 @@ namespace ShutdownTool
                     CleanPart(zip, "docProps/core.xml", opt, r);
                     CleanPart(zip, "docProps/app.xml", opt, r);
                     CleanPart(zip, "docProps/custom.xml", opt, r);
+                    if (opt.Timestamps) NormalizeZipTimes(zip);
                 }
 
                 r.Ok = true;
@@ -201,6 +202,17 @@ namespace ShutdownTool
                 {
                     doc.Save(w);
                 }
+            }
+        }
+
+        // OOXML 的 docProps 清干净后，ZIP 条目自身仍会保留原文件的修改时间。
+        // 统一重置条目时间，避免“元数据已清但时间戳还在”的隐私缺口。
+        static void NormalizeZipTimes(ZipArchive zip)
+        {
+            DateTime stamp = new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Local);
+            foreach (ZipArchiveEntry e in zip.Entries)
+            {
+                try { e.LastWriteTime = stamp; } catch (Exception dg) { Diag.Swallow("OfficeMetaCore.cs:zt", dg); }
             }
         }
 
