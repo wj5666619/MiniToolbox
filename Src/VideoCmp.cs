@@ -67,6 +67,12 @@ namespace ShutdownTool
             }
             if (!File.Exists(src)) { err = "文件不存在：" + src; return false; }
             if (opt == null) opt = new Options();
+            long srcBytes = new FileInfo(src).Length;
+            if (opt.TargetMB > 0 && srcBytes > 0 && (long)opt.TargetMB * 1024L * 1024L >= srcBytes)
+            {
+                err = "目标 " + opt.TargetMB + " MB 不小于原文件（" + (srcBytes / 1024.0 / 1024.0).ToString("0.0") + " MB），压缩不会变小；请把目标调小，或改用质量优先。";
+                return false;
+            }
             double dur = VideoProCore.Duration(baseDir, src);
             if (dur <= 0) { err = "读不出视频时长（文件可能损坏或不是视频）"; return false; }
 
