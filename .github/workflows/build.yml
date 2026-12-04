@@ -32,6 +32,7 @@ jobs:
         run: |
           $missing = @('定时关机.cs','定时关机.ico','皮肤.txt','sam_tool.zip','clean_tool.zip',
             '设计\龙启_动态10款\08_星河龙环_启动.jpg',
+            'refs\Windows.WinMD','refs\Windows.Foundation.FoundationContract.winmd','refs\Windows.Foundation.UniversalApiContract.winmd',
             'refs\WV2Core.dll','refs\WV2WinForms.dll','refs\WV2Loader32.dll','refs\WV2Loader64.dll','build.ps1') |
             Where-Object { -not (Test-Path -LiteralPath $_) }
           if ($missing.Count -gt 0) { throw "缺少构建文件: $($missing -join ', ')" }
