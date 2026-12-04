@@ -1,31 +1,34 @@
 using System;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Windows.Forms;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Threading;
 using System.Text;
-using System.Media;
-using Microsoft.Win32;
-using System.Reflection;
-using System.Collections.Generic;
-using System.IO.Compression;
-using System.Net;
-using System.Net.Sockets;
-using System.Web.Script.Serialization;
-using System.Runtime.InteropServices;
-using System.Windows.Automation;
-using Accessibility;
+using System.Windows.Forms;
 
 namespace ShutdownTool
 {
+    /// <summary>
+    /// v19.38 HandBrake 式本地压缩：H.264 / H.265、CRF 质量、目标体积两遍编码、
+    /// 只降不升的分辨率限制、AAC 音频、MP4 faststart。全部走本地 ffmpeg。
+    /// </summary>
     static class VideoCmp
     {
+        public class Options
+        {
+            public int TargetMB;          // >0 目标体积；<=0 质量优先
+            public int MaxHeight;         // 0 原始；只降不升
+            public string Codec = "h264"; // h264 / h265
+            public int Crf = 22;          // 质量优先时使用，HandBrake 常用 20–24
+            public string Preset = "medium"; // ultrafast / fast / medium / slow / veryslow
+            public int AudioKbps = 128;
+        }
+
         public static string Ffmpeg(string baseDir)
         {
             string p = Path.Combine(baseDir, "video_tool", "ffmpeg.exe");
-            return File.Exists(p) ? p : "";
+            if (File.Exists(p)) return p;
+            try { p = EnhanceRuntime.Ffmpeg(); if (p.Length > 0 && File.Exists(p)) return p; } catch (Exception dg) { Diag.Swallow("VideoCmp.cs:ff", dg); }
+            return "";
         }
 
         public static string OutDir(string src)
@@ -41,8 +44,17 @@ namespace ShutdownTool
             catch (Exception) { return d; }
         }
 
-        // targetMB > 0：按目标体积两遍编码；targetMB <= 0：质量优先（CRF 23）
         public static bool Compress(string baseDir, string src, int targetMB, int maxHeight,
+            out string outFile, out string err, Action<int, string> prog)
+        {
+            Options o = new Options();
+            o.TargetMB = targetMB;
+            o.MaxHeight = maxHeight;
+            o.Crf = 22;
+            return Compress(baseDir, src, o, out outFile, out err, prog);
+        }
+
+        public static bool Compress(string baseDir, string src, Options opt,
             out string outFile, out string err, Action<int, string> prog)
         {
             outFile = "";
@@ -54,52 +66,84 @@ namespace ShutdownTool
                 return false;
             }
             if (!File.Exists(src)) { err = "文件不存在：" + src; return false; }
+            if (opt == null) opt = new Options();
             double dur = VideoProCore.Duration(baseDir, src);
             if (dur <= 0) { err = "读不出视频时长（文件可能损坏或不是视频）"; return false; }
 
+            string codec = (opt.Codec != null && opt.Codec.ToLowerInvariant() == "h265") ? "libx265" : "libx264";
+            string preset = SafePreset(opt.Preset);
+            int crf = opt.Crf; if (crf < 0) crf = 0; if (crf > 51) crf = 51;
+            int audio = opt.AudioKbps; if (audio < 64) audio = 64; if (audio > 320) audio = 320;
+
             string dir = OutDir(src);
             string name = Path.GetFileNameWithoutExtension(src);
-            string tag = targetMB > 0 ? "_压缩" + targetMB + "M" : "_压缩";
+            string tag = opt.TargetMB > 0 ? "_压缩" + opt.TargetMB + "M" : "_压缩";
             string dst = Path.Combine(dir, name + tag + ".mp4");
             if (File.Exists(dst))
                 dst = Path.Combine(dir, name + tag + "_" + DateTime.Now.ToString("HHmmss") + ".mp4");
-            string scale = maxHeight > 0 ? "-vf \"scale=-2:" + maxHeight + "\" " : "";
-            int audioKbps = 96;
-            string head = "-hide_banner -nostdin -nostats -progress pipe:1 -y -i \"" + src + "\" " + scale;
+
+            string scale = "";
+            if (opt.MaxHeight > 0)
+                scale = "-vf \"scale=-2:min(" + opt.MaxHeight + "\\,ih)\" ";
+            string map = "-map 0:v:0 -map 0:a? -sn -dn ";
+            string head = "-hide_banner -nostdin -nostats -progress pipe:1 -y -i \"" + src + "\" " + scale + map;
             string passLog = Path.Combine(Path.GetTempPath(), "mtb_cmp_" + DateTime.Now.Ticks);
             int exit = -1;
 
-            if (targetMB > 0)
-            {
-                double totalKbps = (double)targetMB * 8192.0 / dur;
-                int vk = (int)(totalKbps - audioKbps);
-                if (vk < 240) vk = 240;
-                if (prog != null) prog(-2, "第一遍分析（目标 " + vk + "k）");
-                exit = RunProg(ff, head + "-an -c:v libx264 -preset medium -b:v " + vk + "k -pass 1 -passlogfile \"" + passLog + "\" -f null NUL", dur, prog, true);
-                if (prog != null) prog(0, "第二遍编码（目标 " + vk + "k）");
-                exit = RunProg(ff, head + "-c:v libx264 -preset medium -b:v " + vk + "k -pass 2 -passlogfile \"" + passLog
-                    + "\" -c:a aac -b:a " + audioKbps + "k -movflags +faststart \"" + dst + "\"", dur, prog, false);
-            }
-            else
-            {
-                if (prog != null) prog(0, "质量优先（CRF 23）");
-                exit = RunProg(ff, head + "-c:v libx264 -preset medium -crf 23 -c:a aac -b:a " + audioKbps
-                    + "k -movflags +faststart \"" + dst + "\"", dur, prog, false);
-            }
             try
             {
-                foreach (string f in Directory.GetFiles(Path.GetDirectoryName(passLog), Path.GetFileName(passLog) + "*"))
-                    File.Delete(f);
-            }
-            catch (Exception dg94_1) { Diag.Swallow("VideoCmp.cs:94", dg94_1); }
+                if (opt.TargetMB > 0)
+                {
+                    // 97% 留给容器与音频，避免目标 MB 被音频 / 封装顶破
+                    double totalKbps = (double)opt.TargetMB * 8192.0 / dur * 0.97;
+                    int vk = (int)(totalKbps - audio);
+                    if (vk < 240) vk = 240;
+                    if (prog != null) prog(-2, "第一遍分析（" + (opt.Codec == "h265" ? "H.265" : "H.264") + " · 目标 " + vk + "k）");
+                    string pass1 = head + "-an -c:v " + codec + " -preset " + preset + " -b:v " + vk + "k -pass 1 -passlogfile \"" + passLog + "\" -f null NUL";
+                    exit = RunProg(ff, pass1, dur, prog, true);
+                    if (exit != 0) { err = "第一遍分析失败（ffmpeg 退出码 " + exit + "）"; return false; }
 
-            if (!File.Exists(dst) || new FileInfo(dst).Length < 1024)
+                    if (prog != null) prog(0, "第二遍编码（目标 " + vk + "k）");
+                    string vcodec = "-c:v " + codec + " -preset " + preset + " -b:v " + vk + "k -pass 2 -passlogfile \"" + passLog + "\"";
+                    if (codec == "libx265") vcodec += " -tag:v hvc1 -x265-params log-level=error";
+                    string pass2 = head + vcodec + " -c:a aac -b:a " + audio + "k -pix_fmt yuv420p -movflags +faststart \"" + dst + "\"";
+                    exit = RunProg(ff, pass2, dur, prog, false);
+                }
+                else
+                {
+                    if (prog != null) prog(0, "质量优先（CRF " + crf + " · " + (opt.Codec == "h265" ? "H.265" : "H.264") + "）");
+                    string vcodec = "-c:v " + codec + " -preset " + preset + " -crf " + crf;
+                    if (codec == "libx264") vcodec += " -profile:v high";
+                    if (codec == "libx265") vcodec += " -tag:v hvc1 -x265-params log-level=error";
+                    string one = head + vcodec + " -c:a aac -b:a " + audio + "k -pix_fmt yuv420p -movflags +faststart \"" + dst + "\"";
+                    exit = RunProg(ff, one, dur, prog, false);
+                }
+            }
+            finally
+            {
+                try
+                {
+                    foreach (string f in Directory.GetFiles(Path.GetDirectoryName(passLog), Path.GetFileName(passLog) + "*"))
+                        File.Delete(f);
+                }
+                catch (Exception dg94_1) { Diag.Swallow("VideoCmp.cs:94", dg94_1); }
+            }
+
+            if (exit != 0 || !File.Exists(dst) || new FileInfo(dst).Length < 1024)
             {
                 err = exit == 0 ? "编码失败（没有生成有效文件）" : "编码失败（ffmpeg 退出码 " + exit + "）";
+                try { if (File.Exists(dst) && new FileInfo(dst).Length < 1024) File.Delete(dst); } catch (Exception dg) { Diag.Swallow("VideoCmp.cs:rollback", dg); }
                 return false;
             }
             outFile = dst;
             return true;
+        }
+
+        static string SafePreset(string p)
+        {
+            string[] ok = new string[] { "ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow" };
+            for (int i = 0; i < ok.Length; i++) if (ok[i] == p) return p;
+            return "medium";
         }
 
         // pct >= 0：更新百分比；pct < 0：只更新文字；quiet：第一遍分析不推进度
@@ -146,4 +190,3 @@ namespace ShutdownTool
         }
     }
 }
-
