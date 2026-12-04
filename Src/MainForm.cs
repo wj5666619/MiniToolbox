@@ -1226,6 +1226,14 @@ namespace ShutdownTool
                         {
                             this.Shown += delegate { ShowAbout(); };
                         }
+                        else if (arg == "/compat")
+                        {
+                            this.Shown += delegate { new CompatForm().ShowDialog(this); };
+                        }
+                        else if (arg == "/compatcheck")
+                        {
+                            this.Shown += delegate { DumpTest("_compat_test.txt", SystemCompat.Report()); Application.Exit(); };
+                        }
                         else if (arg != null && arg.StartsWith("/upctest"))
                         {
                             this.Shown += delegate { DumpTest("_up_test.txt", UpdateForm.UpdProbe()); Application.Exit(); };

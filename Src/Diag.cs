@@ -177,7 +177,8 @@ namespace ShutdownTool
                 StringBuilder sb = new StringBuilder();
                 sb.Append("===== 启动 v").Append(UiKit.VER).Append(" =====");
                 sb.Append("\r\n程序: ").Append(Application.ExecutablePath);
-                sb.Append("\r\n系统: ").Append(Environment.OSVersion.VersionString).Append(" / ").Append(Environment.Is64BitProcess ? "x64" : "x86");
+                sb.Append("\r\n系统: ").Append(SystemCompat.FullName()).Append(" / ").Append(Environment.Is64BitProcess ? "x64" : "x86");
+                sb.Append("\r\n兼容: ").Append(SystemCompat.Get().ManifestApplied ? "Win10/11 manifest 已启用" : "未启用（版本可能被兼容层谎报）");
                 sb.Append("\r\n.NET: ").Append(Environment.Version).Append("  处理器: ").Append(Environment.ProcessorCount);
                 try
                 {

@@ -326,7 +326,7 @@ namespace ShutdownTool
             vbox.Controls.Add(vnum);
 
             Label vcap = new Label();
-            vcap.Text = T("3 套材质主题 · 黑色琉璃 / 白色琉璃 / 云母", "3 material themes · black & white glass, mica");
+            vcap.Text = SystemCompat.ShortName() + T("\n3 套 · 黑/白/云母", "\n3 themes · black/white/mica");
             vcap.ForeColor = UiKit.A(140, 156, 178);
             vcap.Font = new Font("Microsoft YaHei UI", 7.5F);
             vcap.BackColor = Color.Transparent;
@@ -454,6 +454,17 @@ namespace ShutdownTool
             num.Location = new Point(18, 34);
             num.AutoSize = true;
             ver.Controls.Add(num);
+
+            Label compat = new Label();
+            compat.Text = T("兼容信息", "Compat");
+            compat.ForeColor = UiKit.A(120, 170, 230);
+            compat.Font = new Font("Microsoft YaHei UI", 8.5F);
+            compat.BackColor = Color.Transparent;
+            compat.Location = new Point(392, 14);
+            compat.AutoSize = true;
+            compat.Cursor = Cursors.Hand;
+            compat.Click += delegate { new CompatForm().ShowDialog(this); };
+            ver.Controls.Add(compat);
 
             Label logs = new Label();
             logs.Text = T("更新日志", "Changelog");
@@ -2316,18 +2327,8 @@ namespace ShutdownTool
 
         static string OSName()
         {
-            try
-            {
-                using (RegistryKey k = Registry.LocalMachine.OpenSubKey(
-                    @"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
-                {
-                    string name = k == null ? "" : (k.GetValue("ProductName") + "");
-                    string ver = k == null ? "" : (k.GetValue("DisplayVersion") + "");
-                    if (name.Length > 0) return name + (ver.Length > 0 ? " " + ver : "");
-                }
-            }
-            catch (Exception dg) { Diag.Swallow("UpdateForm.cs:OSName", dg); }
-            return Environment.OSVersion.VersionString;
+            try { return SystemCompat.FullName(); }
+            catch (Exception dg) { Diag.Swallow("UpdateForm.cs:OSName", dg); return Environment.OSVersion.VersionString; }
         }
 
         static void AddTextEntry(ZipArchive za, string name, string body)

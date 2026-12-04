@@ -63,7 +63,12 @@ namespace ShutdownTool
                     }
                     catch (Exception dg) { Diag.Swallow("OcrCore.lang", dg); }
                     if (eng == null) eng = OcrEngine.TryCreateFromUserProfileLanguages();
-                    if (eng == null) { err = "系统未安装可用的 OCR 语言包"; return ""; }
+                    if (eng == null)
+                    {
+                        err = Lang.T("系统未安装可用的 OCR 语言包。Windows 10/11：设置 → 时间和语言 → 语言和区域 → 添加语言，勾选「光学字符识别」。",
+                            "No OCR language pack. Windows 10/11: Settings → Time & Language → Language & Region → Add a language with Optical character recognition.");
+                        return "";
+                    }
 
                     IAsyncOperation<OcrResult> op = eng.RecognizeAsync(sb);
                     DateTime t0 = DateTime.Now;

@@ -2,6 +2,16 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.42.0 · Windows 10 / 11 兼容性更新（2026-12-04）
+
+- 应用清单：新增 `app.manifest`，声明 Windows 10 `supportedOS` GUID、`asInvoker` 与 DPI 虚拟化；`build.ps1` 通过 `/win32manifest` 嵌入。系统不再用 Win8 兼容层把版本谎报成 `6.2.9200`，诊断与体检读到的系统版本恢复真实 build。
+- 兼容信息：新增 `SystemCompat` 与「兼容信息」窗口；关于页版本卡显示当前系统版本并可打开兼容窗。窗内只读显示系统全名、build、x64/x86、manifest 状态、暗色标题支持、OCR 语言数，可复制报告、打开系统语言设置。
+- 一键体检：新增「Windows 10/11 兼容」项。低于 Win10 1809 提示升级；未装 OCR 语言包给出设置路径；正常时显示真实版本和 OCR 语言数。
+- OCR：语言包缺失提示改为 Windows 10/11 的「设置 → 时间和语言 → 语言和区域 → 添加语言 → 光学字符识别」可执行路径。
+- 兼容回退：Win10 1809+ 继续走暗色标题 attr 19，Win11 走 attr 20；DPI 维持原有字体缩放与系统虚拟化，不改高分屏布局；不新增依赖、不写注册表、不需要管理员权限。
+- 验收：`/compatcheck` 读到 Windows 11 Pro 26H2 · 10.0.26300.9974，manifest 已启用，OCR 1 种语言；窗体审计 86 个窗体 / 85 个审计，`ovf=6` 仍仅为 `EnhanceHubForm` 的 AutoScroll 画布误报，`clip=0 lowcontrast=0`。
+- 构建：主程序 4,255,120 字节，7z 1,659,378 字节；主程序 SHA256 `2817b1c8be15699ebe5e227df5f2af401f3182a54ae6e560198acf2ba5e0503a`；7z SHA256 `0f9a81741bfa9b779fff7102206a93d0e98eaebfbbc5fc1e046b000530b592b4`；Authenticode Valid。
+
 ## v19.41.0 · OCR 框选 / 局域网发件箱 / 改名日期（2026-12-04）
 
 - OCR 取字新增「框选截图」：整屏半透明遮罩上拖框，只截选区；主窗先隐藏，Esc 可取消，识别仍走系统离线 OCR。

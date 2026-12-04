@@ -42,6 +42,7 @@ $cscArgs = @(
     "/r:$root\refs\Windows.Foundation.UniversalApiContract.winmd",
     "/r:$root\refs\WV2Core.dll", "/r:$root\refs\WV2WinForms.dll",
     "/win32icon:$root\MiniToolbox.ico",
+    "/win32manifest:$root\app.manifest",
     "/resource:$brandMark,ShutdownTool.AppMark.png",
     "/resource:$root\设计\龙启_动态10款\08_星河龙环_启动.jpg,SplashStarDragon.jpg",
     "/resource:$root\sam_tool.zip,SamZip",

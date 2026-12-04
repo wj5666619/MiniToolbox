@@ -51,6 +51,8 @@ namespace ShutdownTool
 
             progress(Lang.T("系统与内存", "System and memory"));
             Add(r, CheckSystem());
+            progress(Lang.T("系统兼容", "Windows compatibility"));
+            Add(r, CheckCompat());
             progress(Lang.T("C 盘空间", "C: drive space"));
             Add(r, CheckDisk());
             progress(Lang.T("临时文件", "Temporary files"));
@@ -98,7 +100,7 @@ namespace ShutdownTool
 
         static int[] FocusOrder(int focus)
         {
-            if (focus == 0) return new int[] { 0, 8, 7, 3, 4, 6, 1, 2, 5 };
+            if (focus == 0) return new int[] { 0, 9, 8, 7, 3, 4, 6, 1, 2, 5 };
             if (focus == 1) return new int[] { 1, 2, 3, 6, 8, 0, 4, 5, 7 };
             if (focus == 2) return new int[] { 6, 2, 1, 8, 5, 4, 0, 3, 7 };
             if (focus == 3) return new int[] { 5, 4, 6, 8, 0, 1, 2, 3, 7 };
@@ -162,6 +164,35 @@ namespace ShutdownTool
             if (ver.Length > 0) detail += " · " + ver;
             if (total > 0) detail += Lang.T(" · 内存 ", " · RAM ") + Size(total) + Lang.T("（可用 ", " (free ") + Size(free) + "）";
             return Item(0, sev, Lang.T("系统与内存", "System and memory"), detail, hint);
+        }
+
+        static HealthItem CheckCompat()
+        {
+            SystemCompat.Info i = SystemCompat.Get();
+            int sev = 0;
+            string hint = Lang.T("Windows 10/11 兼容正常；本工具不写系统设置，也不需要管理员权限。",
+                "Windows 10/11 compatible; no system changes and no admin required.");
+            if (!i.IsSupported)
+            {
+                sev = 2;
+                hint = Lang.T("本工具只支持 Windows 10/11；当前系统版本过旧，部分功能会启动失败。",
+                    "Windows 10/11 only; this build is too old for some tools.");
+            }
+            else if (i.Build < 17763)
+            {
+                sev = 1;
+                hint = Lang.T("Windows 10 版本低于 1809：OCR、PDF 等系统组件可能不可用，建议更新到 22H2。",
+                    "Windows 10 older than 1809; OCR/PDF may be unavailable. Update to 22H2.");
+            }
+            else if (!i.HasOcr)
+            {
+                sev = 1;
+                hint = Lang.T("系统未安装 OCR 语言包：OCR 取字不可用；可在「设置 → 时间和语言 → 语言和区域」安装。",
+                    "No OCR language pack; install one in Settings → Time & Language → Language & Region.");
+            }
+            string detail = i.FullName;
+            if (i.OcrLanguages > 0) detail += Lang.T(" · OCR ", " · OCR ") + i.OcrLanguages + Lang.T(" 种语言", " languages");
+            return Item(9, sev, Lang.T("Windows 10/11 兼容", "Windows 10/11 compatibility"), detail, hint);
         }
 
         static HealthItem CheckDisk()
