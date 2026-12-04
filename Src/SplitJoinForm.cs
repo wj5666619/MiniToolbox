@@ -248,7 +248,7 @@ namespace ShutdownTool
     class SplitJoinForm : Form
     {
         TextBox srcBox, outBox, joinBox, joinOutBox;
-        NumericUpDown partMb;
+        NumberBox partMb;
         ProgressBar bar;
         Label status, splitSt, joinSt;
         Button splitBtn, joinBtn;
@@ -285,11 +285,8 @@ namespace ShutdownTool
             Button b2 = EnhanceUi.Btn("选择", UiKit.A(71, 85, 105), 358, 142, 84, 32); b2.Click += delegate { PickFolder(outBox); }; p1.Controls.Add(b2);
 
             Label l3 = EnhanceUi.Note("每片大小（MB）", 18, 190, 140, 20); p1.Controls.Add(l3);
-            partMb = new NumericUpDown();
-            partMb.Minimum = 1; partMb.Maximum = 1024; partMb.Value = 20;
-            partMb.BackColor = EnhanceUi.INPUT; partMb.ForeColor = EnhanceUi.TEXT;
-            partMb.BorderStyle = BorderStyle.FixedSingle;
-            partMb.Location = new Point(18, 212); partMb.Size = new Size(110, 28);
+            partMb = new NumberBox(110, 30, 1, 1024, 20);
+            partMb.Location = new Point(18, 211);
             p1.Controls.Add(partMb);
 
             Label l4 = EnhanceUi.Note("分片命名：原名.part001、part002…；清单：原名.split.json", 18, 248, 420, 40);

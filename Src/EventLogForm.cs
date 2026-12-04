@@ -161,7 +161,7 @@ namespace ShutdownTool
             export.Click += delegate { Export(); };
             Controls.Add(export);
 
-            list = EnhanceUi.List(new string[] { "时间", "级别", "来源", "Event ID", "摘要" }, new int[] { 142, 72, 180, 92, 494 }, 24, 164, 992, 280);
+            list = ToolUi.DarkList(new string[] { "时间", "级别", "来源", "Event ID", "摘要" }, new int[] { 142, 72, 180, 92, 494 }, 24, 164, 992, 280);
             list.SelectedIndexChanged += delegate { ShowDetail(); };
             Controls.Add(list);
 
@@ -208,6 +208,7 @@ namespace ShutdownTool
                     list.Items.Add(row);
                 }
                 status.Text = "共 " + data.Count + " 条；日志 " + log + "，范围 " + Convert.ToString(rangeBox.SelectedItem) + (q.Errors.Count > 0 ? "；" + q.Errors[0] : "");
+                try { DarkScrollBar.HideVert(list); DarkScrollBar.HideHorz(list); } catch { }
             }
             catch (Exception ex) { status.Text = "读取失败：" + ex.Message; }
             finally { Cursor = Cursors.Default; }

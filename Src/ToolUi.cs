@@ -8,6 +8,21 @@ namespace ShutdownTool
     /// <summary>v19.36 新工具统一输入槽：外圈可点、内圈单行框，避免只点到 17px 的编辑区。</summary>
     static class ToolUi
     {
+        public static ListView DarkList(string[] cols, int[] widths, int x, int y, int w, int h)
+        {
+            DarkListView lv = new DarkListView();
+            int total = 0;
+            for (int i = 0; i < cols.Length; i++)
+            {
+                lv.Columns.Add(cols[i], widths[i]);
+                total += widths[i];
+            }
+            if (lv.Columns.Count > 0 && w > total) lv.Columns[lv.Columns.Count - 1].Width += w - total;
+            lv.Location = new Point(x, y);
+            lv.Size = new Size(w, h);
+            return lv;
+        }
+
         public static TextBox Field(Control parent, int x, int y, int w, int h, string cue)
         {
             Panel slot = new Panel();
