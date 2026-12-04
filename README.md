@@ -3,7 +3,7 @@
 > 品牌名已由「小工具箱」改为「栖岚匣」，英文副名「PerchMist」。仓库路径、AppData 目录、发行资产名仍保留 `MiniToolbox`，用于旧版更新链兼容。
 
 <div align="center">
-  <img src="docs/assets/workbench_v1930.png" alt="栖岚匣 v19.35.0 工作台总览" width="860">
+  <img src="docs/assets/workbench_v1930.png" alt="栖岚匣工作台总览" width="860">
   <h3>一台电脑的小事，交给它。</h3>
   <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 3.83 MB · 免安装 · 三套材质</b></p>
   <p>
@@ -69,7 +69,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 | --- | --- |
 | 系统 | 定时关机（可撤销 / 历史记录）、C 盘清理（分类勾选、删进回收站）、文件占用急救（Restart Manager）、新机硬件验收（屏幕 / 键鼠 / 电池）、保持唤醒 |
 | 游戏 | Steam 进阶：库清单、价格与愿望单、节点测速 |
-| 媒体 | 视频 / 音乐下载、去水印、录屏 / GIF 工坊、图片批量压缩 |
+| 媒体 | 视频 / 音乐下载（B 站原生解析、多 P / 合集、封面与字幕）、去水印、录屏 / GIF 工坊、图片批量压缩 |
 | 文件 | 批量重命名与格式转换、重复文件清理、单文件加密（.mtbx） |
 | 效率 | 全局热键中心、局域网剪贴板、剪贴板历史、指令舱（Ctrl+K）、手机互传 |
 | 资源 | 09 资源中枢：GitHub Release 扫描 / 分片 / 断点续传 / 三路镜像；Epic、GamerPower、CheapShark、GitHub、Steam 五源福利雷达；活动网卡体检与 HypoMux 检测；PARSE 链接解析、格式选择与顺序下载队列 |
