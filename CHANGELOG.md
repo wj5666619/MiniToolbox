@@ -2,6 +2,14 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## 文档与站点完善（2026-12-04，不改变二进制）
+
+- 新增官网 `docs.html` 资料中心、`privacy.html` 隐私与数据、`security.html` 安全政策、`changelog.html` 更新日志；首页、发布台、信任中心与 404 页补齐对应入口。
+- 同步站点 `update.json` 到 v19.42.0（此前仍是 v19.40.0 内容）；修正首页源码文件数 189 → 199、信任中心当前版本与源码数、最后核对日期，并补充证书 SHA1 指纹。
+- 仓库 `README.md` 增加资料中心入口、隐私 / 安全 / 更新日志站点链接、QQ 群 `1090095824`，修正源码文件数 154 → 199 与当前源码版本 v19.33.1 → v19.42.0。
+- `SECURITY.md`、`SUPPORT.md`、`ENTERPRISE.md`、`GOVERNANCE.md` 的支持版本、发布基线与资产线统一到 v19.42.0；`SUPPORT.md` 补充 QQ 群渠道。
+- `sitemap.xml` 增加资料中心、隐私、安全、更新日志四个 URL；站点页面与仓库 Markdown 的口径保持一致，二进制、Release 资产与哈希未变。
+
 ## v19.42.0 · Windows 10 / 11 兼容性更新（2026-12-04）
 
 - 应用清单：新增 `app.manifest`，声明 Windows 10 `supportedOS` GUID、`asInvoker` 与 DPI 虚拟化；`build.ps1` 通过 `/win32manifest` 嵌入。系统不再用 Win8 兼容层把版本谎报成 `6.2.9200`，诊断与体检读到的系统版本恢复真实 build。

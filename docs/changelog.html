@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>更新日志 · 栖岚匣 PerchMist</title>
+<meta name="description" content="栖岚匣近期版本更新日志：Windows 10/11 兼容、OCR 框选、Steam 成就库、全库核价、视频压缩、日常效率包与文件工具。" />
+<meta name="keywords" content="栖岚匣,更新日志,版本记录,CHANGELOG,v19.42.0" />
+<meta name="author" content="wj5666619" />
+<meta name="robots" content="index,follow" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<link rel="canonical" href="https://wj5666619.github.io/MiniToolbox/changelog.html" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:site_name" content="栖岚匣 · PerchMist" />
+<meta property="og:title" content="更新日志 · 栖岚匣 PerchMist" />
+<meta property="og:description" content="近期版本的可核对改动：兼容、OCR、Steam、视频压缩与文件效率。" />
+<meta property="og:url" content="https://wj5666619.github.io/MiniToolbox/changelog.html" />
+<meta property="og:image" content="https://wj5666619.github.io/MiniToolbox/assets/og-v1930.png?v=1930" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#ffffff" />
+<link rel="icon" href="assets/favicon.ico?v=1928a" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=1928a" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1928a" />
+<link rel="manifest" href="assets/site.webmanifest?v=1928a" />
+<link rel="stylesheet" href="assets/docs.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "更新日志 · 栖岚匣 PerchMist",
+  "url": "https://wj5666619.github.io/MiniToolbox/changelog.html",
+  "description": "栖岚匣近期版本更新记录与构建信息。",
+  "isPartOf": { "@type": "WebSite", "name": "栖岚匣 PerchMist", "url": "https://wj5666619.github.io/MiniToolbox/" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://wj5666619.github.io/MiniToolbox/" },
+    { "@type": "ListItem", "position": 2, "name": "更新日志", "item": "https://wj5666619.github.io/MiniToolbox/changelog.html" }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<header>
+  <div class="wrap hd">
+    <a class="brand" href="./" aria-label="返回栖岚匣首页"><i aria-hidden="true"></i><span>栖岚匣<small>PERCHMIST / CHANGELOG</small></span></a>
+    <nav class="nav" aria-label="资料导航">
+      <a href="docs.html">资料中心</a><a href="privacy.html">隐私</a><a href="security.html">安全</a><a href="changelog.html" aria-current="page">更新日志</a><a href="trust.html">企业信任</a>
+    </nav>
+    <a class="pill" href="./">返回官网 ↗</a>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" data-mark="CHANGELOG / 01">
+    <div class="wrap">
+      <div class="kicker">VERSIONED / VERIFIABLE / REVERSIBLE</div>
+      <h1>每个版本，<br><span>留下可核对的改动。</span></h1>
+      <p class="lead">这里只列近期版本的主要改动与构建信息；完整历史、破坏性变更与更早版本见仓库 CHANGELOG。下载二进制以 GitHub Releases 资产为准。</p>
+      <div class="badges">
+        <span class="badge"><b>●</b> 最新 v19.42.0</span>
+        <span class="badge"><b>●</b> EXE 4,255,120 字节</span>
+        <span class="badge"><b>●</b> 7Z 1,659,378 字节</span>
+        <span class="badge"><b>●</b> Authenticode Valid</span>
+        <span class="badge"><b>●</b> 6 个 Release 资产</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="notes">
+    <div class="wrap">
+      <div class="sec-head"><span class="idx">01<br>RELEASES</span><div><h2>近期版本。</h2><p class="sub">按时间倒序；每个版本都保留版本号、主要改动与构建结果。</p></div></div>
+      <div class="timeline">
+        <article class="release">
+          <div class="meta"><b>v19.42.0</b>2026-12-04<br>最新</div>
+          <div>
+            <h3>Windows 10 / 11 兼容性更新</h3>
+            <ul>
+              <li>新增 <code>app.manifest</code>，声明 Win10 <code>supportedOS</code>、<code>asInvoker</code> 与 DPI 虚拟化，并由 <code>build.ps1</code> 通过 <code>/win32manifest</code> 嵌入；系统不再把版本谎报成 <code>6.2.9200</code>。</li>
+              <li>新增 <code>SystemCompat</code> 与「兼容信息」窗：只读显示系统全名、build、x64/x86、manifest 状态、暗色标题支持与 OCR 语言数，可复制报告。</li>
+              <li>一键体检新增「Windows 10/11 兼容」项；OCR 缺语言包提示改为可执行的 Windows 设置路径。</li>
+              <li>Win10 1809+ 继续走暗色标题 attr 19，Win11 走 attr 20；不新增依赖、不写注册表、不需要管理员权限。</li>
+              <li>实测 <code>/compatcheck</code>：Windows 11 Pro 26H2 · 10.0.26300.9974，manifest 已启用，OCR 1 种语言；窗体审计 86 / 85，<code>clip=0 lowcontrast=0</code>。</li>
+              <li>构建：EXE 4,255,120 字节；7z 1,659,378 字节；EXE SHA256 <code>2817b1c8…e0503a</code>；Authenticode Valid。</li>
+            </ul>
+            <span class="tag">WINDOWS 10 / 11 · MANIFEST · COMPAT</span>
+          </div>
+        </article>
+
+        <article class="release">
+          <div class="meta"><b>v19.41.0</b>2026-12-04<br>功能补齐</div>
+          <div>
+            <h3>OCR 框选 / 局域网发件箱 / 改名日期</h3>
+            <ul>
+              <li>OCR 新增「框选截图」：整屏半透明遮罩拖框，只截选区；主窗先隐藏，Esc 取消，识别仍走本机离线 OCR。</li>
+              <li>局域网互传新增「发送文件到手机」：多选文件进 <code>互传\发件箱</code>，重名加序号；手机刷新即可下载；单文件超过 400 MB 跳过。</li>
+              <li>批量改名日期模式优先读照片 EXIF 拍摄时间，无 EXIF 退回文件修改时间，不再全部套当天日期。</li>
+              <li>构建：EXE 4,244,368 字节；7z 1,655,841 字节；Authenticode Valid。</li>
+            </ul>
+            <span class="tag">OCR · LAN · EXIF</span>
+          </div>
+        </article>
+
+        <article class="release">
+          <div class="meta"><b>v19.40.0</b>2026-12-04<br>Steam</div>
+          <div>
+            <h3>Steam 成就库选择器</h3>
+            <ul>
+              <li>成就页工具条新增「成就库」页内选择器，不切页、不另开窗；支持按游戏名 / AppID 实时搜索，可选「只看未全成就」。</li>
+              <li>列表显示游戏名、完成度 / 总成就、AppID、受保护标记与状态；选中后可「解锁选中」，只处理这一款，不影响下一次全库。</li>
+              <li>完成度读取 <code>_achievement_progress.csv</code>；没有统计文件时不做过滤。</li>
+              <li>纸感主题下成就列表改为固定深色数据面，选中行、隔行、表头、计数与详情对比度统一。</li>
+              <li>构建：EXE 4,240,272 字节；7z 1,654,919 字节；Authenticode Valid。</li>
+            </ul>
+            <span class="tag">STEAM · ACHIEVEMENTS</span>
+          </div>
+        </article>
+
+        <article class="release">
+          <div class="meta"><b>v19.39.0</b>2026-12-04<br>Steam</div>
+          <div>
+            <h3>Steam 库价值全库核价</h3>
+            <ul>
+              <li>移除旧的 100 条抽样与“样本均价 × 全库条数”外推；改为按 AppID 访问 Steam 中国区 <code>appdetails</code>，一次最多 100 个、3 个后台线程并行，全库 920 条逐条覆盖。</li>
+              <li>只统计 <code>priced</code> 且 <code>final &gt; 0</code> 的条目；免费、无价、未查到分别计数，不估算、不按 0 计入。</li>
+              <li>口径明确为“补全 / 重置成本，不是账号售价”；列头改为“国区现价”，显示折扣并按现价排序。</li>
+              <li>实测：920 条记录、298 条有价、515 条免费 / 无价、107 条未查到；总价 ¥24,351.76，原价合计 ¥31,405.78，库占 244.4 GB。</li>
+              <li>构建：EXE 4,233,104 字节；7z 1,652,888 字节；Authenticode Valid。</li>
+            </ul>
+            <span class="tag">STEAM · PRICING · NO EXTRAPOLATION</span>
+          </div>
+        </article>
+
+        <article class="release">
+          <div class="meta"><b>v19.38.1</b>2026-12-04<br>视频</div>
+          <div>
+            <h3>目标体积保护</h3>
+            <ul>
+              <li>目标 MB 不小于原文件时直接拒绝并提示，避免“压完反而更大”；目标需小于源文件，或改用质量优先。</li>
+              <li>1 MB 目标实测：720p 源 1.8 MB → 946,860 字节（90%）；2 MB 目标对小文件会被明确拒绝。</li>
+              <li>保留 v19.38.0 的两遍编码、H.264 / H.265、CRF、编码速度与音频码率、只降不升限高。</li>
+              <li>构建：EXE 4,232,080 字节；7z 1,652,736 字节；Authenticode Valid。</li>
+            </ul>
+            <span class="tag">VIDEO · SIZE GUARD</span>
+          </div>
+        </article>
+
+        <article class="release">
+          <div class="meta"><b>v19.38.0</b>2026-12-04<br>视频</div>
+          <div>
+            <h3>视频压缩重做 / HandBrake 式两遍编码</h3>
+            <ul>
+              <li>按目标 MB 精算视频码率并预留音频 / 容器开销；新增 H.264 / H.265、CRF 18/22/26/30、快速 / 均衡 / 慢速、96/128/160 kbps 音频与限高。</li>
+              <li>限高使用 <code>min(目标, 原高)</code>，720p 源不会被 1080p 预设放大；输出 MP4 + faststart，保留视频与音频、剥离字幕 / 数据流。</li>
+              <li>测试：720p 合成片目标 2 MB → 1,977,824 字节（94.3%）；H.265 目标 2 MB → 1,935,067 字节，输出 <code>hvc1</code>。</li>
+              <li>构建：EXE 4,232,080 字节；7z 1,652,532 字节；Authenticode Valid。</li>
+            </ul>
+            <span class="tag">VIDEO · TWO-PASS · H.264 / H.265</span>
+          </div>
+        </article>
+
+        <article class="release">
+          <div class="meta"><b>v19.37.0</b>2026-12-04<br>效率</div>
+          <div>
+            <h3>日常效率包 / Office 元数据 / 数据格式 / 时间戳</h3>
+            <ul>
+              <li>Office 元数据清理：支持 docx / docm / xlsx / xlsm / pptx / pptm，清除作者、公司、自定义属性与修订时间；只改 <code>docProps</code>，输出 <code>_clean</code>，原文件保留。</li>
+              <li>数据格式工具箱：JSON 格式化 / 压缩、JSON ↔ CSV、XML 格式化；CSV 支持引号、逗号、CRLF 与字段内换行；全部本地解析。</li>
+              <li>文件时间戳批量：按文件夹设置或整体偏移创建 / 修改 / 访问时间；先预览、应用前确认、可撤销最近一次。</li>
+              <li>构建：EXE 4,227,984 字节；7z 1,650,457 字节；Authenticode Valid。</li>
+            </ul>
+            <span class="tag">OFFICE · JSON / CSV / XML · TIMESTAMP</span>
+          </div>
+        </article>
+
+        <article class="release">
+          <div class="meta"><b>v19.36.0</b>2026-12-04<br>工具包</div>
+          <div>
+            <h3>六项原生能力 / 二十六项工具包 / 搜索命中修复</h3>
+            <ul>
+              <li>文本 / 文件夹对比：文本逐行 LCS，目录递归比较大小与 SHA256；只读，不覆盖原文件。</li>
+              <li>文件拆分 / 合并：按 MB 切片，生成整体与逐片 SHA256 清单；合并前逐片核对，缺片、错片、整体不符都中止。</li>
+              <li>文件哈希基线：建立 SHA256 基线后巡检新增、缺失、内容变化与仅时间变化；可导出 CSV。</li>
+              <li>图片元数据清理：删除 JPEG APP1 / APP13 / COM 与 PNG 文本 / eXIf / tIME，不重新编码、保留 ICC。</li>
+              <li>事件日志查看器：只读读取 Application / System / Setup / Security，按时间、级别、Event ID 过滤并可导出 CSV。</li>
+              <li>ISO 挂载 / 卸载：调用 Windows 原生 <code>Mount-DiskImage</code>，只读挂载、返回盘符，不装第三方虚拟光驱。</li>
+              <li>搜索框命中层覆盖整个输入槽，点边框或留白也能聚焦；Ctrl+K 打开后强制聚焦并全选。</li>
+            </ul>
+            <span class="tag">DIFF · SPLIT / JOIN · HASH · EXIF · EVENT LOG · ISO</span>
+          </div>
+        </article>
+
+        <article class="release">
+          <div class="meta"><b>v19.30.0</b>2026-12-03<br>加固</div>
+          <div>
+            <h3>全功能巡检与企业级加固</h3>
+            <ul>
+              <li>文件加密升级为 MTBX2 认证加密：版本化文件头、PBKDF2-HMAC-SHA256 120,000 次、AES-256-CBC、HMAC-SHA256；临时文件原子换入，同路径与篡改直接拒绝，旧 MTBX1 继续可读。</li>
+              <li>端口工具改为异步读取并验证结束进程；50 个独立窗体与 10 个主页面在 100% / 125% / 150% DPI 下越界、裁切、文字相交均为 0。</li>
+              <li>离线工具站补齐模板渲染测试器、KaTeX 字体、HEIC / TIFF 解码库，88 个网页工具全部可打开。</li>
+              <li>构建：EXE 3,954,064 字节；7z 1,533,738 字节；离线包 23,958,414 字节；Authenticode Valid。</li>
+            </ul>
+            <span class="tag">MTBX2 · DPI AUDIT · TOOLSITE</span>
+          </div>
+        </article>
+
+        <article class="release">
+          <div class="meta"><b>v19.29.0</b>2026-12-02<br>视觉</div>
+          <div>
+            <h3>三套材质与 08「星河龙环」启动画面</h3>
+            <ul>
+              <li>界面收敛为黑色琉璃、白色琉璃、云母三套材质；各自拥有独立背景、侧栏、页头、卡片、输入、描边与强调色。</li>
+              <li>启动画面固定为 08「星河龙环」：1000×600 全幅构图，镜头缓慢推进、龙环横移、星屑上浮闪烁、赤红晶核呼吸光。</li>
+              <li>签名、SHA-256、配置目录、磁盘余量、系统时间、启动位置与运行环境自检继续驱动真实进度。</li>
+              <li>构建：EXE 3,947,408 字节；7z 1,531,055 字节；Authenticode Valid。</li>
+            </ul>
+            <span class="tag">LIQUID OBSIDIAN · LIQUID PEARL · MICA</span>
+          </div>
+        </article>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/wj5666619/MiniToolbox/blob/main/CHANGELOG.md">完整 CHANGELOG ↗</a>
+        <a class="btn" href="https://github.com/wj5666619/MiniToolbox/releases">全部版本 ↗</a>
+        <a class="btn" href="docs.html">资料中心 →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="assets">
+    <div class="wrap">
+      <div class="sec-head"><span class="idx">02<br>ASSETS</span><div><h2>发布资产，六个一起看。</h2><p class="sub">新版 Release 固定包含 EXE、7z、ToolSite.zip、update.json、SBOM 与 SHA256SUMS；tag 必须与源码 <code>VER</code> 一致。</p></div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>资产</th><th>用途</th><th>v19.42.0 核对</th></tr></thead>
+        <tbody>
+          <tr><td><code>MiniToolbox.exe</code></td><td>单文件主程序</td><td>4,255,120 字节 / SHA256 <code>2817b1c8…e0503a</code></td></tr>
+          <tr><td><code>MiniToolbox_v19.42.0.7z</code></td><td>离线压缩包，含 exe 与皮肤说明</td><td>1,659,378 字节 / SHA256 <code>0f9a8174…b592b4</code></td></tr>
+          <tr><td><code>ToolSite.zip</code></td><td>88 个网页工具离线包</td><td>23,958,757 字节 / SHA256 <code>8133d3d1…764d5</code></td></tr>
+          <tr><td><code>update.json</code></td><td>自动更新清单</td><td>version 19.42.0 / size 4255120</td></tr>
+          <tr><td><code>sbom.cdx.json</code></td><td>CycloneDX 1.5 软件物料清单</td><td>4,689 字节 / SHA256 <code>26bb1a35…0e9fc</code></td></tr>
+          <tr><td><code>SHA256SUMS.txt</code></td><td>批量校验清单，不包含自身</td><td>414 字节 / SHA256 <code>81fe506b…943f7</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">版本号采用“主版本.迭代号[.修订号]”，当前 19.42.0；发布资产一旦公开不静默覆盖，需要修复时递增版本号。</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><b>栖岚匣 / PERCHMIST</b><div class="fine">更新日志 · 最后核对 2026-12-04 · 维护者 @wj5666619</div></div>
+      <div class="foot-links">
+        <a href="./">官网</a><a href="docs.html">资料中心</a><a href="privacy.html">隐私</a><a href="security.html">安全</a><a href="changelog.html">更新日志</a><a href="trust.html">信任中心</a><a href="https://github.com/wj5666619/MiniToolbox/releases/latest">最新 Release</a>
+      </div>
+    </div>
+    <div class="fine">本页为近期版本摘要；完整变更、历史版本与资产哈希以仓库 CHANGELOG 和 GitHub Release 为准。</div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>隐私与数据 · 栖岚匣 PerchMist</title>
+<meta name="description" content="栖岚匣隐私与数据说明：本地保存什么、哪些场景会联网、企业环境如何处理日志与诊断包、用户如何删除本地数据。默认无账号、无云同步、无遥测。" />
+<meta name="keywords" content="栖岚匣,隐私政策,本地优先,无遥测,数据处理,日志,诊断包" />
+<meta name="author" content="wj5666619" />
+<meta name="robots" content="index,follow" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<link rel="canonical" href="https://wj5666619.github.io/MiniToolbox/privacy.html" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:site_name" content="栖岚匣 · PerchMist" />
+<meta property="og:title" content="隐私与数据 · 栖岚匣 PerchMist" />
+<meta property="og:description" content="默认本地优先：没有账号系统、没有云同步、没有遥测；需要联网的功能只在用户触发时发起请求。" />
+<meta property="og:url" content="https://wj5666619.github.io/MiniToolbox/privacy.html" />
+<meta property="og:image" content="https://wj5666619.github.io/MiniToolbox/assets/og-v1930.png?v=1930" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#ffffff" />
+<link rel="icon" href="assets/favicon.ico?v=1928a" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=1928a" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1928a" />
+<link rel="manifest" href="assets/site.webmanifest?v=1928a" />
+<link rel="stylesheet" href="assets/docs.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "隐私与数据 · 栖岚匣 PerchMist",
+  "url": "https://wj5666619.github.io/MiniToolbox/privacy.html",
+  "description": "栖岚匣的本地数据清单、联网场景、企业数据处理与用户删除路径。",
+  "isPartOf": { "@type": "WebSite", "name": "栖岚匣 PerchMist", "url": "https://wj5666619.github.io/MiniToolbox/" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://wj5666619.github.io/MiniToolbox/" },
+    { "@type": "ListItem", "position": 2, "name": "隐私与数据", "item": "https://wj5666619.github.io/MiniToolbox/privacy.html" }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<header>
+  <div class="wrap hd">
+    <a class="brand" href="./" aria-label="返回栖岚匣首页"><i aria-hidden="true"></i><span>栖岚匣<small>PERCHMIST / PRIVACY</small></span></a>
+    <nav class="nav" aria-label="资料导航">
+      <a href="docs.html">资料中心</a>
+      <a href="privacy.html" aria-current="page">隐私</a>
+      <a href="security.html">安全</a>
+      <a href="changelog.html">更新日志</a>
+      <a href="trust.html">企业信任</a>
+    </nav>
+    <a class="pill" href="./">返回官网 ↗</a>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" data-mark="PRIVACY / 01">
+    <div class="wrap">
+      <div class="kicker">LOCAL FIRST / NO ACCOUNT / NO TELEMETRY</div>
+      <h1>默认本地，<br><span>联网要你点头。</span></h1>
+      <p class="lead">栖岚匣没有账号系统、没有云端同步，默认不发送遥测或使用统计。需要联网的功能，只在你主动打开或检查更新时发起请求。</p>
+      <div class="badges">
+        <span class="badge"><b>●</b> 无账号</span>
+        <span class="badge"><b>●</b> 无云同步</span>
+        <span class="badge"><b>●</b> 默认无遥测</span>
+        <span class="badge"><b>●</b> 本地数据可删</span>
+        <span class="badge"><b>●</b> 策略可禁用联网</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="local">
+    <div class="wrap">
+      <div class="sec-head"><span class="idx">01<br>LOCAL</span><div><h2>本地保存什么。</h2><p class="sub">下面这些数据只用于功能状态、排障和企业审计，不进入云端。</p></div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>数据</th><th>位置</th><th>用途</th><th>是否可能含敏感内容</th></tr></thead>
+        <tbody>
+          <tr><td>配置</td><td>程序目录 <code>配置.json</code>；不可写时 <code>%APPDATA%\MiniToolbox\配置.json</code></td><td>主题、缩放、音效、更新源等</td><td>一般不含密码；可能含更新 URL</td></tr>
+          <tr><td>诊断日志</td><td><code>日志\小工具箱.log</code>，1 MB 滚动 3 份</td><td>排查崩溃、更新、策略问题</td><td>可能有文件路径、URL、错误信息</td></tr>
+          <tr><td>审计日志</td><td><code>日志\审计.log</code>，1 MB 滚动 2 份</td><td>记录启动、清理、重装、更新、导出诊断等敏感动作</td><td>用户名、动作、结果摘要</td></tr>
+          <tr><td>剪贴板历史</td><td>本地数据文件</td><td>历史粘贴</td><td>可能含复制过的文本或图片</td></tr>
+          <tr><td>密码本 / 保险箱</td><td>本地加密文件</td><td>保存用户主动录入的条目</td><td>AES-256-CBC + 口令派生密钥；口令不落盘</td></tr>
+          <tr><td>提醒、任务、统计</td><td>本地 JSON / 数据文件</td><td>功能状态</td><td>一般不含账号密码</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">程序不主动收集真实姓名、手机号、通讯录、聊天内容、浏览历史、位置或广告标识符。诊断包设计上不包含聊天记录、密码库和剪贴板正文；日志仍可能含路径或 URL，提交前请自行脱敏。</p>
+    </div>
+  </section>
+
+  <section id="network">
+    <div class="wrap">
+      <div class="sec-head"><span class="idx">02<br>NETWORK</span><div><h2>什么时候联网。</h2><p class="sub">只有下面这些场景会发出请求；第三方站点的数据处理受其各自隐私政策约束。</p></div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>场景</th><th>目标</th><th>触发方式</th></tr></thead>
+        <tbody>
+          <tr><td>检查更新</td><td>GitHub Releases / <code>update.json</code></td><td>手动检查，或启动后的更新检查（企业策略可禁用）</td></tr>
+          <tr><td>Steam 价格 / 愿望单</td><td>Steam 相关公开页面 / API</td><td>主动打开 Steam 功能</td></tr>
+          <tr><td>视频 / 音乐下载</td><td>你粘贴的链接对应站点</td><td>主动开始下载</td></tr>
+          <tr><td>工具站离线包</td><td>官网 Pages / GitHub</td><td>首次打开工具站且本地没有离线包</td></tr>
+          <tr><td>FFmpeg / 视频组件</td><td>官网 Pages</td><td>首次使用视频功能</td></tr>
+          <tr><td>插件源</td><td>你配置的远程源</td><td>主动刷新插件列表</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">程序不会把本地密码库、剪贴板历史或审计日志上传到这些站点。想保持纯本地使用，不打开下载、Steam、工具站等页面即可。</p>
+    </div>
+  </section>
+
+  <section id="enterprise">
+    <div class="wrap">
+      <div class="sec-head"><span class="idx">03<br>ENTERPRISE</span><div><h2>企业环境，控制权在管理员。</h2><p class="sub">策略只收紧，不放宽；程序不内置远程管理、遥测回传或集中身份认证。</p></div></div>
+      <div class="grid">
+        <div class="card"><span class="no">ENT–01</span><h3>策略可禁用</h3><p>在线更新、诊断导出和指定功能页都可被机器级策略关闭；程序级文件不能放宽机器级限制。</p><span class="tag">POLICY</span></div>
+        <div class="card"><span class="no">ENT–02</span><h3>审计可导出</h3><p>审计日志可由管理员导出 CSV；保留上限为 1 MB × 2，超出滚动覆盖。</p><span class="tag">AUDIT</span></div>
+        <div class="card"><span class="no">ENT–03</span><h3>诊断包按需</h3><p>诊断包由用户主动导出，便于提交内部支持；导出前应经过企业数据分类和脱敏流程。</p><span class="tag">SUPPORT BUNDLE</span></div>
+        <div class="card"><span class="no">ENT–04</span><h3>不替代终端安全</h3><p>批量管控依赖企业自己的终端管理、软件白名单和网络策略；程序不提供 EDR、DLP 或准入控制。</p><span class="tag">BOUNDARY</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="control">
+    <div class="wrap">
+      <div class="sec-head"><span class="idx">04<br>CONTROL</span><div><h2>你能怎么控制。</h2><p class="sub">删除、断网、脱敏、禁用，都有明确路径。</p></div></div>
+      <ol class="list">
+        <li><strong>关闭在线更新：</strong>使用企业策略 <code>禁用在线更新</code>，或直接断网。</li>
+        <li><strong>删除本地数据：</strong>退出程序后删除程序目录或 <code>%APPDATA%\MiniToolbox</code> 下的配置、日志和数据文件；卸载脚本 <code>-Purge</code> 可清空程序目录。</li>
+        <li><strong>导出前脱敏：</strong>诊断包和日志可能含路径、URL、用户名；对外提交前替换或删除。</li>
+        <li><strong>不使用联网功能：</strong>不打开下载、Steam、工具站等页面，即可保持纯本地使用。</li>
+      </ol>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/wj5666619/MiniToolbox/blob/main/PRIVACY.md">完整隐私文件 ↗</a>
+        <a class="btn" href="security.html">安全政策 →</a>
+        <a class="btn" href="trust.html">企业信任中心 →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="sec-head"><span class="idx">05<br>CONTACT</span><div><h2>隐私问题，走这里。</h2><p class="sub">数据删除协助、企业数据处理说明，或发现文档与实现不一致，都可以直接联系。</p></div></div>
+      <div class="grid two">
+        <div class="card"><span class="no">MAIL</span><h3>隐私与数据</h3><p><code>m18371900557@163.com</code><br>标题加 <code>[PRIVACY]</code>。</p></div>
+        <div class="card"><span class="no">SECURITY</span><h3>安全问题</h3><p>不要走公开 Issue。使用 GitHub 私密安全公告，或按 <a href="security.html">安全政策</a> 的渠道报告。</p></div>
+      </div>
+      <p class="note">本页是便于阅读的摘要；完整数据清单、保留周期与删除方式以仓库 <a href="https://github.com/wj5666619/MiniToolbox/blob/main/PRIVACY.md">PRIVACY.md</a> 为准。</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><b>栖岚匣 / PERCHMIST</b><div class="fine">隐私与数据 · 最后核对 2026-12-04 · 维护者 @wj5666619</div></div>
+      <div class="foot-links">
+        <a href="./">官网</a><a href="docs.html">资料中心</a><a href="privacy.html">隐私</a><a href="security.html">安全</a><a href="changelog.html">更新日志</a><a href="trust.html">信任中心</a><a href="https://github.com/wj5666619/MiniToolbox">GitHub</a>
+      </div>
+    </div>
+    <div class="fine">本页不是法律意见；具体数据处理条款以仓库文件、Release 说明和双方书面约定为准。第三方站点由其各自隐私政策约束。</div>
+  </div>
+</footer>
+</body>
+</html>

@@ -25,7 +25,7 @@
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 [![Telegram](https://img.shields.io/badge/Telegram-用户交流群-26A5E4?logo=telegram&logoColor=white)](https://t.me/wj5666619)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.42.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **资料中心**：<https://wj5666619.github.io/MiniToolbox/docs.html> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.42.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
 一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……29 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.25 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.42.0 完成 Windows 10 / 11 兼容性更新：主程序嵌入 Win10/11 应用清单，系统版本不再被谎报成 6.2；一键体检新增系统兼容项，关于页新增「兼容信息」窗口，可查看 build、manifest、暗色标题与 OCR 语言包。v19.41.0 把 OCR、窗口、批量改名、局域网互传四件套的缺口补齐：OCR 新增框选截图，局域网新增「发送文件到手机」，批量改名的日期模式改读照片 EXIF / 文件修改时间；v19.40.0 Steam 成就页「成就库」选择器保留；v19.39.0 Steam 库价值改为全库逐条核价，不再抽样外推；v19.38.1 视频压缩：HandBrake 式两遍编码、H.264/H.265、CRF 质量、速度/音频可选、限高不放大，并新增目标体积保护；v19.37.0 新增日常效率包：Office 元数据清理、JSON/CSV/XML 工具箱、文件时间戳批量；v19.36.1 的深色事件日志与自绘步进器继续保留。v19.36.0 新增文本/文件夹对比、拆分/合并、哈希基线、元数据清理、事件日志与 ISO 挂载；资源管理器选中文件按空格即可预览，文本 / 图片 / ZIP / Office 容器按类型处理。文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
 
@@ -108,6 +108,8 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 | [源码目录](Src) | 199 个 C# 文件：主窗口、各功能页、主题、音效、配置、诊断、策略、审计、验签 |
 | [build.ps1](build.ps1) | 一键编译、可选签名、计算 SHA256、写 update.json、7z 打包 |
 | [官网源码](docs/index.html) | GitHub Pages 静态站，含下载、功能矩阵、三套材质演示、08 启动画面、企业说明、校验与 FAQ |
+| [资料中心](https://wj5666619.github.io/MiniToolbox/docs.html) | 站点页面、仓库文档、下载校验与支持渠道的统一索引 |
+| [隐私与数据](https://wj5666619.github.io/MiniToolbox/privacy.html) · [安全政策](https://wj5666619.github.io/MiniToolbox/security.html) · [更新日志](https://wj5666619.github.io/MiniToolbox/changelog.html) | 便于阅读的站点摘要；完整字段仍以对应 Markdown 文件为准 |
 | [CHANGELOG.md](CHANGELOG.md) | 按版本记录功能、修复与破坏性变更 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 构建环境、代码风格、提交与 PR 流程 |
 | [GOVERNANCE.md](GOVERNANCE.md) | 角色、评审规则、发布权限、紧急绕过与回滚 |
@@ -120,6 +122,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 | [LICENSE](LICENSE) | MIT；第三方组件许可见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 | [Issues](https://github.com/wj5666619/MiniToolbox/issues) | Bug 报告与功能建议，附模板与日志要求 |
 | [Telegram 用户交流群](https://t.me/wj5666619) | 使用问题、版本动态、更新通知与日常交流；敏感漏洞仍走私密安全公告 |
+| QQ 用户群 `1090095824` | 使用问题、版本动态与日常交流；群号直接搜索加入，敏感漏洞不要发群 |
 | [Actions](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml) | Windows CI：每次 push / tag 编译并留存构建产物；tag 发布若 canonical `MiniToolbox.exe` 已存在则跳过签名与上传，否则必须配置 `CERT_PFX_BASE64`，避免未签名构建覆盖已发布资产 |
 
 > 源码可读、可改、可自行构建；发布版二进制以 Releases 资产为准。构建需要 .NET Framework 4.x 自带的 `csc.exe`，不依赖 Visual Studio 或 NuGet。
@@ -468,7 +471,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 .\build.ps1 -NoSign  # 跳过签名，适合本地验证
 ```
 
-> 仓库源码对应 v19.33.1；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
+> 仓库源码对应 v19.42.0；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
 
 `build.ps1` 已包含全部 `Src\*.cs`、WebView2 引用与 10 项内嵌资源；不要只手编 `定时关机.cs`，否则会缺类型和资源。需要手工排查时，以 `build.ps1` 的 `csc` 参数为准。
 
@@ -477,8 +480,8 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 ```
 定时关机.cs          入口、主窗口骨架、RoundBtn 自绘控件
 MiniToolbox.ico      应用图标（龙脊折线，16–256 px）
-Src\               154 个源文件（各功能页、主题、音效、配置、诊断、策略、审计、验签）与 SplashArt.jpg / SplashFrames.jpg
-docs\              官方网站静态页（GitHub Pages 发布目录，含十主题演示与信任中心）
+Src\               199 个源文件（各功能页、主题、音效、配置、诊断、策略、审计、验签）与 SplashArt.jpg / SplashFrames.jpg
+docs\              官方网站静态页（GitHub Pages 发布目录，含三套材质演示、资料中心、隐私、安全、更新日志与信任中心）
 设计系统\           产品实机设计规范：MASTER.md、tokens.json、5 类页面模板
 设计\静谧便当\      九页概念页面系统：双品牌 HTML、18 张截图、3×3 总览与 ZIP
 refs\              WebView2 托管 DLL（编译引用 + 内嵌资源）
@@ -509,7 +512,11 @@ THIRD-PARTY-NOTICES.md  第三方组件与许可说明
 
 - Issues：<https://github.com/wj5666619/MiniToolbox/issues>
 - 官网：<https://wj5666619.github.io/MiniToolbox/>
-- 更新日志：[CHANGELOG.md](CHANGELOG.md)
+- 资料中心：<https://wj5666619.github.io/MiniToolbox/docs.html>
+- 隐私与数据：<https://wj5666619.github.io/MiniToolbox/privacy.html>
+- 安全政策：<https://wj5666619.github.io/MiniToolbox/security.html>
+- 更新日志：[CHANGELOG.md](CHANGELOG.md) · 站点摘要：<https://wj5666619.github.io/MiniToolbox/changelog.html>
+- QQ 用户群：`1090095824`
 - 贡献指南：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 企业管理指南：<https://github.com/wj5666619/MiniToolbox/blob/main/企业管理指南.md>
 - 部署脚本：<https://github.com/wj5666619/MiniToolbox/blob/main/部署.ps1>
