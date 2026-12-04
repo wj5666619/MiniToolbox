@@ -14,7 +14,7 @@ namespace ShutdownTool
             FullRowSelect = true;
             GridLines = false;
             BorderStyle = BorderStyle.None;
-            BackColor = EnhanceUi.INPUT;
+            BackColor = Color.FromArgb(23, 28, 36);
             ForeColor = EnhanceUi.TEXT;
             Font = new Font("Microsoft YaHei UI", 9F);
             HideSelection = false;
@@ -39,7 +39,7 @@ namespace ShutdownTool
 
         protected override void OnPaintBackground(PaintEventArgs e)
         {
-            using (SolidBrush b = new SolidBrush(EnhanceUi.INPUT))
+            using (SolidBrush b = new SolidBrush(Color.FromArgb(23, 28, 36)))
                 e.Graphics.FillRectangle(b, ClientRectangle);
         }
 
@@ -63,7 +63,10 @@ namespace ShutdownTool
         protected override void OnDrawItem(DrawListViewItemEventArgs e)
         {
             bool selected = e.Item.Selected;
-            Color back = selected ? UiKit.A(27, 74, 86) : (e.ItemIndex % 2 == 0 ? EnhanceUi.INPUT : UiKit.A(20, 25, 33));
+            // 列表本身始终是深色数据面（纸感主题里也一样，和页内控制台保持同一块墨色）。
+            // 不能再用 UiKit.A 取底色：浅色主题会把深青映射成浅色，白字直接消失。
+            Color back = selected ? Color.FromArgb(24, 72, 84)
+                : (e.ItemIndex % 2 == 0 ? Color.FromArgb(23, 28, 36) : Color.FromArgb(18, 23, 30));
             using (SolidBrush b = new SolidBrush(back))
                 e.Graphics.FillRectangle(b, e.Bounds);
 
@@ -73,8 +76,7 @@ namespace ShutdownTool
                 int width = Columns[i].Width;
                 Rectangle cell = new Rectangle(x, e.Bounds.Top, width, e.Bounds.Height);
                 if (cell.Right > e.Bounds.Right) cell.Width = Math.Max(1, e.Bounds.Right - cell.Left);
-                Color fg = e.Item.ForeColor.IsEmpty ? ForeColor : e.Item.ForeColor;
-                if (selected) fg = Color.White;
+                Color fg = selected ? Color.White : Color.FromArgb(220, 228, 238);
                 TextRenderer.DrawText(e.Graphics, e.Item.SubItems[i].Text, Font, cell, fg,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
                 x += width;

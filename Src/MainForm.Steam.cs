@@ -100,6 +100,7 @@ namespace ShutdownTool
             }
             if (samEmpty != null) samEmpty.Visible = false;
             SamRefreshConsoleView();
+            if (samPicker != null) samPicker.Visible = false;
             if (samHost != null)
             {
                 samHost.Tag = "dark-surface";
@@ -112,7 +113,243 @@ namespace ShutdownTool
         {
             if (samConsole != null) samConsole.Visible = false;
             if (samEmpty != null) samEmpty.Visible = false;
+            if (samPicker != null) samPicker.Visible = false;
             if (samHost != null) { samHost.Visible = true; samHost.BringToFront(); }
+        }
+
+        // ===== v19.40 成就库：页内游戏选择器（参照 SAM / SamRewritten）=====
+        // 目标：不新开窗口、不增加依赖，把「全库一键」之外的单款选择、搜索、
+        // 完成度过滤补回来；写入仍复用已有的 samOnlyAppId + DirectUnlockAll。
+        void SamShowPickerMode()
+        {
+            try
+            {
+                if (samPicker == null) return;
+                if (!samBatchRunning) SamPickerReload();
+                samPicker.Visible = true;
+                samPicker.BringToFront();
+                if (samHost != null) samHost.Visible = false;
+                if (samConsole != null) samConsole.Visible = false;
+                if (samEmpty != null) samEmpty.Visible = false;
+                SamSetState("成就库：按名称 / AppID 找一款，再点「解锁选中」",
+                    "Library: find one title, then Unlock selected");
+            }
+            catch (Exception dg7640_1) { Diag.Swallow("MainForm.Steam.cs:SamShowPickerMode", dg7640_1); }
+        }
+
+        void SamHidePicker()
+        {
+            if (samPicker != null) samPicker.Visible = false;
+            SamShowConsoleMode();
+            SamSetState("待命：可点「一键全成就」或先进「成就库」选一款", "Idle: unlock all, or pick one in Library");
+        }
+
+        void SamPickerReload()
+        {
+            try
+            {
+                samPickGames = ScanSchemaGames();
+                SamPickerLoadProgress();
+                SamPickerFill();
+            }
+            catch (Exception dg7642_1) { Diag.Swallow("MainForm.Steam.cs:SamPickerReload", dg7642_1); }
+        }
+
+        // 读取 _achievement_progress.csv（由「成就完成度」生成）。
+        // 游戏名可能带逗号，按 CSV 引号规则切，不能简单 Split(',')。
+        void SamPickerLoadProgress()
+        {
+            samPickProgress.Clear();
+            samPickProgressTime = DateTime.MinValue;
+            try
+            {
+                string p = Path.Combine(BASE_DIR, "_achievement_progress.csv");
+                if (!File.Exists(p)) return;
+                samPickProgressTime = File.GetLastWriteTime(p);
+                using (StreamReader sr = new StreamReader(p, Encoding.UTF8, true))
+                {
+                    string line;
+                    int row = 0;
+                    while ((line = sr.ReadLine()) != null)
+                    {
+                        row++;
+                        if (row == 1 && line.IndexOf("appid", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                        List<string> cols = SamSplitCsv(line.TrimStart('\uFEFF'));
+                        if (cols.Count < 4) continue;
+                        int appid, got, total;
+                        if (!int.TryParse(cols[0].Trim(), out appid) || appid <= 0) continue;
+                        if (!int.TryParse(cols[2].Trim(), out got)) continue;
+                        if (!int.TryParse(cols[3].Trim(), out total)) continue;
+                        samPickProgress[appid] = new int[] { got, total };
+                    }
+                }
+            }
+            catch (Exception dg7643_1) { Diag.Swallow("MainForm.Steam.cs:SamPickerLoadProgress", dg7643_1); }
+        }
+
+        List<string> SamSplitCsv(string line)
+        {
+            List<string> list = new List<string>();
+            if (line == null) return list;
+            StringBuilder sb = new StringBuilder();
+            bool quoted = false;
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+                if (c == '"')
+                {
+                    if (quoted && i + 1 < line.Length && line[i + 1] == '"') { sb.Append('"'); i++; }
+                    else quoted = !quoted;
+                }
+                else if (c == ',' && !quoted)
+                {
+                    list.Add(sb.ToString());
+                    sb.Length = 0;
+                }
+                else sb.Append(c);
+            }
+            list.Add(sb.ToString());
+            return list;
+        }
+
+        void SamPickerFill()
+        {
+            if (samList == null || samPickGames == null) return;
+            string q = samSearch == null ? "" : (samSearch.Text ?? "").Trim();
+            bool onlyUnfinished = samOnlyUnfinished != null && samOnlyUnfinished.Checked;
+            int selected = -1;
+            try
+            {
+                if (samList.SelectedItems.Count > 0)
+                {
+                    SchemaGame sel = samList.SelectedItems[0].Tag as SchemaGame;
+                    if (sel != null) selected = sel.AppId;
+                }
+            }
+            catch { }
+            samList.BeginUpdate();
+            try
+            {
+                samList.Items.Clear();
+                int shown = 0;
+                for (int i = 0; i < samPickGames.Count; i++)
+                {
+                    SchemaGame g = samPickGames[i];
+                    if (g == null) continue;
+                    if (q.Length > 0)
+                    {
+                        string name = g.Name ?? "";
+                        bool hit = name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0
+                            || g.AppId.ToString().IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
+                        if (!hit) continue;
+                    }
+                    int got = -1, total = -1;
+                    int[] pv;
+                    if (samPickProgress.TryGetValue(g.AppId, out pv))
+                    {
+                        got = pv[0]; total = pv[1];
+                    }
+                    if (onlyUnfinished && samPickProgress.Count > 0)
+                    {
+                        if (total <= 0 || got < 0) continue;
+                        if (got >= total) continue;
+                    }
+                    ListViewItem it = new ListViewItem(g.Name ?? ("AppID " + g.AppId));
+                    string pct = "—";
+                    if (total > 0 && got >= 0)
+                    {
+                        int p100 = (int)Math.Round(got * 100.0 / total);
+                        if (p100 < 0) p100 = 0;
+                        if (p100 > 100) p100 = 100;
+                        pct = got + "/" + total + " · " + p100 + "%";
+                    }
+                    it.SubItems.Add(pct);
+                    it.SubItems.Add(g.AppId.ToString());
+                    it.SubItems.Add(g.Protected > 0 ? g.Protected.ToString() : "—");
+                    string state = "未统计";
+                    if (total > 0 && got >= 0)
+                    {
+                        if (got >= total) state = "已全成就";
+                        else if (got > 0) state = "进行中";
+                        else state = "未开始";
+                    }
+                    it.SubItems.Add(state);
+                    it.Tag = g;
+                    samList.Items.Add(it);
+                    if (g.AppId == selected) it.Selected = true;
+                    shown++;
+                }
+                if (selected >= 0 && samList.SelectedItems.Count == 0 && samList.Items.Count > 0)
+                {
+                    // 原选中项被过滤掉时不要误选第一行，避免「解锁选中」点错游戏。
+                }
+                if (samPickCount != null)
+                {
+                    string extra = samPickProgress.Count == 0 ? T(" · 未统计", " · unscanned") : "";
+                    samPickCount.Text = shown + " / " + samPickGames.Count + T(" 款", " games") + extra;
+                }
+                if (samPicker != null) samPicker.Invalidate();
+            }
+            finally { samList.EndUpdate(); }
+            SamPickerSelection();
+        }
+
+        void SamPickerSelection()
+        {
+            try
+            {
+                SchemaGame g = null;
+                if (samList != null && samList.SelectedItems.Count > 0) g = samList.SelectedItems[0].Tag as SchemaGame;
+                if (samPickUnlock != null) samPickUnlock.Enabled = g != null && !samBatchRunning && !samScanRunning;
+                if (samPickInfo == null) return;
+                if (g == null)
+                {
+                    samPickInfo.Text = T("先选一款游戏；选中后点「解锁选中」才会写入。", "Pick a game, then press Unlock selected.");
+                    if (samPicker != null) samPicker.Invalidate();
+                    return;
+                }
+                int got = -1, total = -1;
+                int[] pv;
+                if (samPickProgress.TryGetValue(g.AppId, out pv)) { got = pv[0]; total = pv[1]; }
+                string prog = (total > 0 && got >= 0)
+                    ? (got + " / " + total + "（" + (int)Math.Round(got * 100.0 / total) + "%）")
+                    : T("未统计", "unknown");
+                samPickInfo.Text = "AppID " + g.AppId
+                    + T(" · 保护 ", " · protected ") + g.Protected
+                    + T(" · 进度 ", " · ") + prog;
+                if (samPicker != null) samPicker.Invalidate();
+            }
+            catch (Exception dg7644_1) { Diag.Swallow("MainForm.Steam.cs:SamPickerSelection", dg7644_1); }
+        }
+
+        void SamPickerUnlockSelected()
+        {
+            if (samBatchRunning)
+            {
+                SamSetState("正在跑批，先等这一轮结束或再点一次停止", "Batch running; stop it first");
+                return;
+            }
+            if (samScanRunning)
+            {
+                SamSetState("正在统计完成度，等它读完再解锁", "Completion scan running");
+                return;
+            }
+            SchemaGame g = null;
+            try
+            {
+                if (samList != null && samList.SelectedItems.Count > 0) g = samList.SelectedItems[0].Tag as SchemaGame;
+            }
+            catch { }
+            if (g == null)
+            {
+                SamSetState("先在列表里选一款游戏", "Select a game first");
+                return;
+            }
+            samOnlyAppId = g.AppId;
+            SamConsoleSet("【单款】" + (g.Name ?? ("AppID " + g.AppId)) + " (" + g.AppId + ")\r\n"
+                + "只处理这一款；跑完会自动回到全库模式。\r\n");
+            SamShowConsoleMode();
+            DirectUnlockAll();
         }
 
         bool samBatchRunning = false;
@@ -135,6 +372,10 @@ namespace ShutdownTool
         // 不打开任何游戏成就页，逐款拉起本程序的无窗口子进程，直连 Steamworks 把成就写进账号。
         void DirectUnlockAll()
         {
+            // 取走本次的单款限制并立即复位：无论后面哪一步提前 return，
+            // 都不会把「只解锁这一款」的状态留给下一次全库操作。
+            int onlyAppId = samOnlyAppId;
+            samOnlyAppId = 0;
             if (samBatchRunning)
             {
                 // 一体式：同一个按钮兼作停止键，不再弹「是/否」确认框
@@ -147,6 +388,7 @@ namespace ShutdownTool
                 SamSetState("正在统计完成度，等它读完再解锁", "Completion scan running");
                 return;
             }
+            // 单款限制已在函数入口取走；这里直接继续检查。
             try
             {
                 if (Process.GetProcessesByName("steam").Length == 0)
@@ -176,14 +418,14 @@ namespace ShutdownTool
                 SamProgress(0, 0);
                 return;
             }
-            if (samOnlyAppId > 0)
+            if (onlyAppId > 0)
             {
                 List<SchemaGame> one = new List<SchemaGame>();
-                for (int k = 0; k < games.Count; k++) if (games[k].AppId == samOnlyAppId) one.Add(games[k]);
+                for (int k = 0; k < games.Count; k++) if (games[k].AppId == onlyAppId) one.Add(games[k]);
                 games = one;
                 if (games.Count == 0)
                 {
-                    SamSetState("没有找到 appid=" + samOnlyAppId + " 的成就定义", "No schema for this appid");
+                    SamSetState("没有找到 appid=" + onlyAppId + " 的成就定义", "No schema for this appid");
                     return;
                 }
             }

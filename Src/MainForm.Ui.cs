@@ -1291,8 +1291,8 @@ namespace ShutdownTool
             sCard.Controls.Add(sN);
 
             Label sD = new Label();
-            sD.Text = T("自动检查 Steam 与 steam_api64.dll、读成就定义、逐款直连写入。\n结果实时落到下方控制台；失败原地重试一次、整轮跑完再补跑。\n个别被拒的游戏再走「进游戏页解锁（旧）」。",
-                "Checks Steam and steam_api64.dll, reads schemas, writes each title directly.\nResults stream below; failures retry once in place plus one final pass.\nRefused titles fall back to the game-page path.");
+            sD.Text = T("自动检查 Steam 与 steam_api64.dll、读成就定义、逐款直连写入。\n可先用「成就库」按名称 / AppID 选一款单独处理；全库模式失败原地重试、整轮跑完再补跑。",
+                "Checks Steam and steam_api64.dll, reads schemas, writes each title directly.\nUse Library to pick one game by name / AppID; full-library mode retries failures.");
             sD.ForeColor = C_SUB;
             sD.Font = new Font("Microsoft YaHei UI", 8F);
             sD.Location = new Point(20, 42);
@@ -1307,17 +1307,22 @@ namespace ShutdownTool
             sCard.Controls.Add(sUnlock);
             btnUnlockDirect = sUnlock;
 
-            Button sUnlockOld = MakeBtn(T("进游戏页解锁（旧）", "Via game page"), UiKit.A(48, 56, 70), UiKit.A(160, 200, 255), 30, 210, 150, 30);
+            Button sUnlockOld = MakeBtn(T("进游戏页解锁（旧）", "Via game page"), UiKit.A(48, 56, 70), UiKit.A(160, 200, 255), 30, 210, 110, 30);
             sUnlockOld.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             sUnlockOld.Click += (s, e) => UnlockAllSam();
             pageSam.Controls.Add(sUnlockOld);
 
-            Button sExp = MakeBtn(T("导出全库清单", "Export list"), UiKit.A(48, 56, 70), UiKit.A(160, 200, 255), 186, 210, 120, 30);
+            Button sPick = MakeBtn(T("成就库", "Library"), UiKit.A(38, 92, 112), Color.White, 146, 210, 100, 30);
+            sPick.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            sPick.Click += (s, e) => SamShowPickerMode();
+            pageSam.Controls.Add(sPick);
+
+            Button sExp = MakeBtn(T("导出全库清单", "Export list"), UiKit.A(48, 56, 70), UiKit.A(160, 200, 255), 252, 210, 110, 30);
             sExp.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             sExp.Click += (s, e) => SamExportLibraryList();
             pageSam.Controls.Add(sExp);
 
-            Button sOpenRep = MakeBtn(T("打开上次报告", "Last report"), UiKit.A(48, 56, 70), UiKit.A(160, 200, 255), 312, 210, 118, 30);
+            Button sOpenRep = MakeBtn(T("打开上次报告", "Last report"), UiKit.A(48, 56, 70), UiKit.A(160, 200, 255), 368, 210, 112, 30);
             sOpenRep.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             sOpenRep.Click += (s, e) =>
             {
@@ -1331,13 +1336,13 @@ namespace ShutdownTool
             };
             pageSam.Controls.Add(sOpenRep);
 
-            Button sClr = MakeBtn(T("清空控制台", "Clear"), UiKit.A(48, 56, 70), C_SUB, 436, 210, 96, 30);
+            Button sClr = MakeBtn(T("清空控制台", "Clear"), UiKit.A(48, 56, 70), C_SUB, 486, 210, 84, 30);
             sClr.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             sClr.Click += (s, e) => { SamConsoleSet(""); SamProgress(0, 0); lblSamState.Text = T("待命：点「一键全成就」开始", "Idle: press Unlock all"); };
             pageSam.Controls.Add(sClr);
 
             // v7.7：成就完成度面板（只读统计，不写账号）
-            Button sPct = MakeBtn(T("成就完成度", "Completion"), UiKit.A(48, 56, 70), UiKit.A(160, 200, 255), 542, 210, 110, 30);
+            Button sPct = MakeBtn(T("成就完成度", "Completion"), UiKit.A(48, 56, 70), UiKit.A(160, 200, 255), 576, 210, 104, 30);
             sPct.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             sPct.Click += (s, e) => SamCompletionScan();
             pageSam.Controls.Add(sPct);
@@ -1416,6 +1421,97 @@ namespace ShutdownTool
             // 默认回到一体式控制台形态：宿主面板只在真正嵌入 SAM 时才占位，
             // 否则它会以一张空白纸卡盖住下面的墨色控制台。
             SamShowConsoleMode();
+
+            // v19.40：成就库覆盖层（参照 SAM / SamRewritten 的游戏选择器）
+            // 不加新窗口：同一页内切一层，保持单文件、单页面的使用习惯。
+            samPicker = new Panel();
+            samPicker.Tag = "dark-surface";
+            samPicker.BackColor = UiKit.Paper ? Color.FromArgb(40, 37, 32) : Color.FromArgb(24, 20, 16);
+            samPicker.Location = new Point(30, 250);
+            samPicker.Size = new Size(726, 340);
+            samPicker.Visible = false;
+            samPicker.Paint += (s, e) =>
+            {
+                try { e.Graphics.Clear(samPicker.BackColor); }
+                catch { }
+                Color border = Color.FromArgb(80, UiKit.Current.Accent);
+                using (Pen p = new Pen(border)) e.Graphics.DrawRectangle(p, 0, 0, samPicker.Width - 1, samPicker.Height - 1);
+                // 计数 / 选中详情直接画在面板上：Label 在纸感主题里会被 PaperFix 刷成白条。
+                Color sub = Color.FromArgb(180, 255, 255, 255);
+                if (samPickCount != null)
+                    TextRenderer.DrawText(e.Graphics, samPickCount.Text, samPickCount.Font,
+                        new Rectangle(samPicker.Width - 226, 20, 206, 20), sub,
+                        TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                if (samPickInfo != null)
+                    TextRenderer.DrawText(e.Graphics, samPickInfo.Text, samPickInfo.Font,
+                        new Rectangle(16, 270, 432, 22), sub,
+                        TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            };
+            pageSam.Controls.Add(samPicker);
+
+            samSearch = MakeInput(16, 10, 292, 32, T("搜索游戏 / AppID", "Search game / AppID"));
+            samSearch.TextChanged += (s, e) => SamPickerFill();
+            samPicker.Controls.Add(samSearch);
+
+            samOnlyUnfinished = new RoundCheck();
+            samOnlyUnfinished.Text = T("只看未全成就", "Unfinished only");
+            samOnlyUnfinished.AutoSize = false;
+            samOnlyUnfinished.Size = new Size(150, 24);
+            samOnlyUnfinished.Location = new Point(320, 16);
+            samOnlyUnfinished.Font = new Font("Microsoft YaHei UI", 9F);
+            samOnlyUnfinished.ForeColor = Color.FromArgb(226, 255, 255, 255);
+            samOnlyUnfinished.BackColor = samPicker.BackColor;
+            samOnlyUnfinished.CheckedChanged += (s, e) => SamPickerFill();
+            samPicker.Controls.Add(samOnlyUnfinished);
+
+            samPickCount = new Label();
+            samPickCount.Text = "";
+            samPickCount.ForeColor = Color.FromArgb(180, 255, 255, 255);
+            samPickCount.BackColor = Color.Transparent;
+            samPickCount.Font = new Font("Microsoft YaHei UI", 8.5F);
+            samPickCount.TextAlign = ContentAlignment.MiddleRight;
+            samPickCount.Location = new Point(500, 20);
+            samPickCount.Size = new Size(206, 20);
+            // 不挂到控件树：由 samPicker.Paint 直接绘制，避免纸感白条。
+
+            samList = new ShutdownTool.DarkListView();
+            samList.View = View.Details;
+            samList.Location = new Point(14, 50);
+            samList.Size = new Size(698, 210);
+            samList.Font = new Font("Microsoft YaHei UI", 9F);
+            samList.Columns.Add(T("游戏", "Game"), 330);
+            samList.Columns.Add(T("进度", "Progress"), 105);
+            samList.Columns.Add("AppID", 82);
+            samList.Columns.Add(T("受保护", "Protected"), 75);
+            samList.Columns.Add(T("状态", "State"), 86);
+            samList.SelectedIndexChanged += (s, e) => SamPickerSelection();
+            samPicker.Controls.Add(samList);
+
+            samPickInfo = new Label();
+            samPickInfo.Text = T("先选一款游戏；选中后点「解锁选中」才会写入。", "Pick a game, then press Unlock selected.");
+            samPickInfo.ForeColor = Color.FromArgb(180, 255, 255, 255);
+            samPickInfo.BackColor = Color.Transparent;
+            samPickInfo.Font = new Font("Microsoft YaHei UI", 8F);
+            samPickInfo.AutoEllipsis = true;
+            samPickInfo.Location = new Point(16, 270);
+            samPickInfo.Size = new Size(432, 22);
+            // 不挂到控件树：由 samPicker.Paint 直接绘制，避免纸感白条。
+
+            samPickUnlock = MakeBtn(T("解锁选中", "Unlock"), UiKit.A(38, 92, 112), Color.White, 458, 264, 108, 30);
+            samPickUnlock.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            samPickUnlock.Enabled = false;
+            samPickUnlock.Click += (s, e) => SamPickerUnlockSelected();
+            samPicker.Controls.Add(samPickUnlock);
+
+            Button samPickRefresh = MakeBtn(T("刷新", "Refresh"), UiKit.A(48, 56, 70), Color.FromArgb(226, 255, 255, 255), 576, 264, 70, 30);
+            samPickRefresh.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            samPickRefresh.Click += (s, e) => SamPickerReload();
+            samPicker.Controls.Add(samPickRefresh);
+
+            Button samPickClose = MakeBtn(T("关闭", "Close"), UiKit.A(48, 56, 70), C_SUB, 654, 264, 56, 30);
+            samPickClose.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            samPickClose.Click += (s, e) => SamHidePicker();
+            samPicker.Controls.Add(samPickClose);
 
             samBarTrack = new Panel();
             samBarTrack.BackColor = UiKit.A(44, 52, 66);

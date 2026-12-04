@@ -276,6 +276,16 @@ namespace ShutdownTool
         Panel samHost = null;
         TextBox samConsole = null;           // 一体式控制台：报告全文实时镜像（替代原来的汇总弹窗）
         Label samEmpty = null;               // 控制台空态提示，必须盖在控制台之上
+        Panel samPicker = null;              // v19.40：成就库（游戏选择器）覆盖层
+        ShutdownTool.DarkListView samList = null; // 成就库列表：名称 / 进度 / AppID / 受保护（用命名空间级自绘版，不是页内嵌套版）
+        TextBox samSearch = null;            // 成就库搜索（名称或 AppID）
+        RoundCheck samOnlyUnfinished = null; // 只看未全成就
+        Label samPickCount = null;           // 筛选计数
+        Label samPickInfo = null;            // 选中游戏详情
+        Button samPickUnlock = null;         // 只解锁选中游戏
+        List<SchemaGame> samPickGames = new List<SchemaGame>();     // 成就库数据（schema 扫描结果）
+        Dictionary<int, int[]> samPickProgress = new Dictionary<int, int[]>(); // appid -> {已解锁, 总数}
+        DateTime samPickProgressTime = DateTime.MinValue;          // 进度 CSV 的修改时间
         Panel samBarTrack = null;            // 一体式进度条底槽
         Panel samBarFill = null;             // 一体式进度条填充
         Label lblSamState;

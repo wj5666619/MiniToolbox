@@ -86,11 +86,17 @@ namespace ShutdownTool
             }
             Control pp = Parent;
             int pguard = 0;
-            while (pp != null && !(pp is PagePanel) && pguard++ < 10) pp = pp.Parent;
+            bool onDark = false;
+            while (pp != null && !(pp is PagePanel) && pguard++ < 10)
+            {
+                try { if (pp.Tag != null && pp.Tag.ToString() == "dark-surface") onDark = true; } catch { }
+                pp = pp.Parent;
+            }
             bool onPage = pp is PagePanel;
             Color tc = UiKit.Paper
-                ? (onPage ? (Enabled ? Color.FromArgb(62, 56, 45) : Color.FromArgb(128, 116, 98))
-                    : Color.FromArgb(210, 200, 180))
+                ? (onDark ? Color.FromArgb(228, 234, 242)
+                    : (onPage ? (Enabled ? Color.FromArgb(62, 56, 45) : Color.FromArgb(128, 116, 98))
+                    : Color.FromArgb(210, 200, 180)))
                 : (Enabled ? ForeColor : UiKit.A(108, 118, 134));
             Rectangle tr = new Rectangle(bs + 7, 0, Math.Max(4, Width - bs - 7), Height);
             if (UiKit.Paper)
