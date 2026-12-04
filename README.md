@@ -1,4 +1,4 @@
-# 栖岚匣 · PerchMist
+﻿# 栖岚匣 · PerchMist
 
 > 品牌名已由「小工具箱」改为「栖岚匣」，英文副名「PerchMist」。仓库路径、AppData 目录、发行资产名仍保留 `MiniToolbox`，用于旧版更新链兼容。
 
@@ -7,7 +7,7 @@
   <h3>一台电脑的小事，交给它。</h3>
   <p><b>29 项原生工具 · 88 个网页工具 · 单文件 4.23 MB · 免安装 · 三套材质</b></p>
   <p>
-    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.38.1</b></a>
+    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.39.0</b></a>
     ｜ <a href="https://github.com/wj5666619/MiniToolbox/releases">7z / 全部版本</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/">官网</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/#skins">三套材质</a>
@@ -25,9 +25,9 @@
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 [![Telegram](https://img.shields.io/badge/Telegram-用户交流群-26A5E4?logo=telegram&logoColor=white)](https://t.me/wj5666619)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.38.1 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.39.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
-一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……29 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.23 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.38.1 视频压缩：HandBrake 式两遍编码、H.264/H.265、CRF 质量、速度/音频可选、限高不放大，并新增目标体积保护；v19.37.0 新增日常效率包：Office 元数据清理、JSON/CSV/XML 工具箱、文件时间戳批量；v19.36.1 的深色事件日志与自绘步进器继续保留。v19.36.0 新增文本/文件夹对比、拆分/合并、哈希基线、元数据清理、事件日志与 ISO 挂载；资源管理器选中文件按空格即可预览，文本 / 图片 / ZIP / Office 容器按类型处理。文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
+一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……29 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.23 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.39.0 Steam 库价值改为全库逐条核价，不再抽样外推；v19.38.1 视频压缩：HandBrake 式两遍编码、H.264/H.265、CRF 质量、速度/音频可选、限高不放大，并新增目标体积保护；v19.37.0 新增日常效率包：Office 元数据清理、JSON/CSV/XML 工具箱、文件时间戳批量；v19.36.1 的深色事件日志与自绘步进器继续保留。v19.36.0 新增文本/文件夹对比、拆分/合并、哈希基线、元数据清理、事件日志与 ISO 挂载；资源管理器选中文件按空格即可预览，文本 / 图片 / ZIP / Office 容器按类型处理。文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
 
 > 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 197 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
@@ -37,17 +37,17 @@
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,232,080 字节 |
-| 压缩包 | [MiniToolbox_v19.38.1.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.38.1.7z) | 1,652,736 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,233,104 字节 |
+| 压缩包 | [MiniToolbox_v19.39.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.39.0.7z) | 1,652,888 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 23,958,757 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包、ToolSite.zip、update.json 与 SBOM 的 SHA256；清单不包含自身 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
 | 全部版本 | [Releases](https://github.com/wj5666619/MiniToolbox/releases) | 全部 tag，可回退旧版 |
 
-校验（v19.38.1）：
+校验（v19.39.0）：
 
 ```
-SHA256  cc1b095a79919c069b5146ccb322aacfa0f3f0ccac9600b77fc1e74ae128d7f0
+SHA256  7ccbbc5d1ecb3873425b48beeacb21b90fda7f4d307154b75aacdcf565750421
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -162,6 +162,15 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 发布供应链：当前 Release 附 `SHA256SUMS.txt`、`sbom.cdx.json` 与 Authenticode 签名；tag 必须与源码 `VER` 一致。
 - 诊断包：关于页导出 zip（版本环境 + 最近日志 + 配置），不含聊天记录、密码库、剪贴板内容。
 - 明确边界：不声称 ISO 27001 / SOC 2 / 等保认证，不替代企业 EDR、DLP、网络准入或合同 SLA。
+
+## 本版改动（v19.39.0）
+
+- Steam 库价值：移除旧的 100 条抽样与“样本均价 × 全库条数”外推；改为按 AppID 访问 Steam 中国区 `appdetails`，一次最多 100 个批量核价，3 个后台线程并行，全库 920 条逐条覆盖。
+- 统计口径：只汇总 `priced` 且 `final > 0` 的条目；免费、无价、未查到分别计数，不估算、不按 0 计入；界面明确“补全 / 重置成本，不是账号售价”。
+- 界面：列头改为“国区现价”，价格显示 `final` 与折扣比例，按现价从高到低排序；顶部 40 条补全真实名称并缓存，后续扫描命中缓存约 2 秒完成。
+- 缓存：`steam_price_cache_v2.txt` 改为 8 字段，旧 4/5 字段缓存直接忽略；有价 1 天、免费/无价 7 天、未查到 1 小时。
+- 实测：本机 `D:\myq\steam` 920 条记录、298 条有价、515 条免费/无价、107 条未查到；总价 `¥24,351.76`，原价合计 `¥31,405.78`，库占 `244.4 GB`。旧页面 93 条样本均价 × 920 条得到的 `¥96,558` 已弃用。
+- 构建：主程序 4,233,104 字节，7z 1,652,888 字节；SHA256 `7ccbbc5d1ecb3873425b48beeacb21b90fda7f4d307154b75aacdcf565750421`；Authenticode Valid。
 
 ## 本版改动（v19.38.1）
 

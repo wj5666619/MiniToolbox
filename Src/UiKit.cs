@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -41,7 +41,7 @@ namespace ShutdownTool
             catch (Exception dg41_1) { Diag.Swallow("UiKit.cs:41", dg41_1); }
         }
         /// <summary>全程序唯一的版本号来源，改这里即可（侧栏、启动画面、更新公告、更新包清单同步）。</summary>
-        public const string VER = "19.38.1";
+        public const string VER = "19.39.0";
 
         static Icon appIcon;
         /// <summary>应用图标统一从嵌入的 MiniToolbox.ico 读取，避免 Windows 图标缓存或外部 ico 影响窗口/托盘。</summary>

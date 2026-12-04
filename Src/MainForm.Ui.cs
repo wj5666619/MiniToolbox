@@ -2158,7 +2158,7 @@ namespace ShutdownTool
             content.Controls.Add(pageValue);
 
             Label vaTitle = new Label();
-            vaTitle.Text = T("资产估值", "Account Value");
+            vaTitle.Text = T("Steam 库价值", "Steam Library Value");
             vaTitle.ForeColor = C_TEXT;
             vaTitle.Font = new Font("Microsoft YaHei UI", 14F, FontStyle.Bold);   // v17.6：页名已上移 Header，页内降为小节标题
             vaTitle.Location = new Point(30, 26);
@@ -2166,8 +2166,8 @@ namespace ShutdownTool
             pageValue.Controls.Add(vaTitle);
 
             Label vaSub = new Label();
-            vaSub.Text = T("读取本机 Steam 账号的全部游戏清单，采样中国区商店原价推算账号资产价值",
-                "Scan your local Steam library and estimate game value with CN store original prices");
+            vaSub.Text = T("逐条读取本机 Steam 清单，按中国区当前商店价批量核价；未核价与免费条目不估算、不计入总额",
+                "Scan your local Steam entries and price them in batches at current CN store prices; unpriced/free items are not estimated or counted");
             vaSub.ForeColor = C_SUB;
             vaSub.Font = new Font("Microsoft YaHei UI", 9F);
             vaSub.Location = new Point(30, 68);
@@ -2178,12 +2178,12 @@ namespace ShutdownTool
             vaBack.Click += (s, e) => SelectAction(0);
             pageValue.Controls.Add(vaBack);
 
-            btnValScan = MakeBtn(T("扫描账号", "Scan Library"), UiKit.A(59, 130, 246), Color.White, 30, 96, 124, 34);
+            btnValScan = MakeBtn(T("扫描库", "Scan Library"), UiKit.A(59, 130, 246), Color.White, 30, 96, 124, 34);
             btnValScan.Click += (s, e) => ValStartScan();
             pageValue.Controls.Add(btnValScan);
 
-            btnValReal = MakeBtn(T("查真实价", "Real Prices"), UiKit.A(16, 185, 129), Color.White, 162, 96, 124, 34);
-            btnValReal.Click += (s, e) => ValRealPrices(false);
+            btnValReal = MakeBtn(T("刷新价格", "Refresh Prices"), UiKit.A(16, 185, 129), Color.White, 162, 96, 124, 34);
+            btnValReal.Click += (s, e) => ValRealPrices(true);
             pageValue.Controls.Add(btnValReal);
 
             Button vStore = MakeBtn(T("打开 Steam 库", "Open Steam"), C_BUBBLE_ALT(), Color.White, 294, 96, 124, 34);
@@ -2202,16 +2202,17 @@ namespace ShutdownTool
             pageValue.Controls.Add(vCsv);
 
             lblValPath = new Label();
-            lblValPath.Text = T("尚未扫描 · 将读取本机 Steam 账号游戏清单并采样查价", "Not scanned yet");
+            lblValPath.Text = T("尚未扫描 · 将读取本机 Steam 清单并批量核价", "Not scanned yet");
             lblValPath.ForeColor = C_SUB;
             lblValPath.Font = new Font("Microsoft YaHei UI", 8F);
             lblValPath.Location = new Point(30, 132);
             lblValPath.Size = new Size(690, 14);
             lblValPath.AutoEllipsis = true;
             pageValue.Controls.Add(lblValPath);
+            lblValPath.Visible = false;   // 库路径已并入核价详情，顶部不再留一行压住统计卡
 
-            string[] vCapZh = { "账号游戏", "估算总价值", "采样均价", "库占容量" };
-            string[] vCapEn = { "Games", "Est. value", "Avg price", "Library size" };
+            string[] vCapZh = { "库条目", "当前总价", "核价覆盖", "库占容量" };
+            string[] vCapEn = { "Entries", "Current total", "Priced", "Library size" };
             Label[] vVals = new Label[4];
             for (int i = 0; i < 4; i++)
             {
@@ -2288,7 +2289,7 @@ namespace ShutdownTool
             lblValAvg = vVals[2];
             lblValSize = vVals[3];
 
-            lvValue = MakeDarkList(langEn ? new string[] { "Game", "Original price", "Size", "AppID" } : new string[] { "游戏", "商店原价", "占用", "AppID" },
+            lvValue = MakeDarkList(langEn ? new string[] { "Game / item", "CN price", "Size", "AppID" } : new string[] { "游戏 / 内容", "国区现价", "占用", "AppID" },
                 new int[] { 330, 130, 120, 90 }, 30, 246, 700, 228);
             pageValue.Controls.Add(lvValue);
 
@@ -2326,12 +2327,14 @@ namespace ShutdownTool
             pageValue.Controls.Add(lblValDetail);
 
             Label vTip = new Label();
-            vTip.Text = T("提示：清单取自本机 Steam 配置（含未安装），价格按中国区原价、免费计 0；接口不支持批量，总值按采样均价推算。", "Tip: list from local Steam config (incl. uninstalled); CN original prices, free = 0; total estimated from a sample.");
+            vTip.Text = T("口径：中国区当前商店价（含折扣），逐条批量核价；\n未核价/免费条目不估算、不按 0 计入。总价是补全/重置成本，不是账号售价。",
+                "Method: current CN store prices (discounts included), priced in batches;\nunpriced/free items are not estimated or counted as 0. Total is replacement cost, not account sale value.");
             vTip.ForeColor = UiKit.A(240, 160, 90);
             vTip.Font = new Font("Microsoft YaHei UI", 8F);
-            vTip.Location = new Point(30, 638);
-            vTip.Size = new Size(700, 18);
-            vTip.AutoEllipsis = true;
+            vTip.Location = new Point(30, 632);
+            vTip.Size = new Size(700, 38);
+            vTip.AutoEllipsis = false;
+            vTip.UseCompatibleTextRendering = true;
             pageValue.Controls.Add(vTip);
 
             // v15.2：扫描详情那块灰板原来直接压在页面底上，像一块没上漆的砖；外面补一张玻璃卡，
@@ -3542,7 +3545,7 @@ namespace ShutdownTool
                 if (pg == pageTimer) { n = T("定时关机", "Scheduler"); code = "01 / TIMER"; d = T("定时关机 · 到点提醒 · 执行动作", "Schedule shutdown"); }
                 else if (pg == pageClean) { n = T("C盘清理", "Disk Clean"); code = "02 / CLEAN"; d = T("清理系统缓存垃圾", "Clean caches"); }
                 else if (pg == pageWatermark) { n = T("去水印", "Watermark"); code = "03 / WATERMARK"; d = T("视频 / 图片去水印", "Remove watermark"); }
-                else if (pg == pageValue) { n = T("Steam价值", "Value"); code = "04 / VALUE"; d = T("账号资产估价", "Account value"); }
+                else if (pg == pageValue) { n = T("Steam 库价值", "Library value"); code = "04 / VALUE"; d = T("库重置成本", "Library replacement cost"); }
                 else if (pg == pageSys) { n = T("电脑配置", "System"); code = "05 / SYSTEM"; d = T("硬件配置一览", "Hardware info"); }
                 else if (pg == pageVideo) { n = T("视频下载", "Video"); code = "06 / VIDEO"; d = T("全网视频链接一键下载", "Download videos"); }
                 else if (pg == pageMusic) { n = T("音乐下载", "Music"); code = "07 / MUSIC"; d = T("网易云曲库在线下载", "Download music"); }

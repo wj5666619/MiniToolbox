@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -1025,7 +1025,7 @@ namespace ShutdownTool
             if (pageWatermark != null) pageWatermark.Visible = false;
             if (pageSys != null) pageSys.Visible = false;
             pageValue.Visible = show;
-            if (show) { lblPeer.Text = T("Steam 账号价值", "Steam Account Value"); lblPeer.ForeColor = ActCol("val"); }
+            if (show) { lblPeer.Text = T("Steam 库价值", "Steam Library Value"); lblPeer.ForeColor = ActCol("val"); }
             else RestoreTimerHeader();
         }
 
@@ -1053,6 +1053,22 @@ namespace ShutdownTool
             public string PriceText;
             public string SizeText;
             public long TotalBytes;
+            public string QuoteState;   // priced / noprice / unknown
+            public double Final;
+            public double Initial;
+            public int Discount;
+        }
+
+        class ValQuote
+        {
+            public int AppId;
+            public string Name = "";
+            public string Type = "";
+            public double Initial;
+            public double Final;
+            public int Discount;
+            public string State = "unknown";   // priced / noprice / unknown
+            public long CheckedUnix;
         }
 
         void ValUi(MethodInvoker a)
@@ -1077,6 +1093,7 @@ namespace ShutdownTool
             {
                 valBusy = false;
                 if (btnValScan != null) btnValScan.Enabled = true;
+                if (btnValReal != null) btnValReal.Enabled = true;
             });
         }
 
@@ -1156,55 +1173,143 @@ namespace ShutdownTool
 
         string ValPriceCache()
         {
-            return Path.Combine(BASE_DIR, "steam_price_cache.txt");
+            return Path.Combine(BASE_DIR, "steam_price_cache_v2.txt");
         }
 
-        // 价格缓存：appid|name|type|price（每秒一次扫描后复用，避免重复请求）
-        void ValCacheLoad(Dictionary<int, string[]> cache)
+        string ValCacheSafe(string s)
         {
+            if (s == null) return "";
+            return s.Replace("|", " ").Replace("\r", " ").Replace("\n", " ").Trim();
+        }
+
+        // v2 缓存：appid|name|type|initial|final|discount|state|checkedUnix
+        // 只接受完整 8 字段；旧版 4/5 字段缓存直接忽略，避免把采样价继续当作全库价。
+        Dictionary<int, ValQuote> ValCacheLoad()
+        {
+            Dictionary<int, ValQuote> cache = new Dictionary<int, ValQuote>();
             try
             {
                 string p = ValPriceCache();
-                if (!File.Exists(p)) return;
-                string[] lines = File.ReadAllLines(p, Encoding.UTF8);
-                foreach (string ln in lines)
+                if (!File.Exists(p)) return cache;
+                foreach (string ln in File.ReadAllLines(p, Encoding.UTF8))
                 {
-                    if (ln == null || ln.Length == 0) continue;
+                    if (ln == null || ln.Length == 0 || ln[0] == '#') continue;
                     string[] parts = ln.Split('|');
-                    if (parts.Length < 4) continue;
+                    if (parts.Length < 8) continue;
                     int id = 0;
-                    if (!int.TryParse(parts[0], out id)) continue;
-                    cache[id] = new string[] { parts[1], parts[2], parts[3] };
+                    if (!int.TryParse(parts[0], out id) || id <= 0) continue;
+                    ValQuote q = new ValQuote();
+                    q.AppId = id;
+                    q.Name = parts[1];
+                    q.Type = parts[2];
+                    double.TryParse(parts[3], out q.Initial);
+                    double.TryParse(parts[4], out q.Final);
+                    int.TryParse(parts[5], out q.Discount);
+                    q.State = parts[6];
+                    long.TryParse(parts[7], out q.CheckedUnix);
+                    if (q.State != "priced" && q.State != "free" && q.State != "noprice" && q.State != "unknown")
+                        q.State = "unknown";
+                    cache[id] = q;
                 }
             }
             catch (Exception dg10418_1) { Diag.Swallow("MainForm.HomeValue.cs:801", dg10418_1); }
+            return cache;
         }
 
-        void ValCacheSave(Dictionary<int, string[]> cache)
+        void ValCacheSave(Dictionary<int, ValQuote> cache)
         {
             try
             {
                 StringBuilder sb = new StringBuilder();
-                foreach (KeyValuePair<int, string[]> kv in cache)
-                    sb.AppendLine(kv.Key + "|" + kv.Value[0] + "|" + kv.Value[1] + "|" + kv.Value[2]);
+                sb.AppendLine("#v19.39 appid|name|type|initial|final|discount|state|checkedUnix");
+                List<int> keys = new List<int>(cache.Keys);
+                keys.Sort();
+                foreach (int id in keys)
+                {
+                    ValQuote q = cache[id];
+                    sb.AppendLine(id + "|" + ValCacheSafe(q.Name) + "|" + ValCacheSafe(q.Type) + "|"
+                        + q.Initial.ToString("0.00") + "|" + q.Final.ToString("0.00") + "|" + q.Discount + "|"
+                        + q.State + "|" + q.CheckedUnix);
+                }
                 File.WriteAllText(ValPriceCache(), sb.ToString(), Encoding.UTF8);
             }
             catch (Exception dg10430_1) { Diag.Swallow("MainForm.HomeValue.cs:813", dg10430_1); }
         }
 
-        bool ValQueryApp(int appid, out string name, out string type, out double price)
+        double ValNum(object o)
         {
-            name = null;
-            type = "";
-            price = -1;
-            string url = "https://store.steampowered.com/api/appdetails?appids=" + appid + "&cc=cn&l=schinese";
+            if (o == null) return 0;
+            try { return Convert.ToDouble(o); }
+            catch { return 0; }
+        }
+
+        ValQuote ValParseNode(int appid, object nodeObj, ValQuote old)
+        {
+            ValQuote q = new ValQuote();
+            q.AppId = appid;
+            if (old != null)
+            {
+                q.Name = old.Name;
+                q.Type = old.Type;
+            }
+            Dictionary<string, object> node = nodeObj as Dictionary<string, object>;
+            if (node == null || node.ContainsKey("success") && !(bool)node["success"])
+            {
+                q.State = "unknown";
+                q.CheckedUnix = DateTimeOffset.Now.ToUnixTimeSeconds();
+                return q;
+            }
+
+            object dataObj = node.ContainsKey("data") ? node["data"] : null;
+            object[] arr = dataObj as object[];
+            if (arr != null && arr.Length == 0)
+            {
+                q.State = "noprice";
+                q.CheckedUnix = DateTimeOffset.Now.ToUnixTimeSeconds();
+                return q;
+            }
+            Dictionary<string, object> data = dataObj as Dictionary<string, object>;
+            if (data == null)
+            {
+                q.State = "noprice";
+                q.CheckedUnix = DateTimeOffset.Now.ToUnixTimeSeconds();
+                return q;
+            }
+
+            if (data.ContainsKey("name")) q.Name = ValCacheSafe(Convert.ToString(data["name"]));
+            if (data.ContainsKey("type")) q.Type = ValCacheSafe(Convert.ToString(data["type"]));
+            bool isFree = data.ContainsKey("is_free") && data["is_free"] is bool && (bool)data["is_free"];
+            Dictionary<string, object> po = data.ContainsKey("price_overview")
+                ? data["price_overview"] as Dictionary<string, object> : null;
+            if (po != null)
+            {
+                q.Initial = ValNum(po.ContainsKey("initial") ? po["initial"] : null) / 100.0;
+                q.Final = ValNum(po.ContainsKey("final") ? po["final"] : null) / 100.0;
+                q.Discount = (int)ValNum(po.ContainsKey("discount_percent") ? po["discount_percent"] : null);
+                q.State = q.Final > 0 ? "priced" : (isFree ? "free" : "noprice");
+            }
+            else
+            {
+                q.State = isFree ? "free" : "noprice";
+            }
+            q.CheckedUnix = DateTimeOffset.Now.ToUnixTimeSeconds();
+            return q;
+        }
+
+        Dictionary<int, ValQuote> ValFetchBatch(List<int> ids)
+        {
+            Dictionary<int, ValQuote> result = new Dictionary<int, ValQuote>();
+            if (ids == null || ids.Count == 0) return result;
+            string appids = string.Join(",", ids.ToArray());
+            string url = "https://store.steampowered.com/api/appdetails?appids=" + appids
+                + "&cc=cn&l=schinese&filters=price_overview";
             try
             {
                 try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; }
                 catch (Exception dg10442_1) { Diag.Swallow("MainForm.HomeValue.cs:825", dg10442_1); }
                 HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
-                req.Timeout = 6000;
-                req.ReadWriteTimeout = 6000;
+                req.Timeout = 18000;
+                req.ReadWriteTimeout = 18000;
                 req.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
                 req.Headers.Add("Accept-Encoding", "gzip, deflate");
                 req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
@@ -1212,27 +1317,113 @@ namespace ShutdownTool
                 using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
                 {
                     string json = sr.ReadToEnd();
-                    if (string.IsNullOrEmpty(json) || json.IndexOf("\"success\":true") < 0) return false;
-                    System.Text.RegularExpressions.Match mn =
-                        System.Text.RegularExpressions.Regex.Match(json, "\"name\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"");
-                    if (mn.Success) name = mn.Groups[1].Value;
-                    System.Text.RegularExpressions.Match mt =
-                        System.Text.RegularExpressions.Regex.Match(json, "\"type\"\\s*:\\s*\"(\\w+)\"");
-                    if (mt.Success) type = mt.Groups[1].Value;
-                    System.Text.RegularExpressions.Match mp =
-                        System.Text.RegularExpressions.Regex.Match(json, "\"initial\"\\s*:\\s*(\\d+)");
-                    if (!mp.Success)
-                        mp = System.Text.RegularExpressions.Regex.Match(json, "\"final\"\\s*:\\s*(\\d+)");
-                    if (mp.Success)
+                    Dictionary<string, object> root =
+                        new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json);
+                    foreach (int id in ids)
                     {
-                        try { price = double.Parse(mp.Groups[1].Value) / 100.0; }
-                        catch { price = 0; }
+                        object node = root.ContainsKey(id.ToString()) ? root[id.ToString()] : null;
+                        result[id] = ValParseNode(id, node, null);
                     }
-                    else price = 0;
-                    return name != null && name.Length > 0;
+                }
+                return result;
+            }
+            catch
+            {
+                foreach (int id in ids)
+                {
+                    ValQuote q = new ValQuote();
+                    q.AppId = id;
+                    q.State = "unknown";
+                    q.CheckedUnix = DateTimeOffset.Now.ToUnixTimeSeconds();
+                    result[id] = q;
+                }
+                return result;
+            }
+        }
+
+        // 名称补全：price_overview 过滤不返回 name，只对可见的头部有价条目取完整详情。
+        // 全库总价不依赖名称，名称请求失败也不会影响核价结果。
+        ValQuote ValQueryMeta(int appid)
+        {
+            try
+            {
+                try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; }
+                catch (Exception dgName_1) { Diag.Swallow("MainForm.HomeValue.cs:nameMeta", dgName_1); }
+                string url = "https://store.steampowered.com/api/appdetails?appids=" + appid
+                    + "&cc=cn&l=schinese";
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
+                req.Timeout = 15000;
+                req.ReadWriteTimeout = 15000;
+                req.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
+                req.Headers.Add("Accept-Encoding", "gzip, deflate");
+                req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+                using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                {
+                    string json = sr.ReadToEnd();
+                    Dictionary<string, object> root =
+                        new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json);
+                    object node = root.ContainsKey(appid.ToString()) ? root[appid.ToString()] : null;
+                    return ValParseNode(appid, node, null);
                 }
             }
-            catch { return false; }
+            catch
+            {
+                ValQuote q = new ValQuote();
+                q.AppId = appid;
+                q.State = "unknown";
+                return q;
+            }
+        }
+
+        int ValFillNames(List<ValRow> rows, int limit, Dictionary<int, ValQuote> cache)
+        {
+            List<ValRow> todo = new List<ValRow>();
+            foreach (ValRow r in rows)
+            {
+                if (todo.Count >= limit) break;
+                if (r.QuoteState == "priced" && (r.Name.Length == 0 || r.Name.StartsWith("App "))) todo.Add(r);
+            }
+            if (todo.Count == 0) return 0;
+            int cursor = 0, resolved = 0;
+            List<Thread> ts = new List<Thread>();
+            for (int w = 0; w < 6; w++)
+            {
+                Thread th = new Thread(delegate ()
+                {
+                    while (true)
+                    {
+                        int idx;
+                        lock (todo)
+                        {
+                            if (cursor >= todo.Count) return;
+                            idx = cursor++;
+                        }
+                        ValRow r = todo[idx];
+                        ValQuote q = ValQueryMeta(r.AppId);
+                        if (q.Name == null || q.Name.Length == 0)
+                        {
+                            Thread.Sleep(400);
+                            q = ValQueryMeta(r.AppId);
+                        }
+                        if (q.Name != null && q.Name.Length > 0 && !q.Name.StartsWith("App "))
+                        {
+                            lock (todo)
+                            {
+                                r.Name = q.Name;
+                                ValQuote cq;
+                                if (cache != null && cache.TryGetValue(r.AppId, out cq) && cq != null) cq.Name = q.Name;
+                                resolved++;
+                            }
+                        }
+                    }
+                });
+                th.IsBackground = true;
+                ts.Add(th);
+            }
+            foreach (Thread th in ts) th.Start();
+            foreach (Thread th in ts) th.Join();
+            return resolved;
         }
 
         string ValUserConfigPath(string root)
@@ -1296,24 +1487,6 @@ namespace ShutdownTool
             });
         }
 
-        Dictionary<string, string> ValLoadCache()
-        {
-            Dictionary<string, string> d = new Dictionary<string, string>();
-            try
-            {
-                string cp = ValPriceCache();
-                if (!File.Exists(cp)) return d;
-                foreach (string ln in File.ReadAllLines(cp, Encoding.UTF8))
-                {
-                    string[] p = ln.Split('|');
-                    if (p.Length >= 5 && p[0].Trim().Length > 0) d[p[0].Trim()] = ln.Trim();
-                }
-            }
-            catch (Exception dg10550_1) { Diag.Swallow("MainForm.HomeValue.cs:933", dg10550_1); }
-            return d;
-        }
-
-        // 查一款游戏国区真实价，返回 "appid|final|fmt|disc|free"（free=1 表示免费游戏）
         // 预检：store.steampowered.com 是否可达（该域名在部分网络下不可直连）
         static bool SteamStoreReachable()
         {
@@ -1329,149 +1502,22 @@ namespace ShutdownTool
             catch { return false; }
         }
 
-        string ValQueryOne(string appid)
-        {
-            try
-            {
-                string url = "https://store.steampowered.com/api/appdetails?appids=" + appid
-                    + "&cc=cn&filters=price_overview&l=schinese";
-                System.Net.HttpWebRequest req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(url);
-                req.Timeout = 5000;
-                req.ReadWriteTimeout = 5000;
-                req.UserAgent = "Mozilla/5.0";
-                using (System.Net.WebResponse resp = req.GetResponse())
-                using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
-                {
-                    string js = sr.ReadToEnd();
-                    System.Text.RegularExpressions.Match mf = System.Text.RegularExpressions.Regex.Match(js, "\"final\"\\s*:\\s*(\\d+)");
-                    System.Text.RegularExpressions.Match mff = System.Text.RegularExpressions.Regex.Match(js, "\"final_formatted\"\\s*:\\s*\"([^\"]+)\"");
-                    System.Text.RegularExpressions.Match md = System.Text.RegularExpressions.Regex.Match(js, "\"discount_percent\"\\s*:\\s*(\\d+)");
-                    if (!mf.Success) return appid + "|0|-|0|1";
-                    return appid + "|" + mf.Groups[1].Value + "|" + (mff.Success ? mff.Groups[1].Value : "-")
-                        + "|" + (md.Success ? md.Groups[1].Value : "0") + "|0";
-                }
-            }
-            catch { return appid + "|0|-|0|0"; }
-        }
-
-        // 全库真实价：复用列表里已有的 AppID 列，4 路并发 + 本地缓存
+        // 重新核价：不再逐款单查，直接走全库批量核价；force=true 忽略缓存。
         void ValRealPrices(bool forceRefresh)
         {
-            if (vRealBusy) return;
+            if (valBusy) return;
             if (!SteamStoreReachable())
             {
-                MessageBox.Show(T("连不上 Steam 商店（store.steampowered.com），查价必须能访问该域名。请开启加速器 / 代理后再试。", "Cannot reach store.steampowered.com. A proxy or accelerator is required."), T("网络不通", "Network"));
+                MessageBox.Show(T("连不上 Steam 商店（store.steampowered.com），核价必须能访问该域名。请开启加速器 / 代理后再试。", "Cannot reach store.steampowered.com. A proxy or accelerator is required."), T("网络不通", "Network"));
                 return;
             }
-            if (lvValue.Items.Count == 0)
+            if (lvValue == null || lvValue.Items.Count == 0)
             {
-                MessageBox.Show(this, T("请先点「扫描账号」拿到游戏列表。", "Scan the library first."),
-                    T("Steam 价值", "Steam Value"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(T("请先点「扫描库」拿到清单。", "Scan the library first."),
+                    T("Steam 库价值", "Steam Library Value"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            Dictionary<string, string> cache = ValLoadCache();
-            List<string> todo = new List<string>();
-            List<ListViewItem> todoItems = new List<ListViewItem>();
-            foreach (ListViewItem it in lvValue.Items)
-            {
-                string a = it.SubItems[3].Text.Trim();
-                if (a.Length == 0 || a == "-") continue;
-                string ln = cache.ContainsKey(a) ? cache[a] : null;
-                if (ln != null && !forceRefresh)
-                {
-                    string[] p0 = ln.Split('|');
-                    if (p0[4] == "1") it.SubItems[1].Text = T("免费", "Free");
-                    else if (p0[1] == "0") it.SubItems[1].Text = T("未知", "Unknown");
-                    else it.SubItems[1].Text = p0[2] + (p0[3] != "0" ? "  (-" + p0[3] + "%)" : "");
-                    continue;
-                }
-                todo.Add(a);
-                todoItems.Add(it);
-            }
-
-            vRealBusy = true;
-            btnValReal.Enabled = false;
-            if (btnValScan != null) btnValScan.Enabled = false;
-            int total = lvValue.Items.Count;
-            if (todo.Count == 0)
-            {
-                lblValPath.Text = T("全部命中本地缓存，共 ", "All cached, ") + total + T(" 款，无需联网", " games");
-                lblValPath.ForeColor = C_ON;
-                vRealBusy = false;
-                btnValReal.Enabled = true;
-                if (btnValScan != null) btnValScan.Enabled = true;
-                return;
-            }
-            lblValPath.Text = T("查真实价：待查 ", "Pricing: ") + todo.Count + T(" / 共 ", " / of ") + total
-                + T(" 款（4 路并发，约 ", " (4 threads, ~") + ((todo.Count * 3) / 4) + T(" 秒）", "s)");
-            lblValPath.ForeColor = UiKit.A(240, 160, 90);
-
-            Thread th = new Thread(delegate()
-            {
-                int done = 0;
-                int nthreads = 4;
-                int chunk = (todo.Count + nthreads - 1) / nthreads;
-                Dictionary<string, string> fresh = new Dictionary<string, string>();
-                List<Thread> ws = new List<Thread>();
-                for (int ti = 0; ti < nthreads; ti++)
-                {
-                    int start = ti * chunk;
-                    int end = Math.Min(todo.Count, start + chunk);
-                    if (start >= end) continue;
-                    int si = start, ei = end;
-                    Thread w = new Thread(delegate()
-                    {
-                        for (int i = si; i < ei; i++)
-                        {
-                            string line = ValQueryOne(todo[i]);
-                            string[] p = line.Split('|');
-                            ListViewItem it = todoItems[i];
-                            lock (fresh) { fresh[todo[i]] = line; done++; }
-                            this.BeginInvoke((Action)delegate
-                            {
-                                if (p[4] == "1") it.SubItems[1].Text = T("免费", "Free");
-                                else if (p[1] == "0") it.SubItems[1].Text = T("未知", "Unknown");
-                                else it.SubItems[1].Text = p[2] + (p[3] != "0" ? "  (-" + p[3] + "%)" : "");
-                                lblValPath.Text = T("查价中 ", "Pricing ") + done + " / " + todo.Count;
-                            });
-                        }
-                    });
-                    w.IsBackground = true;
-                    ws.Add(w);
-                }
-                foreach (Thread w in ws) w.Start();
-                foreach (Thread w in ws) w.Join();
-
-                // 合并写缓存
-                try
-                {
-                    foreach (string k in fresh.Keys) cache[k] = fresh[k];
-                    StringBuilder sb = new StringBuilder();
-                    foreach (string k in cache.Keys) sb.Append(cache[k] + "\r\n");
-                    File.WriteAllText(ValPriceCache(), sb.ToString(), Encoding.UTF8);
-                }
-                catch (Exception dg10691_1) { Diag.Swallow("MainForm.HomeValue.cs:1074", dg10691_1); }
-
-                int ok = 0, free = 0, unk = 0;
-                foreach (string k in fresh.Keys)
-                {
-                    string[] p = fresh[k].Split('|');
-                    if (p[4] == "1") free++;
-                    else if (p[1] == "0") unk++;
-                    else ok++;
-                }
-                this.BeginInvoke((Action)delegate
-                {
-                    vRealBusy = false;
-                    btnValReal.Enabled = true;
-                    if (btnValScan != null) btnValScan.Enabled = true;
-                    lblValPath.Text = T("真实价完成：有价 ", "Done: priced ") + ok + T(" 款 / 免费 ", " / free ") + free
-                        + T(" 款 / 未知 ", " / unknown ") + unk + T(" 款，缓存已存 " + Path.GetFileName(ValPriceCache()), "  cached");
-                    lblValPath.ForeColor = C_ON;
-                });
-            });
-            th.IsBackground = true;
-            th.Start();
+            ValStartScan(true);
         }
 
         /// <summary>把 Steam 价值页当前清单导出为 CSV（Excel 可直接打开）。</summary>
@@ -1481,18 +1527,18 @@ namespace ShutdownTool
             {
                 if (lvValue == null || lvValue.Items.Count == 0)
                 {
-                    MessageBox.Show(T("还没有清单，先点「扫描账号」。", "No list yet — click Scan Library first."), T("提示", "Notice"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(T("还没有清单，先点「扫描库」。", "No list yet — click Scan Library first."), T("提示", "Notice"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("\"栖岚匣 · Steam 账号价值清单\"");
+                sb.AppendLine("\"栖岚匣 · Steam 库价值清单\"");
                 sb.AppendLine("\"导出时间\",\"" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\"");
-                sb.AppendLine("\"游戏数\",\"" + (lblValGames == null ? "" : lblValGames.Text) + "\"");
-                sb.AppendLine("\"估算总价值\",\"" + (lblValWorth == null ? "" : lblValWorth.Text) + "\"");
-                sb.AppendLine("\"采样均价\",\"" + (lblValAvg == null ? "" : lblValAvg.Text) + "\"");
+                sb.AppendLine("\"库条目\",\"" + (lblValGames == null ? "" : lblValGames.Text) + "\"");
+                sb.AppendLine("\"当前总价\",\"" + (lblValWorth == null ? "" : lblValWorth.Text) + "\"");
+                sb.AppendLine("\"核价覆盖\",\"" + (lblValAvg == null ? "" : lblValAvg.Text) + "\"");
                 sb.AppendLine("\"库占容量\",\"" + (lblValSize == null ? "" : lblValSize.Text) + "\"");
                 sb.AppendLine("");
-                sb.AppendLine("\"游戏\",\"商店原价\",\"占用\",\"AppID\"");
+                sb.AppendLine("\"游戏 / 内容\",\"国区现价（含折扣）\",\"占用\",\"AppID\"");
                 for (int i = 0; i < lvValue.Items.Count; i++)
                 {
                     ListViewItem it = lvValue.Items[i];
@@ -1519,6 +1565,11 @@ namespace ShutdownTool
 
         void ValStartScan()
         {
+            ValStartScan(false);
+        }
+
+        void ValStartScan(bool force)
+        {
             if (valBusy) return;
             string root = SteamRoot();
             if (root == null)
@@ -1528,6 +1579,7 @@ namespace ShutdownTool
             }
             valBusy = true;
             btnValScan.Enabled = false;
+            if (btnValReal != null) btnValReal.Enabled = false;
             lvValue.Items.Clear();
             lblValDetail.Text = "";
             lblValGames.Text = "--";
@@ -1538,7 +1590,7 @@ namespace ShutdownTool
             ValSetStatus(T("正在定位 Steam 库…", "Locating Steam libraries..."), C_SUB);
             Thread th = new Thread(delegate ()
             {
-                try { ValScanWorker(root); }
+                try { ValScanWorker(root, force); }
                 catch (Exception ex)
                 {
                     ValSetStatus(T("扫描失败：", "Scan failed: ") + ex.Message, UiKit.A(255, 120, 120));
@@ -1549,7 +1601,48 @@ namespace ShutdownTool
             th.Start();
         }
 
-        void ValScanWorker(string root)
+        // 全库批量核价：Steam appdetails 支持一次 100 个 appid；不再逐款单查，也不再抽样推算。
+        void ValFetchAll(List<int> todo, Dictionary<int, ValQuote> cache)
+        {
+            int total = todo.Count;
+            int cursor = 0;
+            int done = 0;
+            object gate = new object();
+            List<Thread> ts = new List<Thread>();
+            for (int w = 0; w < 3; w++)
+            {
+                Thread th = new Thread(delegate ()
+                {
+                    while (true)
+                    {
+                        int start;
+                        lock (gate)
+                        {
+                            if (cursor >= total) return;
+                            start = cursor;
+                            cursor += 100;
+                        }
+                        int end = Math.Min(total, start + 100);
+                        List<int> chunk = todo.GetRange(start, end - start);
+                        Dictionary<int, ValQuote> fresh = ValFetchBatch(chunk);
+                        lock (gate)
+                        {
+                            foreach (KeyValuePair<int, ValQuote> kv in fresh) cache[kv.Key] = kv.Value;
+                            done += chunk.Count;
+                        }
+                        ValSetStatus(T("批量核价 " + Math.Min(done, total) + " / " + total + "（100 条/请求）…",
+                            "Pricing " + Math.Min(done, total) + "/" + total + " (100 per request)..."), UiKit.A(240, 160, 90));
+                    }
+                });
+                th.IsBackground = true;
+                ts.Add(th);
+            }
+            foreach (Thread th in ts) th.Start();
+            foreach (Thread th in ts) th.Join();
+            ValCacheSave(cache);
+        }
+
+        void ValScanWorker(string root, bool force)
         {
             List<string> libs = SteamLibraries(root);
             ValSetStatus(T("正在读取游戏库清单…", "Reading library manifests..."), C_SUB);
@@ -1584,7 +1677,7 @@ namespace ShutdownTool
                 }
             }
 
-            // 账号里玩过的 appid（localconfig），补上未安装的
+            // 账号里的 appid（localconfig），补上未安装的内容
             List<int> allIds = new List<int>();
             foreach (KeyValuePair<int, ValRow> kv in map) allIds.Add(kv.Key);
             string lcPath = ValUserConfigPath(root);
@@ -1607,173 +1700,100 @@ namespace ShutdownTool
 
             if (allIds.Count == 0)
             {
-                ValSetStatus(T("没有读到任何 Steam 游戏数据。", "No Steam game data found."), UiKit.A(240, 160, 90));
+                ValSetStatus(T("没有读到任何 Steam 数据。", "No Steam data found."), UiKit.A(240, 160, 90));
                 ValFinish();
                 return;
             }
 
-            Dictionary<int, string[]> cache = new Dictionary<int, string[]>();
-            ValCacheLoad(cache);
-
-            // Steam 商店接口单次请求 3-5 秒且不支持批量，全量查价不现实：
-            // 先查缓存命中的，再采样（已安装优先）补足到上限，用样本均价推算整个账号
-            int sampleLimit = 100;
-            List<int> sample = new List<int>();
-            foreach (KeyValuePair<int, ValRow> kv in map)
-            {
-                if (kv.Value.TotalBytes > 0 && sample.Count < sampleLimit) sample.Add(kv.Key);
-            }
+            Dictionary<int, ValQuote> cache = ValCacheLoad();
+            long now = DateTimeOffset.Now.ToUnixTimeSeconds();
+            List<int> todo = new List<int>();
             foreach (int id in allIds)
             {
-                if (sample.Count >= sampleLimit) break;
-                if (!sample.Contains(id)) sample.Add(id);
+                ValQuote q = null;
+                if (!force && cache.TryGetValue(id, out q))
+                {
+                    long ttl = q.State == "priced" ? 86400 : (q.State == "unknown" ? 3600 : 604800);
+                    if (q.CheckedUnix > now - ttl) continue;
+                }
+                todo.Add(id);
             }
-            List<int> workIds = new List<int>();
-            foreach (int id in allIds)
+            if (todo.Count > 0)
             {
-                string[] cv = null;
-                if (cache.TryGetValue(id, out cv)) workIds.Add(id);
+                ValSetStatus(T("准备全库核价：", "Pricing library: ") + todo.Count + T(" 条待查…", " items..."), UiKit.A(240, 160, 90));
+                ValFetchAll(todo, cache);
             }
-            foreach (int id in sample)
+            else
             {
-                if (!workIds.Contains(id)) workIds.Add(id);
+                ValSetStatus(T("全部命中本地核价缓存，无需联网。", "All prices cached; no network needed."), C_ON);
             }
 
-            int total = workIds.Count;
-            int cursor = -1;
-            int doneCount = 0;
-            double sum = 0;
-            int known = 0, freeCnt = 0, failCnt = 0;
             int installedCount = 0;
             long installedBytes = 0;
+            double sum = 0;
+            double initialSum = 0;
+            int known = 0, freeCnt = 0, nopriceCnt = 0, unknownCnt = 0;
+            List<ValRow> processed = new List<ValRow>();
             foreach (KeyValuePair<int, ValRow> kv in map)
             {
-                if (kv.Value.TotalBytes > 0) { installedCount++; installedBytes += kv.Value.TotalBytes; }
-            }
-            object gate = new object();
-            List<ValRow> processed = new List<ValRow>();
-            int par = 6;
-            List<Thread> ts = new List<Thread>();
-            for (int w = 0; w < par; w++)
-            {
-                Thread th = new Thread(delegate ()
+                ValRow r = kv.Value;
+                ValQuote q;
+                if (!cache.TryGetValue(r.AppId, out q) || q == null)
                 {
-                    while (true)
-                    {
-                        int idx;
-                        lock (gate) { cursor++; idx = cursor; if (idx >= total) return; }
-                        int appid = workIds[idx];
-                        ValRow row;
-                        lock (gate) { row = map[appid]; }
-
-                        string nm = null, tp = "";
-                        double price = -1;
-                        bool ok = false;
-                        string[] cv;
-                        if (cache.TryGetValue(appid, out cv))
-                        {
-                            nm = cv[0];
-                            tp = cv[1];
-                            try { price = double.Parse(cv[2]); } catch { price = 0; }
-                            ok = nm != null && nm.Length > 0;
-                        }
-                        else
-                        {
-                            ok = ValQueryApp(appid, out nm, out tp, out price);
-                            if (!ok)
-                            {
-                                // 网络抖动重试一次，避免个别游戏被判成查不到
-                                Thread.Sleep(300);
-                                string n2 = null, t2 = "";
-                                double p2 = -1;
-                                if (ValQueryApp(appid, out n2, out t2, out p2))
-                                {
-                                    nm = n2;
-                                    tp = t2;
-                                    price = p2;
-                                    ok = true;
-                                }
-                            }
-                            if (ok)
-                            {
-                                lock (gate)
-                                {
-                                    cache[appid] = new string[] { nm, tp, price.ToString("0.00") };
-                                }
-                            }
-                        }
-
-                        if (!ok)
-                        {
-                            lock (gate)
-                            {
-                                failCnt++;
-                                doneCount++;
-                            }
-                            if (row.Name.Length > 0 && !row.Name.StartsWith("App ")) ValAddRow(row);
-                            continue;
-                        }
-                        // 只统计游戏本体：DLC、影视、硬件等不计入资产
-                        if (tp.Length > 0 && tp != "game" && tp != "demo")
-                        {
-                            lock (gate) { doneCount++; }
-                            continue;
-                        }
-                        if (nm != null && nm.Length > 0 && (row.Name.Length == 0 || row.Name.StartsWith("App "))) row.Name = nm;
-                        lock (gate)
-                        {
-                            if (price > 0)
-                            {
-                                sum += price;
-                                known++;
-                                row.PriceText = "¥ " + price.ToString("0.00");
-                            }
-                            else
-                            {
-                                freeCnt++;
-                                row.PriceText = T("免费", "Free");
-                            }
-                            processed.Add(row);
-                            doneCount++;
-                        }
-                        ValAddRow(row);
-                    }
-                });
-                th.IsBackground = true;
-                ts.Add(th);
+                    q = new ValQuote();
+                    q.AppId = r.AppId;
+                    q.State = "unknown";
+                }
+                if (r.Name.Length == 0 && q.Name.Length > 0) r.Name = q.Name;
+                if (r.Name.Length == 0) r.Name = "App " + r.AppId;
+                if (r.TotalBytes > 0) { installedCount++; installedBytes += r.TotalBytes; }
+                r.Final = q.Final;
+                r.Initial = q.Initial;
+                r.Discount = q.Discount;
+                r.QuoteState = q.State;
+                if (q.State == "priced" && q.Final > 0)
+                {
+                    sum += q.Final;
+                    initialSum += (q.Initial > 0 ? q.Initial : q.Final);
+                    known++;
+                    r.PriceText = "¥ " + q.Final.ToString("0.00")
+                        + (q.Discount > 0 ? " (-" + q.Discount + "%)" : "");
+                }
+                else if (q.State == "free")
+                {
+                    freeCnt++;
+                    r.PriceText = T("免费", "Free");
+                }
+                else if (q.State == "noprice")
+                {
+                    nopriceCnt++;
+                    r.PriceText = T("无价", "No price");
+                }
+                else
+                {
+                    unknownCnt++;
+                    r.PriceText = T("未查到", "Unknown");
+                }
+                processed.Add(r);
             }
-            foreach (Thread th in ts) th.Start();
-            while (true)
+
+            // 有价条目按现价从高到低；无价 / 未查到沉底。
+            List<ValRow> sortedRows = new List<ValRow>(processed);
+            sortedRows.Sort(delegate (ValRow a, ValRow b)
             {
-                bool alive = false;
-                foreach (Thread th in ts) if (th.IsAlive) alive = true;
-                int d;
-                lock (gate) d = doneCount;
-                ValSetStatus(T("查询中 " + d + " / " + total + "（并发 8，已缓存的可秒出）…",
-                    "Querying " + d + "/" + total + " ..."), UiKit.A(240, 160, 90));
-                if (!alive) break;
-                Thread.Sleep(700);
-            }
-            ValCacheSave(cache);
-
-            double avg = known > 0 ? sum / known : 0;
-            int cnt;
-            lock (gate) cnt = processed.Count;
-
-            // 按原价从高到低重排，方便看最值钱的游戏
+                double pa = ValPriceOf(a), pb = ValPriceOf(b);
+                if (pb != pa) return pb.CompareTo(pa);
+                return a.AppId.CompareTo(b.AppId);
+            });
+            // 只补全顶部 40 条有价内容的名称，避免为了全库名称再发 900 次请求。
+            ValSetStatus(T("补全可见条目名称…", "Resolving top item names..."), UiKit.A(240, 160, 90));
+            int namesResolved = ValFillNames(sortedRows, 40, cache);
+            if (namesResolved > 0) ValCacheSave(cache);
             ValUi(delegate ()
             {
                 lvValue.BeginUpdate();
                 lvValue.Items.Clear();
-                List<ValRow> sorted = new List<ValRow>();
-                lock (gate) { foreach (ValRow r in processed) sorted.Add(r); }
-                sorted.Sort(delegate (ValRow a, ValRow b)
-                {
-                    double pa = ValPriceOf(a), pb = ValPriceOf(b);
-                    if (pb != pa) return pb.CompareTo(pa);
-                    return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
-                });
-                foreach (ValRow r in sorted)
+                foreach (ValRow r in sortedRows)
                 {
                     ListViewItem it = new ListViewItem(r.Name);
                     it.SubItems.Add(r.PriceText == null ? "--" : r.PriceText);
@@ -1784,37 +1804,52 @@ namespace ShutdownTool
                 lvValue.EndUpdate();
 
                 lblValGames.Text = map.Count.ToString();
-                lblValWorth.Text = known > 0 ? ("¥ " + (avg * map.Count).ToString("0")) : T("未知", "n/a");
-                lblValAvg.Text = known > 0 ? ("¥ " + avg.ToString("0.0")) : "--";
+                lblValPath.Text = root + " · " + map.Count + T(" 条记录 · 已安装 ", " entries · installed ") + installedCount + T(" 条", " installed");
+                lblValWorth.Text = known > 0 ? ("¥ " + sum.ToString("N0")) : T("无价", "n/a");
+                lblValAvg.Text = known + "/" + map.Count;
                 lblValSize.Text = ValFmtSize(installedBytes);
+
+                int freeOrNo = freeCnt + nopriceCnt;
                 StringBuilder sb = new StringBuilder();
-                sb.Append(T("账号共 ", "Account: ") + map.Count + T(" 条游戏记录，已安装 ", " records, installed ") + installedCount + T(" 款。", "."));
+                sb.Append(T("共 ", "Total ") + map.Count + T(" 条记录，已安装 ", " entries, installed ") + installedCount + T(" 条。", "."));
                 sb.AppendLine();
-                sb.Append(T("采样 ", "sampled ") + cnt + T(" 款：有价 ", ", priced ") + known + T(" · 免费 ", ", free ") + freeCnt
-                    + T(" · 未查到 ", ", unpriced ") + failCnt + T("，采样均价 ", ", avg ") 
-                    + (known > 0 ? "¥ " + avg.ToString("0.0") : "--") + T("。", "."));
+                sb.Append(T("库目录：", "Library: ") + root);
                 sb.AppendLine();
-                if (known == 0)
-                    sb.Append(T("提示：商店接口当前连不上，只能统计数量；稍后再点一次扫描通常可恢复。",
-                        "Tip: store API unreachable, only counts available."));
+                sb.Append(T("有价 ", "Priced ") + known + T(" · 免费/无价 ", " free/no price ") + freeOrNo
+                    + T(" · 未查到 ", " unknown ") + unknownCnt + T("；当前总价 ", "; current total ")
+                    + (known > 0 ? "¥ " + sum.ToString("0.00") : "--") + T("。", "."));
+                sb.AppendLine();
+                if (known > 0)
+                    sb.Append(T("按原价（未折扣）合计约 ", "Full-price subtotal ") + "¥ " + initialSum.ToString("0.00")
+                        + T("；当前价已含折扣。", "; current prices include discounts."));
                 else
-                    sb.Append(T("按采样均价推算，全账号游戏资产约 ", "Estimated account value: ") + "¥ " + (avg * map.Count).ToString("0")
-                        + T("（估算值，反映账号购买游戏的原价体量）。", " (estimate)."));
+                    sb.Append(T("本次没有拿到任何价格；未核价条目不估算、不按 0 计入，请检查网络后刷新。",
+                        "No prices returned; unpriced entries are not estimated or counted as zero."));
+                sb.AppendLine();
+                sb.Append(T("核价时间：", "Priced at: ") + DateTime.Now.ToString("yyyy-MM-dd HH:mm")
+                    + T(" · 数据源：Steam 商店 appdetails。", " · Source: Steam store appdetails."));
+                sb.AppendLine();
+                sb.Append(T("口径：Steam 中国区当前商店价，逐条批量核价；未核价与免费条目不估算、不计 0；这是补全/重置成本，不是账号售价。",
+                    "Method: current CN store prices, priced in batches; unpriced/free entries are not estimated or counted as 0; replacement cost, not account sale value."));
                 lblValDetail.Text = sb.ToString();
-                ValSetStatus(T("扫描完成：采样 " + cnt + " 款，账号 " + map.Count + " 条记录。", "Done: " + cnt + " sampled, " + map.Count + " records."), C_ON);
+                ValSetStatus(T("核价完成：", "Done: ") + known + T(" 条有价 / 共 ", " priced / ") + map.Count
+                    + T(" 条，总价 ", " entries, total ") + (known > 0 ? "¥ " + sum.ToString("0.00") : "--") + T("。", "."), C_ON);
             });
             ValFinish();
 
             if (valAutoTest)
             {
                 StringBuilder rep = new StringBuilder();
-                rep.AppendLine("GAMES=" + cnt + " PRICED=" + known + " FREE=" + freeCnt + " UNPRICED=" + failCnt);
-                rep.AppendLine("TOTAL=" + sum.ToString("0.00") + " AVG=" + avg.ToString("0.00") + " INSTALLED_BYTES=" + installedBytes);
-                rep.AppendLine("LIB_ENTRIES=" + map.Count + " EXTRA=" + extraCount);
-                for (int i = 0; i < lvValue.Items.Count && i < 12; i++)
+                rep.AppendLine("RECORDS=" + map.Count + " PRICED=" + known + " FREE=" + freeCnt
+                    + " NOPRICE=" + nopriceCnt + " UNKNOWN=" + unknownCnt);
+                rep.AppendLine("TOTAL=" + sum.ToString("0.00") + " INITIAL=" + initialSum.ToString("0.00")
+                    + " INSTALLED_BYTES=" + installedBytes);
+                rep.AppendLine("LIB_ENTRIES=" + map.Count + " EXTRA=" + extraCount + " NAMES=" + namesResolved);
+                for (int i = 0; i < sortedRows.Count && i < 12; i++)
                 {
-                    ListViewItem it = lvValue.Items[i];
-                    rep.AppendLine(it.Text + " | " + it.SubItems[1].Text + " | " + it.SubItems[2].Text + " | " + it.SubItems[3].Text);
+                    ValRow r = sortedRows[i];
+                    rep.AppendLine(r.Name + " | " + (r.PriceText == null ? "--" : r.PriceText)
+                        + " | " + (r.SizeText == null ? "--" : r.SizeText) + " | " + r.AppId);
                 }
                 try { File.WriteAllText(Path.Combine(BASE_DIR, "_val_test.txt"), rep.ToString(), Encoding.UTF8); }
                 catch (Exception dg11058_1) { Diag.Swallow("MainForm.HomeValue.cs:1441", dg11058_1); }
@@ -1823,13 +1858,7 @@ namespace ShutdownTool
 
         double ValPriceOf(ValRow r)
         {
-            if (r == null || r.PriceText == null) return 0;
-            string t = r.PriceText;
-            int i = t.IndexOf('¥');
-            if (i < 0) return 0;
-            double v = 0;
-            if (double.TryParse(t.Substring(i + 1).Trim(), out v)) return v;
-            return 0;
+            return r == null ? 0 : r.Final;
         }
 
         void ValAutoTestRun()

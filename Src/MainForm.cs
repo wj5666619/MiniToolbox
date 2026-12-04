@@ -347,7 +347,6 @@ namespace ShutdownTool
         TextBox lblValDetail;
         Button btnValScan;
         Button btnValReal;
-        bool vRealBusy = false;
         ListView lvValue;
         bool valBusy = false;
         bool valAutoTest = false;
