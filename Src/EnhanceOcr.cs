@@ -147,20 +147,24 @@ namespace ShutdownTool
 
             EnhanceUi.Head(this, "OCR 取字", "系统离线 OCR · 中文 / 英文 · 截图、图片、拖拽都能识别");
 
-            path = EnhanceUi.Box(24, 92, 604, 28);
+            path = EnhanceUi.Box(24, 92, 544, 28);
             path.Text = "选择图片，或直接把图片拖进来";
             path.ForeColor = EnhanceUi.SUB;
             Controls.Add(path);
 
-            Button pick = EnhanceUi.Btn("选择图片", EnhanceUi.BLUE, 638, 90, 96, 32);
+            Button pick = EnhanceUi.Btn("选择图片", EnhanceUi.BLUE, 578, 90, 84, 32);
             pick.Click += delegate { PickImage(); };
             Controls.Add(pick);
 
-            Button clip = EnhanceUi.Btn("粘贴截图", EnhanceUi.CYAN, 742, 90, 96, 32);
+            Button clip = EnhanceUi.Btn("粘贴截图", EnhanceUi.CYAN, 668, 90, 84, 32);
             clip.Click += delegate { PasteImage(); };
             Controls.Add(clip);
 
-            Button shot = EnhanceUi.Btn("截全屏", UiKit.A(167, 139, 250), 846, 90, 74, 32);
+            Button region = EnhanceUi.Btn("框选截图", UiKit.A(167, 139, 250), 758, 90, 84, 32);
+            region.Click += delegate { CaptureRegion(); };
+            Controls.Add(region);
+
+            Button shot = EnhanceUi.Btn("截全屏", UiKit.A(96, 165, 250), 848, 90, 84, 32);
             shot.Click += delegate { CaptureScreen(); };
             Controls.Add(shot);
 
@@ -295,6 +299,80 @@ namespace ShutdownTool
                 }
             }
             catch (Exception ex) { Show(); status.Text = "截屏失败：" + ex.Message; }
+        }
+
+        void CaptureRegion()
+        {
+            Rectangle rc = Rectangle.Empty;
+            try
+            {
+                Hide();
+                Thread.Sleep(220);
+                rc = PickRegion();
+                if (rc.Width < 8 || rc.Height < 8)
+                {
+                    Show();
+                    Activate();
+                    status.Text = "没有选择区域（拖出一个矩形再松开）";
+                    return;
+                }
+                using (Bitmap b = new Bitmap(rc.Width, rc.Height, PixelFormat.Format32bppArgb))
+                {
+                    using (Graphics g = Graphics.FromImage(b)) g.CopyFromScreen(rc.Location, Point.Empty, rc.Size, CopyPixelOperation.SourceCopy);
+                    string p = Path.Combine(Path.GetTempPath(), "mtb_ocr_region_" + DateTime.Now.Ticks + ".png");
+                    b.Save(p, ImageFormat.Png);
+                    Show();
+                    Activate();
+                    LoadImage(p);
+                }
+            }
+            catch (Exception ex)
+            {
+                Show();
+                Activate();
+                status.Text = "框选截屏失败：" + ex.Message;
+            }
+        }
+
+        Rectangle PickRegion()
+        {
+            Rectangle full = Rectangle.Empty;
+            foreach (Screen s in Screen.AllScreens) full = Rectangle.Union(full, s.Bounds);
+            Form ov = new Form();
+            ov.FormBorderStyle = FormBorderStyle.None;
+            ov.StartPosition = FormStartPosition.Manual;
+            ov.Bounds = full;
+            ov.BackColor = Color.Black;
+            ov.Opacity = 0.35;
+            ov.TopMost = true;
+            ov.ShowInTaskbar = false;
+            ov.Cursor = Cursors.Cross;
+            Rectangle sel = Rectangle.Empty;
+            Point p0 = Point.Empty;
+            bool drag = false;
+            ov.MouseDown += delegate (object s, MouseEventArgs e) { p0 = e.Location; drag = true; };
+            ov.MouseMove += delegate (object s, MouseEventArgs e)
+            {
+                if (!drag) return;
+                sel = new Rectangle(Math.Min(p0.X, e.X), Math.Min(p0.Y, e.Y), Math.Abs(p0.X - e.X), Math.Abs(p0.Y - e.Y));
+                ov.Invalidate();
+            };
+            ov.MouseUp += delegate
+            {
+                drag = false;
+                ov.Close();
+            };
+            ov.Paint += delegate (object s, PaintEventArgs e)
+            {
+                if (sel.Width > 0 && sel.Height > 0)
+                {
+                    using (Pen pen = new Pen(UiKit.A(96, 165, 250), 2)) e.Graphics.DrawRectangle(pen, sel);
+                    using (SolidBrush b = new SolidBrush(UiKit.AA(24, 165, 250, 96))) e.Graphics.FillRectangle(b, sel);
+                }
+            };
+            ov.KeyDown += delegate (object s, KeyEventArgs e) { if (e.KeyCode == Keys.Escape) ov.Close(); };
+            ov.ShowDialog();
+            return sel;
         }
 
         void Run()

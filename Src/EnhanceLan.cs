@@ -52,9 +52,13 @@ namespace ShutdownTool
             open.Click += delegate { if (firstUrl.Length > 0) Process.Start(firstUrl); };
             Controls.Add(open);
 
-            Button inbox = EnhanceUi.Btn("打开收件箱", UiKit.A(148, 163, 184), 252, 154, 108, 34);
+            Button inbox = EnhanceUi.Btn("收件箱", UiKit.A(148, 163, 184), 252, 154, 100, 34);
             inbox.Click += delegate { EnhanceRuntime.OpenPath(Path.Combine(Cfg.Dir, "互传", "收件箱")); };
             Controls.Add(inbox);
+
+            Button outbox = EnhanceUi.Btn("发件箱", UiKit.A(148, 163, 184), 360, 154, 100, 34);
+            outbox.Click += delegate { EnhanceRuntime.OpenPath(Path.Combine(Cfg.Dir, "互传", "发件箱")); };
+            Controls.Add(outbox);
 
             qr = new PictureBox();
             qr.Location = new Point(610, 96);
@@ -80,22 +84,27 @@ namespace ShutdownTool
 
             Label d = new Label();
             d.Text = "① 手机浏览器（零安装）\r\n   打开上面的地址或扫码，选文件上传；电脑收到后落在「互传\\收件箱」。\r\n\r\n" +
-                     "② LocalSend（跨平台）\r\n   手机装 LocalSend，电脑点下方按钮拉起同款客户端；同一 Wi-Fi 自动发现，\r\n   双向收发、传文件夹，协议与手机端完全兼容。";
+                     "② 电脑 → 手机\r\n   点「发送文件到手机」，文件进入「发件箱」；手机页刷新后直接下载。\r\n\r\n" +
+                     "③ LocalSend（跨平台）\r\n   手机装 LocalSend，电脑点下方按钮拉起同款客户端；同一 Wi-Fi 自动发现，\r\n   双向收发、传文件夹，协议与手机端完全兼容。";
             d.ForeColor = EnhanceUi.SUB;
             d.Font = new Font("Microsoft YaHei UI", 9.2F);
-            d.Location = new Point(20, 52);
-            d.Size = new Size(520, 190);
+            d.Location = new Point(20, 48);
+            d.Size = new Size(520, 210);
             card.Controls.Add(d);
 
-            Button ls = EnhanceUi.Btn("启动 LocalSend", EnhanceUi.GREEN, 24, 508, 148, 38);
+            Button send = EnhanceUi.Btn("发送文件到手机", EnhanceUi.GREEN, 24, 508, 160, 38);
+            send.Click += delegate { SendToPhone(); };
+            Controls.Add(send);
+
+            Button ls = EnhanceUi.Btn("启动 LocalSend", UiKit.A(56, 189, 248), 194, 508, 140, 38);
             ls.Click += delegate { LaunchLocalSend(); };
             Controls.Add(ls);
 
-            Button dl = EnhanceUi.Btn("下载 LocalSend（20 MB）", UiKit.A(167, 139, 250), 182, 508, 186, 38);
+            Button dl = EnhanceUi.Btn("下载 LocalSend（20 MB）", UiKit.A(167, 139, 250), 344, 508, 180, 38);
             dl.Click += delegate { DownloadLocalSend(); };
             Controls.Add(dl);
 
-            Button stop = EnhanceUi.Btn("停止服务", UiKit.A(71, 85, 105), 378, 508, 108, 38);
+            Button stop = EnhanceUi.Btn("停止服务", UiKit.A(71, 85, 105), 534, 508, 108, 38);
             stop.Click += delegate { StopServer(); };
             Controls.Add(stop);
 
@@ -106,6 +115,45 @@ namespace ShutdownTool
             status = EnhanceUi.Status(this);
             status.Location = new Point(24, 606);
             status.Size = new Size(736, 20);
+        }
+
+        void SendToPhone()
+        {
+            string outbox = Path.Combine(Cfg.Dir, "互传", "发件箱");
+            try { Directory.CreateDirectory(outbox); }
+            catch (Exception ex) { status.ForeColor = EnhanceUi.RED; status.Text = "发件箱不可用：" + ex.Message; return; }
+            using (OpenFileDialog dlg = new OpenFileDialog())
+            {
+                dlg.Title = "选择要发送到手机的文件";
+                dlg.Multiselect = true;
+                dlg.Filter = "所有文件|*.*";
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                int ok = 0, skip = 0;
+                foreach (string src in dlg.FileNames)
+                {
+                    try
+                    {
+                        FileInfo fi = new FileInfo(src);
+                        if (fi.Length > 400L * 1024 * 1024) { skip++; continue; }
+                        string name = fi.Name;
+                        string dst = Path.Combine(outbox, name);
+                        int n = 1;
+                        while (File.Exists(dst))
+                        {
+                            name = Path.GetFileNameWithoutExtension(fi.Name) + "_" + n + Path.GetExtension(fi.Name);
+                            dst = Path.Combine(outbox, name);
+                            n++;
+                        }
+                        File.Copy(src, dst, false);
+                        ok++;
+                    }
+                    catch (Exception dg) { skip++; Diag.Swallow("EnhanceLan.cs:SendToPhone", dg); }
+                }
+                status.ForeColor = ok > 0 ? EnhanceUi.GREEN : EnhanceUi.WARN;
+                status.Text = ok > 0
+                    ? "已放入发件箱 " + ok + " 个文件" + (skip > 0 ? "，跳过 " + skip + " 个" : "") + "；手机页刷新即可下载"
+                    : "没有文件放入发件箱（单个文件需小于 400 MB）";
+            }
         }
 
         void StartServer()
@@ -128,7 +176,7 @@ namespace ShutdownTool
                 Bitmap q = QrCore.Render(firstUrl, 250, Color.FromArgb(18, 24, 32), Color.White, out qerr);
                 if (q != null) { if (qr.Image != null) qr.Image.Dispose(); qr.Image = q; }
                 status.ForeColor = EnhanceUi.GREEN;
-                status.Text = "服务已启动 · 收件箱：" + Path.Combine(root, "收件箱");
+                status.Text = "服务已启动 · 收件箱：" + Path.Combine(root, "收件箱") + " · 发件箱：" + Path.Combine(root, "发件箱");
             }
             catch (Exception ex)
             {

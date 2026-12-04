@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Windows.Forms;
 using System.Diagnostics;
 using System.IO;
@@ -85,7 +86,7 @@ namespace ShutdownTool
             cbMode.Items.Add(en ? "Prefix + original" : "前缀 + 原名");
             cbMode.Items.Add(en ? "Original + suffix" : "原名 + 后缀");
             cbMode.Items.Add(en ? "Serial number" : "序号");
-            cbMode.Items.Add(en ? "Date + original" : "日期 + 原名");
+            cbMode.Items.Add(en ? "Taken/modified date + original" : "拍摄/修改日期 + 原名");
             cbMode.Items.Add(en ? "Regex replace" : "正则替换");
             cbMode.Items.Add(en ? "Extension only" : "只改扩展名");
             cbMode.SelectedIndex = 0;
@@ -322,6 +323,36 @@ namespace ShutdownTool
             return b.ToString() + " B";
         }
 
+        string DateStamp(string src)
+        {
+            DateTime dt = DateTime.MinValue;
+            try
+            {
+                using (Image im = ImgQrCore.LoadUnlocked(src))
+                {
+                    if (im != null)
+                    {
+                        foreach (PropertyItem pi in im.PropertyItems)
+                        {
+                            if (pi.Id != 36867 && pi.Id != 36868) continue;
+                            if (pi.Value == null) continue;
+                            string v = Encoding.ASCII.GetString(pi.Value).Trim('\0', ' ');
+                            DateTime t;
+                            if (DateTime.TryParseExact(v, "yyyy:MM:dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture,
+                                System.Globalization.DateTimeStyles.None, out t)) { dt = t; break; }
+                        }
+                    }
+                }
+            }
+            catch (Exception dg) { Diag.Swallow("BatchToolForm.cs:DateStamp", dg); }
+            if (dt == DateTime.MinValue)
+            {
+                try { dt = File.GetLastWriteTime(src); } catch { }
+            }
+            if (dt == DateTime.MinValue) dt = DateTime.Now;
+            return dt.ToString("yyyyMMdd_HHmmss");
+        }
+
         string TargetName(string src, int index)
         {
             string dir = Path.GetDirectoryName(src);
@@ -336,7 +367,7 @@ namespace ShutdownTool
             if (mode == 0) outName = prefix + name;
             else if (mode == 1) outName = name + suffix;
             else if (mode == 2) outName = prefix + (start + index).ToString("000");
-            else if (mode == 3) outName = DateTime.Now.ToString("yyyyMMdd") + "_" + name;
+            else if (mode == 3) outName = DateStamp(src) + "_" + name;
             else if (mode == 4)
             {
                 try { outName = System.Text.RegularExpressions.Regex.Replace(name, tbFind.Text, tbRep.Text); }
