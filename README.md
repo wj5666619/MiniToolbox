@@ -170,6 +170,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 文件时间戳批量：新增 `Src/StampCore.cs` + `Src/StampForm.cs`，按文件夹批量设置或整体偏移创建 / 修改 / 访问时间；先预览、应用前确认、可撤销上次应用。
 - 日常效率包入口：新增 `Src/DailyPackForm.cs`，在 2027 新工具包底部与 Ctrl+K 指令面板提供入口；已有二维码生成、端口与进程、屏幕取色 / 标尺不重复造。
 - 构建：主程序 4,227,984 字节，7z 1,650,457 字节；SHA256 `22a6906e95f624fbc29845c1755511b68e1dbccdf556bf6590c994705b519a19`；Authenticode 状态 Valid。
+
 ## 本版改动（v19.36.1）
 
 - 事件日志查看器：列表改为 `DarkListView` 全自绘，表头、数据行、隔行底色、选中态与空区统一深色；收起原生横向/纵向滚动条，滚轮浏览保留。
