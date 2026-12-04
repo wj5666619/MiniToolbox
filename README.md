@@ -3,11 +3,11 @@
 > 品牌名已由「小工具箱」改为「栖岚匣」，英文副名「PerchMist」。仓库路径、AppData 目录、发行资产名仍保留 `MiniToolbox`，用于旧版更新链兼容。
 
 <div align="center">
-  <img src="docs/assets/workbench_v1930.png" alt="栖岚匣 v19.34.0 工作台总览" width="860">
+  <img src="docs/assets/workbench_v1930.png" alt="栖岚匣 v19.35.0 工作台总览" width="860">
   <h3>一台电脑的小事，交给它。</h3>
-  <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 3.80 MB · 免安装 · 三套材质</b></p>
+  <p><b>20+ 项原生工具 · 88 个网页工具 · 单文件 3.83 MB · 免安装 · 三套材质</b></p>
   <p>
-    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.34.0</b></a>
+    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.35.0</b></a>
     ｜ <a href="https://github.com/wj5666619/MiniToolbox/releases">7z / 全部版本</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/">官网</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/#skins">三套材质</a>
@@ -20,16 +20,16 @@
 [![Build](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml/badge.svg)](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml)
 [![Downloads](https://img.shields.io/github/downloads/wj5666619/MiniToolbox/total?color=5ad2ff)](https://github.com/wj5666619/MiniToolbox/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4)](#)
-[![Size](https://img.shields.io/badge/size-3.80%20MB-2ea043)](#)
+[![Size](https://img.shields.io/badge/size-3.83%20MB-2ea043)](#)
 [![License](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 [![Telegram](https://img.shields.io/badge/Telegram-用户交流群-26A5E4?logo=telegram&logoColor=white)](https://t.me/wj5666619)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.34.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.35.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
-一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……20+ 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 3.80 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.34.0 新增文件占用急救、新机硬件验收与保持唤醒；清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
+一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……20+ 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 3.83 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.35.0 视频下载新增 B 站原生解析：b23.tv 短链、BV / av 号直接粘贴，多 P / 合集选择、封面与字幕下载；匿名最高 480P，Cookie 可解锁账号有权访问的 1080P，不绕过登录、付费墙或 DRM。文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
 
-> 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 172 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
+> 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 173 个 C# 文件）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
 ## 下载
 
@@ -37,17 +37,17 @@
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，3,985,920 字节 |
-| 压缩包 | [MiniToolbox_v19.34.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.34.0.7z) | 1,584,749 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,012,544 字节 |
+| 压缩包 | [MiniToolbox_v19.35.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.35.0.7z) | 1,592,951 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 23,958,757 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包、ToolSite.zip、update.json 与 SBOM 的 SHA256；清单不包含自身 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
 | 全部版本 | [Releases](https://github.com/wj5666619/MiniToolbox/releases) | 全部 tag，可回退旧版 |
 
-校验（v19.34.0）：
+校验（v19.35.0）：
 
 ```
-SHA256  3f71bb7fbf87e3f4c6ad5d4dd5375fc14fdee31b52f3ab439414ee0854c5b84c
+SHA256  f25e40cf8776ace49855088f10e70ba6cae493228e22074516ecf7493e6dccc6
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -105,7 +105,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 
 | 入口 | 用途 |
 | --- | --- |
-| [源码目录](Src) | 172 个 C# 文件：主窗口、各功能页、主题、音效、配置、诊断、策略、审计、验签 |
+| [源码目录](Src) | 173 个 C# 文件：主窗口、各功能页、主题、音效、配置、诊断、策略、审计、验签 |
 | [build.ps1](build.ps1) | 一键编译、可选签名、计算 SHA256、写 update.json、7z 打包 |
 | [官网源码](docs/index.html) | GitHub Pages 静态站，含下载、功能矩阵、三套材质演示、08 启动画面、企业说明、校验与 FAQ |
 | [CHANGELOG.md](CHANGELOG.md) | 按版本记录功能、修复与破坏性变更 |
@@ -163,13 +163,13 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 诊断包：关于页导出 zip（版本环境 + 最近日志 + 配置），不含聊天记录、密码库、剪贴板内容。
 - 明确边界：不声称 ISO 27001 / SOC 2 / 等保认证，不替代企业 EDR、DLP、网络准入或合同 SLA。
 
-## 本版改动（v19.34.0）
+## 本版改动（v19.35.0）
 
 - 文件占用急救：新增 `Src/FileLockCore.cs`、`Src/FileLockForm.cs`，用 Windows Restart Manager 直接登记文件或递归收集文件夹内文件，列出占用进程、PID、类型与可执行路径；支持拖放、多选结束并复测。系统关键进程、会话 0 进程与当前程序自动跳过，结束前二次确认。
 - 新机硬件验收：新增 `Src/HardwareCheckForm.cs`，屏幕检测提供黑 / 白 / 红 / 绿 / 蓝 / 灰 / 渐变 / 棋盘 / 文字网格九页，Esc 退出、点击或空格切换；键鼠检测只在本窗口内统计按键种类、次数、鼠标按键与坐标，不装全局钩子；电池健康调用 `powercfg /batteryreport`，解析设计容量、满充容量、健康度与循环次数，台式机明确显示无电池。
 - 保持唤醒：新增 `Src/AwakeForm.cs`，用 `SetThreadExecutionState` 临时阻止系统睡眠，支持 30 分钟 / 1 小时 / 2 小时 / 一直保持，可勾选屏幕常亮；关闭窗口或手动停止自动释放，不写服务、不改电源计划。
 - 集成：增强工具中心扩为 4 列 4 行 14 张卡，头部改为“十三项本地能力”；定时页新增“保持唤醒”，Ctrl+K 指令舱增加三条独立入口。
-- 构建：主程序 3,985,920 字节，7z 1,584,749 字节；SHA256 `3f71bb7…5b84c`；当前构建未签名。
+- 构建：主程序 4,012,544 字节，7z 1,592,951 字节；SHA256 `3f71bb7…5b84c`；当前构建未签名。
 
 ## 本版改动（v19.33.1）
 

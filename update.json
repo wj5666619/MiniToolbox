@@ -1,7 +1,7 @@
 {
-  "version": "19.34.0",
-  "size": 3985920,
-  "sha256": "3f71bb7fbf87e3f4c6ad5d4dd5375fc14fdee31b52f3ab439414ee0854c5b84c",
+  "version": "19.35.0",
+  "size": 4012544,
+  "sha256": "f25e40cf8776ace49855088f10e70ba6cae493228e22074516ecf7493e6dccc6",
   "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
-  "notes": "v19.34.0：新增文件占用急救（Windows Restart Manager 查占用、多选结束并复测）、新机硬件验收（九页屏幕检测、键鼠输入检测、powercfg 电池健康）、保持唤醒（30 分钟 / 1 小时 / 2 小时 / 一直保持，可保持屏幕常亮）；保留原有工具、三套材质、清理第二季、磁盘健康与全文搜索。主程序 3,985,920 字节，未签名构建。"
+  "notes": "v19.35.0：视频下载新增 B 站原生解析——b23.tv 短链、BV/av 号与完整链接均可粘贴；支持多 P / 合集选择，列出标题、作者、封面和清晰度；可下载视频、字幕与封面，高清流自动用 FFmpeg 合并。匿名最高 480P；把浏览器 Cookie 写入 bilibili_cookie.txt 可读取账号有权访问的 1080P，不绕过登录、付费墙或 DRM。保留原有全部工具。主程序 4,012,544 字节，未签名构建。"
 }

@@ -17,6 +17,7 @@ using System.Web.Script.Serialization;
 using System.Runtime.InteropServices;
 using System.Windows.Automation;
 using Accessibility;
+using System.Text.RegularExpressions;
 
 namespace ShutdownTool
 {
@@ -1634,6 +1635,12 @@ namespace ShutdownTool
             if (vBusy) return;
             string url = txtVUrl.Text.Trim();
             if (url.Length == 0) { MessageBox.Show(this, "请先粘贴视频链接。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            if (BilibiliCore.IsBilibiliUrl(url))
+            {
+                VideoParseBilibili(url);
+                return;
+            }
+            ClearBiliResult();
             if (!EnsureVideoTool()) return;
             vBusy = true;
             btnVParse.Enabled = false;
@@ -1698,6 +1705,277 @@ namespace ShutdownTool
                     this.Invoke((Action)(() => { lblVInfo.Text = "解析异常：" + ex.Message; lblVInfo.ForeColor = UiKit.A(240, 120, 100); }));
                 }
                 finally { this.Invoke((Action)(() => { vBusy = false; btnVParse.Enabled = true; btnVParse.Text = "解析"; })); }
+            });
+            t.IsBackground = true;
+            t.Start();
+        }
+
+        void ClearBiliResult()
+        {
+            biliVideo = null;
+            biliPageLoading = false;
+            if (vCover != null) { vCover.Visible = false; vCover.Image = null; }
+            if (vBiliSub != null) vBiliSub.Visible = false;
+            if (vBiliCover != null) vBiliCover.Visible = false;
+            if (vBiliCookie != null) vBiliCookie.Visible = false;
+            if (cmbBiliPage != null) { cmbBiliPage.Visible = false; cmbBiliPage.Items.Clear(); }
+            if (lblBiliPage != null) lblBiliPage.Visible = false;
+            if (cmbVFormat != null) { cmbVFormat.Items.Clear(); vFmtIds.Clear(); vFmtMerge.Clear(); }
+            if (lblVInfo != null) { lblVInfo.Text = T("尚未解析 · 输入链接后点击「解析」获取清晰度列表", "Not parsed yet · paste a link and press Parse"); lblVInfo.ForeColor = C_SUB; }
+        }
+
+        void BiliPageChanged()
+        {
+            if (biliPageLoading || biliVideo == null || cmbBiliPage == null || cmbBiliPage.SelectedIndex < 0) return;
+            if (biliVideo.Pages.Count <= 1) return;
+            if (cmbBiliPage.SelectedIndex == biliVideo.SelectedPage) return;
+            string u = biliVideo.SourceUrl;
+            u = Regex.Replace(u, @"[?&]p=\d+", "");
+            u += (u.IndexOf('?') >= 0 ? "&" : "?") + "p=" + (cmbBiliPage.SelectedIndex + 1);
+            VideoParseBilibili(u);
+        }
+
+        void VideoParseBilibili(string url)
+        {
+            if (vBusy) return;
+            biliPageLoading = true;
+            vBusy = true;
+            btnVParse.Enabled = false;
+            btnVParse.Text = "解析中…";
+            biliVideo = null;
+            vCover.Visible = false;
+            vCover.Image = null;
+            vBiliSub.Visible = true;
+            vBiliCover.Visible = true;
+            vBiliCookie.Visible = true;
+            if (cmbBiliPage != null) { cmbBiliPage.Visible = false; cmbBiliPage.Items.Clear(); }
+            if (lblBiliPage != null) lblBiliPage.Visible = false;
+            lblVInfo.Text = "正在读取 B 站稿件信息…";
+            lblVInfo.ForeColor = C_SUB;
+            lblVTip.Text = "B 站解析：支持 b23.tv 短链 / bilibili.com 链接；番剧与大会员内容需账号权限。";
+            lblVTip.ForeColor = UiKit.A(240, 160, 90);
+            cmbVFormat.Items.Clear();
+            vFmtIds.Clear();
+            vFmtMerge.Clear();
+
+            Thread t = new Thread(delegate()
+            {
+                string err = "";
+                BilibiliCore.BiliVideo v = null;
+                try { v = BilibiliCore.Parse(url, BASE_DIR, out err); }
+                catch (Exception ex) { err = ex.Message; }
+
+                this.BeginInvoke((Action)delegate
+                {
+                    vBusy = false;
+                    btnVParse.Enabled = true;
+                    btnVParse.Text = "解析";
+                    if (v == null)
+                    {
+                        biliPageLoading = false;
+                        lblVInfo.Text = "B 站解析失败：" + (err.Length > 0 ? FirstLine(err) : "无法获取稿件信息");
+                        lblVInfo.ForeColor = UiKit.A(240, 120, 100);
+                        lblVTip.Text = "未绕过登录、付费墙或 DRM；请确认链接可公开访问，或填入 B 站 Cookie 后重试。";
+                        lblVTip.ForeColor = UiKit.A(240, 160, 90);
+                        return;
+                    }
+
+                    biliVideo = v;
+                    string pageInfo = v.Pages.Count > 1 ? " · P" + (v.SelectedPage + 1) + "/" + v.Pages.Count : "";
+                    int pageSec = v.Pages[v.SelectedPage].Duration > 0 ? v.Pages[v.SelectedPage].Duration : v.Duration;
+                    lblVInfo.Text = v.Title + " · " + v.Author + " · " + WmFmtSec(pageSec) + pageInfo;
+                    lblVInfo.ForeColor = C_SUB;
+                    biliPageLoading = true;
+                    cmbBiliPage.Items.Clear();
+                    if (v.Pages.Count > 1)
+                    {
+                        for (int pi = 0; pi < v.Pages.Count; pi++)
+                        {
+                            string pn = "P" + (pi + 1) + " · " + v.Pages[pi].Part;
+                            if (pn.Length > 40) pn = pn.Substring(0, 40);
+                            cmbBiliPage.Items.Add(pn);
+                        }
+                        cmbBiliPage.Visible = true;
+                        lblBiliPage.Visible = true;
+                        cmbBiliPage.SelectedIndex = v.SelectedPage;
+                    }
+                    else
+                    {
+                        cmbBiliPage.Visible = false;
+                        lblBiliPage.Visible = false;
+                    }
+                    biliPageLoading = false;
+                    cmbVFormat.Items.Clear();
+                    vFmtIds.Clear();
+                    vFmtMerge.Clear();
+                    for (int i = 0; i < v.Qualities.Count; i++)
+                    {
+                        BilibiliCore.BiliQuality q = v.Qualities[i];
+                        string disp = q.Name + " · " + q.Height + "p";
+                        if (q.Codec.Length > 0) disp += " " + q.Codec;
+                        disp += q.IsDurl ? " · 单文件" : " · 音视频合并";
+                        long bytes = q.VideoBytes + q.AudioBytes;
+                        if (bytes > 0) disp += " · 约 " + FmtSize(bytes);
+                        cmbVFormat.Items.Add(disp);
+                        vFmtIds.Add(q.Qn.ToString());
+                        vFmtMerge.Add(true);
+                    }
+                    if (cmbVFormat.Items.Count > 0) cmbVFormat.SelectedIndex = 0;
+                    vBiliSub.Checked = true;
+                    vBiliCover.Checked = true;
+                    if (v.Cover.Length > 0)
+                    {
+                        try { vCover.ImageLocation = v.Cover; vCover.Visible = true; }
+                        catch (Exception dgCover) { Diag.Swallow("MainForm.bili-cover", dgCover); vCover.Visible = false; }
+                    }
+                    vBiliCookie.Text = File.Exists(BilibiliCore.CookieFile(BASE_DIR)) ? "B站 Cookie 已设置" : "B站登录 / Cookie";
+                    lblVTip.Text = "已解析 " + v.Qualities.Count + " 种清晰度；" + (err.Length > 0 ? err : "可加入下载队列。");
+                    lblVTip.ForeColor = err.Length > 0 ? UiKit.A(240, 160, 90) : UiKit.A(143, 215, 191);
+                });
+            });
+            t.IsBackground = true;
+            t.Start();
+        }
+
+        void BiliCookieDialog()
+        {
+            Form f = new Form();
+            f.Text = "B站 Cookie · 栖岚匣";
+            f.StartPosition = FormStartPosition.CenterParent;
+            f.ClientSize = new Size(560, 300);
+            f.MinimizeBox = false;
+            f.MaximizeBox = false;
+            f.ShowIcon = false;
+            f.BackColor = UiKit.A(20, 24, 30);
+            f.ForeColor = UiKit.Txt(Color.White);
+            f.Font = new Font("Microsoft YaHei UI", 9F);
+
+            Label tip = new Label();
+            tip.Text = "浏览器登录 bilibili.com 后，从开发者工具复制 Cookie（至少含 SESSDATA），粘贴到下面。\r\n只保存在本机 bilibili_cookie.txt，不上传；清空可回到匿名 480P。";
+            tip.Location = new Point(18, 14);
+            tip.Size = new Size(524, 48);
+            tip.ForeColor = UiKit.A(178, 190, 206);
+            f.Controls.Add(tip);
+
+            TextBox box = new TextBox();
+            box.Multiline = true;
+            box.ScrollBars = ScrollBars.Vertical;
+            box.Location = new Point(18, 68);
+            box.Size = new Size(524, 150);
+            box.BackColor = UiKit.A(30, 36, 46);
+            box.ForeColor = UiKit.Txt(Color.White);
+            box.BorderStyle = BorderStyle.FixedSingle;
+            try { box.Text = BilibiliCore.LoadCookie(BASE_DIR); } catch (Exception dg) { Diag.Swallow("MainForm.bili-cookie-load", dg); }
+            f.Controls.Add(box);
+
+            Button bopen = MakeBtn(T("打开 B 站", "Open Bilibili"), C_BUBBLE_ALT(), Color.White, 18, 232, 110, 30);
+            bopen.Click += delegate { try { Process.Start("https://www.bilibili.com"); } catch (Exception dg) { Diag.Swallow("MainForm.bili-open", dg); } };
+            f.Controls.Add(bopen);
+
+            Button bsave = MakeBtn(T("保存", "Save"), UiKit.ThemeColor, Color.White, 348, 232, 90, 30);
+            bsave.Click += delegate
+            {
+                BilibiliCore.SaveCookie(BASE_DIR, box.Text);
+                if (vBiliCookie != null) vBiliCookie.Text = box.Text.Trim().Length > 0 ? "B站 Cookie 已设置" : "B站登录 / Cookie";
+                f.Close();
+            };
+            f.Controls.Add(bsave);
+
+            Button bclose = MakeBtn(T("关闭", "Close"), C_BUBBLE_ALT(), Color.White, 450, 232, 90, 30);
+            bclose.Click += delegate { f.Close(); };
+            f.Controls.Add(bclose);
+            f.ShowDialog(this);
+        }
+
+        void VideoDownloadBilibili(bool audioOnly, int selIdx)
+        {
+            if (biliVideo == null)
+            {
+                MessageBox.Show(this, "请先解析 B 站链接。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (biliDlBusy)
+            {
+                MessageBox.Show(this, "B 站下载任务正在进行中，请稍候。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (biliVideo.Qualities.Count == 0)
+            {
+                MessageBox.Show(this, "没有可下载的清晰度。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (!audioOnly && (selIdx < 0 || selIdx >= biliVideo.Qualities.Count)) return;
+            BilibiliCore.BiliQuality q = biliVideo.Qualities[audioOnly ? 0 : selIdx];
+            bool needFf = audioOnly || !q.IsDurl;
+            if (needFf && !File.Exists(Path.Combine(VideoToolDir(), "ffmpeg.exe")))
+            {
+                if (MessageBox.Show(this, "B 站高清为音视频分离流，需要 FFmpeg 合并。\n是否现在自动获取 FFmpeg（约90MB）？", "视频下载", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    return;
+                while (!EnsureFfmpeg())
+                {
+                    DialogResult dr = ShowFfmpegFailDialog();
+                    if (dr != DialogResult.Retry) return;
+                }
+            }
+            if (!Directory.Exists(vOutDir)) Directory.CreateDirectory(vOutDir);
+            string title = biliVideo.Title + (biliVideo.Pages.Count > 1 ? " · P" + (biliVideo.SelectedPage + 1) : "");
+            ListViewItem li = lvVideos.Items.Add(title);
+            li.SubItems.Add("");
+            li.SubItems.Add("0%");
+            li.SubItems.Add("");
+            li.SubItems.Add("下载中");
+            lblVTip.Text = "B站下载：" + title;
+            lblVTip.ForeColor = UiKit.A(240, 160, 90);
+            Dictionary<string, DateTime> snap = SnapDir(vOutDir);
+            biliDlBusy = true;
+            btnVDl.Enabled = false;
+
+            Thread t = new Thread(delegate()
+            {
+                string outFile = "", err = "";
+                bool ok = false;
+                try
+                {
+                    ok = BilibiliCore.Download(biliVideo, q, vOutDir, audioOnly, vBiliCover.Checked, vBiliSub.Checked, BASE_DIR,
+                        delegate(int pct, string msg)
+                        {
+                            this.BeginInvoke((Action)delegate
+                            {
+                                if (li.ListView == null || li.ListView.IsDisposed) return;
+                                li.SubItems[1].Text = msg;
+                                li.SubItems[2].Text = pct >= 0 ? pct + "%" : "…";
+                                li.SubItems[4].Text = "下载中";
+                                lblVTip.Text = "B站下载：" + msg;
+                            });
+                        }, out outFile, out err);
+                }
+                catch (Exception ex) { err = ex.Message; }
+
+                this.BeginInvoke((Action)delegate
+                {
+                    biliDlBusy = false;
+                    btnVDl.Enabled = true;
+                    if (ok)
+                    {
+                        li.SubItems[2].Text = "100%";
+                        li.SubItems[4].Text = "完成";
+                        li.SubItems[1].Text = outFile;
+                        lblVTip.Text = "B 站下载完成：" + outFile;
+                        lblVTip.ForeColor = UiKit.A(143, 215, 191);
+                        Sfx.Done();
+                        if (vCmpOn != null && vCmpOn.Checked)
+                        {
+                            List<string> nv = NewVideos(vOutDir, snap);
+                            if (nv.Count > 0) VideoCompressRun(nv.ToArray());
+                        }
+                    }
+                    else
+                    {
+                        li.SubItems[4].Text = "失败";
+                        lblVTip.Text = "B 站下载失败：" + (err.Length > 0 ? FirstLine(err) : "未知错误");
+                        lblVTip.ForeColor = UiKit.A(240, 120, 100);
+                    }
+                });
             });
             t.IsBackground = true;
             t.Start();
@@ -1808,11 +2086,22 @@ namespace ShutdownTool
         void VideoDownload()
         {
             if (vBusy) { MessageBox.Show(this, "正在解析中，请稍候…", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            if (biliDlBusy) { MessageBox.Show(this, "B 站下载任务正在进行中，请稍候。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
             if (vDlProc != null) { MessageBox.Show(this, "已有下载任务进行中，请等待完成。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
             bool audioOnly = (vAudioOnly != null && vAudioOnly.Checked);
-            if (!audioOnly && cmbVFormat.SelectedIndex < 0) { MessageBox.Show(this, "请先解析视频并选择清晰度（或勾选「仅音频」）。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
             string url = txtVUrl.Text.Trim();
             if (url.Length == 0) { MessageBox.Show(this, "请先粘贴视频链接。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            if (BilibiliCore.IsBilibiliUrl(url))
+            {
+                if (biliVideo == null)
+                {
+                    MessageBox.Show(this, "B 站链接需要先点击「解析」，再选择清晰度下载。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                VideoDownloadBilibili(audioOnly, audioOnly ? 0 : cmbVFormat.SelectedIndex);
+                return;
+            }
+            if (!audioOnly && cmbVFormat.SelectedIndex < 0) { MessageBox.Show(this, "请先解析视频并选择清晰度（或勾选「仅音频」）。", "视频下载", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
             if (!EnsureVideoTool()) return;
             int selIdx = audioOnly ? -1 : cmbVFormat.SelectedIndex;
             string fmtId = audioOnly ? "ba/b" : vFmtIds[selIdx];

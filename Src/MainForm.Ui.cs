@@ -1476,6 +1476,7 @@ namespace ShutdownTool
             txtVUrl = MakeInput(30, 124, 560, 34, T("视频链接 · 粘贴视频 / 播放列表链接，如 https://www.bilibili.com/video/BVxxxx", "Video URL · paste a video / playlist link"));
             txtVUrl.TabStop = false;   // v19.19：视频页不自动抢焦点，避免深色输入框出现一条高亮横条
             pageVideo.Controls.Add(txtVUrl);
+            txtVUrl.TextChanged += delegate { if (biliVideo != null) ClearBiliResult(); };
 
             btnVParse = MakeBtn(T("解析", "Parse"), C_BUBBLE_ALT(), Color.White, 602, 124, 80, 34);
             btnVParse.Click += (s, e) => VideoParse();
@@ -1486,8 +1487,46 @@ namespace ShutdownTool
             lblVInfo.ForeColor = C_SUB;
             lblVInfo.Font = new Font("Microsoft YaHei UI", 8.5F);
             lblVInfo.Location = new Point(30, 168);
-            lblVInfo.AutoSize = true;
+            lblVInfo.Size = new Size(500, 28);
+            lblVInfo.AutoSize = false;
+            lblVInfo.AutoEllipsis = true;
             pageVideo.Controls.Add(lblVInfo);
+
+            vCover = new PictureBox();
+            vCover.Location = new Point(548, 164);
+            vCover.Size = new Size(144, 70);
+            vCover.SizeMode = PictureBoxSizeMode.Zoom;
+            vCover.BackColor = C_INPUT;
+            vCover.BorderStyle = BorderStyle.FixedSingle;
+            vCover.Visible = false;
+            pageVideo.Controls.Add(vCover);
+
+            vBiliCookie = MakeBtn(T("B站登录 / Cookie", "Bilibili cookie"), C_BUBBLE_ALT(), Color.White, 30, 370, 150, 22);
+            vBiliCookie.Font = new Font("Microsoft YaHei UI", 8F);
+            vBiliCookie.Visible = false;
+            vBiliCookie.Click += (s, e) => BiliCookieDialog();
+            pageVideo.Controls.Add(vBiliCookie);
+
+            cmbBiliPage = new ComboBox();
+            cmbBiliPage.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbBiliPage.FlatStyle = FlatStyle.Flat;
+            cmbBiliPage.BackColor = C_INPUT;
+            cmbBiliPage.ForeColor = C_SUB;
+            cmbBiliPage.Font = new Font("Microsoft YaHei UI", 8.5F);
+            cmbBiliPage.Location = new Point(548, 256);
+            cmbBiliPage.Size = new Size(144, 26);
+            cmbBiliPage.Visible = false;
+            cmbBiliPage.SelectedIndexChanged += delegate { BiliPageChanged(); };
+            pageVideo.Controls.Add(cmbBiliPage);
+
+            lblBiliPage = new Label();
+            lblBiliPage.Text = T("选择分P", "Select part");
+            lblBiliPage.ForeColor = C_SUB;
+            lblBiliPage.Font = new Font("Microsoft YaHei UI", 7.5F);
+            lblBiliPage.Location = new Point(548, 240);
+            lblBiliPage.AutoSize = true;
+            lblBiliPage.Visible = false;
+            pageVideo.Controls.Add(lblBiliPage);
 
             Label vFmtL = new Label();
             vFmtL.Text = T("清晰度 / 格式", "Quality / Format");
@@ -1560,8 +1599,28 @@ namespace ShutdownTool
             vAudioOnly.ForeColor = UiKit.A(186, 196, 210);
             vAudioOnly.Font = new Font("Microsoft YaHei UI", 8.5F);
             vAudioOnly.AutoSize = true;
-            vAudioOnly.Location = new Point(534, 348);
+            vAudioOnly.Location = new Point(534, 318);
             pageVideo.Controls.Add(vAudioOnly);
+
+            vBiliSub = new RoundCheck();
+            vBiliSub.Text = T("下载字幕 (SRT)", "Subtitles (SRT)");
+            vBiliSub.ForeColor = UiKit.A(186, 196, 210);
+            vBiliSub.Font = new Font("Microsoft YaHei UI", 8.5F);
+            vBiliSub.AutoSize = true;
+            vBiliSub.Checked = true;
+            vBiliSub.Location = new Point(534, 344);
+            vBiliSub.Visible = false;
+            pageVideo.Controls.Add(vBiliSub);
+
+            vBiliCover = new RoundCheck();
+            vBiliCover.Text = T("下载封面", "Cover");
+            vBiliCover.ForeColor = UiKit.A(186, 196, 210);
+            vBiliCover.Font = new Font("Microsoft YaHei UI", 8.5F);
+            vBiliCover.AutoSize = true;
+            vBiliCover.Checked = true;
+            vBiliCover.Location = new Point(534, 368);
+            vBiliCover.Visible = false;
+            pageVideo.Controls.Add(vBiliCover);
 
             Button vBrowse = MakeBtn(T("更改目录", "Change"), C_BUBBLE_ALT(), Color.White, 470, 290, 90, 26);
             vBrowse.Click += (s, e) => PickVideoDir();

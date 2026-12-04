@@ -2,6 +2,15 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.35.0 · B 站原生下载 / 多 P 合集 / 封面字幕（2026-12-04）
+
+- 新增 `Src/BilibiliCore.cs`：直接调用 B 站公开 Web API，不接第三方解析站。支持 `b23.tv` 短链、`BV` / `av` 号与完整 `bilibili.com` 链接；解析标题、作者、分 P、封面、DASH 清晰度、音轨与字幕列表。
+- 视频页：检测到 B 站链接后走原生路径，不再依赖已失效的 yt-dlp B 站提取器；清晰度按高度排序，显示名称、编码与预估体积；多 P / 合集提供下拉选择；封面预览、字幕与封面下载开关仅在 B 站模式出现。
+- 下载：DASH 音视频分离流直接抓取并用 `ffmpeg` 合并为 MP4；支持仅音频转 MP3、单文件 `durl` 分段合并、SRT 字幕与封面保存；下载目录按标题 / P 名命名，重名自动加序号。
+- 清晰度：匿名状态最高约 480P；新增 `bilibili_cookie.txt` 读取与“B站登录 / Cookie”弹窗，可粘贴浏览器 Cookie（至少 `SESSDATA`）以读取账号有权访问的 1080P / 4K；不绕过登录、付费墙或 DRM。
+- CDN：对 B 站 CDN 的 302 跳转做手动跟随并保留 `Referer` / `Origin`，修复部分分 P 直链 403。
+- 构建：主程序 4,012,544 字节，7z 1,592,951 字节；SHA256 `f25e40cf8776ace49855088f10e70ba6cae493228e22074516ecf7493e6dccc6`；当前构建未签名。
+
 ## v19.34.0 · 文件占用 / 硬件验收 / 保持唤醒（2026-12-04）
 
 - 文件占用急救：新增 `Src/FileLockCore.cs`、`Src/FileLockForm.cs`。使用 Windows Restart Manager（`RmStartSession` / `RmRegisterResources` / `RmGetList` / `RmEndSession`）登记文件或递归收集文件夹内文件，列出进程、PID、类型与可执行路径；支持拖放、多选结束并复测。PID ≤ 4、会话 0、当前进程与 system / csrss / wininit / winlogon / services / lsass / smss / dwm / fontdrvhost / sihost / svchost 标记为受保护并跳过，结束前二次确认。

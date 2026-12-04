@@ -285,6 +285,14 @@ namespace ShutdownTool
         Button btnVParse, btnVDl, btnVProxyAuto;
         ComboBox cmbVFormat;
         CheckBox vAudioOnly;     // v12.0：仅音频（mp3）开关
+        PictureBox vCover;       // B 站封面预览
+        CheckBox vBiliSub, vBiliCover;   // B 站字幕 / 封面
+        Button vBiliCookie;
+        ComboBox cmbBiliPage;
+        Label lblBiliPage;
+        bool biliPageLoading = false;
+        BilibiliCore.BiliVideo biliVideo;
+        bool biliDlBusy = false;
         // v13.2：本页压缩条（下载后可直接按目标体积压小）
         RoundCheck vCmpOn;
         ComboBox cmbVCmpMb;
