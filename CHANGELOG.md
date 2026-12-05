@@ -2,6 +2,14 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.44.0 · 自动更新设置（2026-12-05）
+
+- 新增「自动更新」设置面板：入口在「关于 · 软件更新」版本卡。自动检查开关、频率（每次启动 / 每天 / 每 3 天 / 每周）、通道（正式版 / 测试版）、上次检查时间与「立即检查」集中在一页；改动即时保存。
+- 启动调度接入偏好：`Program.cs` 的 25 秒静默检查先调 `AutoUpdateCfg.ShouldCheckNow()`，关闭自动检查后不再联网比对；检查成功写回 `last`，测试版无独立清单时自动回落正式版。
+- 配置持久化：`更新设置.txt` 放 exe 同目录，键为 auto / freq / channel / last；临时文件 + `File.Replace` 原子替换，覆盖安装 exe 时保留，删除文件恢复默认。
+- 界面：无边框深色卡片、自绘胶囊开关、分段通道按钮；`AutoScaleMode.None` 固定像素布局，避免高 DPI 下被 `AutoScaleMode.Font` 缩小挤压。
+- 构建：主程序 4,313,488 字节，7z 1,677,128 字节；主程序 SHA256 `7925fb1aae54a68a36e68c9cb5d962ee3217376ce809162f727bd2f1d48ae230`；7z SHA256 `75a84c8afa9d10b5cee7827c9a04a16b2e4a74c20797da08352a0aeebd210a54`；Authenticode Valid。
+
 ## v19.43.0 · 全局听写 / 无损剪辑 / PDF 页面管理（2026-12-05）
 
 - 新增全局语音听写：`Ctrl+Alt+D` 按住录音、松开转写并粘贴回当前输入框；优先本机 Whisper（`-l auto`），未装时回退 Windows 系统听写。录音 16 kHz 单声道 16-bit PCM，不后台常驻、不上传音频；新增听写设置、记录与热键项。

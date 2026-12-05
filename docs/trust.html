@@ -186,7 +186,7 @@ footer{color:var(--sub)}
       <table>
         <thead><tr><th>声明</th><th>证据</th><th>入口</th></tr></thead>
         <tbody>
-          <tr><td>源码可构建</td><td>入口 + 205 个 C# 文件 + build.ps1；Windows CI 每次编译</td><td><a href="https://github.com/wj5666619/MiniToolbox/tree/main/Src">Src/</a> · <a href="https://github.com/wj5666619/MiniToolbox/actions">Actions</a></td></tr>
+          <tr><td>源码可构建</td><td>入口 + 207 个 C# 文件 + build.ps1；Windows CI 每次编译</td><td><a href="https://github.com/wj5666619/MiniToolbox/tree/main/Src">Src/</a> · <a href="https://github.com/wj5666619/MiniToolbox/actions">Actions</a></td></tr>
           <tr><td>发布可校验</td><td>SHA256SUMS、SBOM、源码可构建；当前构建自签名 Valid</td><td><a href="https://github.com/wj5666619/MiniToolbox/releases/latest">Release 资产</a></td></tr>
           <tr><td>许可证清晰</td><td>原始代码 MIT；第三方组件单独列明</td><td><a href="https://github.com/wj5666619/MiniToolbox/blob/main/LICENSE">LICENSE</a> · <a href="https://github.com/wj5666619/MiniToolbox/blob/main/THIRD-PARTY-NOTICES.md">THIRD-PARTY</a></td></tr>
           <tr><td>漏洞有人接</td><td>私密披露政策、响应目标、security.txt</td><td><a href="https://github.com/wj5666619/MiniToolbox/blob/main/SECURITY.md">SECURITY</a> · <a href=".well-known/security.txt">security.txt</a></td></tr>
@@ -201,15 +201,15 @@ footer{color:var(--sub)}
 
   <section id="supply">
     <div class="wrap">
-      <div class="sec-head"><span class="idx">04<br>SUPPLY</span><div><h2>发布链，<br>不是“传个 exe”。</h2><p class="sub">从源码到 Release，每一步都有产物或记录；新版本由维护者构建，Release 附 SHA256SUMS 与 SBOM。当前 v19.43.0 使用项目自签名证书，Authenticode Valid；证书不在公共信任链中，请同时核对 SHA256。</p></div></div>
+      <div class="sec-head"><span class="idx">04<br>SUPPLY</span><div><h2>发布链，<br>不是“传个 exe”。</h2><p class="sub">从源码到 Release，每一步都有产物或记录；新版本由维护者构建，Release 附 SHA256SUMS 与 SBOM。当前 v19.44.0 使用项目自签名证书，Authenticode Valid；证书不在公共信任链中，请同时核对 SHA256。</p></div></div>
       <div class="flow">
         <div class="step"><b>01 / SOURCE</b><span>公开源码与构建脚本，提交可追溯。</span></div>
         <div class="step"><b>02 / CI</b><span>Windows runner 编译，权限按作业最小化。</span></div>
-        <div class="step"><b>03 / SIGN</b><span>自签名 Authenticode；当前 v19.43.0 状态 Valid，发布同时核对 SHA256。</span></div>
+        <div class="step"><b>03 / SIGN</b><span>自签名 Authenticode；当前 v19.44.0 状态 Valid，发布同时核对 SHA256。</span></div>
         <div class="step"><b>04 / HASH</b><span>SHA256SUMS + SBOM + update.json。</span></div>
         <div class="step"><b>05 / RELEASE</b><span>新版本 tag 与 VER 一致；SHA256SUMS 与 SBOM 随资产发布。</span></div>
       </div>
-      <p class="note">当前 v19.43.0 是项目自签名构建，Authenticode 状态 Valid，但证书不在公共 CA 信任链中。SHA256 与 SBOM 只能证明产物一致，不等于公共 CA 信任；企业分发前应把 SHA256、证书指纹与内部软件白名单一起核对。当前签名者 <code>CN=MiniToolbox (wj5666619)</code>，证书 SHA1 指纹 <code>89E7BF8926934630CC9A27715F52BC7F49F2B1C1</code>；指纹以实际 exe 的 signtool 输出为准。</p>
+      <p class="note">当前 v19.44.0 是项目自签名构建，Authenticode 状态 Valid，但证书不在公共 CA 信任链中。SHA256 与 SBOM 只能证明产物一致，不等于公共 CA 信任；企业分发前应把 SHA256、证书指纹与内部软件白名单一起核对。当前签名者 <code>CN=MiniToolbox (wj5666619)</code>，证书 SHA1 指纹 <code>89E7BF8926934630CC9A27715F52BC7F49F2B1C1</code>；指纹以实际 exe 的 signtool 输出为准。</p>
     </div>
   </section>
 
@@ -247,6 +247,7 @@ footer{color:var(--sub)}
 </footer>
 </body>
 </html>
+
 
 
 

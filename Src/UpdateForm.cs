@@ -455,6 +455,17 @@ namespace ShutdownTool
             num.AutoSize = true;
             ver.Controls.Add(num);
 
+            Label autoSet = new Label();
+            autoSet.Text = T("自动更新", "Auto update");
+            autoSet.ForeColor = UiKit.A(120, 170, 230);
+            autoSet.Font = new Font("Microsoft YaHei UI", 8.5F);
+            autoSet.BackColor = Color.Transparent;
+            autoSet.Location = new Point(320, 14);
+            autoSet.AutoSize = true;
+            autoSet.Cursor = Cursors.Hand;
+            autoSet.Click += delegate { using (AutoUpdateForm af = new AutoUpdateForm(en)) af.ShowDialog(this); };
+            ver.Controls.Add(autoSet);
+
             Label compat = new Label();
             compat.Text = T("兼容信息", "Compat");
             compat.ForeColor = UiKit.A(120, 170, 230);
@@ -762,15 +773,15 @@ namespace ShutdownTool
                     int cmp = CompareVersion(ver, APP_VER);
                     if (cmp > 0 && url.Length > 0)
                     {
-                        lblState.Text = T("发现新版本 v" + ver, "New version v" + ver + " available");
+                        lblState.Text = T("发现新版本 v" + ver + "，更新已准备就绪", "New version v" + ver + " ready");
                         lblState.ForeColor = UiKit.A(250, 190, 90);
                         stateDot.BackColor = UiKit.A(250, 190, 90);
                         stateDot.Invalidate();
                         btnCheck.Text = T("检查更新", "Check for updates");
                         btnCheck.Enabled = true;
                         if (autoYes || MessageBox.Show(this,
-                            T("发现新版本 v" + ver + "\n\n" + (notes.Length > 0 ? notes + "\n\n" : "") + "现在下载并在软件内完成更新？（下载完会自动替换并重启）",
-                              "New version v" + ver + " found.\n\n" + notes + "\n\nDownload and update in-app now?"),
+                            T("发现新版本 v" + ver + "\n\n" + (notes.Length > 0 ? notes + "\n\n" : "") + "更新已准备就绪。现在下载并在软件内完成更新？下载完成后会自动替换并重启栖岚匣。",
+                              "New version v" + ver + " is ready.\n\n" + notes + "\n\nDownload and update in-app now? The app will restart automatically after the download."),
                             T("软件更新", "Update"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                         {
                             DownloadAndApply(url, expectSize, ver, expectHash);
@@ -800,7 +811,7 @@ namespace ShutdownTool
                         lblState.ForeColor = UiKit.A(250, 190, 90);
                         stateDot.BackColor = UiKit.A(250, 190, 90);
                         stateDot.Invalidate();
-                        if (MessageBox.Show(this, T("检测到同目录的安装程序比当前程序新。\n\n现在打开它进行覆盖安装？", "A newer installer was found next to the app.\n\nRun it now?"),
+                        if (MessageBox.Show(this, T("检测到同目录的安装程序比当前程序新。\n\n更新已准备就绪。现在打开它进行覆盖安装？", "A newer installer was found next to the app.\n\nUpdate ready. Run it now?"),
                             T("检查更新", "Check"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                         {
                             try { Process.Start(inst); Close(); } catch (Exception dg732_1) { Diag.Swallow("UpdateForm.cs:732", dg732_1); }
@@ -889,6 +900,13 @@ namespace ShutdownTool
                 }
             }
             catch (Exception dg817_1) { Diag.Swallow("UpdateForm.cs:817", dg817_1); }
+            // v19.44.0：没有自定义源时按“正式版 / 测试版”通道取清单；测试版缺清单会自动试正式版。
+            if (AutoUpdateCfg.Channel == "beta")
+                return new string[]
+                {
+                    "https://raw.githubusercontent.com/wj5666619/MiniToolbox/main/update-beta.json",
+                    DEFAULT_UPDATE_URL
+                };
             return new string[] { DEFAULT_UPDATE_URL };
         }
 
@@ -943,7 +961,7 @@ namespace ShutdownTool
             {
                 string u = "", l = "";
                 string m = FetchTextAny(srcs[i], out u, out l);
-                if (m.Length > 0) { used = u; log = ""; return m; }
+                if (m.Length > 0) { used = u; log = ""; try { AutoUpdateCfg.MarkChecked(); } catch (Exception dg845_2) { Diag.Swallow("UpdateForm.cs:845b", dg845_2); } return m; }
                 all.Append("【源" + (i + 1) + "】" + srcs[i] + "\n" + l + "\n");
             }
             log = all.ToString();

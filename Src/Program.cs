@@ -274,8 +274,9 @@ namespace ShutdownTool
                 string gs = goSlot;
                 mf.Shown += delegate { try { mf.JumpToSlot(gs); } catch (Exception dg245_1) { Diag.Swallow("Program.cs:245", dg245_1); } };
             }
-            // v18.6：启动 25 秒后后台静默查一次新版本，有就用轻提示告知，绝不打断（测试参数下不启用）
-            if (!skipSplash)
+            // v19.44.0：按“自动更新”设置决定是否在启动后静默检查；频率由上次检查时间计算。
+            // 默认每次启动、25 秒延迟，只提示不打断；测试参数下不启用。
+            if (!skipSplash && AutoUpdateCfg.ShouldCheckNow())
             {
                 try
                 {
@@ -330,11 +331,25 @@ namespace ShutdownTool
             // 自检截图通道：/shot 把窗口自己渲染成 PNG（不依赖屏幕抓取，取证更可靠）
             bool wantShot = false;
             bool wantUpdateNotify = false;
+            bool wantAutoUpdateForm = false;
             for (int i = 1; i < av.Length; i++)
             {
                 string al = (av[i] ?? "").Trim().ToLowerInvariant();
                 if (al == "/shot") wantShot = true;
                 if (al == "/updnotify") wantUpdateNotify = true;
+                if (al == "/autoupdate") wantAutoUpdateForm = true;
+            }
+            if (wantAutoUpdateForm)
+            {
+                System.Windows.Forms.Timer aut = new System.Windows.Forms.Timer();
+                aut.Interval = 1500;
+                aut.Tick += delegate
+                {
+                    aut.Stop(); aut.Dispose();
+                    try { using (AutoUpdateForm auf = new AutoUpdateForm(false)) auf.ShowDialog(mf); }
+                    catch (Exception dgAuto) { Diag.Error("Program.cs:autoupdate", dgAuto); }
+                };
+                aut.Start();
             }
             if (wantUpdateNotify)
                 mf.Shown += delegate { try { mf.NotifyUpdateReady("19.43.0"); } catch (Exception dgU) { Diag.Swallow("Program.cs:updnotify", dgU); } };
