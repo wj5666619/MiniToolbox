@@ -36,6 +36,7 @@ namespace ShutdownTool
             public string Exe;
             public string Url;
             public string AssetName;
+            public string Sha256;
 
             public Label Status;
             public Button Run;
@@ -48,6 +49,7 @@ namespace ShutdownTool
         WebClient syncWeb;
         System.Windows.Forms.Timer syncTimer;
         bool syncTimeoutHit = false;
+        int syncGen = 0;
 
         void BuildHubSync()
         {
@@ -289,9 +291,10 @@ namespace ShutdownTool
                     {
                         cap.Url = best.Url;
                         cap.AssetName = best.Name;
+                        cap.Sha256 = SyncDigest(best.Digest);
                         cap.Status.Text = T("开始下载 ", "Downloading ") + HubFmtSize(best.Size) + "…";
                         cap.Status.ForeColor = C_SUB;
-                        SyncDownload(cap, false);
+                        SyncDownload(cap, 0);
                     });
                 }
                 catch (Exception ex)
@@ -302,9 +305,10 @@ namespace ShutdownTool
                         {
                             cap.Url = cap.Fallback;
                             cap.AssetName = Path.GetFileName(new Uri(cap.Fallback).AbsolutePath);
+                            cap.Sha256 = "";
                             cap.Status.Text = T("API 受限，改用官方直链…", "API limited, using official direct link…");
                             cap.Status.ForeColor = C_SUB;
-                            SyncDownload(cap, false);
+                            SyncDownload(cap, 0);
                         }
                         else
                         {
@@ -317,47 +321,93 @@ namespace ShutdownTool
             });
         }
 
-        void SyncDownload(SyncItem it, bool viaProxy)
+        string SyncDigest(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return "";
+            string h = raw.Trim();
+            int colon = h.IndexOf(':');
+            if (colon >= 0) h = h.Substring(colon + 1);
+            h = h.Trim().ToLowerInvariant();
+            if (h.Length != 64) return "";
+            for (int i = 0; i < h.Length; i++) if (!Uri.IsHexDigit(h[i])) return "";
+            return h;
+        }
+
+        string SyncDownloadUrl(SyncItem it, int mode)
+        {
+            if (mode == 2) return "https://gh-proxy.com/" + it.Url;
+            return it.Url;
+        }
+
+        void SyncFail(SyncItem it, int mode, string temp, Exception ex)
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception dgSyncDelFail) { Diag.Swallow("MainForm.Sync.cs:delFail", dgSyncDelFail); }
+            if (mode < 2)
+            {
+                it.Status.Text = mode == 0
+                    ? T("直连失败，尝试系统代理…", "Direct failed, trying system proxy…")
+                    : T("代理失败，尝试加速镜像…", "Proxy failed, trying mirror…");
+                it.Status.ForeColor = HubWarn();
+                SyncDownload(it, mode + 1);
+                return;
+            }
+            SyncSetBusy(false);
+            it.Status.Text = T("下载失败：", "Download failed: ") + HubShortError(ex);
+            it.Status.ForeColor = HubErr();
+        }
+
+        void SyncDownload(SyncItem it, int mode)
         {
             if (it == null || string.IsNullOrEmpty(it.Url)) { SyncSetBusy(false); return; }
+            if (mode < 0 || mode > 2) mode = 0;
+            int gen = ++syncGen;
             string cache = SyncCacheDir();
-            string dest = Path.Combine(cache, it.AssetName);
+            string finalDest = Path.Combine(cache, it.AssetName);
+            string dest = finalDest + ".part" + gen;
             try { if (File.Exists(dest)) File.Delete(dest); } catch (Exception dgSyncDel) { Diag.Swallow("MainForm.Sync.cs:del", dgSyncDel); }
+            if (mode == 0)
+            {
+                try { if (File.Exists(finalDest)) File.Delete(finalDest); } catch (Exception dgSyncDelFinal) { Diag.Swallow("MainForm.Sync.cs:delFinal", dgSyncDelFinal); }
+            }
 
             try
             {
                 HubEnsureTls();
-                syncWeb = new WebClient();
-                syncWeb.Headers.Add("User-Agent", "PerchMist/" + UiKit.VER + " (+https://github.com/wj5666619/MiniToolbox)");
+                WebClient wc = new WebClient();
+                syncWeb = wc;
+                wc.Headers.Add("User-Agent", "PerchMist/" + UiKit.VER + " (+https://github.com/wj5666619/MiniToolbox)");
                 try
                 {
-                    if (viaProxy)
+                    if (mode == 1)
                     {
-                        syncWeb.Proxy = WebRequest.GetSystemWebProxy();
-                        syncWeb.Proxy.Credentials = CredentialCache.DefaultCredentials;
+                        wc.Proxy = WebRequest.GetSystemWebProxy();
+                        wc.Proxy.Credentials = CredentialCache.DefaultCredentials;
                     }
                     else
                     {
-                        syncWeb.Proxy = null;   // 直连优先：GitHub Release CDN 通常比本机代理更快
+                        wc.Proxy = null;   // 直连优先；镜像也不需要本机代理
                     }
                 }
                 catch (Exception dgSyncProxy) { Diag.Swallow("MainForm.Sync.cs:proxy", dgSyncProxy); }
                 syncTimeoutHit = false;
-                SyncStartTimeout(it, viaProxy);
-                syncWeb.DownloadProgressChanged += delegate(object s, DownloadProgressChangedEventArgs e)
+                SyncStartTimeout(it, mode, dest, gen);
+                wc.DownloadProgressChanged += delegate(object s, DownloadProgressChangedEventArgs e)
                 {
-                    it.Status.Text = T("下载中 ", "Downloading ") + e.ProgressPercentage + "% · " + HubFmtSize(e.BytesReceived) + " / " + HubFmtSize(e.TotalBytesToReceive);
+                    if (gen != syncGen) return;
+                    string stage = mode == 1 ? T("代理 ", "proxy ") : (mode == 2 ? T("镜像 ", "mirror ") : "");
+                    it.Status.Text = stage + T("下载中 ", "Downloading ") + e.ProgressPercentage + "% · " + HubFmtSize(e.BytesReceived) + " / " + HubFmtSize(e.TotalBytesToReceive);
                     it.Status.ForeColor = C_SUB;
                     SyncTouchTimeout();
                 };
-                syncWeb.DownloadFileCompleted += delegate(object s, AsyncCompletedEventArgs e)
+                wc.DownloadFileCompleted += delegate(object s, AsyncCompletedEventArgs e)
                 {
-                    WebClient wc = syncWeb;
-                    syncWeb = null;
-                    try { if (wc != null) wc.Dispose(); } catch (Exception dgSyncDispose) { Diag.Swallow("MainForm.Sync.cs:dispose", dgSyncDispose); }
+                    if (syncWeb == wc) syncWeb = null;
+                    try { wc.Dispose(); } catch (Exception dgSyncDispose) { Diag.Swallow("MainForm.Sync.cs:dispose", dgSyncDispose); }
+                    if (gen != syncGen) return;
                     if (syncTimer != null) { try { syncTimer.Stop(); } catch (Exception dgSyncTStop2) { Diag.Swallow("MainForm.Sync.cs:tstop2", dgSyncTStop2); } }
                     HubUi(delegate
                     {
+                        if (gen != syncGen) return;
                         if (syncTimeoutHit)
                         {
                             SyncSetBusy(false);
@@ -367,50 +417,56 @@ namespace ShutdownTool
                         }
                         if (e.Cancelled)
                         {
-                            if (syncTimeoutHit)
-                            {
-                                SyncSetBusy(false);
-                                it.Status.Text = T("下载超时，请检查网络或代理。", "Download timed out; check network or proxy.");
-                                it.Status.ForeColor = HubErr();
-                            }
-                            else
-                            {
-                                SyncSetBusy(false);
-                                it.Status.Text = T("已取消", "Cancelled");
-                                it.Status.ForeColor = HubWarn();
-                            }
+                            SyncFail(it, mode, dest, new Exception(T("已取消", "Cancelled")));
                             return;
                         }
                         if (e.Error != null)
                         {
-                            if (!viaProxy)
+                            SyncFail(it, mode, dest, e.Error);
+                            return;
+                        }
+                        string hash = SyncHash(dest);
+                        if (!string.IsNullOrEmpty(it.Sha256) && !hash.Equals(it.Sha256, StringComparison.OrdinalIgnoreCase))
+                        {
+                            try { if (File.Exists(dest)) File.Delete(dest); } catch (Exception dgSyncDelBad) { Diag.Swallow("MainForm.Sync.cs:delBad", dgSyncDelBad); }
+                            if (mode < 2)
                             {
-                                it.Status.Text = T("直连失败，尝试系统代理…", "Direct failed, trying system proxy…");
+                                it.Status.Text = T("校验不一致，换源重试…", "Checksum mismatch, retrying mirror…");
                                 it.Status.ForeColor = HubWarn();
-                                SyncDownload(it, true);
-                                return;
+                                SyncDownload(it, mode + 1);
                             }
-                            SyncSetBusy(false);
-                            it.Status.Text = T("下载失败：", "Download failed: ") + HubShortError(e.Error);
-                            it.Status.ForeColor = HubErr();
+                            else
+                            {
+                                SyncSetBusy(false);
+                                it.Status.Text = T("校验失败，已删除缓存。", "Checksum failed; cache removed.");
+                                it.Status.ForeColor = HubErr();
+                            }
+                            return;
+                        }
+                        try
+                        {
+                            File.Copy(dest, finalDest, true);
+                            File.Delete(dest);
+                        }
+                        catch (Exception moveEx)
+                        {
+                            SyncFail(it, mode, dest, moveEx);
                             return;
                         }
                         it.Status.Text = T("下载完成，正在校验…", "Downloaded, verifying…");
                         it.Status.ForeColor = C_SUB;
-                        SyncAfterDownload(it, dest);
+                        SyncAfterDownload(it, finalDest);
                     });
                 };
-                syncWeb.DownloadFileAsync(new Uri(it.Url), dest);
+                wc.DownloadFileAsync(new Uri(SyncDownloadUrl(it, mode)), dest);
             }
             catch (Exception ex)
             {
-                SyncSetBusy(false);
-                it.Status.Text = T("下载启动失败：", "Download start failed: ") + HubShortError(ex);
-                it.Status.ForeColor = HubErr();
+                SyncFail(it, mode, dest, ex);
             }
         }
 
-        void SyncStartTimeout(SyncItem it, bool viaProxy)
+        void SyncStartTimeout(SyncItem it, int mode, string temp, int gen)
         {
             if (syncTimer == null)
             {
@@ -420,9 +476,13 @@ namespace ShutdownTool
                 {
                     try
                     {
-                        SyncItem cur = null;
                         object[] tag = syncTimer.Tag as object[];
-                        if (tag != null && tag.Length > 0) cur = tag[0] as SyncItem;
+                        if (tag == null || tag.Length < 4) { syncTimer.Stop(); return; }
+                        SyncItem cur = tag[0] as SyncItem;
+                        int curMode = Convert.ToInt32(tag[1]);
+                        string curTemp = Convert.ToString(tag[2]);
+                        int curGen = Convert.ToInt32(tag[3]);
+                        if (curGen != syncGen) { syncTimer.Stop(); return; }
                         syncTimer.Stop();
                         syncTimeoutHit = true;
                         WebClient wc = syncWeb;
@@ -431,6 +491,16 @@ namespace ShutdownTool
                         {
                             try { wc.CancelAsync(); } catch (Exception dgSyncCancel) { Diag.Swallow("MainForm.Sync.cs:cancel", dgSyncCancel); }
                             try { wc.Dispose(); } catch (Exception dgSyncAbort) { Diag.Swallow("MainForm.Sync.cs:abort", dgSyncAbort); }
+                        }
+                        try { if (File.Exists(curTemp)) File.Delete(curTemp); } catch (Exception dgSyncDelTo) { Diag.Swallow("MainForm.Sync.cs:delTimeout", dgSyncDelTo); }
+                        if (cur != null && curMode < 2)
+                        {
+                            cur.Status.Text = curMode == 0
+                                ? T("直连超时，尝试系统代理…", "Direct timed out, trying proxy…")
+                                : T("代理超时，尝试加速镜像…", "Proxy timed out, trying mirror…");
+                            cur.Status.ForeColor = HubWarn();
+                            SyncDownload(cur, curMode + 1);
+                            return;
                         }
                         SyncSetBusy(false);
                         if (cur != null)
@@ -442,11 +512,10 @@ namespace ShutdownTool
                     catch (Exception dgSyncTick) { Diag.Swallow("MainForm.Sync.cs:tick", dgSyncTick); }
                 };
             }
-            syncTimer.Tag = new object[] { it, viaProxy };
+            syncTimer.Tag = new object[] { it, mode, temp, gen };
             syncTimer.Stop();
             syncTimer.Start();
         }
-
         void SyncTouchTimeout()
         {
             if (syncTimer == null) return;
@@ -665,3 +734,4 @@ namespace ShutdownTool
         }
     }
 }
+

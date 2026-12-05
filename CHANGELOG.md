@@ -2,6 +2,13 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.46.1 · 组件中心下载链路加固（2026-12-05）
+
+- 三段下载回退：直连 GitHub 官方 Release → 系统代理 → `gh-proxy.com` 加速镜像；每段 60 秒无进度超时，避免单一路由卡死。
+- 临时文件独立命名（`资产名.partN`），下载完成先按 GitHub 资产 `digest` 校验 SHA256，一致才改名为正式缓存；校验失败自动删除并换源。
+- generation 并发保护：超时、取消、旧回调不会覆盖当前状态；下载中四卡按钮统一禁用。
+- 构建：主程序 4,337,552 字节，7z 1,683,311 字节；主程序 SHA256 `c8c9e4418f8f068114abd5e7d63f94c049366a71081f3f158edc7b6b9111d589`；7z SHA256 `4a556cee46013fea454106b4417d9d498d2c0d04f29bb5a41b17cde43b2fc21b`；Authenticode Valid（`CN=MiniToolbox (wj5666619)`）。
+
 ## v19.46.0 · 资源中枢「组件中心」（2026-12-05）
 
 - 资源中枢新增第五个页签「组件中心」，四张卡片统一收纳 Winhance、MyDouyin、Mirbox、FluxDown 四套官方原版组件的下载、启动、项目主页与组件目录入口。

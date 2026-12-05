@@ -21,6 +21,7 @@ namespace ShutdownTool
             public string Tag;
             public string Name;
             public string Url;
+            public string Digest;
             public string Platform;
             public long Size;
         }
@@ -152,6 +153,7 @@ namespace ShutdownTool
                         HubAsset ha = new HubAsset();
                         ha.Name = HubS(asset["name"]);
                         ha.Url = HubS(asset["browser_download_url"]);
+                        ha.Digest = HubS(asset["digest"]);
                         ha.Size = HubL(asset["size"]);
                         ha.Platform = HubPlatformOf(ha.Name);
                         if (ha.Name.Length > 0 && ha.Url.Length > 0) info.Assets.Add(ha);
