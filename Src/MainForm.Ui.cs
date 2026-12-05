@@ -374,30 +374,71 @@ namespace ShutdownTool
                 catch (Exception dg1712_1) { Diag.Swallow("MainForm.Ui.cs:358", dg1712_1); }
             };
             header.Controls.Add(meAvatar);
-            // v19.29：Logo 右侧补品牌名，和下方版本号组成完整标识块。
+            // v19.45.1：左上角重排为「图形标 + 品牌名 / 定位语 / 版本胶囊」三行锁版，
+            // 名字左对齐贴着 Logo，版本号不再挤在 Logo 下方被裁掉，胶囊点一下直接进关于与更新。
             Label meName = new Label();
             meName.Text = "栖岚匣";
             meName.ForeColor = Color.FromArgb(242, 246, 250);
             meName.BackColor = Color.Transparent;
             meName.Tag = "dark-surface";
-            meName.Font = new Font("Microsoft YaHei UI", 11.5F, FontStyle.Bold);
-            meName.Location = new Point(80, 25);
-            meName.Size = new Size(100, 24);
-            meName.TextAlign = ContentAlignment.MiddleCenter;
+            meName.Font = new Font("Microsoft YaHei UI", 12.5F, FontStyle.Bold);
+            meName.Location = new Point(72, 20);
+            meName.Size = new Size(106, 28);
+            meName.TextAlign = ContentAlignment.MiddleLeft;
             meName.AutoSize = false;
             header.Controls.Add(meName);
-            // v19.26.4：版本号回到 Logo 正下方，只保留一处，不再进侧栏品牌卡或状态栏。
+            Label meSub = new Label();
+            meSub.Text = T("单文件 · 免安装", "Single-file · Portable");
+            meSub.ForeColor = Color.FromArgb(150, 255, 255, 255);
+            meSub.BackColor = Color.Transparent;
+            meSub.Tag = "dark-surface";
+            meSub.Font = new Font("Microsoft YaHei UI", 7.5F);
+            meSub.Location = new Point(73, 47);
+            meSub.Size = new Size(106, 16);
+            meSub.TextAlign = ContentAlignment.MiddleLeft;
+            meSub.AutoSize = false;
+            header.Controls.Add(meSub);
+            // v19.26.4：版本号只保留一处；v19.45.1 起改成可点击胶囊，宽度按文本量出来，避免末位被裁。
+            bool meVerHover = false;
             Label meVer = new Label();
             meVer.Text = "v" + UiKit.VER;
-            meVer.ForeColor = Color.FromArgb(168, 255, 255, 255);
+            meVer.ForeColor = Color.FromArgb(222, 240, 246, 252);
             meVer.BackColor = Color.Transparent;
             meVer.Tag = "dark-surface";
-            meVer.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
-            meVer.Location = new Point(10, 65);
-            meVer.Size = new Size(54, 16);
-            meVer.TextAlign = ContentAlignment.MiddleCenter;
+            meVer.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             meVer.AutoSize = false;
+            meVer.Size = new Size(Math.Max(64, TextRenderer.MeasureText(meVer.Text, meVer.Font).Width + 20), 20);
+            meVer.Location = new Point(73, 67);
+            meVer.TextAlign = ContentAlignment.MiddleCenter;
+            meVer.Cursor = Cursors.Hand;
+            meVer.AccessibleName = T("版本信息，打开关于与更新", "Version info, open About and Updates");
+            meVer.Paint += delegate (object sv, PaintEventArgs ev)
+            {
+                ThemeProfile tp = UiKit.Current;
+                Graphics gv = ev.Graphics;
+                gv.SmoothingMode = SmoothingMode.AntiAlias;
+                Rectangle rv = new Rectangle(0, 0, meVer.Width - 1, meVer.Height - 1);
+                using (GraphicsPath gp = UiKit.RoundedPath(rv, 10))
+                {
+                    using (SolidBrush fb = new SolidBrush(Color.FromArgb(meVerHover ? 44 : 24, tp.Accent)))
+                        gv.FillPath(fb, gp);
+                    using (Pen bp = new Pen(Color.FromArgb(meVerHover ? 190 : 112, tp.Accent), 1f))
+                        gv.DrawPath(bp, gp);
+                }
+                TextRenderer.DrawText(gv, meVer.Text, meVer.Font,
+                    new Rectangle(0, 0, meVer.Width, meVer.Height - 1),
+                    Color.FromArgb(meVerHover ? 255 : 222, 240, 246, 252),
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            };
+            meVer.MouseEnter += delegate { meVerHover = true; meVer.Invalidate(); };
+            meVer.MouseLeave += delegate { meVerHover = false; meVer.Invalidate(); };
+            meVer.Click += delegate
+            {
+                try { ShowAbout(); }
+                catch (Exception dgVerClick) { Diag.Swallow("MainForm.Ui.cs:verclick", dgVerClick); }
+            };
             header.Controls.Add(meVer);
+            meVer.BringToFront();
             // v17.9：无边框后自己画最小化 / 关闭，位置由 HeaderArrange 贴右上
             winClose = new Label();
             winClose.Text = "✕";
