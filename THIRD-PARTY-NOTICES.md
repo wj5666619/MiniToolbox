@@ -21,4 +21,5 @@ MiniToolbox 的**原始代码**采用 [MIT](LICENSE)。以下组件可能随发�
 1. 再分发二进制时，保留本仓库的 `LICENSE`、本文件，以及各组件包内的许可证与版权声明。
 2. 若修改 FFmpeg、7-Zip 等第三方代码并随包分发，需按对应许可证开放相应源码。
 3. 自签名证书、作者本机私钥、`发布/.gh_token.txt` 不属于开源代码，不随仓库分发。
-4. 本说明不构成法律意见；如发现遗漏或标注错误，请开 Issue 或按 [SECURITY.md](SECURITY.md) 联系维护者更正。
+4. 组件中心默认从 GitHub 官方 Release 下载；直连失败时可能经 `gh-proxy.com` 代理同一官方资产 URL。代理不改变文件内容，下载完成后按 GitHub API 的资产 `digest` 校验 SHA256，校验不一致会自动删除并换源。
+5. 本说明不构成法律意见；如发现遗漏或标注错误，请开 Issue 或按 [SECURITY.md](SECURITY.md) 联系维护者更正。
