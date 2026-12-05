@@ -31,6 +31,8 @@
 
 > 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 207 个 C# 文件、`app.manifest`）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
+**v20 开发文档**：[架构与 Phase 0–2 报告](docs/V20.md)（开发记录，不代表已发布版本）。
+
 ## 下载
 
 > 第一次来：直接拿 EXE，双击即用。要拷进离线机器：选 7z。批量部署：先看企业信任中心。
