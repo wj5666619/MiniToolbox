@@ -38,6 +38,8 @@ namespace ShutdownTool
         PaletteForm globalPalette;
         NotifyIcon trayIcon;
         ContextMenuStrip trayMenu;
+        // v19.42.1：启动静默查到新版本时用系统托盘气泡提示，点气泡直接打开「关于 · 软件更新」
+        bool updateBalloonPending = false;
 
         string BASE_DIR = Path.GetDirectoryName(Application.ExecutablePath);
         string logFile;
@@ -619,24 +621,6 @@ namespace ShutdownTool
             {
                 try { FilePreviewHook.Start(this); }
                 catch (Exception dgPrev) { Diag.Swallow("MainForm.cs:preview-hook", dgPrev); }
-            };
-            // v10.0：开机 6 秒后托盘点一下"今日一句"，不打断启动，也不弹模态窗
-            this.Shown += delegate
-            {
-                System.Windows.Forms.Timer qtTimer = new System.Windows.Forms.Timer();
-                qtTimer.Interval = 6000;
-                qtTimer.Tick += delegate
-                {
-                    qtTimer.Stop();
-                    qtTimer.Dispose();
-                    try
-                    {
-                        if (File.Exists(Path.Combine(BASE_DIR, "每日一句关.txt"))) return;
-                        trayIcon.ShowBalloonTip(4200, T("今日一句", "Today's line"), TodayQuote(), ToolTipIcon.Info);
-                    }
-                    catch (Exception dg570_1) { Diag.Swallow("MainForm.cs:570", dg570_1); }
-                };
-                qtTimer.Start();
             };
             // /tingtest：自检通道，自动开「一起听」房间并起播测试音频
             try
@@ -1618,6 +1602,19 @@ namespace ShutdownTool
             trayMenu.Items.Add(T("退出程序", "Exit"), null, (s, e) => ExitApp());
             trayIcon.ContextMenuStrip = trayMenu;
             trayIcon.DoubleClick += (s, e) => ShowMain();
+            trayIcon.MouseClick += (s, e) =>
+            {
+                // 托盘气泡点不动时的兜底：更新待处理期间，左键单击托盘图标直接进更新页
+                if (e.Button != MouseButtons.Left || !updateBalloonPending) return;
+                updateBalloonPending = false;
+                try { ShowMain(); ShowUpdateCenter(); } catch (Exception ex) { Diag.Swallow("MainForm.UpdateTrayClick", ex); }
+            };
+            trayIcon.BalloonTipClicked += (s, e) =>
+            {
+                if (!updateBalloonPending) return;
+                updateBalloonPending = false;
+                try { ShowMain(); ShowUpdateCenter(); } catch (Exception ex) { Diag.Swallow("MainForm.UpdateBalloon", ex); }
+            };
             trayIcon.Visible = true;
         }
 
@@ -1644,70 +1641,6 @@ namespace ShutdownTool
             Sfx.Switch();
         }
 
-        // ===== v10.0 每日一句 =====
-        static readonly string[] QUOTES_ZH = new string[] {
-            "把今天的十分钟，交给一件明天会感激的事。",
-            "先做完，再做好；先小步，再远行。",
-            "工具的意义不是让你更快地忙，而是让你有空停下来。",
-            "一件一件来，电脑会等你，人也该等自己。",
-            "定时关机的不是电脑，是那点舍不得睡的心。",
-            "清理的是磁盘，理清的是脑子。",
-            "把重复的事交给工具，把需要耐心的留给自己。",
-            "今天少点一次熬夜，明天多一点从容。",
-            "别和进度条较劲，它只是在替你说：还在走。",
-            "慢工不一定出细活，但赶工一定出返工。",
-            "会停的人，才跑得远。",
-            "桌面收拾干净的那一刻，人也轻了一点。",
-            "好习惯不是坚持 365 天，是今天先做一次。",
-            "给自己设个到点提醒，比给自己立个毒誓有用。",
-            "省下的每一分钟，都值得花在喜欢的事情上。",
-        };
-        static readonly string[] QUOTES_EN = new string[] {
-            "Give today ten minutes to something tomorrow will thank you for.",
-            "First finish, then polish; first a small step, then a long road.",
-            "Tools should not make you busier faster — they should buy you pauses.",
-            "One thing at a time. The PC can wait; so can you.",
-            "A scheduled shutdown is less about the machine than about letting go.",
-            "You clear the disk; the disk clears your head.",
-            "Hand the repetitive work to tools, keep the patient work for yourself.",
-            "One less late night today, a little more ease tomorrow.",
-            "Don't fight the progress bar — it is just saying: still moving.",
-            "Slow work is not always fine work, but rushing always means rework.",
-            "Those who can stop are the ones who get far.",
-            "The desk looks lighter, and so do you.",
-            "A habit is not 365 days — it is doing it once today.",
-            "A reminder at the right time beats a vow at the wrong one.",
-            "Every minute saved is worth spending on something you love.",
-        };
-
-        string TodayQuote()
-        {
-            try
-            {
-                string qf = Path.Combine(BASE_DIR, "每日一句.txt");
-                if (File.Exists(qf))
-                {
-                    string[] qs = File.ReadAllLines(qf, Encoding.UTF8);
-                    int nq = 0;
-                    for (int i = 0; i < qs.Length; i++) if (qs[i].Trim().Length > 0) nq++;
-                    if (nq > 0)
-                    {
-                        int want = (DateTime.Now.DayOfYear - 1) % nq;
-                        int seen = 0;
-                        for (int i = 0; i < qs.Length; i++)
-                        {
-                            if (qs[i].Trim().Length == 0) continue;
-                            if (seen == want) return qs[i].Trim();
-                            seen++;
-                        }
-                    }
-                }
-            }
-            catch (Exception dg5870_1) { Diag.Swallow("MainForm.cs:1622", dg5870_1); }
-            int idx2 = (DateTime.Now.DayOfYear - 1) % QUOTES_ZH.Length;
-            return langEn ? QUOTES_EN[idx2] : QUOTES_ZH[idx2];
-        }
-
         // ===== v10.0 今日概览 =====
         void ShowToday()
         {
@@ -1715,7 +1648,7 @@ namespace ShutdownTool
             f.Text = T("今日概览 · 栖岚匣", "Today · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
-            f.ClientSize = new Size(640, 430);
+            f.ClientSize = new Size(640, 360);
             f.ShowIcon = false;
             f.Font = new Font("Microsoft YaHei UI", 9F);
 
@@ -1827,28 +1760,12 @@ namespace ShutdownTool
             };
             f.Controls.Add(chart);
 
-            Label qt = new Label();
-            qt.Text = T("今日一句", "Today's line");
-            qt.ForeColor = UiKit.A(150, 162, 178);
-            qt.Font = new Font("Microsoft YaHei UI", 8.5F);
-            qt.Location = new Point(20, 322);
-            qt.AutoSize = true;
-            f.Controls.Add(qt);
-
-            Label qv = new Label();
-            qv.Text = "「" + TodayQuote() + "」";
-            qv.ForeColor = UiKit.A(206, 218, 234);
-            qv.Font = new Font("Microsoft YaHei UI", 10F);
-            qv.Location = new Point(20, 344);
-            qv.Size = new Size(596, 40);
-            f.Controls.Add(qv);
-
             Label tip2 = new Label();
-            tip2.Text = T("统计写在 用时统计.txt；把 每日一句.txt 里一行写一句，就能换成自己的文案。",
-                "Stats live in 用时统计.txt; put one line per day in 每日一句.txt to use your own quotes.");
+            tip2.Text = T("统计写在 用时统计.txt；只记本机次数与分钟，不上传。",
+                "Stats live in 用时统计.txt; local counts only, nothing uploaded.");
             tip2.ForeColor = UiKit.A(112, 124, 140);
             tip2.Font = new Font("Microsoft YaHei UI", 8F);
-            tip2.Location = new Point(20, 390);
+            tip2.Location = new Point(20, 322);
             tip2.Size = new Size(596, 20);
             f.Controls.Add(tip2);
 
@@ -4500,7 +4417,7 @@ namespace ShutdownTool
             // 配置同步：打包 → base64 → 还原，验证条目一致
             try
             {
-                string[] files = new string[] { "config.txt", "hotkeys.json", "动作链.txt", "每日一句.txt", "便签.dat" };
+                string[] files = new string[] { "config.txt", "hotkeys.json", "动作链.txt", "便签.dat" };
                 using (MemoryStream ms = new MemoryStream())
                 {
                     int put = 0;
@@ -6048,7 +5965,7 @@ namespace ShutdownTool
 
         void ShowSyncCfg()
         {
-            string[] files = new string[] { "config.txt", "hotkeys.json", "动作链.txt", "每日一句.txt", "便签.dat" };
+            string[] files = new string[] { "config.txt", "hotkeys.json", "动作链.txt", "便签.dat" };
             Form f = new Form();
             f.Text = T("配置同步 · 栖岚匣", "Config Sync · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
@@ -6066,8 +5983,8 @@ namespace ShutdownTool
             f.Controls.Add(ttl);
 
             Label sub = new Label();
-            sub.Text = T("把 配置 / 热键 / 动作链 / 每日一句 / 便签 打包成一段同步码；换机器粘过去就能复刻。",
-                        "Bundle config, hotkeys, action chain, quotes and notes into one sync code — paste it on another machine.");
+            sub.Text = T("把 配置 / 热键 / 动作链 / 便签 打包成一段同步码；换机器粘过去就能复刻。",
+                        "Bundle config, hotkeys, action chain and notes into one sync code — paste it on another machine.");
             sub.ForeColor = C_SUB;
             sub.Font = new Font("Microsoft YaHei UI", 8.5F);
             sub.Location = new Point(20, 46);
@@ -6347,6 +6264,11 @@ namespace ShutdownTool
                     case "record": ToggleRecord(); break;
                     case "palette": ShowPalette(); break;
                     case "gsearch": ShowGlobalSearch(); break;
+                    case "dict":
+                        int dvk = 68;
+                        try { if (hkMgr != null && hkMgr.Get("dict") != null && hkMgr.Get("dict").Vk > 0) dvk = hkMgr.Get("dict").Vk; } catch { }
+                        GlobalDictation.Toggle(this, BASE_DIR, dvk);
+                        break;
                     case "shutdown60":
                         // v8.1：与指令舱一致，热键关机也直接执行，不再问许可
                         try { Process.Start(new ProcessStartInfo("shutdown", "/s /t 60 /f") { CreateNoWindow = true }); Log("[热键] 60 秒后关机"); }
@@ -9612,6 +9534,28 @@ namespace ShutdownTool
             f.Controls.Add(bClose);
 
             ShowOrTrack(f);
+        }
+
+        // v19.42.1：更新提示改成系统托盘气泡，点一下直接进「关于 · 软件更新」
+        internal void NotifyUpdateReady(string ver)
+        {
+            updateBalloonPending = true;
+            try { Diag.Info("发现新版本 v" + ver + "，已发更新提示"); } catch (Exception dgL) { Diag.Swallow("MainForm.NotifyUpdateReady.log", dgL); }
+            string body = T("更新已准备就绪。请打开「关于」页面，重启并更新栖岚匣。",
+                            "Update ready. Open the About page to restart and update PerchMist.");
+            try
+            {
+                if (trayIcon != null && trayIcon.Visible)
+                    trayIcon.ShowBalloonTip(8000, T("更新", "Update"), body, ToolTipIcon.Info);
+                else
+                    Ui2.Toast(this, body, Color.FromArgb(255, 176, 74), 5200);
+            }
+            catch (Exception ex)
+            {
+                Diag.Swallow("MainForm.NotifyUpdateReady", ex);
+                try { Ui2.Toast(this, body, Color.FromArgb(255, 176, 74), 5200); }
+                catch (Exception dg2) { Diag.Swallow("MainForm.NotifyUpdateReady.toast", dg2); }
+            }
         }
 
         void ShowUpdateCenter()

@@ -5,9 +5,9 @@
 <div align="center">
   <img src="docs/assets/workbench_v1930.png" alt="栖岚匣工作台总览" width="860">
   <h3>一台电脑的小事，交给它。</h3>
-  <p><b>29 项原生工具 · 88 个网页工具 · 单文件 4.25 MB · 免安装 · Windows 10/11 · 三套材质</b></p>
+  <p><b>32 项原生工具 · 88 个网页工具 · 单文件 4.30 MB · 免安装 · Windows 10/11 · 三套材质</b></p>
   <p>
-    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.42.0</b></a>
+    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.43.0</b></a>
     ｜ <a href="https://github.com/wj5666619/MiniToolbox/releases">7z / 全部版本</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/">官网</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/#skins">三套材质</a>
@@ -20,16 +20,16 @@
 [![Build](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml/badge.svg)](https://github.com/wj5666619/MiniToolbox/actions/workflows/build.yml)
 [![Downloads](https://img.shields.io/github/downloads/wj5666619/MiniToolbox/total?color=5ad2ff)](https://github.com/wj5666619/MiniToolbox/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4)](#)
-[![Size](https://img.shields.io/badge/size-4.25%20MB-2ea043)](#)
+[![Size](https://img.shields.io/badge/size-4.30%20MB-2ea043)](#)
 [![License](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 [![Telegram](https://img.shields.io/badge/Telegram-用户交流群-26A5E4?logo=telegram&logoColor=white)](https://t.me/wj5666619)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **资料中心**：<https://wj5666619.github.io/MiniToolbox/docs.html> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.42.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **资料中心**：<https://wj5666619.github.io/MiniToolbox/docs.html> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.43.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
-一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……29 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.25 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.42.0 完成 Windows 10 / 11 兼容性更新：主程序嵌入 Win10/11 应用清单，系统版本不再被谎报成 6.2；一键体检新增系统兼容项，关于页新增「兼容信息」窗口，可查看 build、manifest、暗色标题与 OCR 语言包。v19.41.0 把 OCR、窗口、批量改名、局域网互传四件套的缺口补齐：OCR 新增框选截图，局域网新增「发送文件到手机」，批量改名的日期模式改读照片 EXIF / 文件修改时间；v19.40.0 Steam 成就页「成就库」选择器保留；v19.39.0 Steam 库价值改为全库逐条核价，不再抽样外推；v19.38.1 视频压缩：HandBrake 式两遍编码、H.264/H.265、CRF 质量、速度/音频可选、限高不放大，并新增目标体积保护；v19.37.0 新增日常效率包：Office 元数据清理、JSON/CSV/XML 工具箱、文件时间戳批量；v19.36.1 的深色事件日志与自绘步进器继续保留。v19.36.0 新增文本/文件夹对比、拆分/合并、哈希基线、元数据清理、事件日志与 ISO 挂载；资源管理器选中文件按空格即可预览，文本 / 图片 / ZIP / Office 容器按类型处理。文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
+一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……32 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.30 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.43.0 新增全局语音听写、无损视频剪切 / 拼接与 PDF 页面管理，增强工具中心扩到 32 项。v19.42.0 完成 Windows 10 / 11 兼容性更新：主程序嵌入 Win10/11 应用清单，系统版本不再被谎报成 6.2；一键体检新增系统兼容项，关于页新增「兼容信息」窗口，可查看 build、manifest、暗色标题与 OCR 语言包。v19.41.0 把 OCR、窗口、批量改名、局域网互传四件套的缺口补齐：OCR 新增框选截图，局域网新增「发送文件到手机」，批量改名的日期模式改读照片 EXIF / 文件修改时间；v19.40.0 Steam 成就页「成就库」选择器保留；v19.39.0 Steam 库价值改为全库逐条核价，不再抽样外推；v19.38.1 视频压缩：HandBrake 式两遍编码、H.264/H.265、CRF 质量、速度/音频可选、限高不放大，并新增目标体积保护；v19.37.0 新增日常效率包：Office 元数据清理、JSON/CSV/XML 工具箱、文件时间戳批量；v19.36.1 的深色事件日志与自绘步进器继续保留。v19.36.0 新增文本/文件夹对比、拆分/合并、哈希基线、元数据清理、事件日志与 ISO 挂载；资源管理器选中文件按空格即可预览，文本 / 图片 / ZIP / Office 容器按类型处理。文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
 
-> 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 199 个 C# 文件、`app.manifest`）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
+> 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 205 个 C# 文件、`app.manifest`）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
 ## 下载
 
@@ -37,17 +37,17 @@
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,255,120 字节；Windows 10 / 11 |
-| 压缩包 | [MiniToolbox_v19.42.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.42.0.7z) | 1,659,378 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,302,736 字节；Windows 10 / 11 |
+| 压缩包 | [MiniToolbox_v19.43.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.43.0.7z) | 1,674,284 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 23,958,757 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包、ToolSite.zip、update.json 与 SBOM 的 SHA256；清单不包含自身 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
 | 全部版本 | [Releases](https://github.com/wj5666619/MiniToolbox/releases) | 全部 tag，可回退旧版 |
 
-校验（v19.42.0）：
+校验（v19.43.0）：
 
 ```
-SHA256  2817b1c8be15699ebe5e227df5f2af401f3182a54ae6e560198acf2ba5e0503a
+SHA256  7310772774673baa42c79d80ee3585e9138f6c0a8d56eede0b10030396c30733
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -105,7 +105,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 
 | 入口 | 用途 |
 | --- | --- |
-| [源码目录](Src) | 199 个 C# 文件：主窗口、各功能页、主题、音效、配置、诊断、策略、审计、验签 |
+| [源码目录](Src) | 205 个 C# 文件：主窗口、各功能页、主题、音效、配置、诊断、策略、审计、验签 |
 | [build.ps1](build.ps1) | 一键编译、可选签名、计算 SHA256、写 update.json、7z 打包 |
 | [官网源码](docs/index.html) | GitHub Pages 静态站，含下载、功能矩阵、三套材质演示、08 启动画面、企业说明、校验与 FAQ |
 | [资料中心](https://wj5666619.github.io/MiniToolbox/docs.html) | 站点页面、仓库文档、下载校验与支持渠道的统一索引 |
@@ -166,7 +166,15 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 - 诊断包：关于页导出 zip（版本环境 + 最近日志 + 配置），不含聊天记录、密码库、剪贴板内容。
 - 明确边界：不声称 ISO 27001 / SOC 2 / 等保认证，不替代企业 EDR、DLP、网络准入或合同 SLA。
 
-## 本版改动（v19.42.0）
+## 本版改动（v19.43.0）
+
+- 全局语音听写：新增 `Src\DictationCore.cs` 与 `Src\DictationForm.cs`。按住 `Ctrl+Alt+D` 开始录音，松开后优先调用本机 Whisper（`-l auto`，中英混说）转写并粘贴回当前输入框；未装 Whisper 时回退 Windows 系统听写。录音 16 kHz / 单声道 / 16-bit PCM，识别与录音全程本地，不后台常驻，不上传音频；失败保留剪贴板并给出提示。
+- 无损视频剪切 / 拼接：新增 `Src\VideoCutCore.cs` 与 `Src\VideoCutForm.cs`。FFmpeg `-map 0 -c copy` 默认不重编码，支持保留选中段、删除中间段、多段无损拼接；剪切点不在关键帧时提示会贴到最近关键帧，失败且手动勾选才允许重编码。测试输出 10.54 秒（目标 10 秒），删中段拼接输出 50.92 秒，视频与音频流均保留。
+- PDF 页面管理：新增 `Src\PdfPagesCore.cs` 与 `Src\PdfPagesForm.cs`。缩略图预览、拖拽式排序、删页、90° 旋转、拆分与 qpdf 压缩，只另存新文件，原 PDF 不动；修复带 `..` 的路径被 WinRT 拒绝导致“读取失败”的问题。29 页 PDF 实测加载与压缩通过（776,142 → 745,096 字节）。
+- 入口整合：增强工具中心新增三张卡片，标题更新为“三十二项本地能力”；语音页、PDF 工具箱、视频进阶页分别增加入口；热键中心新增 `dict` 项，默认 `Ctrl+Alt+D`。
+- 构建：主程序 4,302,736 字节，7z 1,674,284 字节；主程序 SHA256 `7310772774673baa42c79d80ee3585e9138f6c0a8d56eede0b10030396c30733`；7z SHA256 `27277d7df742602db78b0d2cd795c876413e5d229ebb983c8065b90b96d5b68a`；Authenticode Valid。
+## v19.42.0 · Windows 10 / 11 兼容性更新
+
 
 - Windows 10 / 11 清单：新增 `app.manifest`，声明 `supportedOS` Win10 GUID 和 `asInvoker`，构建时用 `/win32manifest` 嵌入；系统不再按 Win8 兼容层把版本谎报成 `6.2.9200`，`Environment.OSVersion`、诊断日志与体检里的系统版本恢复真实 build。
 - 兼容信息窗：关于页版本卡新增「兼容信息」入口，只读显示系统全名、build、x64/x86、manifest 状态、暗色标题支持与 OCR 语言数量；可一键复制报告，缺 OCR 语言包时直接打开 Windows 语言设置。
@@ -471,7 +479,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 .\build.ps1 -NoSign  # 跳过签名，适合本地验证
 ```
 
-> 仓库源码对应 v19.42.0；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
+> 仓库源码对应 v19.43.0；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
 
 `build.ps1` 已包含全部 `Src\*.cs`、WebView2 引用与 10 项内嵌资源；不要只手编 `定时关机.cs`，否则会缺类型和资源。需要手工排查时，以 `build.ps1` 的 `csc` 参数为准。
 

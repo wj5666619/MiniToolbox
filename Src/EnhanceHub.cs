@@ -22,7 +22,7 @@ namespace ShutdownTool
             Font = new Font("Microsoft YaHei UI", 9F);
             Shown += delegate { try { UiKit.DarkCaption(this); } catch { } ShowMem(); };
 
-            EnhanceUi.Head(this, "2027 新工具包", "二十九项本地能力：新增 Office 元数据、JSON/CSV/XML、文件时间戳三项日常效率工具");
+            EnhanceUi.Head(this, "2027 新工具包", "三十二项本地能力：新增全局语音听写、无损视频剪切、PDF 页面管理");
 
             canvas = new Panel();
             canvas.Location = new Point(0, 104);
@@ -66,6 +66,9 @@ namespace ShutdownTool
 
             Card(x0, y0 + (ch + gy) * 6, cw, ch, "事件日志查看器", "只读查看 System / Application / Setup；按级别、时间、Event ID 过滤。", "查看日志", delegate { Open(new EventLogForm()); });
             Card(x0 + cw + gx, y0 + (ch + gy) * 6, cw, ch, "ISO 挂载 / 卸载", "调用 Windows 原生虚拟光驱，只读挂载；不安装第三方光驱。", "打开 ISO", delegate { Open(new IsoMountForm()); });
+            Card(x0 + (cw + gx) * 2, y0 + (ch + gy) * 6, cw, ch, "全局语音听写", "按住热键说话，松开自动转写并粘贴；录音与识别全部本机完成。", "开始听写", delegate { Open(new DictationForm()); });
+            Card(x0 + (cw + gx) * 3, y0 + (ch + gy) * 6, cw, ch, "无损视频剪切", "关键帧无损剪切、删中段、拼接；默认不重编码，画质不掉。", "打开剪切", delegate { Open(new VideoCutForm("")); });
+            Card(x0, y0 + (ch + gy) * 7, cw, ch, "PDF 页面管理", "缩略图排序、删页、旋转、拆分、压缩；原 PDF 不动。", "管理页面", delegate { Open(new PdfPagesForm("")); });
 
             mem = new Label();
             mem.Text = "";

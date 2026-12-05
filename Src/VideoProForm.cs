@@ -90,6 +90,14 @@ namespace ShutdownTool
             Button bAud = V71Ui.Btn(V71Ui.TT(en, "抽音轨(.m4a)", "Extract audio"), UiKit.A(139, 92, 246), 664, 366, 120, 32);
             Controls.Add(bSub); Controls.Add(bAud);
 
+            Button bCut = V71Ui.Btn(V71Ui.TT(en, "无损剪切 / 拼接", "Lossless cut / join"), UiKit.A(45, 212, 191), 536, 410, 248, 32);
+            Controls.Add(bCut);
+            bCut.Click += delegate
+            {
+                string src = lbox.SelectedItems.Count > 0 ? (string)lbox.SelectedItems[0] : (lbox.Items.Count > 0 ? (string)lbox.Items[0] : "");
+                using (VideoCutForm vf = new VideoCutForm(src)) vf.ShowDialog(this);
+            };
+
             st = V71Ui.Note("", 20, 456, 840, 44);
             Controls.Add(st);
 

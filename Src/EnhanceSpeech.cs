@@ -46,7 +46,7 @@ namespace ShutdownTool
                 string wav = ToWav(audio, out err);
                 if (wav.Length == 0) return "";
                 string outBase = Path.Combine(Path.GetTempPath(), "mtb_whisper_" + DateTime.Now.Ticks);
-                string args = "-m \"" + model + "\" -f \"" + wav + "\" -l zh -otxt -of \"" + outBase + "\"";
+                string args = "-m \"" + model + "\" -f \"" + wav + "\" -l auto -otxt -of \"" + outBase + "\"";
                 if (progress != null) progress("Whisper 正在转写…");
                 int code = -1;
                 string log = EnhanceRuntime.Run(cli, args, 0, out code);
@@ -209,6 +209,10 @@ namespace ShutdownTool
             Button close = EnhanceUi.Btn("关闭", UiKit.A(51, 65, 85), 820, 634, 96, 34);
             close.Click += delegate { if (!busy) Close(); else status.Text = "转写中，先点停止"; };
             Controls.Add(close);
+
+            Button dict = EnhanceUi.Btn("全局听写", EnhanceUi.CYAN, 694, 634, 112, 34);
+            dict.Click += delegate { using (DictationForm df = new DictationForm()) df.ShowDialog(this); };
+            Controls.Add(dict);
 
             status = EnhanceUi.Status(this);
             status.Location = new Point(24, 596);

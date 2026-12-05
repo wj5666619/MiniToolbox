@@ -348,6 +348,14 @@ namespace ShutdownTool
             pages.Click += delegate { ShowPages(); };
             Controls.Add(pages);
 
+            Button pageMgr = EnhanceUi.Btn("页面管理", UiKit.A(45, 212, 191), bx + bw + gap, by + (bh + gap) * 3, bw, bh);
+            pageMgr.Click += delegate
+            {
+                List<string> fs = Selected();
+                using (PdfPagesForm pf = new PdfPagesForm(fs.Count > 0 ? fs[0] : "")) pf.ShowDialog(this);
+            };
+            Controls.Add(pageMgr);
+
             Button close = EnhanceUi.Btn("关闭", UiKit.A(51, 65, 85), 856, 646, 120, 34);
             close.Click += delegate { Close(); };
             Controls.Add(close);

@@ -61,6 +61,7 @@ namespace ShutdownTool
             Items.Add(new Item { Key = "record", NameZh = "开始/停止录屏", NameEn = "Record toggle", Mods = 3, Vk = 82 });
             Items.Add(new Item { Key = "palette", NameZh = "快捷指令面板", NameEn = "Command palette", Mods = 3, Vk = 32 });
             Items.Add(new Item { Key = "gsearch", NameZh = "全局搜索", NameEn = "Global search", Mods = 2, Vk = 75 });
+            Items.Add(new Item { Key = "dict", NameZh = "全局语音听写", NameEn = "Global dictation", Mods = 3, Vk = 68 });
         }
 
         public Item Get(string key)

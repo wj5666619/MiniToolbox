@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>更新日志 · 栖岚匣 PerchMist</title>
 <meta name="description" content="栖岚匣近期版本更新日志：Windows 10/11 兼容、OCR 框选、Steam 成就库、全库核价、视频压缩、日常效率包与文件工具。" />
-<meta name="keywords" content="栖岚匣,更新日志,版本记录,CHANGELOG,v19.42.0" />
+<meta name="keywords" content="栖岚匣,更新日志,版本记录,CHANGELOG,v19.43.0" />
 <meta name="author" content="wj5666619" />
 <meta name="robots" content="index,follow" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -64,9 +64,9 @@
       <h1>每个版本，<br><span>留下可核对的改动。</span></h1>
       <p class="lead">这里只列近期版本的主要改动与构建信息；完整历史、破坏性变更与更早版本见仓库 CHANGELOG。下载二进制以 GitHub Releases 资产为准。</p>
       <div class="badges">
-        <span class="badge"><b>●</b> 最新 v19.42.0</span>
-        <span class="badge"><b>●</b> EXE 4,255,120 字节</span>
-        <span class="badge"><b>●</b> 7Z 1,659,378 字节</span>
+        <span class="badge"><b>●</b> 最新 v19.43.0</span>
+        <span class="badge"><b>●</b> EXE 4,302,736 字节</span>
+        <span class="badge"><b>●</b> 7Z 1,674,284 字节</span>
         <span class="badge"><b>●</b> Authenticode Valid</span>
         <span class="badge"><b>●</b> 6 个 Release 资产</span>
       </div>
@@ -78,7 +78,22 @@
       <div class="sec-head"><span class="idx">01<br>RELEASES</span><div><h2>近期版本。</h2><p class="sub">按时间倒序；每个版本都保留版本号、主要改动与构建结果。</p></div></div>
       <div class="timeline">
         <article class="release">
-          <div class="meta"><b>v19.42.0</b>2026-12-04<br>最新</div>
+                  <article class="release">
+          <div class="meta"><b>v19.43.0</b>2026-12-05<br>最新</div>
+          <div>
+            <h3>全局听写 / 无损剪辑 / PDF 页面管理</h3>
+            <ul>
+              <li>新增全局语音听写：<code>Ctrl+Alt+D</code> 按住录音、松开转写并粘贴回当前输入框；优先本机 Whisper（<code>-l auto</code>），未装时回退 Windows 听写，录音与识别不上传。</li>
+              <li>新增无损视频剪切 / 拼接：FFmpeg <code>-map 0 -c copy</code>，支持保留段、删除中间段与多段拼接；剪切点贴关键帧时明确提示，失败且手动勾选才允许重编码。</li>
+              <li>新增 PDF 页面管理：缩略图排序、删页、90° 旋转、拆分与 qpdf 压缩，只另存新文件，原 PDF 不动；修复带 <code>..</code> 的路径被 WinRT 拒绝导致的读取失败。</li>
+              <li>增强工具中心扩到 32 项；主程序 4,302,736 字节，7z 1,674,284 字节；EXE SHA256 <code>73107727…6c30733</code>；Authenticode Valid。</li>
+            </ul>
+            <span class="tag">DICTATION · LOSSLESS CUT · PDF PAGES</span>
+          </div>
+        </article>
+
+        <article class="release">
+          <div class="meta"><b>v19.42.0</b>2026-12-04<br>兼容更新</div>
           <div>
             <h3>Windows 10 / 11 兼容性更新</h3>
             <ul>
@@ -236,24 +251,24 @@
     <div class="wrap">
       <div class="sec-head"><span class="idx">02<br>ASSETS</span><div><h2>发布资产，六个一起看。</h2><p class="sub">新版 Release 固定包含 EXE、7z、ToolSite.zip、update.json、SBOM 与 SHA256SUMS；tag 必须与源码 <code>VER</code> 一致。</p></div></div>
       <div class="table-wrap"><table>
-        <thead><tr><th>资产</th><th>用途</th><th>v19.42.0 核对</th></tr></thead>
+        <thead><tr><th>资产</th><th>用途</th><th>v19.43.0 核对</th></tr></thead>
         <tbody>
-          <tr><td><code>MiniToolbox.exe</code></td><td>单文件主程序</td><td>4,255,120 字节 / SHA256 <code>2817b1c8…e0503a</code></td></tr>
-          <tr><td><code>MiniToolbox_v19.42.0.7z</code></td><td>离线压缩包，含 exe 与皮肤说明</td><td>1,659,378 字节 / SHA256 <code>0f9a8174…b592b4</code></td></tr>
+          <tr><td><code>MiniToolbox.exe</code></td><td>单文件主程序</td><td>4,302,736 字节 / SHA256 <code>73107727…6c30733</code></td></tr>
+          <tr><td><code>MiniToolbox_v19.43.0.7z</code></td><td>离线压缩包，含 exe 与皮肤说明</td><td>1,674,284 字节 / SHA256 <code>27277d7d…d5b68a</code></td></tr>
           <tr><td><code>ToolSite.zip</code></td><td>88 个网页工具离线包</td><td>23,958,757 字节 / SHA256 <code>8133d3d1…764d5</code></td></tr>
-          <tr><td><code>update.json</code></td><td>自动更新清单</td><td>version 19.42.0 / size 4255120</td></tr>
+          <tr><td><code>update.json</code></td><td>自动更新清单</td><td>version 19.43.0 / size 4302736</td></tr>
           <tr><td><code>sbom.cdx.json</code></td><td>CycloneDX 1.5 软件物料清单</td><td>4,689 字节 / SHA256 <code>26bb1a35…0e9fc</code></td></tr>
           <tr><td><code>SHA256SUMS.txt</code></td><td>批量校验清单，不包含自身</td><td>414 字节 / SHA256 <code>81fe506b…943f7</code></td></tr>
         </tbody>
       </table></div>
-      <p class="note">版本号采用“主版本.迭代号[.修订号]”，当前 19.42.0；发布资产一旦公开不静默覆盖，需要修复时递增版本号。</p>
+      <p class="note">版本号采用“主版本.迭代号[.修订号]”，当前 19.43.0；发布资产一旦公开不静默覆盖，需要修复时递增版本号。</p>
     </div>
   </section>
 </main>
 <footer>
   <div class="wrap">
     <div class="foot">
-      <div><b>栖岚匣 / PERCHMIST</b><div class="fine">更新日志 · 最后核对 2026-12-04 · 维护者 @wj5666619</div></div>
+      <div><b>栖岚匣 / PERCHMIST</b><div class="fine">更新日志 · 最后核对 2026-12-05 · 维护者 @wj5666619</div></div>
       <div class="foot-links">
         <a href="./">官网</a><a href="docs.html">资料中心</a><a href="privacy.html">隐私</a><a href="security.html">安全</a><a href="changelog.html">更新日志</a><a href="trust.html">信任中心</a><a href="https://github.com/wj5666619/MiniToolbox/releases/latest">最新 Release</a>
       </div>

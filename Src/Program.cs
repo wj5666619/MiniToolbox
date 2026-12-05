@@ -296,7 +296,7 @@ namespace ShutdownTool
                                     if (!mf.IsDisposed)
                                         mf.BeginInvoke((Action)delegate
                                         {
-                                            Ui2.Toast(mf, "发现新版本 v" + nv + "，可在「检查更新」里升级", Color.FromArgb(255, 176, 74), 4200);
+                                            mf.NotifyUpdateReady(nv);
                                         });
                                 }
                                 catch (Exception dg272_1) { Diag.Swallow("Program.cs:272", dg272_1); }
@@ -329,11 +329,15 @@ namespace ShutdownTool
             catch (Exception dg297_1) { Diag.Error("首次引导异常", dg297_1); }
             // 自检截图通道：/shot 把窗口自己渲染成 PNG（不依赖屏幕抓取，取证更可靠）
             bool wantShot = false;
+            bool wantUpdateNotify = false;
             for (int i = 1; i < av.Length; i++)
             {
                 string al = (av[i] ?? "").Trim().ToLowerInvariant();
                 if (al == "/shot") wantShot = true;
+                if (al == "/updnotify") wantUpdateNotify = true;
             }
+            if (wantUpdateNotify)
+                mf.Shown += delegate { try { mf.NotifyUpdateReady("19.43.0"); } catch (Exception dgU) { Diag.Swallow("Program.cs:updnotify", dgU); } };
             if (wantShot)
             {
                 System.Windows.Forms.Timer st = new System.Windows.Forms.Timer();
