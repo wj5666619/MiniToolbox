@@ -1,7 +1,7 @@
 {
-  "version": "19.45.1",
-  "size": 4315024,
-  "sha256": "ee7f61624d4f4005cff717a0c50b484238875166272df8e4ba3bf15c6de52b9b",
+  "version": "19.46.0",
+  "size": 4335504,
+  "sha256": "7fa2014b3ed9dc072493e6b5418269e259b403e9b12a9e98a82c3ce2995d42d7",
   "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
-  "notes": "v19.45.1：重排左上角品牌区。Logo 右侧改为「品牌名 + 单文件 · 免安装 + 版本胶囊」三行结构，名字左对齐、不再离 Logo 过远；版本号改为按文字宽度自适应的描边胶囊，修复末位被裁切；点版本胶囊可直接打开「关于 · 软件更新」。黑色琉璃 / 白色琉璃与 100% 窗口下按同一套坐标排版，底部搜索框不受影响。"
+  "notes": "v19.46.0：资源中枢新增「组件中心」。四套官方原版组件统一入口：Winhance（539 项 Windows 调校，87.2MB，安装包会写系统设置）、MyDouyin（七平台视频，28.1MB，免安装）、Mirbox（压缩包挂盘，8.3MB，需 WinFsp 驱动与 UAC）、FluxDown（HTTP/FTP/BT/磁力/HLS/DASH，87.8MB，桌面端会拉起常驻下载服务）。按需从 GitHub 官方 Release 下载，主程序不随包分发第三方程序；支持进度、SHA256、打开/刷新、组件目录。下载链路新增 60 秒无进度超时与直连→系统代理自动回退，修复代理不可用时缓存 0 字节卡死。"
 }

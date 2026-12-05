@@ -3687,7 +3687,7 @@ namespace ShutdownTool
                 else if (pg == pageVideo) { n = T("视频下载", "Video"); code = "06 / VIDEO"; d = T("全网视频链接一键下载", "Download videos"); }
                 else if (pg == pageMusic) { n = T("音乐下载", "Music"); code = "07 / MUSIC"; d = T("网易云曲库在线下载", "Download music"); }
                 else if (pg == pageSam) { n = T("Steam成就", "Achievements"); code = "08 / STEAM"; d = T("全库一键解锁成就", "Unlock achievements"); }
-                else if (pg == pageHub) { n = T("资源中枢", "Resource Hub"); code = "09 / HUB"; d = T("发布下载 · 福利雷达 · 网卡体检", "Releases · Freebies · Network"); }
+                else if (pg == pageHub) { n = T("资源中枢", "Resource Hub"); code = "09 / HUB"; d = T("发布下载 · 福利雷达 · 网卡体检 · 组件中心", "Releases · Freebies · Network · Components"); }
                 hName.Text = n;
                 hCode.Text = code;
                 hDesc.Text = d;

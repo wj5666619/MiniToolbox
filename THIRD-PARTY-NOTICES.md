@@ -10,6 +10,10 @@ MiniToolbox 的**原始代码**采用 [MIT](LICENSE)。以下组件可能随发�
 | 工具站（ToolSite / 3top.top / e-CNY） | `ToolSite.zip`，按需下载 | 上游标注 MIT；离线包内保留 `LICENSE` 与来源说明 |
 | WebView2 托管组件（`refs/WV2*.dll`） | 编译引用并内嵌 | Microsoft WebView2 SDK / 其上游许可；仅用于承载工具站页面，不修改其代码 |
 | SAM / Steam 相关工具组件 | `sam_tool.zip` | 按其上游项目许可证执行；仓库只做打包与调用，不改变其许可 |
+| Winhance | 组件中心按需从官方 Release 下载，不随主程序分发 | PolyForm Shield 1.0.0；上游 `memstechtips/Winhance`，仅提供官方安装包入口，不 fork / rebrand / 再分发 |
+| MyDouyin | 组件中心按需从官方 Release 下载 | Apache-2.0；上游 `margbug01/MyDouyin`，下载原版 `MyDouyin.exe`，不修改、不内嵌 |
+| Mirbox | 组件中心按需从官方 Release 下载 | GPL-3.0；上游 `qinglong-ql/mirbox`，原版安装包；运行依赖 WinFsp 驱动与 UAC，主程序不复制其代码 |
+| FluxDown | 组件中心按需从官方 Release 下载 | AGPL-3.0；上游 `zerx-lab/FluxDown`，原版 Windows 便携包；桌面端会拉起上游 daemon，主程序不把其代码并入 |
 | 其他 `*_tool.zip` 组件 | 发布包或按需下载 | 以压缩包内 `LICENSE` / `README` 为准 |
 
 ## 分发注意事项
