@@ -53,7 +53,7 @@ namespace ShutdownTool
             if (samHost == null) return;
             string full = samConsole == null ? "" : (samConsole.Text ?? "");
             bool empty = full.Length == 0;
-            string shown = empty ? T("控制台就绪 · 点上方「一键全成就」后，进度与逐款结果会实时打在这里",
+            string shown = empty ? T("控制台就绪 · 点上方「全库直连解锁」后，进度与逐款结果会实时打在这里",
                 "Console ready · press Unlock all, progress streams here") : full;
             if (shown.Length > 2200) shown = shown.Substring(shown.Length - 2200);
             samHost.Tag = "dark-surface";
@@ -141,7 +141,7 @@ namespace ShutdownTool
         {
             if (samPicker != null) samPicker.Visible = false;
             SamShowConsoleMode();
-            SamSetState("待命：可点「一键全成就」或先进「成就库」选一款", "Idle: unlock all, or pick one in Library");
+            SamSetState("待命：可点「全库直连解锁」或先进「成就库」选一款", "Idle: unlock all, or pick one in Library");
         }
 
         void SamPickerReload()
@@ -395,7 +395,7 @@ namespace ShutdownTool
                 {
                     if (samTestMode) { SamSetState("【自测】Steam 未运行", "TEST: steam not running"); return; }
                     SamSetState("Steam 未运行：先启动 Steam 并登录账号", "Steam not running: start it and sign in");
-                    SamConsoleSet("【未开始】Steam 未运行。\r\n先启动 Steam 并登录账号，再点一次「一键全成就」——不需要打开成就管理器窗口。");
+                    SamConsoleSet("【未开始】Steam 未运行。\r\n先启动 Steam 并登录账号，再点一次「全库直连解锁」——不需要打开成就管理器窗口。");
                     return;
                 }
             }
@@ -414,7 +414,7 @@ namespace ShutdownTool
             {
                 SamSetState("Steam 本地没有成就定义文件，请先启动 Steam 登录一次再试。",
                     "No achievement schema found; start Steam and sign in once, then retry.");
-                SamConsoleSet("【未开始】本地没有读到任何成就定义。\r\n先启动 Steam 登录一次（随便进一款有成就的游戏更好），再点一次「一键全成就」。");
+                SamConsoleSet("【未开始】本地没有读到任何成就定义。\r\n先启动 Steam 登录一次（随便进一款有成就的游戏更好），再点一次「全库直连解锁」。");
                 SamProgress(0, 0);
                 return;
             }
@@ -624,13 +624,13 @@ namespace ShutdownTool
                 + "。";
             // 一体式：汇总直接追加进报告（控制台同步显示），不再弹窗
             report.Append("\r\n【汇总】" + summary + "\r\n");
-            if (stopped) report.Append("进度 " + doneNow + "/" + n + "，再点一次「一键全成就」会从这一款接着跑。\r\n");
+            if (stopped) report.Append("进度 " + doneNow + "/" + n + "，再点一次「全库直连解锁」会从这一款接着跑。\r\n");
             FlushBatchReport(report);
             SamProgress(stopped ? doneNow : n, n);
             SamSetState("直接解锁结束：成功 " + okG + " 款，受保护 " + protG + "，跳过 " + skipG + "，失败 " + failG + "，写入 " + gain + " 个成就"
                 + (stopped ? "（已停止 " + doneNow + "/" + n + "）" : "（全库完成）"),
                 "Done: " + okG + " ok, " + skipG + " skipped, " + failG + " failed, " + gain + " unlocked");
-            SetDirectBtnText(T("一键全成就\n（跑完全库）", "Unlock all\n(full library)"));
+            SetDirectBtnText(T("全库直连解锁\n（逐款写入）", "Unlock all\n(full library)"));
             samBatchRunning = false;
             samBatchStop = false;
         }
@@ -646,7 +646,7 @@ namespace ShutdownTool
             }
             if (samBatchRunning)
             {
-                SamSetState("正在跑「一键全成就」，等它跑完再统计", "Unlock batch running");
+                SamSetState("正在跑「全库直连解锁」，等它跑完再统计", "Unlock batch running");
                 return;
             }
             try

@@ -326,11 +326,12 @@ class RoundBtn : Button
                 // v8.1 / v18.6：键盘焦点环。鼠标点过不留痕，只有 Tab 过来时才亮；加一圈内亮边更清楚
                 if (Focused)
                 {
-                    using (Pen fp = new Pen(UiKit.AA(235, 74, 148, 255), 2f))
+                    // v20：焦点环跟随主题强调色，并保留一圈白色内描边，深色/浅色主题都能看见。
+                    using (Pen fp = new Pen(Color.FromArgb(235, UiKit.Current.Accent), 2f))
                         g.DrawPath(fp, path);
                     Rectangle fr = Rectangle.Inflate(rc, -2, -2);
                     using (GraphicsPath fpth = UiKit.RoundedPath(fr, Math.Max(5, cr - 2)))
-                    using (Pen fp2 = new Pen(UiKit.AA(110, 255, 255, 255), 1f))
+                    using (Pen fp2 = new Pen(UiKit.AA(126, 255, 255, 255), 1f))
                         g.DrawPath(fp2, fpth);
                 }
                 // v9.2：选中光环。外圈一道亮线 + 内圈一圈柔光，压在按键自己的描边里面

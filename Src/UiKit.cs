@@ -41,7 +41,7 @@ namespace ShutdownTool
             catch (Exception dg41_1) { Diag.Swallow("UiKit.cs:41", dg41_1); }
         }
         /// <summary>全程序唯一的版本号来源，改这里即可（侧栏、启动画面、更新公告、更新包清单同步）。</summary>
-        public const string VER = "19.48.0";
+        public const string VER = "20.0.0";
 
         static Icon appIcon;
         /// <summary>应用图标统一从嵌入的 MiniToolbox.ico 读取，避免 Windows 图标缓存或外部 ico 影响窗口/托盘。</summary>
@@ -325,6 +325,16 @@ namespace ShutdownTool
             {
                 if (raw == THEMES[i].Zh || raw == THEMES[i].En) return i;
             }
+            // v20：主题改名后仍要接住旧配置，否则旧「白色琉璃」会被误判成深色。
+            if (raw.IndexOf("黑色琉璃", StringComparison.Ordinal) >= 0
+                || raw.IndexOf("Liquid Obsidian", StringComparison.OrdinalIgnoreCase) >= 0)
+                return 0;
+            if (raw.IndexOf("白色琉璃", StringComparison.Ordinal) >= 0
+                || raw.IndexOf("Liquid Pearl", StringComparison.OrdinalIgnoreCase) >= 0)
+                return 1;
+            if (raw.IndexOf("云母", StringComparison.Ordinal) >= 0
+                || raw.IndexOf("Mica", StringComparison.OrdinalIgnoreCase) >= 0)
+                return 2;
             if (raw.IndexOf("冰川白", StringComparison.Ordinal) >= 0
                 || raw.IndexOf("纸白", StringComparison.Ordinal) >= 0
                 || raw.IndexOf("Glacier", StringComparison.OrdinalIgnoreCase) >= 0
@@ -547,13 +557,14 @@ namespace ShutdownTool
                         ThemeProfile gp = Current;
                         if (gp != null && gp.Glass)
                         {
+                            // v20：强度从 96 收到 72，保留玻璃的“厚度”，去掉会盖住文字的炫光。
                             Color gtop = gp.Light
-                                ? Blend(gp.Surface, gp.AuraA, 0.24f)
-                                : Blend(gp.Surface, gp.AuraA, 0.22f);
+                                ? Blend(gp.Surface, gp.AuraA, 0.16f)
+                                : Blend(gp.Surface, gp.AuraA, 0.14f);
                             Color gbot = gp.Light
-                                ? Blend(gp.SurfaceAlt, gp.AuraB, 0.16f)
-                                : Blend(gp.SurfaceAlt, gp.BgBottom, 0.46f);
-                            PaintLiquidGlass(g, rc, radius, gtop, gbot, 96);
+                                ? Blend(gp.SurfaceAlt, gp.AuraB, 0.10f)
+                                : Blend(gp.SurfaceAlt, gp.BgBottom, 0.54f);
+                            PaintLiquidGlass(g, rc, radius, gtop, gbot, 72);
                         }
                         else if (Paper)
                         {
@@ -580,18 +591,24 @@ namespace ShutdownTool
                             using (Pen bp = new Pen(bpColor, bpW))
                                 g.DrawPath(bp, path);
                         }
+                        else
+                        {
+                            // v20：玻璃卡也需要一圈 1px 收边，否则相邻卡片在深色底上会“融”在一起。
+                            using (Pen bp = new Pen(Color.FromArgb(gp.Light ? 88 : 72, gp.BorderSoft), 1f))
+                                g.DrawPath(bp, path);
+                        }
                     }
                     if (accent.A > 0)
                     {
                         using (GraphicsPath ap2 = RoundedPath(rc, radius))
                         {
                             g.SetClip(ap2);
-                            Rectangle ar = new Rectangle(rc.X + 1, rc.Y, rc.Width - 2, 3);
+                            Rectangle ar = new Rectangle(rc.X + 1, rc.Y, rc.Width - 2, 2);
                             if (ar.Width > 6)
                             {
                                 using (LinearGradientBrush ab = new LinearGradientBrush(ar,
-                                    Color.FromArgb(238, accent.R, accent.G, accent.B),
-                                    Color.FromArgb(96, accent.R, accent.G, accent.B), 0f))
+                                    Color.FromArgb(214, accent.R, accent.G, accent.B),
+                                    Color.FromArgb(74, accent.R, accent.G, accent.B), 0f))
                                     g.FillRectangle(ab, ar);
                             }
                             g.ResetClip();

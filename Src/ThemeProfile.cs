@@ -94,55 +94,56 @@ namespace ShutdownTool
         {
             ThemeProfile[] t = new ThemeProfile[3];
 
-            // 00 黑色琉璃：近黑烟熏玻璃，冷白文字，冰蓝 / 淡紫折射。
+            // 00 墨海：深海军蓝石墨玻璃，冷白文字，青蓝主光 / 紫罗兰副光。
+            // v20：降低大面积折射，收紧圆角，把“炫技玻璃”收成可长时间工作的精密表面。
             t[0] = new ThemeProfile
             {
-                Id = 0, Zh = "黑色琉璃", En = "Liquid Obsidian",
-                TagZh = "烟熏黑玻璃 · 冰蓝淡紫折射", TagEn = "Smoked black glass / ice-violet",
-                Light = false, Warm = false, Glass = true, Pattern = 6, RadiusScale = 0.92f,
-                BgTop = C(8, 11, 16), BgBottom = C(2, 4, 7),
-                SideTop = C(8, 12, 22), SideBottom = C(2, 4, 9),
-                HeadTop = C(17, 23, 38), HeadBottom = C(8, 11, 19),
-                Surface = C(18, 25, 34), SurfaceAlt = C(12, 17, 24), Input = C(13, 19, 27),
-                Border = C(52, 68, 86), BorderSoft = C(96, 120, 145),
-                Ink = C(246, 251, 255), Ink2 = C(174, 190, 205), Ink3 = C(126, 145, 164),
-                Accent = C(168, 236, 255), AccentInk = C(4, 19, 25), AccentSoft = C(23, 55, 69),
-                Danger = C(255, 132, 150), Warn = C(255, 199, 115), Success = C(140, 231, 190),
-                AuraA = C(118, 208, 255), AuraB = C(186, 154, 255)
+                Id = 0, Zh = "墨海", En = "Ink Sea",
+                TagZh = "深海军蓝玻璃 · 青蓝与紫罗兰微光", TagEn = "Deep navy glass / cyan-violet",
+                Light = false, Warm = false, Glass = true, Pattern = 6, RadiusScale = 0.74f,
+                BgTop = C(11, 18, 32), BgBottom = C(5, 9, 17),
+                SideTop = C(10, 17, 32), SideBottom = C(4, 8, 16),
+                HeadTop = C(17, 28, 49), HeadBottom = C(9, 15, 27),
+                Surface = C(21, 30, 44), SurfaceAlt = C(15, 22, 34), Input = C(12, 18, 29),
+                Border = C(42, 58, 82), BorderSoft = C(108, 134, 168),
+                Ink = C(245, 249, 255), Ink2 = C(180, 194, 212), Ink3 = C(132, 150, 174),
+                Accent = C(125, 211, 252), AccentInk = C(6, 32, 43), AccentSoft = C(18, 58, 74),
+                Danger = C(255, 143, 163), Warn = C(248, 201, 118), Success = C(134, 239, 196),
+                AuraA = C(91, 200, 255), AuraB = C(167, 139, 250)
             };
 
-            // 01 白色琉璃：乳白珍珠玻璃，冷灰文字，蓝粉柔光折射。
+            // 01 霜白：冷调纸白工作面，深海军蓝侧栏，钴蓝主色与蓝粉微光。
             t[1] = new ThemeProfile
             {
-                Id = 1, Zh = "白色琉璃", En = "Liquid Pearl",
-                TagZh = "珍珠乳白玻璃 · 蓝粉柔光折射", TagEn = "Pearl white glass / blue-rose",
-                Light = true, Warm = false, Glass = true, Pattern = 6, RadiusScale = 0.88f,
-                BgTop = C(247, 250, 253), BgBottom = C(226, 235, 244),
-                SideTop = C(19, 24, 39), SideBottom = C(7, 10, 20),
-                HeadTop = C(29, 35, 54), HeadBottom = C(10, 14, 26),
-                Surface = C(255, 255, 255), SurfaceAlt = C(243, 247, 251), Input = C(234, 241, 248),
-                Border = C(199, 212, 226), BorderSoft = C(166, 184, 204),
-                Ink = C(15, 20, 28), Ink2 = C(66, 80, 97), Ink3 = C(108, 124, 143),
-                Accent = C(74, 104, 255), AccentInk = C(255, 255, 255), AccentSoft = C(224, 232, 255),
-                Danger = C(196, 64, 78), Warn = C(176, 108, 30), Success = C(38, 133, 95),
-                AuraA = C(110, 208, 255), AuraB = C(255, 176, 214)
+                Id = 1, Zh = "霜白", En = "Frost White",
+                TagZh = "冷调纸白 · 钴蓝主色 · 蓝粉微光", TagEn = "Cool paper white / cobalt",
+                Light = true, Warm = false, Glass = true, Pattern = 6, RadiusScale = 0.70f,
+                BgTop = C(247, 249, 252), BgBottom = C(232, 239, 247),
+                SideTop = C(11, 22, 40), SideBottom = C(6, 12, 24),
+                HeadTop = C(21, 35, 60), HeadBottom = C(10, 19, 34),
+                Surface = C(255, 255, 255), SurfaceAlt = C(244, 247, 251), Input = C(237, 243, 249),
+                Border = C(214, 224, 235), BorderSoft = C(177, 194, 212),
+                Ink = C(11, 21, 36), Ink2 = C(61, 76, 96), Ink3 = C(111, 128, 148),
+                Accent = C(29, 111, 232), AccentInk = C(255, 255, 255), AccentSoft = C(220, 233, 255),
+                Danger = C(196, 61, 79), Warn = C(178, 106, 18), Success = C(31, 122, 90),
+                AuraA = C(124, 200, 255), AuraB = C(255, 180, 216)
             };
 
-            // 02 云母：Windows 11 Mica 的片岩质感，暖灰矿物底，冷绿与砂金微光。
+            // 02 云母：Windows 11 Mica 的片岩质感，暖灰矿物底，深矿物绿与砂金微光。
             t[2] = new ThemeProfile
             {
                 Id = 2, Zh = "云母", En = "Mica",
-                TagZh = "云母片岩 · 暖灰矿物微光", TagEn = "Mica sheet / warm mineral grain",
-                Light = true, Warm = true, Glass = true, Pattern = 8, RadiusScale = 0.92f,
-                BgTop = C(246, 243, 237), BgBottom = C(227, 222, 212),
-                SideTop = C(38, 37, 33), SideBottom = C(18, 18, 16),
-                HeadTop = C(49, 49, 43), HeadBottom = C(24, 24, 21),
-                Surface = C(255, 253, 248), SurfaceAlt = C(243, 239, 231), Input = C(238, 233, 224),
-                Border = C(201, 194, 181), BorderSoft = C(170, 164, 150),
-                Ink = C(27, 26, 23), Ink2 = C(82, 79, 70), Ink3 = C(122, 117, 104),
-                Accent = C(92, 124, 124), AccentInk = C(255, 255, 255), AccentSoft = C(224, 236, 234),
-                Danger = C(170, 52, 58), Warn = C(136, 88, 24), Success = C(32, 112, 82),
-                AuraA = C(176, 214, 206), AuraB = C(232, 205, 184)
+                TagZh = "云母片岩 · 暖灰矿物 · 深绿主色", TagEn = "Mica sheet / mineral green",
+                Light = true, Warm = true, Glass = true, Pattern = 8, RadiusScale = 0.74f,
+                BgTop = C(245, 242, 235), BgBottom = C(229, 224, 214),
+                SideTop = C(38, 38, 33), SideBottom = C(17, 17, 14),
+                HeadTop = C(53, 52, 45), HeadBottom = C(24, 24, 20),
+                Surface = C(255, 253, 248), SurfaceAlt = C(243, 239, 231), Input = C(237, 232, 223),
+                Border = C(209, 200, 186), BorderSoft = C(177, 168, 150),
+                Ink = C(28, 27, 24), Ink2 = C(85, 81, 71), Ink3 = C(124, 118, 104),
+                Accent = C(63, 122, 110), AccentInk = C(255, 255, 255), AccentSoft = C(220, 235, 230),
+                Danger = C(168, 58, 63), Warn = C(140, 90, 24), Success = C(39, 116, 91),
+                AuraA = C(182, 216, 207), AuraB = C(229, 201, 176)
             };
 
             foreach (ThemeProfile p in t)

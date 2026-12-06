@@ -17,7 +17,7 @@
 | ADB / 手机互传 | [scrcpy](https://github.com/Genymobile/scrcpy) / [LocalSend](https://github.com/localsend/localsend) | Apache-2.0 | 行为对标 | ADB 仍依赖用户本机 adb；局域网传输走自有 HTTP 分片 |
 | 热键 / 宏 | [AutoHotkey](https://github.com/AutoHotkey/AutoHotkey) | GPL-2.0 | 行为对标 | 使用 RegisterHotKey + SendInput 原生实现，不复制 GPL 代码 |
 | 桌面整理 / 窗口管理 | [PowerToys](https://github.com/microsoft/PowerToys) | MIT | 行为对标 | FancyZones / PowerToys Run 的分区与窗口吸附思路可继续借鉴 |
-| 桌面工具集合 | [Tools3000](https://github.com/yuan278501381/Tools3000) | GPL-3.0 | 部分落地 | v19.47.0 已独立实现桌面贴图与滚动长截图；v19.48.0 新增文本扩展、CapsLock 方向层、右键鼠标手势，钩子默认关闭；剪贴板历史、窗口管理、文件占用、录屏、全文搜索已有自有实现；文件对话框跳转、8 语离线 OCR、原位翻译、自动缩放录屏、Picasa 风格看图仍待做；C++20/Rust 微内核代码不复制 |
+| 桌面工具集合 | [Tools3000](https://github.com/yuan278501381/Tools3000) | GPL-3.0 | 部分落地 | v19.47.0 已独立实现桌面贴图与滚动长截图；v19.48.0 新增文本扩展、CapsLock 方向层、右键鼠标手势，钩子默认关闭；v20.0.0 同步上游 v1.6.29 的 WPS / Excel 单元格剪贴板修复；截图二维码识别、原生虚拟桌面手势未纳入；C++20/Rust 微内核代码不复制 |
 | 截图标注 | [ShareX](https://github.com/ShareX/ShareX) / [Flameshot](https://github.com/flameshot-org/flameshot) | GPL-3.0 | 行为对标 | 标注画布与快捷键为原生实现；不引入 GPL 代码 |
 | 拼音面板 | [pinyin](https://github.com/hotoo/pinyin) | MIT | 已对齐 | 拼音首字母、模糊匹配与 `cpl` 等指令别名已通过断言 |
 | 系统悬浮窗 / 硬件 | [TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor) / [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | 多许可 / MPL-2.0 | 行为对标 | 使用系统性能计数器，避免内核驱动依赖 |
@@ -41,9 +41,11 @@
 3. **每次发版前核对上游最新 Release**：至少检查 7-Zip、KaTeX、heic2any、UTIF.js、FFmpeg 组件与 yt-dlp 的版本；版本变化写入 `来源.txt` 与本台账。
 4. **第三方组件必须有回退路径**：离线工具站保留旧包兜底；FFmpeg / adb 缺失时给出明确部署入口，不把外部依赖伪装成内置能力。
 
-## v20 预更新对照（2026-12-06，未发版）
+## v20.0.0 对照（2026-12-06，已发版）
 
-本轮只做已有能力的稳定性、视觉与文案收口，不新增工具，也不把“下载一堆上游软件再聚合”作为方案。完整报告见 [`docs/PREUPDATE-v20.md`](docs/PREUPDATE-v20.md)。
+本轮只做已有能力的稳定性、视觉与文案收口，不新增工具，也不把“下载一堆上游软件再聚合”作为方案。完整报告见 [`docs/PREVIEW-v20.0.md`](docs/PREVIEW-v20.0.md)。
+
+上游最新 Release 为 `v1.6.29`（2026-12-06）。已同步 `#92` 同类的 WPS / Excel 单元格剪贴板问题：检测到 HTML / CSV / XML Spreadsheet 且文本非空时优先保存纯文本，纯图表仍按图片记录。`#93` 截图实时二维码识别与 `#91` 原生虚拟桌面手势属于新增能力，按“停止新增功能”边界不纳入；二维码识别还需新增离线解码依赖，会破坏单文件体积。
 
 | 上游 | 对照能力 | 本项目落点 | 本轮结论 |
 | --- | --- | --- | --- |
@@ -55,4 +57,4 @@
 | [ShareX](https://github.com/ShareX/ShareX) | 截图、滚动捕获、OCR、上传目的地 | 截图 / 标注 / OCR | 截图与 OCR 已有；滚动捕获、上传目的地未核验，本轮不纳入 |
 | [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF) | 合并、拆分、旋转、压缩、页面管理、裁剪 | `PdfPagesCore` 缩略图、页序、删页、旋转、拆分、压缩 | 页面管理已有；裁剪未做，本轮不纳入 |
 
-结论：Smart Cut、滚动捕获、上传目的地、PDF 裁剪列后续单独立项；本轮不冒充完成，也不把 GPL / AGPL 代码并入 MIT 主程序。
+结论：Smart Cut、截图二维码识别、虚拟桌面手势、上传目的地、PDF 裁剪列后续单独立项；本轮不冒充完成，也不把 GPL / AGPL 代码并入 MIT 主程序。

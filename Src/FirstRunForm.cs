@@ -470,7 +470,7 @@ namespace ShutdownTool
             string[] subs = new string[]
             {
                 Lang.T("只用来给你排首页的任务卡，答案不会上传。", "Only used to order your task cards. Nothing is uploaded."),
-                Lang.T("3 套材质主题：黑色琉璃、白色琉璃与云母，表面颗粒与圆角一起换。", "3 material themes: black glass, white glass and mica, with surface grain and radii shifting together."),
+                Lang.T("3 套材质主题：墨海、霜白与云母，表面颗粒与圆角一起换。", "3 material themes: Ink Sea, Frost and Mica, with surface grain and radii shifting together."),
                 Lang.T("声音很轻，但关键时刻有存在感；夜间自动收敛。", "Soft by default, present when it matters, quiet at night.")
             };
             cap.Text = caps[s];

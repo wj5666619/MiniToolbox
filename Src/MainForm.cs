@@ -425,9 +425,9 @@ namespace ShutdownTool
         bool sysAutoTest = false;
         // v4：侧栏顺序由 SLOT 决定，颜色/页面按 key 查找，重排顺序不再需要改索引
         string[] SLOT = { "home", "power", "clean", "wm", "val", "sys", "video", "music", "sam", "hub" };
-        string[] ACTIONS_ZH = { "工作台", "关机", "C盘清理", "去水印", "Steam价值", "电脑配置", "视频下载", "音乐下载", "Steam成就", "资源中枢" };
+        string[] ACTIONS_ZH = { "工作台", "关机", "磁盘清理", "去水印", "Steam 估值", "电脑配置", "视频下载", "音乐下载", "Steam 成就", "资源中枢" };
         string[] ACTIONS_EN = { "Dashboard", "Shutdown", "Disk Clean", "Watermark", "Steam Value", "System", "Video", "Music", "Achievements", "Resource Hub" };
-        string[] ACTION_SUB_ZH = { "状态一览 · 常用入口", "关闭计算机", "清理系统缓存垃圾", "视频 / 图片去水印", "账号资产估价", "硬件配置一览", "全网视频一键下载", "网易云曲库在线下载", "全库一键解锁成就", "发布下载 · 福利雷达 · 网卡体检" };
+        string[] ACTION_SUB_ZH = { "状态一览 · 常用入口", "关闭计算机", "缓存、临时文件与大件", "视频 / 图片链接解析", "库价值与重置成本", "硬件、系统与运行状态", "视频链接解析与下载", "音乐搜索与链接下载", "成就管理与本地记录", "发布下载 · 福利雷达 · 网卡体检" };
         string[] ACTION_SUB_EN = { "Overview & shortcuts", "Shut down computer", "Clean system cache & junk", "Remove watermark from video/image", "Account value estimate", "Hardware specs", "Download video from 1000+ sites", "NetEase music download", "Unlock whole library in one click", "Releases · Radar · Network" };
         string[] ACTIONS_FR = { "Tableau de bord", "Arrêt", "Nettoyage C:", "Filigrane", "Valeur Steam", "Configuration", "Vidéos", "Musique", "Succès Steam", "Ressources" };
         string[] ACTIONS_RU = { "Панель", "Завершение", "Очистка C:", "Водяной знак", "Цена Steam", "Конфигурация", "Видео", "Музыка", "Достижения Steam", "Ресурсы" };
@@ -474,7 +474,7 @@ namespace ShutdownTool
                 case Lang.FR: return new string[] { "Accueil", "Minuterie", "Nettoyage", "Filigrane", "Valeur", "Matériel", "Vidéos", "Musique", "Succès", "Ressources" };
                 case Lang.RU: return new string[] { "Панель", "Таймер", "Очистка", "Знак", "Цена", "Железо", "Видео", "Музыка", "Достиж.", "Ресурсы" };
                 case Lang.ES: return new string[] { "Panel", "Temporizador", "Limpieza", "Marca", "Valor", "Hardware", "Vídeos", "Música", "Logros", "Recursos" };
-                default: return new string[] { "工作台", "定时关机", "C盘清理", "去水印", "Steam价值", "电脑配置", "视频下载", "音乐下载", "Steam成就", "资源中枢" };
+                default: return new string[] { "工作台", "定时关机", "磁盘清理", "去水印", "Steam 估值", "电脑配置", "视频下载", "音乐下载", "Steam 成就", "资源中枢" };
             }
         }
 
@@ -486,7 +486,7 @@ namespace ShutdownTool
                 case Lang.FR: return new string[] { "Aperçu", "Éteindre", "Caches", "Média", "Estimation", "Spécs", "Sites", "NetEase", "Jeux", "Radar" };
                 case Lang.RU: return new string[] { "Обзор", "Выключение", "Кэш", "Медиа", "Оценка", "Железо", "Сайты", "NetEase", "Игры", "Радар" };
                 case Lang.ES: return new string[] { "Resumen", "Apagar", "Caché", "Multimedia", "Valor", "Equipo", "Sitios", "NetEase", "Juegos", "Radar" };
-                default: return new string[] { "状态一览", "到点提醒", "清理缓存垃圾", "视频 / 图片", "账号资产估价", "硬件一览", "全网视频", "网易云曲库", "全库解锁", "下载 · 雷达" };
+                default: return new string[] { "状态一览", "定时与提醒", "缓存与大件", "链接解析", "库价值与成本", "硬件与系统", "链接解析", "搜索与下载", "成就管理", "下载 · 雷达" };
             }
         }
 
@@ -3043,7 +3043,7 @@ namespace ShutdownTool
             pageTimer.Visible = !show;
             if (pageReset != null) pageReset.Visible = false;
             pageClean.Visible = show;
-            if (show) { lblPeer.Text = T("C盘清理", "C: Cleanup"); lblPeer.ForeColor = UiKit.A(56, 189, 248); }
+            if (show) { lblPeer.Text = T("磁盘清理", "Disk cleanup"); lblPeer.ForeColor = UiKit.A(56, 189, 248); }
             else RestoreTimerHeader();
         }
 
@@ -3273,7 +3273,7 @@ namespace ShutdownTool
             pageSam.Visible = show;
             if (show)
             {
-                lblPeer.Text = T("Steam成就", "Steam Achievements");
+                lblPeer.Text = T("Steam 成就", "Steam Achievements");
                 lblPeer.ForeColor = UiKit.A(103, 232, 249);
                 // 一体式：进页只准备控制台形态，不再自动拉起成就管理器窗口
                 SamShowConsoleMode();
@@ -10492,6 +10492,17 @@ namespace ShutdownTool
             return list.ToArray();
         }
 
+        // v20：旧历史里的页面旧名，显示时迁移到新命名，避免“磁盘清理 / C 盘清理”两套口径并存
+        string NormalizeRecentLabel(string x)
+        {
+            if (string.IsNullOrEmpty(x)) return x;
+            if (x.StartsWith("跳转：")) x = x.Substring(3);
+            if (x == "C 盘清理" || x == "C盘清理") return T("磁盘清理", "Disk cleanup");
+            if (x == "Steam 账号价值" || x == "Steam价值") return T("Steam 估值", "Steam value");
+            if (x == "Steam 成就" || x == "Steam成就") return T("Steam 成就", "Steam achievements");
+            return x;
+        }
+
         List<string> PaletteRecent()
         {
             List<string> list = new List<string>();
@@ -10504,6 +10515,7 @@ namespace ShutdownTool
                     for (int i = 0; i < ln.Length && list.Count < 6; i++)
                     {
                         string x = ln[i] == null ? "" : ln[i].Trim();
+                        x = NormalizeRecentLabel(x);
                         if (x.Length > 0 && !list.Contains(x)) list.Add(x);
                     }
                 }

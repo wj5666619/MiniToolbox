@@ -7,7 +7,7 @@
   <h3>一台电脑的小事，交给它。</h3>
   <p><b>36 项原生工具 · 88 个网页工具 · 单文件 4.22 MB · 免安装 · Windows 10/11 · 三套材质</b></p>
   <p>
-    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v19.48.0</b></a>
+    <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe"><b>下载 v20.0.0</b></a>
     ｜ <a href="https://github.com/wj5666619/MiniToolbox/releases">7z / 全部版本</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/">官网</a>
     ｜ <a href="https://wj5666619.github.io/MiniToolbox/#skins">三套材质</a>
@@ -25,13 +25,25 @@
 [![Enterprise](https://img.shields.io/badge/enterprise-policy%20%2B%20audit%20%2B%20deploy-8957e5)](#企业部署)
 [![Telegram](https://img.shields.io/badge/Telegram-用户交流群-26A5E4?logo=telegram&logoColor=white)](https://t.me/wj5666619)
 
-**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **资料中心**：<https://wj5666619.github.io/MiniToolbox/docs.html> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v19.48.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
+**官网 · 下载页**：<https://wj5666619.github.io/MiniToolbox/> ｜ **资料中心**：<https://wj5666619.github.io/MiniToolbox/docs.html> ｜ **三套材质**：<https://wj5666619.github.io/MiniToolbox/#skins> ｜ **企业信任中心**：<https://wj5666619.github.io/MiniToolbox/trust.html> ｜ **最新版**：v20.0.0 ｜ **免安装 · 单文件 · 源码公开 · 企业部署基线可核验**
 
-一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……36 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.22 MB，双击就跑，不写注册表、不留后台服务，黑色琉璃 / 白色琉璃 / 云母三套材质一键换。v19.48.0 新增「全局输入增强」：文本扩展、CapsLock 方向层、右键鼠标手势，默认关闭，开启后才挂全局钩子；v19.46.1 新增 09 资源中枢「组件中心」，四套官方原版组件按需下载；v19.45.1 重排左上角品牌区：Logo 右侧改为「品牌名 + 单文件 · 免安装 + 版本胶囊」三行结构，版本号不再被裁切，点版本胶囊直接打开「关于 · 软件更新」。v19.44.0 新增「自动更新」设置：自动检查开关、每次启动 / 每天 / 每 3 天 / 每周频率、正式版 / 测试版通道、上次检查时间与立即检查，设置写入程序目录 `更新设置.txt`，覆盖更新不丢。v19.43.0 新增全局语音听写、无损视频剪切 / 拼接与 PDF 页面管理，增强工具中心扩到 32 项。v19.42.0 完成 Windows 10 / 11 兼容性更新：主程序嵌入 Win10/11 应用清单，系统版本不再被谎报成 6.2；一键体检新增系统兼容项，关于页新增「兼容信息」窗口，可查看 build、manifest、暗色标题与 OCR 语言包。v19.41.0 把 OCR、窗口、批量改名、局域网互传四件套的缺口补齐：OCR 新增框选截图，局域网新增「发送文件到手机」，批量改名的日期模式改读照片 EXIF / 文件修改时间；v19.40.0 Steam 成就页「成就库」选择器保留；v19.39.0 Steam 库价值改为全库逐条核价，不再抽样外推；v19.38.1 视频压缩：HandBrake 式两遍编码、H.264/H.265、CRF 质量、速度/音频可选、限高不放大，并新增目标体积保护；v19.37.0 新增日常效率包：Office 元数据清理、JSON/CSV/XML 工具箱、文件时间戳批量；v19.36.1 的深色事件日志与自绘步进器继续保留。v19.36.0 新增文本/文件夹对比、拆分/合并、哈希基线、元数据清理、事件日志与 ISO 挂载；资源管理器选中文件按空格即可预览，文本 / 图片 / ZIP / Office 容器按类型处理。文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
+一台电脑的小事，交给它就行：定时关机、C 盘清理、文件指纹、大文件扫描、Steam 进阶、视频与音乐下载、去水印、局域网剪贴板、录屏、单文件加密，外加 09 资源中枢的 Release 批量下载、五源福利雷达、网卡体检与链接解析……36 项日常工具，再加 88 个网页工具（首次打开按需下载离线包），主程序单文件 4.22 MB，双击就跑，不写注册表、不留后台服务，墨海 / 霜白 / 云母三套材质一键换。v20.0.0 完成全页面视觉重做（墨海 / 霜白 / 云母）、全局文案统一与 WPS / Excel 剪贴板兼容修复；v19.48.0 新增「全局输入增强」：文本扩展、CapsLock 方向层、右键鼠标手势，默认关闭，开启后才挂全局钩子；v19.46.1 新增 09 资源中枢「组件中心」，四套官方原版组件按需下载；v19.45.1 重排左上角品牌区：Logo 右侧改为「品牌名 + 单文件 · 免安装 + 版本胶囊」三行结构，版本号不再被裁切，点版本胶囊直接打开「关于 · 软件更新」。v19.44.0 新增「自动更新」设置：自动检查开关、每次启动 / 每天 / 每 3 天 / 每周频率、正式版 / 测试版通道、上次检查时间与立即检查，设置写入程序目录 `更新设置.txt`，覆盖更新不丢。v19.43.0 新增全局语音听写、无损视频剪切 / 拼接与 PDF 页面管理，增强工具中心扩到 32 项。v19.42.0 完成 Windows 10 / 11 兼容性更新：主程序嵌入 Win10/11 应用清单，系统版本不再被谎报成 6.2；一键体检新增系统兼容项，关于页新增「兼容信息」窗口，可查看 build、manifest、暗色标题与 OCR 语言包。v19.41.0 把 OCR、窗口、批量改名、局域网互传四件套的缺口补齐：OCR 新增框选截图，局域网新增「发送文件到手机」，批量改名的日期模式改读照片 EXIF / 文件修改时间；v19.40.0 Steam 成就页「成就库」选择器保留；v19.39.0 Steam 库价值改为全库逐条核价，不再抽样外推；v19.38.1 视频压缩：HandBrake 式两遍编码、H.264/H.265、CRF 质量、速度/音频可选、限高不放大，并新增目标体积保护；v19.37.0 新增日常效率包：Office 元数据清理、JSON/CSV/XML 工具箱、文件时间戳批量；v19.36.1 的深色事件日志与自绘步进器继续保留。v19.36.0 新增文本/文件夹对比、拆分/合并、哈希基线、元数据清理、事件日志与 ISO 挂载；资源管理器选中文件按空格即可预览，文本 / 图片 / ZIP / Office 容器按类型处理。文件占用急救、新机硬件验收、保持唤醒、清理第二季、磁盘健康与全文搜索继续保留，重组件仍按需下载。
 
 > 仓库已包含完整可编译源码（入口 `定时关机.cs` + `Src/` 223 个 C# 文件、`app.manifest`）、构建脚本、部署脚本、GitHub Actions、官网与社区文档。下载二进制请以 [Releases](https://github.com/wj5666619/MiniToolbox/releases) 为准。
 
 **v20 开发文档**：[架构与 Phase 0–2 报告](docs/V20.md)（开发记录，不代表已发布版本）。
+
+## v20.0.0 更新（2026-12-06）
+
+> 最后一轮全量预更新：全页面视觉重做、文案统一、功能审计与 Bug 修复；发布后仓库归档，后续只读。
+
+- **视觉系统**：三套主题统一为「墨海 / 霜白 / 云母」，玻璃强度从 96 降到 72，圆角收紧，背景光斑降噪；页头、侧栏、按钮、焦点环、输入框全部改用主题语义色。
+- **页面结构**：去掉资源中枢、Steam 库价值页内重复标题，改为「下载与组件」「库清单与估值」小节；定时页补「计时与动作」标题，消除空白玻璃带。
+- **文案**：首页与侧栏统一为「磁盘清理 / Steam 估值 / Steam 成就 / 缓存与大件 / 库价值与成本」；Steam 成就页「一键全成就」改为「全库直连解锁」，并说明逐款写入的真实行为。
+- **兼容性修复**：WPS / Excel 复制单元格时优先保留纯文本，不再把单元格误存为图片或破坏表内粘贴格式；纯图表仍按图片记录。
+- **验收**：`/formaudit` 95 窗体 / 1593 控件 0 越界 / 0 裁切 / 0 低对比；`/uiaudit` 100% / 125% / 150% 均 321 控件 0 重叠；`/inputtest` PASS、`/coretest` PASS、`/cliptest` PASS。
+- **构建**：主程序 4,424,080 字节；7z 1,709,835 字节；主程序 SHA256 `cb48f7e69d0139ccb3d5dd8359f1ebfd34afea9edd8adfaf7c9b9cdbbb7e3a1c`；Authenticode Valid（项目自签名）。
+- **报告**：[docs/PREVIEW-v20.0.md](docs/PREVIEW-v20.0.md)。
 
 ## v19.48.0 更新（2026-12-06）
 
@@ -58,35 +70,23 @@
 - 构建：主程序 4,408,208 字节，7z 1,704,483 字节；主程序 SHA256 `188ee7872ef4f0784e85c72b088b35e914f402f6e3b39926a86989b1c4206774`；Authenticode Valid（`CN=MiniToolbox (wj5666619)`）。
 - 边界：滚动截图真实浏览器 / 多显示器 / 固定表头场景仍需人工复测；文件对话框跳转、8 语离线 OCR、原位翻译、自动缩放录屏、Picasa 风格看图尚未实现；文本扩展器、CapsLock 方向层、全局鼠标手势已在 v19.48.0 落地。
 
-## v20 预更新（未发版，2026-12-06）
-
-> 这是本地预更新验收包，不替代 v19.46.1 Release。下载、自动更新与校验仍以 v19.46.1 为准。
-
-- 10 个主页面与公共控件完成一轮视觉收口：公共按钮按实际绘制表面自动选字色，白色琉璃浅玻璃按钮不再白字失读；页头、卡片、下拉、空态与页签统一。
-- 修复定时关机页「保持唤醒 / 到点确认」同坐标覆盖、资源中枢标题与页签重叠、Steam 成就页「旧版解锁」与「成就库」相交。
-- 文案统一：视频页改为「下载目录」+ 纯路径，清理页首卡改为「C 盘已用」，清理说明改为自研口径，旧版解锁称谓统一。
-- 兼容：`app.manifest` 继续声明 Windows 10/11；DPI、暗色标题与高 DPI 布局路径不变。
-- 预更新构建：4,387,840 字节，SHA256 `efe03c7a876cd675906c53db7175749e3051e07123bd452a97cf19cbc707cb20`（未签名）。
-- 验收：黑 / 白琉璃 `/uiaudit` 均 0 越界、0 裁切、0 重叠；`/formaudit` 92 窗体 / 1560 控件 / 0 低对比；`/coretest` 与 `/mediatest` PASS。
-- 报告与边界：[`docs/PREUPDATE-v20.md`](docs/PREUPDATE-v20.md)。Smart Cut、滚动捕获、上传目的地、PDF 裁剪不在本轮。
-
 ## 下载
 
 > 第一次来：直接拿 EXE，双击即用。要拷进离线机器：选 7z。批量部署：先看企业信任中心。
 
 | 渠道 | 文件 | 说明 |
 | --- | --- | --- |
-| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,422,544 字节；Windows 10 / 11 |
-| 压缩包 | [MiniToolbox_v19.48.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v19.48.0.7z) | 1,709,392 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
+| 最新版（推荐） | [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 单文件主程序，4,424,080 字节；Windows 10 / 11 |
+| 压缩包 | [MiniToolbox_v20.0.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v20.0.0.7z) | 1,709,835 字节，含 exe 与 `皮肤.txt`，主题已内嵌 |
 | 工具站离线包 | [ToolSite.zip](https://github.com/wj5666619/MiniToolbox/releases/latest/download/ToolSite.zip) | 23,958,757 字节；可选，放到程序目录可免首次下载 |
 | SHA256 清单 | [SHA256SUMS.txt](https://github.com/wj5666619/MiniToolbox/releases/latest/download/SHA256SUMS.txt) | 主程序、7z 包、ToolSite.zip、update.json 与 SBOM 的 SHA256；清单不包含自身 |
 | SBOM | [sbom.cdx.json](https://github.com/wj5666619/MiniToolbox/releases/latest/download/sbom.cdx.json) | CycloneDX 1.5；主程序、内嵌 DLL 与可选组件 |
 | 全部版本 | [Releases](https://github.com/wj5666619/MiniToolbox/releases) | 全部 tag，可回退旧版 |
 
-校验（v19.48.0）：
+校验（v20.0.0）：
 
 ```
-SHA256  527d8b80c32da581544cf78d3311ad6be41fc8fa997600635f66d3b575fc2c00
+SHA256  cb48f7e69d0139ccb3d5dd8359f1ebfd34afea9edd8adfaf7c9b9cdbbb7e3a1c
 ```
 
 批量校验可从 Release 下载 `SHA256SUMS.txt`，在同一目录执行：
@@ -115,17 +115,17 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 | 工具站 | 88 个开源工具：图像、文档、开发、媒体、办公、生活、设计、安全、数据、硬件、趣味 11 类，带搜索与分类；离线包按需加载 |
 | 扩展 | 插件仓库（内置示例 + 远程源 + 离线缓存） |
 
-界面：黑色琉璃 / 白色琉璃 / 云母三套材质，外观中心横向三卡预览、可切换、调 95–115% 缩放并跟随系统 DPI；旧主题配置会按名称安全迁移。
+界面：墨海 / 霜白 / 云母三套材质，外观中心横向三卡预览、可切换、调 95–115% 缩放并跟随系统 DPI；旧主题配置会按名称安全迁移。
 
-![外观中心：黑色琉璃 / 白色琉璃 / 云母三卡预览](docs/assets/appearance_v1930.png)
+![外观中心：墨海 / 霜白 / 云母三卡预览](docs/assets/appearance_v1930.png)
 
-![白色琉璃工作台](docs/assets/workbench_white_v1930.png)
+![霜白工作台](docs/assets/workbench_white_v1930.png)
 
 ![云母工作台](docs/assets/workbench_mica_v1930.png)
 
 ## 设计系统
 
-- **三套材质**：`Src/ThemeProfile.cs` 定义三套完整主题——黑色琉璃 / 白色琉璃 / 云母，各自拥有独立背景、侧栏、页头、卡片、输入、描边与强调色；外观中心支持实时预览、方向键切换、95–115% 缩放与系统 DPI 跟随。总览见 [`docs/assets/themes_v1930.jpg`](docs/assets/themes_v1930.jpg)。
+- **三套材质**：`Src/ThemeProfile.cs` 定义三套完整主题——墨海 / 霜白 / 云母，各自拥有独立背景、侧栏、页头、卡片、输入、描边与强调色；外观中心支持实时预览、方向键切换、95–115% 缩放与系统 DPI 跟随。总览见 [`docs/assets/themes_v1930.jpg`](docs/assets/themes_v1930.jpg)。
 <img src="docs/assets/themes_v1930.jpg" alt="三套材质工作台总览" width="860">
 
 ![08 星河龙环启动画面](docs/assets/splash08_v1930.png)
@@ -217,7 +217,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 
 - 资源中枢新增第五个页签「组件中心」：Winhance（539 项 Windows 调校，87.2 MB）、MyDouyin（七平台视频，28.1 MB）、Mirbox（压缩包挂盘，8.3 MB）、FluxDown（HTTP/FTP/BT/磁力/HLS/DASH，87.8 MB）四张官方原版卡片，统一提供下载、启动、项目主页与组件目录入口。
 - 组件不随主程序打包；主程序保持约 4.14 MB；安装包类组件交给系统 UAC，便携包解压后启动。
-- 白色琉璃下补齐资源中枢页头三个直属 Label 的透明底，避免提示文字出现白色方块。
+- 霜白下补齐资源中枢页头三个直属 Label 的透明底，避免提示文字出现白色方块。
 
 ## 历史版改动（v19.44.0）
 
@@ -354,7 +354,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 
 ## 本版改动（v19.29.0）
 
-- 三套材质：删除旧十套主题，收敛为黑色琉璃 `Liquid Obsidian`、白色琉璃 `Liquid Pearl` 与云母 `Mica`。黑色为近黑蓝玻璃壳、冷青极光与紫蓝折光；白色为珍珠白内容区、深海军蓝玻璃壳、蓝粉折光；云母为暖白纸面、青灰玻璃与低对比描边。
+- 三套材质：删除旧十套主题，收敛为墨海 `Liquid Obsidian`、霜白 `Liquid Pearl` 与云母 `Mica`。黑色为近黑蓝玻璃壳、冷青极光与紫蓝折光；白色为珍珠白内容区、深海军蓝玻璃壳、蓝粉折光；云母为暖白纸面、青灰玻璃与低对比描边。
 - 外观中心：旧 5×2 十卡画廊改为横向三卡，95–115% 缩放与系统 DPI 跟随保留；旧主题配置按名称安全迁移到三套材质。
 - 启动画面：固定 08「星河龙环」，不再随机抽取。`Src/SplashForm.cs` 改为 1000×600 全幅构图，镜头缓慢推进、龙环横移、星屑上浮闪烁、赤红晶核呼吸光；`08_星河龙环_启动.jpg` 作为 `SplashStarDragon.jpg` 嵌入 exe。
 - 真实自检：签名、SHA-256、配置目录、磁盘余量、系统时间、启动位置与运行环境检查继续驱动启动进度与底部文案，没有额外假进度。
@@ -539,7 +539,7 @@ Get-Content .\SHA256SUMS.txt | ForEach-Object {
 .\build.ps1 -NoSign  # 跳过签名，适合本地验证
 ```
 
-> 仓库源码对应 v19.48.0；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
+> 仓库源码对应 v20.0.0；Release 里的二进制是已发布构建。自行构建的 exe 版本号与哈希可能不同，请以自己的 `update.json` 为准，不要覆盖官方发布资产。
 
 `build.ps1` 已包含全部 `Src\*.cs`、WebView2 引用与 10 项内嵌资源；不要只手编 `定时关机.cs`，否则会缺类型和资源。需要手工排查时，以 `build.ps1` 的 `csc` 参数为准。
 

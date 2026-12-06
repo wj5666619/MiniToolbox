@@ -102,7 +102,21 @@ namespace ShutdownTool
             // 每次轮询不做整图编码（4K 截图整图转 PNG 会把界面卡住）。
             bool isImg = false;
             try { isImg = Clipboard.ContainsImage(); } catch { return; }
-            if (isImg)
+            // v20：WPS / Excel 复制单元格时剪贴板同时带 Bitmap 与 HTML / CSV。
+            // 优先保留可粘贴的纯文本，避免把表格单元格误存成图片、破坏表内粘贴格式。
+            bool preferText = false;
+            try
+            {
+                if (Clipboard.ContainsText())
+                {
+                    string probe = Clipboard.GetText();
+                    IDataObject dobj = Clipboard.GetDataObject();
+                    preferText = !string.IsNullOrWhiteSpace(probe) && dobj != null && (dobj.GetDataPresent("HTML Format")
+                        || dobj.GetDataPresent("Csv") || dobj.GetDataPresent("XML Spreadsheet"));
+                }
+            }
+            catch (Exception dg100fmt_1) { Diag.Swallow("ClipHistStore.cs:100fmt", dg100fmt_1); }
+            if (isImg && !preferText)
             {
                 try
                 {

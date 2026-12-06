@@ -1840,9 +1840,9 @@ namespace ShutdownTool
                         e.Graphics.FillPath(b, path);
                     // v8.6：描边原来是 74,86,104，比输入框亮一档，深色页上右端会读成"一根浮着的小浅条"。
                     // 常态降到比底色深一点的收边色，聚焦时才换强调色，既有回应也不再抢眼。
-                    Color penC = UiKit.Paper
-                        ? (tb.Focused ? Color.FromArgb(158, 120, 44) : Color.FromArgb(176, 157, 124))
-                        : (tb.Focused ? UiKit.A(86, 140, 222) : UiKit.A(50, 60, 76));
+                    Color penC = tb.Focused
+                        ? UiKit.Current.Accent
+                        : (UiKit.Paper ? UiKit.Current.BorderSoft : UiKit.Current.Border);
                     using (Pen pen = new Pen(penC, 1f))
                         e.Graphics.DrawPath(pen, path);
                     // v8.8：聚焦时再套一圈更淡的蓝，做出"灯亮起来"的柔光感，而不是只换一根线的颜色
@@ -1852,11 +1852,11 @@ namespace ShutdownTool
                     {
                         Rectangle rg1 = new Rectangle(rc.X - 1, rc.Y - 1, rc.Width + 2, rc.Height + 2);
                         using (GraphicsPath gp1 = UiKit.RoundedPath(rg1, 8))
-                        using (Pen gpen1 = new Pen(UiKit.AA(104, 86, 140, 222), 1f))
+                        using (Pen gpen1 = new Pen(Color.FromArgb(104, UiKit.Current.Accent), 1f))
                             e.Graphics.DrawPath(gpen1, gp1);
                         Rectangle rg2 = new Rectangle(rc.X - 2, rc.Y - 2, rc.Width + 4, rc.Height + 4);
                         using (GraphicsPath gp2 = UiKit.RoundedPath(rg2, 9))
-                        using (Pen gpen2 = new Pen(UiKit.AA(34, 86, 140, 222), 1f))
+                        using (Pen gpen2 = new Pen(Color.FromArgb(34, UiKit.Current.Accent), 1f))
                             e.Graphics.DrawPath(gpen2, gp2);
                     }
                 }

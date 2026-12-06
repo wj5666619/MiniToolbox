@@ -733,6 +733,7 @@ namespace ShutdownTool
                     for (int i = hl.Length - 1; i >= 0 && ls.Count < n; i--)
                     {
                         string ln = hl[i] == null ? "" : hl[i].Trim();
+                        ln = NormalizeRecentLabel(ln);
                         if (ln.Length == 0) continue;
                         if (ls.Contains(ln)) continue;
                         ls.Add(ln);

@@ -105,10 +105,10 @@ namespace ShutdownTool
             hName.Text = T("工作台", "Dashboard");
             hName.Tag = "dark-surface";
             hName.ForeColor = Color.FromArgb(247, 242, 231);
-            hName.Font = new Font("Microsoft YaHei UI", 26F, FontStyle.Bold);
+            hName.Font = new Font("Microsoft YaHei UI", 22F, FontStyle.Bold);
             hName.AutoSize = false;
             hName.BackColor = Color.Transparent;
-            hName.Size = new Size(420, 46);
+            hName.Size = new Size(380, 46);
             hName.TextAlign = ContentAlignment.MiddleLeft;
             hName.Visible = false;
             header.Controls.Add(hName);
@@ -1324,7 +1324,7 @@ namespace ShutdownTool
             pageSam.Controls.Add(sCard);
 
             Label sN = new Label();
-            sN.Text = T("一键全成就（全库直连）", "Unlock everything (direct)");
+            sN.Text = T("全库直连解锁", "Unlock everything (direct)");
             sN.ForeColor = C_TEXT;
             sN.Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold);
             sN.Location = new Point(20, 8);
@@ -1342,7 +1342,7 @@ namespace ShutdownTool
             sCard.Controls.Add(sD);
             PaperLabels(sCard, sN, sD);
 
-            Button sUnlock = MakeBtn(T("一键全成就\n（跑完全库）", "Unlock all\n(full library)"), UiKit.A(255, 92, 92), Color.White, 520, 18, 186, 68);
+            Button sUnlock = MakeBtn(T("全库直连解锁\n（逐款写入）", "Unlock all\n(full library)"), UiKit.A(255, 92, 92), Color.White, 520, 18, 186, 68);
             sUnlock.Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold);
             sUnlock.Click += (s, e) => DirectUnlockAll();
             sCard.Controls.Add(sUnlock);
@@ -1370,7 +1370,7 @@ namespace ShutdownTool
                 string p = Path.Combine(BASE_DIR, "_batch_report.txt");
                 if (!File.Exists(p))
                 {
-                    SamConsoleSet("还没有生成过解锁报告，先点一次「一键全成就」。");
+                    SamConsoleSet("还没有生成过解锁报告，先点一次「全库直连解锁」。");
                     return;
                 }
                 try { Process.Start("notepad.exe", "\"" + p + "\""); } catch { try { Process.Start("explorer.exe", "/select," + p); } catch (Exception dg2566_1) { Diag.Swallow("MainForm.Ui.cs:1212", dg2566_1); } }
@@ -1379,7 +1379,7 @@ namespace ShutdownTool
 
             Button sClr = MakeBtn(T("清空控制台", "Clear"), UiKit.A(48, 56, 70), C_SUB, 486, 210, 84, 30);
             sClr.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
-            sClr.Click += (s, e) => { SamConsoleSet(""); SamProgress(0, 0); lblSamState.Text = T("待命：点「一键全成就」开始", "Idle: press Unlock all"); };
+            sClr.Click += (s, e) => { SamConsoleSet(""); SamProgress(0, 0); lblSamState.Text = T("待命：点「全库直连解锁」开始", "Idle: press Unlock all"); };
             pageSam.Controls.Add(sClr);
 
             // v7.7：成就完成度面板（只读统计，不写账号）
@@ -1411,7 +1411,7 @@ namespace ShutdownTool
             // v8.7：控制台空着的时候不再是一大片纯黑 + 左上角一行小字，改成居中一行淡提示；
             // 一旦有输出自动让位（透明 Label，不铺色块，不会遮住后面的日志）。
             samEmpty = new Label();
-            samEmpty.Text = T("控制台就绪 · 点上方「一键全成就」后，进度与逐款结果会实时打在这里",
+            samEmpty.Text = T("控制台就绪 · 点上方「全库直连解锁」后，进度与逐款结果会实时打在这里",
                 "Console ready · press Unlock all, progress streams here");
             samEmpty.AutoSize = false;
             samEmpty.Tag = "dark-surface";
@@ -1444,7 +1444,7 @@ namespace ShutdownTool
                     e.Graphics.Clear(samHost.BackColor);
                     string text = samConsole == null ? "" : (samConsole.Text ?? "");
                     bool empty = text.Length == 0;
-                    if (empty) text = T("控制台就绪 · 点上方「一键全成就」后，进度与逐款结果会实时打在这里",
+                    if (empty) text = T("控制台就绪 · 点上方「全库直连解锁」后，进度与逐款结果会实时打在这里",
                         "Console ready · press Unlock all, progress streams here");
                     if (text.Length > 2200) text = text.Substring(text.Length - 2200);
                     Rectangle r = new Rectangle(14, 12, samHost.Width - 28, samHost.Height - 24);
@@ -1881,7 +1881,7 @@ namespace ShutdownTool
             pageMusic.Controls.Add(mTitle);
 
             Label mSub = new Label();
-            mSub.Text = T("网易云曲库在线搜索 · 一键下载 MP3 · 也支持粘贴网易云/QQ音乐等歌曲链接", "Search NetEase library & download MP3 · paste a song link to download");
+            mSub.Text = T("搜索网易云 / QQ 音乐等曲库，或粘贴歌曲链接解析下载；结果统一落到下方列表", "Search NetEase / QQ Music or paste a song link; results land in the list below");
             mSub.ForeColor = C_SUB;
             mSub.Font = new Font("Microsoft YaHei UI", 9F);
             mSub.Location = new Point(30, 68);
@@ -2297,9 +2297,9 @@ namespace ShutdownTool
             content.Controls.Add(pageValue);
 
             Label vaTitle = new Label();
-            vaTitle.Text = T("Steam 库价值", "Steam Library Value");
+            vaTitle.Text = T("库清单与估值", "Library and valuation");
             vaTitle.ForeColor = C_TEXT;
-            vaTitle.Font = new Font("Microsoft YaHei UI", 14F, FontStyle.Bold);   // v17.6：页名已上移 Header，页内降为小节标题
+            vaTitle.Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold);   // v20：页名只保留在全局页头，页内降为小节标题
             vaTitle.Location = new Point(30, 26);
             vaTitle.AutoSize = true;
             pageValue.Controls.Add(vaTitle);
@@ -2309,7 +2309,7 @@ namespace ShutdownTool
                 "Scan your local Steam entries and price them in batches at current CN store prices; unpriced/free items are not estimated or counted");
             vaSub.ForeColor = C_SUB;
             vaSub.Font = new Font("Microsoft YaHei UI", 9F);
-            vaSub.Location = new Point(30, 68);
+            vaSub.Location = new Point(30, 48);
             vaSub.AutoSize = true;
             pageValue.Controls.Add(vaSub);
 
@@ -2724,6 +2724,15 @@ namespace ShutdownTool
                 using (var br = new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0, 46, 760, 2), UiKit.A(61, 126, 255), UiKit.A(38, 43, 51), 0f))
                     e.Graphics.FillRectangle(br, 0, 46, 760, 2);
             };
+            Label tSec = new Label();
+            tSec.Text = T("计时与动作", "Timer and actions");
+            tSec.ForeColor = C_TEXT;
+            tSec.BackColor = Color.Transparent;
+            tSec.Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold);
+            tSec.Location = new Point(30, 10);
+            tSec.AutoSize = true;
+            pageTimer.Controls.Add(tSec);
+
             pageTimer.Controls.Add(topbar);
             topbar.Location = new Point(0, 2000);   // v17.6：草稿页顶无状态条，EN 已进 Header
             topbar.Visible = false;                  // v19.16：草稿顶栏不再参与布局/绘制与可访问性遍历
@@ -3681,14 +3690,14 @@ namespace ShutdownTool
             {
                 if (hName == null) return;
                 string n = T("工作台", "Dashboard"), code = "00 / DASHBOARD", d = HomeGreetingLine();
-                if (pg == pageTimer) { n = T("定时关机", "Scheduler"); code = "01 / TIMER"; d = T("定时关机 · 到点提醒 · 执行动作", "Schedule shutdown"); }
-                else if (pg == pageClean) { n = T("C盘清理", "Disk Clean"); code = "02 / CLEAN"; d = T("清理系统缓存垃圾", "Clean caches"); }
-                else if (pg == pageWatermark) { n = T("去水印", "Watermark"); code = "03 / WATERMARK"; d = T("视频 / 图片去水印", "Remove watermark"); }
-                else if (pg == pageValue) { n = T("Steam 库价值", "Library value"); code = "04 / VALUE"; d = T("库重置成本", "Library replacement cost"); }
-                else if (pg == pageSys) { n = T("电脑配置", "System"); code = "05 / SYSTEM"; d = T("硬件配置一览", "Hardware info"); }
-                else if (pg == pageVideo) { n = T("视频下载", "Video"); code = "06 / VIDEO"; d = T("全网视频链接一键下载", "Download videos"); }
-                else if (pg == pageMusic) { n = T("音乐下载", "Music"); code = "07 / MUSIC"; d = T("网易云曲库在线下载", "Download music"); }
-                else if (pg == pageSam) { n = T("Steam成就", "Achievements"); code = "08 / STEAM"; d = T("全库一键解锁成就", "Unlock achievements"); }
+                if (pg == pageTimer) { n = T("定时关机", "Scheduler"); code = "01 / TIMER"; d = T("定时、提醒与到点动作", "Schedule, remind and act"); }
+                else if (pg == pageClean) { n = T("磁盘清理", "Disk Clean"); code = "02 / CLEAN"; d = T("清理缓存、临时文件与大件", "Caches, temp files and large items"); }
+                else if (pg == pageWatermark) { n = T("去水印", "Watermark"); code = "03 / WATERMARK"; d = T("视频 / 图片链接解析", "Parse video and image links"); }
+                else if (pg == pageValue) { n = T("Steam 库价值", "Library value"); code = "04 / VALUE"; d = T("库估值与重置成本", "Library value and replacement cost"); }
+                else if (pg == pageSys) { n = T("电脑配置", "System"); code = "05 / SYSTEM"; d = T("硬件、系统与运行状态", "Hardware, OS and runtime"); }
+                else if (pg == pageVideo) { n = T("视频下载", "Video"); code = "06 / VIDEO"; d = T("视频链接解析与下载", "Parse and download video links"); }
+                else if (pg == pageMusic) { n = T("音乐下载", "Music"); code = "07 / MUSIC"; d = T("音乐搜索与链接下载", "Search and download music links"); }
+                else if (pg == pageSam) { n = T("Steam 成就", "Achievements"); code = "08 / STEAM"; d = T("成就管理与本地记录", "Achievement manager and local records"); }
                 else if (pg == pageHub) { n = T("资源中枢", "Resource Hub"); code = "09 / HUB"; d = T("发布下载 · 福利雷达 · 网卡体检 · 组件中心", "Releases · Freebies · Network · Components"); }
                 hName.Text = n;
                 hCode.Text = code;
@@ -3705,9 +3714,9 @@ namespace ShutdownTool
                 if (hbCancel1 != null) hbCancel1.Visible = showOps;
                 if (hbImm1 != null) hbImm1.Visible = showOps;
                 if (btnCond != null && btnCond.Parent == header) btnCond.Visible = showOps;
-                if (hName != null) hName.ForeColor = Color.FromArgb(247, 242, 231);
-                if (hCode != null) hCode.ForeColor = UiKit.A(45, 212, 191);
-                if (hDesc != null) hDesc.ForeColor = UiKit.A(139, 156, 176);
+                if (hName != null) hName.ForeColor = UiKit.Current.Ink;
+                if (hCode != null) hCode.ForeColor = UiKit.Current.Accent;
+                if (hDesc != null) hDesc.ForeColor = UiKit.Current.Ink2;
                 UiKit.SkinButtons(pg);   // v17.6：每次切页把该页的原生按钮重新刷一遍皮肤
             }
             catch (Exception dg4510_1) { Diag.Swallow("MainForm.Ui.cs:3156", dg4510_1); }

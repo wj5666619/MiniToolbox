@@ -55,16 +55,16 @@ namespace ShutdownTool
             content.Controls.Add(pageHub);
 
             Label cap = new Label();
-            cap.Text = T("资源中枢", "Resource Hub");
+            cap.Text = T("下载与组件", "Downloads and components");
             cap.ForeColor = C_TEXT;
             cap.BackColor = Color.Transparent;
-            cap.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Bold);
+            cap.Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold);
             cap.Location = new Point(30, 16);
             cap.AutoSize = true;
             pageHub.Controls.Add(cap);
 
             Label capSub = new Label();
-            capSub.Text = T("发布下载 · 福利雷达 · 网卡体检 · 链接解析 · 组件", "Releases · Radar · Network · Parse · Components");
+            capSub.Text = T("按来源取回资源 · 只读体检 · 组件状态一目了然", "Fetch by source · read-only checks · component status at a glance");
             capSub.ForeColor = C_SUB;
             capSub.BackColor = Color.Transparent;
             capSub.Font = new Font("Microsoft YaHei UI", 8.5F);

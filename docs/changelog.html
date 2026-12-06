@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>更新日志 · 栖岚匣 PerchMist</title>
 <meta name="description" content="栖岚匣近期版本更新日志：Windows 10/11 兼容、OCR 框选、Steam 成就库、全库核价、视频压缩、日常效率包与文件工具。" />
-<meta name="keywords" content="栖岚匣,更新日志,版本记录,CHANGELOG,v19.48.0" />
+<meta name="keywords" content="栖岚匣,更新日志,版本记录,CHANGELOG,v20.0.0" />
 <meta name="author" content="wj5666619" />
 <meta name="robots" content="index,follow" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -64,13 +64,12 @@
       <h1>每个版本，<br><span>留下可核对的改动。</span></h1>
       <p class="lead">这里只列近期版本的主要改动与构建信息；完整历史、破坏性变更与更早版本见仓库 CHANGELOG。下载二进制以 GitHub Releases 资产为准。</p>
       <div class="badges">
-        <span class="badge"><b>●</b> 最新 v19.48.0</span>
-        <span class="badge"><b>●</b> EXE 4,422,544 字节</span>
-        <span class="badge"><b>●</b> 7Z 1,709,392 字节</span>
+        <span class="badge"><b>●</b> 最新 v20.0.0</span>
+        <span class="badge"><b>●</b> EXE 4,424,080 字节</span>
         <span class="badge"><b>●</b> Authenticode Valid</span>
         <span class="badge"><b>●</b> 6 个 Release 资产</span>
       </div>
-      <p class="note">开发预更新（2026-12-06，未发版）：10 个主页面与公共控件完成视觉与文案收口，修复定时 / 资源中枢 / Steam 成就页重叠；构建 4,387,840 字节，未签名，不替代 v19.46.1。报告见 <a href="https://github.com/wj5666619/MiniToolbox/blob/main/docs/PREUPDATE-v20.md">docs/PREUPDATE-v20.md ↗</a>。</p>
+      <p class="note">v20.0.0（2026-12-06，正式版）：全页面视觉重做、文案统一、WPS / Excel 剪贴板兼容修复；<code>formaudit</code> 95 窗体 / 1593 控件 0 越界 / 0 裁切 / 0 低对比，<code>uiaudit</code> 100% / 125% / 150% 均 0 重叠。报告见 <a href="https://github.com/wj5666619/MiniToolbox/blob/main/docs/PREVIEW-v20.0.md">docs/PREVIEW-v20.0.md ↗</a>。</p>
     </div>
   </section>
 
@@ -79,7 +78,22 @@
       <div class="sec-head"><span class="idx">01<br>RELEASES</span><div><h2>近期版本。</h2><p class="sub">按时间倒序；每个版本都保留版本号、主要改动与构建结果。</p></div></div>
       <div class="timeline">
         <article class="release">
-          <div class="meta"><b>v19.48.0</b>2026-12-06<br>最新</div>
+          <div class="meta"><b>v20.0.0</b>2026-12-06<br>最新</div>
+          <div>
+            <h3>全页面视觉重做 / 文案统一 / 剪贴板兼容修复</h3>
+            <ul>
+              <li>三套主题改为「墨海 / 霜白 / 云母」，重做深海军蓝、冷纸白 + 钴蓝、暖灰 + 深矿物绿语义色；卡片玻璃强度 96 → 72，新增 1px 收边，顶部主题色条 3px → 2px。</li>
+              <li>页头主标题 26F → 22F，宽度 420 → 380；侧栏与首页统一为「磁盘清理 / Steam 估值 / Steam 成就 / 缓存与大件 / 库价值与成本」。</li>
+              <li>去掉资源中枢、Steam 库价值页内重复标题，改为「下载与组件」「库清单与估值」小节；定时页补「计时与动作」标题，消除空白玻璃带。</li>
+              <li>Steam 成就页「一键全成就」改为「全库直连解锁」，按钮说明改为「逐款写入」；旧「最近使用」里的旧页面名显示时自动迁移。</li>
+              <li>修复 WPS / Excel 复制单元格时剪贴板优先取 Bitmap 的问题：检测到 HTML / CSV / XML Spreadsheet 且有非空文本时优先保存纯文本，纯图表仍按图片记录。</li>
+              <li><code>/formaudit</code> 95 窗体 / 1593 控件 0 越界 / 0 裁切 / 0 低对比；<code>/uiaudit</code> 100% / 125% / 150% 均 321 控件 0 重叠；<code>/inputtest</code>、<code>/coretest</code>、<code>/cliptest</code> PASS。</li>
+              <li>主程序 4,424,080 字节，7z 1,709,835 字节；EXE SHA256 <code>cb48f7e6…7e3a1c</code>；Authenticode Valid。</li>
+            </ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.48.0</b>2026-12-06<br>历史</div>
           <div>
             <h3>全局输入增强 / 文本扩展 / CapsLock 方向层 / 鼠标手势</h3>
             <ul>

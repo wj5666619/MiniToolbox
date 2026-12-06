@@ -272,7 +272,7 @@ namespace ShutdownTool
             // 右上角一层主题柔光，让大片留白有质感但不抢内容
             Rectangle glow = new Rectangle(rc.Right - Math.Min(460, rc.Width), 0, Math.Min(460, rc.Width), Math.Min(270, rc.Height));
             using (LinearGradientBrush bg = new LinearGradientBrush(
-                glow, Color.FromArgb(0, tp.Accent), Color.FromArgb(tp.Light ? 13 : 22, tp.Accent), 135f))
+                glow, Color.FromArgb(0, tp.Accent), Color.FromArgb(tp.Light ? 8 : 14, tp.Accent), 135f))
                 e.Graphics.FillRectangle(bg, glow);
 
             DrawPageAccent(e.Graphics, rc);
@@ -359,7 +359,7 @@ namespace ShutdownTool
                             ColorBlend cb = new ColorBlend(3);
                             cb.Colors = new Color[] {
                                 Color.FromArgb(0, lc),
-                                Color.FromArgb(tp.Light ? 9 : 8, lc),
+                                Color.FromArgb(tp.Light ? 6 : 5, lc),
                                 Color.FromArgb(0, lc)
                             };
                             cb.Positions = new float[] { 0f, 0.5f, 1f };
@@ -384,14 +384,14 @@ namespace ShutdownTool
                 if (rc.Width < 40 || rc.Height < 40) return;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
 
-                int a1 = tp.Light ? 30 : 38;
-                int a2 = tp.Light ? 24 : 30;
+                int a1 = tp.Light ? 22 : 27;
+                int a2 = tp.Light ? 17 : 21;
                 SoftOrb(g, rc.Right - rc.Width / 9, rc.Top + rc.Height / 12,
                         Math.Max(170, rc.Width / 4), tp.AuraA, a1);
                 SoftOrb(g, rc.Left + rc.Width / 10, rc.Bottom - rc.Height / 10,
                         Math.Max(190, rc.Width / 4), tp.AuraB, a2);
                 SoftOrb(g, rc.Left + rc.Width / 2, rc.Top + rc.Height / 3,
-                        Math.Max(150, rc.Width / 6), tp.AuraA, tp.Light ? 14 : 18);
+                        Math.Max(150, rc.Width / 6), tp.AuraA, tp.Light ? 9 : 12);
 
                 // 斜向一条很薄的玻璃反光，模拟液态表面掠过的一层高光。
                 GraphicsState st = g.Save();
@@ -402,9 +402,9 @@ namespace ShutdownTool
                     Rectangle band = new Rectangle(-rc.Width / 2, 0, rc.Width, Math.Max(60, rc.Height / 7));
                     using (LinearGradientBrush sh = new LinearGradientBrush(band,
                         Color.FromArgb(0, 255, 255, 255),
-                        Color.FromArgb(tp.Light ? 20 : 12, 255, 255, 255), 90f))
+                        Color.FromArgb(tp.Light ? 12 : 8, 255, 255, 255), 90f))
                         g.FillRectangle(sh, band);
-                    using (Pen edge = new Pen(Color.FromArgb(tp.Light ? 28 : 20, 255, 255, 255), 1f))
+                    using (Pen edge = new Pen(Color.FromArgb(tp.Light ? 18 : 12, 255, 255, 255), 1f))
                         g.DrawLine(edge, band.Left, band.Bottom, band.Right, band.Bottom);
                 }
                 finally { g.Restore(st); }

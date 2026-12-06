@@ -1,7 +1,7 @@
 {
-  "version": "19.48.0",
-  "size": 4422544,
-  "sha256": "527d8b80c32da581544cf78d3311ad6be41fc8fa997600635f66d3b575fc2c00",
+  "version": "20.0.0",
+  "size": 4424080,
+  "sha256": "cb48f7e69d0139ccb3d5dd8359f1ebfd34afea9edd8adfaf7c9b9cdbbb7e3a1c",
   "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
-  "notes": "v19.48.0：Tools3000 全局输入能力。新增文本扩展（;date / ;time / ;sig 等触发词与日期、剪贴板宏）、CapsLock 方向层（CapsLock+I/J/K/L 映射方向键）、右键鼠标手势（后退 / 前进 / 切标签）；三项默认关闭，开启后才挂全局钩子，关闭立即卸载。工具包扩到 36 项，命令面板新增「全局输入增强」。"
+  "notes": "v20.0.0：全页面视觉重做（墨海 / 霜白 / 云母）、全局文案统一、WPS / Excel 剪贴板兼容修复；95 窗体 / 1593 控件 0 越界 / 0 裁切 / 0 低对比，100% / 125% / 150% DPI 均 0 重叠。"
 }

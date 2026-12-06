@@ -286,8 +286,8 @@ namespace ShutdownTool
             brand.Controls.Add(sg);
 
             Label ds = new Label();
-            ds.Text = T("20+ 个常用工具收在一个 exe：定时、清理、下载、去水印、Steam 成就；\n黑色琉璃 / 白色琉璃 / 云母三套材质，一键切换。",
-                "20+ tools in one portable exe; black glass, white glass and mica themes, no install.");
+            ds.Text = T("36 项本地能力收在一个 exe：定时、清理、下载、去水印、Steam 成就；\n墨海 / 霜白 / 云母三套材质，一键切换。",
+                "36 local tools in one portable exe; Ink Sea, Frost and Mica themes, no install.");
             ds.ForeColor = UiKit.A(146, 158, 176);
             ds.Font = new Font("Microsoft YaHei UI", 8F);
             ds.BackColor = Color.Transparent;
@@ -339,7 +339,7 @@ namespace ShutdownTool
             // ---- 功能胶囊：六格一览（可点，点了关窗直接跳该工具页） ----
             string[] chipGlyph = { "⏱", "🧹", "🎬", "🎵", "🖼", "🏆" };
             string[] chipName = {
-                T("定时关机", "Shutdown"), T("C盘清理", "Disk clean"), T("视频下载", "Video"),
+                T("定时关机", "Shutdown"), T("磁盘清理", "Disk clean"), T("视频下载", "Video"),
                 T("音乐下载", "Music"), T("去水印", "Watermark"), T("Steam 成就", "Steam")
             };
             int[] chipSlot = { 1, 2, 6, 7, 3, 8 };
@@ -1583,7 +1583,7 @@ namespace ShutdownTool
             AddSec(heads, blocks, T("v18.9 · 关于页与更新日志重做", "v18.9 · About page & changelog"),
                 new string[] {
                     T("「关于 · 软件更新」整版重做：品牌头（图标底板 / 名称 / 免费开源徽章 / 主张 / 三行简介）+ 右侧版本小卡", "About window rebuilt: brand header, version card"),
-                    T("六格功能胶囊可直接点击：定时关机 / C盘清理 / 视频下载 / 音乐下载 / 去水印 / Steam 成就，点了关窗并跳到该工具页", "Feature tiles are clickable and jump to the tool page"),
+                    T("六格功能胶囊可直接点击：定时关机 / 磁盘清理 / 视频下载 / 音乐下载 / 去水印 / Steam 成就，点了关窗并跳到该工具页", "Feature tiles are clickable and jump to the tool page"),
                     T("版本卡：当前版本大字 + 更新日志 + 复制版本号 + 检查更新 + 状态行；窗口 640×596", "Version card with state row"),
                     T("更新日志改为版本时间线：左侧强调条 + 圆点条目，新版本在前，只保留最近 10 个版本；「更新日志」入口不再弹新窗，改成在关于页内嵌展开，返回即回关于页", "Changelog is a version timeline now, shown inline in the About window")
                     ,T("新增 /about 与 /changelog 调试参数，启动 3 秒自动打开对应窗口", "New /about and /changelog switches")

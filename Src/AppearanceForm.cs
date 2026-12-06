@@ -236,7 +236,7 @@ namespace ShutdownTool
                 g.DrawString(T("界面主题", "Interface themes"), tf, tb, 24, 12);
             using (Font sf = new Font("Microsoft YaHei UI", 8F))
             using (Brush sb = new SolidBrush(Color.FromArgb(190, 255, 255, 255)))
-                g.DrawString(T("3 套材质主题 · 黑色琉璃 / 白色琉璃 / 云母", "3 material themes — black glass, white glass and mica"), sf, sb, 150, 31);
+                g.DrawString(T("3 套材质主题 · 墨海 / 霜白 / 云母", "3 material themes — Ink Sea, Frost and Mica"), sf, sb, 150, 31);
 
             using (Font hf = new Font("Microsoft YaHei UI", 12F, FontStyle.Bold))
                 TextRenderer.DrawText(g, T("选一套材质，先看缩略界面，再应用。",
