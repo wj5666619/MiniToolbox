@@ -1,5 +1,7 @@
 # 更新日志
 
+> **归档状态**：2026-12-06 发布 v20.0.0 后停止更新，仓库保持 Public，仅保留源码、文档与历史 Release。后续不再新增功能或处理新的 Issue / PR。
+
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
 ## v20.0.0 · 全页面视觉重做与收口（2026-12-06）
