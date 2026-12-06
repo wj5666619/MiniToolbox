@@ -162,7 +162,7 @@ namespace ShutdownTool
             // 最后用 Label 兜住：实心青绿底 + 居中白字 + 手型光标，点击转发给页内「开始任务」，一定能画出来
             // v17.6：z 序问题已解决，这颗改回 RoundBtn，才能跟取消 / 立即执行 / EN 一样是
             // 方案四草稿里那种圆角胶囊；Label 画出来是直角方块，四角还会顶到 Header 渐变上
-            Button lStart = MakeBtn(T("▶ 开始任务", "▶ Start"), UiKit.A(20, 122, 110), Color.White, 0, 0, 150, 34);
+            Button lStart = MakeBtn(T("开始任务", "Start"), UiKit.A(20, 122, 110), Color.White, 0, 0, 150, 34);
             hbStart1 = lStart;
             hbStart1.Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold);
             hbStart1.Click += (s, e) => { try { btnStart.PerformClick(); } catch (Exception dg1531_1) { Diag.Swallow("MainForm.Ui.cs:177", dg1531_1); } };
@@ -175,7 +175,7 @@ namespace ShutdownTool
             hbCancel1.Click += (s, e) => { try { btnCancel.PerformClick(); } catch (Exception dg1536_1) { Diag.Swallow("MainForm.Ui.cs:182", dg1536_1); } };
             header.Controls.Add(hbCancel1);
 
-            hbImm1 = MakeBtn(T("⚡ 立即执行", "⚡ Run"), UiKit.A(196, 61, 43), Color.White, 0, 0, 118, 34);
+            hbImm1 = MakeBtn(T("立即执行", "Run"), UiKit.A(196, 61, 43), Color.White, 0, 0, 118, 34);
             hbImm1.Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold);
             hbImm1.Click += (s, e) => { try { btnImm.PerformClick(); } catch (Exception dg1541_1) { Diag.Swallow("MainForm.Ui.cs:187", dg1541_1); } };
             header.Controls.Add(hbImm1);
@@ -1023,7 +1023,7 @@ namespace ShutdownTool
             pageClean.Controls.Add(cStop);
 
             // —— 三张统计卡 ——
-            string[] cZh = { "C 盘空间", "大文件占用", "已索引文件" };
+            string[] cZh = { "C 盘已用", "大文件占用", "已索引文件" };
             string[] cEn = { "Disk space", "Large files", "Indexed files" };
             Label[] cVal = new Label[3];
             Label[] cSml = new Label[3];
@@ -1280,8 +1280,8 @@ namespace ShutdownTool
             pageClean.Controls.Add(cwarn);
 
             Label cnote = new Label();
-            cnote.Text = T("清理引擎基于开源项目 Light-Help（Cotton059 · GPL-3.0）本地化集成；占用统计为本工具自研的一次性脚本遍历。",
-                "Cleanup engine: Light-Help (GPL-3.0). Disk usage scan is built in.");
+            cnote.Text = T("清理规则参考公开的 Windows 清理清单；扫描与清理逻辑均为本工具自研。",
+                "Cleanup rules follow public Windows cleanup checklists; scanner and cleaner are built in-house.");
             cnote.ForeColor = C_SUB;
             cnote.Font = new Font("Microsoft YaHei UI", 7.5F);
             cnote.Location = new Point(30, 606);
@@ -1348,7 +1348,7 @@ namespace ShutdownTool
             sCard.Controls.Add(sUnlock);
             btnUnlockDirect = sUnlock;
 
-            Button sUnlockOld = MakeBtn(T("进游戏页解锁（旧）", "Via game page"), UiKit.A(48, 56, 70), UiKit.A(160, 200, 255), 30, 210, 110, 30);
+            Button sUnlockOld = MakeBtn(T("旧版解锁", "Legacy unlock"), UiKit.A(48, 56, 70), UiKit.A(160, 200, 255), 30, 210, 110, 30);
             sUnlockOld.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             sUnlockOld.Click += (s, e) => UnlockAllSam();
             pageSam.Controls.Add(sUnlockOld);
@@ -1668,7 +1668,7 @@ namespace ShutdownTool
             lblBiliPage.Text = T("选择分P", "Select part");
             lblBiliPage.ForeColor = C_SUB;
             lblBiliPage.Font = new Font("Microsoft YaHei UI", 7.5F);
-            lblBiliPage.Location = new Point(548, 240);
+            lblBiliPage.Location = new Point(548, 234);
             lblBiliPage.AutoSize = true;
             lblBiliPage.Visible = false;
             pageVideo.Controls.Add(lblBiliPage);
@@ -1692,7 +1692,7 @@ namespace ShutdownTool
             cmbVFormat.Visible = false;
             pageVideo.Controls.Add(cmbVFormat);
             Button vFmtDrop = MakeDropMain(cmbVFormat, 30, 224, 430, 30);
-            vFmtDrop.Text = T("清晰度 / 格式 · 请先解析链接", "Quality / Format · parse first") + "   v";
+            vFmtDrop.Text = T("清晰度 / 格式 · 请先解析链接", "Quality / Format · parse first");
             pageVideo.Controls.Add(vFmtDrop);
 
             btnVDl = MakeBtn(T("开始下载", "Download"), UiKit.ThemeColor, Color.White, 472, 224, 100, 30);
@@ -1700,7 +1700,7 @@ namespace ShutdownTool
             pageVideo.Controls.Add(btnVDl);
 
             Label vDirL = new Label();
-            vDirL.Text = T("保存到", "Save to");
+            vDirL.Text = T("下载目录", "Download folder");
             vDirL.ForeColor = UiKit.Paper ? Color.FromArgb(42, 37, 31) : Color.FromArgb(237, 242, 246);
             vDirL.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
             vDirL.Location = new Point(30, 270);
@@ -1709,11 +1709,13 @@ namespace ShutdownTool
             pageVideo.Controls.Add(vDirL);
 
             lblVDir = new Label();
-            lblVDir.Text = T("保存到 · ", "Save to · ") + vOutDir;
+            lblVDir.Text = vOutDir;
             lblVDir.ForeColor = C_SUB;
             lblVDir.Font = new Font("Microsoft YaHei UI", 8.5F);
             lblVDir.Location = new Point(30, 294);
-            lblVDir.AutoSize = true;
+            lblVDir.Size = new Size(430, 22);
+            lblVDir.AutoSize = false;
+            lblVDir.AutoEllipsis = true;
             pageVideo.Controls.Add(lblVDir);
 
             Label vProxyL = new Label();
@@ -3227,14 +3229,14 @@ namespace ShutdownTool
             bubble3.Controls.Add(btnChain);
 
             Label advTip = new Label();
-            advTip.Text = T("ⓘ 建议开启「到点弹窗确认」", "ⓘ Keep confirm on");
+            advTip.Text = T("建议开启到点确认", "Keep confirm on");
             advTip.ForeColor = UiKit.A(150, 164, 182);
             advTip.Font = new Font("Microsoft YaHei UI", 8F);
             advTip.BackColor = UiKit.A(15, 23, 33);
             advTip.TextAlign = ContentAlignment.MiddleLeft;
             advTip.Padding = new Padding(8, 0, 6, 0);
-            advTip.Location = new Point(14, 170);
-            advTip.Size = new Size(242, 28);
+            advTip.Location = new Point(140, 170);
+            advTip.Size = new Size(120, 28);
             bubble3.Controls.Add(advTip);
 
             Label go3 = new Label();
@@ -3370,19 +3372,19 @@ namespace ShutdownTool
             hint.AutoSize = true;
             inputbar.Controls.Add(hint);
 
-            btnStart = MakeBtn(T("▶ 开始任务", "▶ Start Task"), UiKit.A(43, 95, 208), Color.White, 130, 38, 190, 48);
+            btnStart = MakeBtn(T("开始任务", "Start Task"), UiKit.A(43, 95, 208), Color.White, 130, 38, 190, 48);
             btnStart.Click += (s, e) => StartTask();
             inputbar.Controls.Add(btnStart);
 
-            btnCancel = MakeBtn(T("✖ 取消任务", "✖ Cancel"), C_BUBBLE_ALT(), UiKit.A(154, 164, 178), 350, 38, 190, 48);
+            btnCancel = MakeBtn(T("取消任务", "Cancel"), C_BUBBLE_ALT(), UiKit.A(154, 164, 178), 350, 38, 190, 48);
             btnCancel.Click += (s, e) => CancelTask();
             inputbar.Controls.Add(btnCancel);
 
-            btnImm = MakeBtn(T("⚡ 立即执行", "⚡ Run Now"), UiKit.A(196, 61, 43), Color.White, 570, 38, 190, 48);
+            btnImm = MakeBtn(T("立即执行", "Run Now"), UiKit.A(196, 61, 43), Color.White, 570, 38, 190, 48);
             btnImm.Click += (s, e) => Immediate();
             inputbar.Controls.Add(btnImm);
 
-            btnCond = MakeBtn(T("⚙ 智能条件", "⚙ Triggers"), C_BUBBLE_ALT(), UiKit.A(160, 200, 255), 0, 0, 132, 30);
+            btnCond = MakeBtn(T("智能条件", "Triggers"), C_BUBBLE_ALT(), UiKit.A(160, 200, 255), 0, 0, 132, 30);
             btnCond.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
             btnCond.Click += (s, e) =>
             {
@@ -3392,7 +3394,7 @@ namespace ShutdownTool
             };
             bubble3.Controls.Add(btnCond);
             btnCond.Size = new Size(114, 28);
-            btnCond.Location = new Point(14, 138);
+            btnCond.Location = new Point(14, 170);
 
             UpdateModeUI();
         }
@@ -3521,7 +3523,7 @@ namespace ShutdownTool
         Button MakeDropMain(ComboBox cb, int x, int y, int w, int h)
         {
             string initDropTxt = string.IsNullOrEmpty(cb.Text) ? T("请先解析链接", "Parse link first") : cb.Text;
-            Button b = MakeBtn(initDropTxt + "   v", UiKit.Paper ? UiKit.Current.SurfaceAlt : C_INPUT,
+            Button b = MakeBtn(initDropTxt + "  ▾", UiKit.Paper ? UiKit.Current.SurfaceAlt : C_INPUT,
                 UiKit.Paper ? UiKit.Ink : C_INPUT_TEXT, x, y, w, h);
             cb.Visible = false;   // 系统下拉框在浅纸/深绿上都会露白，交互统一交给上面的自绘按钮
             b.Tag = "drop";

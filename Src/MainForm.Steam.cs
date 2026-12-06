@@ -406,7 +406,7 @@ namespace ShutdownTool
                 if (samTestMode) { SamSetState("【自测】找不到 steam_api64.dll", "TEST: steam_api64.dll missing"); return; }
                 SamSetState("找不到 steam_api64.dll：直连通道不可用", "steam_api64.dll missing: direct path unavailable");
                 SamConsoleSet("【未开始】没找到 steam_api64.dll，直连写入需要它。\r\n通常是 Steam 没装全或装在非常规目录；"
-                    + "确实想试试旧办法就点下面「进游戏页解锁（旧）」。");
+                    + "确实想试试旧办法就点下面「旧版解锁」。");
                 return;
             }
             List<SchemaGame> games = ScanSchemaGames();
@@ -898,8 +898,8 @@ namespace ShutdownTool
             {
                 if (samTestMode) { SamSetState("【自测】未找到游戏列表", "TEST: picker list not found"); return; }
                 EnsureSamEmbedded();
-                SamSetState("已启动成就管理器列表，等它加载完再点一次「进游戏页解锁（旧）」", "SAM picker launching; press the legacy button again once loaded");
-                SamConsoleSet("【旧路径】没有读到 appid 清单，已改为启动成就管理器列表。\r\n等列表加载出来后，再点一次「进游戏页解锁（旧）」。");
+                SamSetState("已启动成就管理器列表，等它加载完再点一次「旧版解锁」", "SAM picker launching; press the legacy button again once loaded");
+                SamConsoleSet("【旧路径】没有读到 appid 清单，已改为启动成就管理器列表。\r\n等列表加载出来后，再点一次「旧版解锁」。");
                 return;
             }
             samBatchRunning = true;

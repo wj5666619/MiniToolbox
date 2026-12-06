@@ -1581,7 +1581,7 @@ namespace ShutdownTool
             if (d.ShowDialog(this) == DialogResult.OK)
             {
                 vOutDir = d.SelectedPath;
-                lblVDir.Text = T("保存到 · ", "Save to · ") + vOutDir;
+                lblVDir.Text = vOutDir;
             }
         }
 

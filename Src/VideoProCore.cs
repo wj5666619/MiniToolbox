@@ -158,6 +158,11 @@ namespace ShutdownTool
 
         public static string Run(string exe, string args, int timeoutMs, Action<string> log)
         {
+            return Run(exe, args, timeoutMs, log, null);
+        }
+
+        public static string Run(string exe, string args, int timeoutMs, Action<string> log, Func<bool> cancelled)
+        {
             ProcessStartInfo psi = new ProcessStartInfo(exe, args);
             psi.UseShellExecute = false;
             psi.CreateNoWindow = true;
@@ -169,6 +174,11 @@ namespace ShutdownTool
             DateTime start = DateTime.Now;
             while (!p.HasExited)
             {
+                if (cancelled != null && cancelled())
+                {
+                    try { p.Kill(); } catch (Exception dg182c_1) { Diag.Swallow("VideoProCore.cs:cancel", dg182c_1); }
+                    break;
+                }
                 string ln = p.StandardError.ReadLine();
                 if (ln != null && ln.Length > 0)
                 {

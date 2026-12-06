@@ -442,6 +442,11 @@ namespace ShutdownTool
         /// <summary>同步启动进程并收集输出；timeoutMs&lt;=0 表示不限时。</summary>
         public static string Run(string exe, string args, int timeoutMs, out int exitCode)
         {
+            return Run(exe, args, timeoutMs, out exitCode, null);
+        }
+
+        public static string Run(string exe, string args, int timeoutMs, out int exitCode, Func<bool> cancelled)
+        {
             exitCode = -1;
             if (string.IsNullOrEmpty(exe) || !File.Exists(exe)) return "找不到程序：" + exe;
             try
@@ -470,6 +475,11 @@ namespace ShutdownTool
                 DateTime t0 = DateTime.Now;
                 while (!p.HasExited)
                 {
+                    if (cancelled != null && cancelled())
+                    {
+                        try { p.Kill(); } catch { }
+                        break;
+                    }
                     if (timeoutMs > 0 && (DateTime.Now - t0).TotalMilliseconds > timeoutMs)
                     {
                         try { p.Kill(); } catch { }

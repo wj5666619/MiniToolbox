@@ -56,10 +56,16 @@ namespace ShutdownTool
 
         public static bool Cut(string src, string dst, double start, double end, out string err, Action<string> log)
         {
+            return Cut(src, dst, start, end, out err, log, null);
+        }
+
+        public static bool Cut(string src, string dst, double start, double end, out string err, Action<string> log, Func<bool> cancelled)
+        {
             err = "";
             try
             {
                 if (!File.Exists(src)) { err = "找不到源文件"; return false; }
+                if (cancelled != null && cancelled()) { err = "已取消"; return false; }
                 double total = Duration(src);
                 if (total <= 0) { err = "读不出视频时长"; return false; }
                 if (start < 0) start = 0;
@@ -70,9 +76,15 @@ namespace ShutdownTool
                 if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
                 if (File.Exists(dst)) File.Delete(dst);
 
-                string args = "-hide_banner -y -ss " + Fmt(start) + " -i \"" + src + "\" -t " + Fmt(end - start)
+                string args = "-hide_banner -y -i \"" + src + "\" -ss " + Fmt(start) + " -t " + Fmt(end - start)
                     + " -map 0 -c copy -avoid_negative_ts make_zero \"" + dst + "\"";
-                string o = VideoProCore.Run(Ffmpeg(), args, 0, log);
+                string o = VideoProCore.Run(Ffmpeg(), args, 0, log, cancelled);
+                if (cancelled != null && cancelled())
+                {
+                    err = "已取消";
+                    try { if (File.Exists(dst)) File.Delete(dst); } catch { }
+                    return false;
+                }
                 if (!File.Exists(dst) || new FileInfo(dst).Length <= 0)
                 {
                     err = "无损剪切失败：" + Tail(o);

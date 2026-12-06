@@ -117,7 +117,11 @@ namespace ShutdownTool
                 ctrl++;
                 int pw = parent.ClientSize.Width, ph = parent.ClientSize.Height;
                 bool tinyForm = parent is Form && (pw < 260 || ph < 180);
-                if (!tinyForm && pw > 0 && ph > 0 && c.Dock == DockStyle.None && (c.Right > pw + 2 || c.Bottom > ph + 2))
+                // v20：AutoScroll 容器里的越界控件是“可滚动内容”，不是布局溢出。
+                // 以前 EnhanceHubForm 的 21 张卡片全被记成 OVF，把真 Bug 淹没在误报里。
+                ScrollableControl sc = parent as ScrollableControl;
+                bool scrollable = sc != null && sc.AutoScroll;
+                if (!tinyForm && !scrollable && pw > 0 && ph > 0 && c.Dock == DockStyle.None && (c.Right > pw + 2 || c.Bottom > ph + 2))
                 {
                     ovf++;
                     r.AppendLine("  OVF " + formName + " /" + c.GetType().Name + " " + c.Name + " " + c.Bounds + " parent=" + pw + "x" + ph);

@@ -59,7 +59,7 @@ namespace ShutdownTool
             cap.ForeColor = C_TEXT;
             cap.BackColor = Color.Transparent;
             cap.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Bold);
-            cap.Location = new Point(30, 20);
+            cap.Location = new Point(30, 16);
             cap.AutoSize = true;
             pageHub.Controls.Add(cap);
 
@@ -68,7 +68,7 @@ namespace ShutdownTool
             capSub.ForeColor = C_SUB;
             capSub.BackColor = Color.Transparent;
             capSub.Font = new Font("Microsoft YaHei UI", 8.5F);
-            capSub.Location = new Point(30, 44);
+            capSub.Location = new Point(30, 46);
             capSub.AutoSize = true;
             pageHub.Controls.Add(capSub);
 

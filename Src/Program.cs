@@ -168,6 +168,24 @@ namespace ShutdownTool
             {
                 if (string.Equals(allArgs[i], "/rollback", StringComparison.OrdinalIgnoreCase)) { DoRollback(); return; }
             }
+            // v20 Phase 0：无窗口自测 ProjectStore / JobEngine，不启动 UI
+            for (int i = 1; i < allArgs.Length; i++)
+            {
+                if (string.Equals(allArgs[i], "/coretest", StringComparison.OrdinalIgnoreCase))
+                {
+                    Environment.ExitCode = CoreSelfTest.Run();
+                    return;
+                }
+            }
+            // v20 Phase 1：无窗口自测媒体工程 / 探测 / 剪切 / Whisper SRT
+            for (int i = 1; i < allArgs.Length; i++)
+            {
+                if (string.Equals(allArgs[i], "/mediatest", StringComparison.OrdinalIgnoreCase))
+                {
+                    Environment.ExitCode = MediaSelfTest.Run();
+                    return;
+                }
+            }
             // v19.6：/go:home 这类参数在二次启动时送给已运行实例，不重复开窗口
             string goSlot = "";
             for (int i = 1; i < allArgs.Length; i++)
@@ -197,7 +215,7 @@ namespace ShutdownTool
             Application.ThreadException += (s, e) => CrashLog(e.Exception);
             AppDomain.CurrentDomain.UnhandledException += (s, e) => CrashLog(e.ExceptionObject as Exception);
             // v19.7：正常退出也留一行，日志首尾完整才好判断「是崩了还是关了」
-            Application.ApplicationExit += delegate (object s, EventArgs e) { Diag.Shutdown("正常退出", runClock.ElapsedMilliseconds); try { Audit.Write("退出", "运行 " + (int)(runClock.ElapsedMilliseconds / 1000) + " 秒"); } catch (Exception dg200a_1) { Diag.Swallow("Program.cs:exit", dg200a_1); } };
+            Application.ApplicationExit += delegate (object s, EventArgs e) { Diag.Shutdown("正常退出", runClock.ElapsedMilliseconds); try { Audit.Write("退出", "运行 " + (int)(runClock.ElapsedMilliseconds / 1000) + " 秒"); } catch (Exception dg200a_1) { Diag.Swallow("Program.cs:exit", dg200a_1); } try { CoreBootstrap.Shutdown(); } catch (Exception dg200a_2) { Diag.Swallow("Program.cs:coreExit", dg200a_2); } };
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             // v19.13：内置工具站用的 WebView2 托管程序集随 exe 一起打包，启动时先挂程序集解析
@@ -217,6 +235,18 @@ namespace ShutdownTool
             try { Sfx.Init(Path.GetDirectoryName(Application.ExecutablePath)); } catch (Exception dg210_1) { Diag.Swallow("Program.cs:210", dg210_1); }
             try { Ui2.LoadUiScale(); } catch (Exception dg211_1) { Diag.Swallow("Program.cs:211", dg211_1); }
             Ui2.StartWatch();
+
+            // v20 Phase 1：直接进入媒体工作台，方便验收；正常入口仍从主界面打开
+            for (int i = 1; i < allArgs.Length; i++)
+            {
+                if (string.Equals(allArgs[i], "/mediastudio", StringComparison.OrdinalIgnoreCase))
+                {
+                    try { TaskHub.Init(baseDir); } catch (Exception dgMsi_2) { Diag.Swallow("Program.cs:mediastudio-taskhub", dgMsi_2); }
+                    try { CoreBootstrap.Init(baseDir); } catch (Exception dgMsi_1) { Diag.Swallow("Program.cs:mediastudio", dgMsi_1); }
+                    Application.Run(new MediaStudioForm(""));
+                    return;
+                }
+            }
 
             // 启动动画开关：默认播放；带任何 /测试参数 时自动跳过；/splash 强制播放，/nosplash 强制跳过
             bool forceSplash = false, skipSplash = false;

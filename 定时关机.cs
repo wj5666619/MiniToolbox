@@ -214,6 +214,21 @@ class RoundBtn : Button
             base.OnSizeChanged(e);
             ShapeRegion();
         }
+        Color PickTextInk(Color surface)
+        {
+            if (surface.A < 255) surface = UiKit.Composite(surface, Bg);
+            Color best = Color.White;
+            double bestCr = -1;
+            Color[] cand = new Color[] { Color.White, UiKit.Current.Ink, UiKit.Current.AccentInk, Color.FromArgb(10, 14, 20) };
+            for (int i = 0; i < cand.Length; i++)
+            {
+                Color cc = cand[i];
+                if (cc.A < 255) cc = UiKit.Composite(cc, surface);
+                double cr = UiKit.ContrastRatio(cc, surface);
+                if (cr > bestCr) { bestCr = cr; best = cc; }
+            }
+            return best;
+        }
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
@@ -347,7 +362,20 @@ class RoundBtn : Button
                     }
                 }
                 else
-                    TextRenderer.DrawText(g, Text, Font, rc, Enabled ? Fg : UiKit.A(150, 160, 176), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                {
+                    // v20 预更新：白色琉璃下按钮会被映射成浅玻璃面，构造时按原始底色选的白字
+                    // 在“浅底 + 高光”上会失读。这里按实际画出来的表面重新取对比度最高的字色。
+                    Color paintBg = ghost
+                        ? (onLightSurface
+                            ? UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraA, 0.18f)
+                            : UiKit.Composite(UiKit.AA(34, 255, 255, 255), UiKit.Current.HeadTop))
+                        : (onLightSurface && UiKit.Lum(c) > 0.80f
+                            ? UiKit.Blend(UiKit.Blend(c, UiKit.Current.AuraA, 0.26f), UiKit.Blend(c, UiKit.Current.AuraB, 0.16f), 0.5f)
+                            : c);
+                    Color textInk = PickTextInk(paintBg);
+                    if (!Enabled) textInk = UiKit.Composite(UiKit.AA(150, textInk.R, textInk.G, textInk.B), paintBg);
+                    TextRenderer.DrawText(g, Text, Font, rc, textInk, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                }
             }
         }
         protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
