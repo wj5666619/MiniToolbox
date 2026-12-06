@@ -40,6 +40,10 @@
 | 工具包截图 | `/hubshot` | 已生成 `_enhancehub.png`，标题与两卡正常 |
 | 全窗体审计 | `/formaudit` | 92 窗体 / 91 审计 / 1560 控件；`ovf=0 clip=0 lowcontrast=0` |
 | 主页面布局 | `/uiaudit` | 321 控件；`overflow=0 clipped=0 overlap=0`；最差对比度 5.9 |
+| 跨版本自动更新 | v19.46.1 副本 `/updatetest` | PASS；4,337,552 字节 → 4,408,208 字节，SHA256 与发布包一致，`上一版_小工具箱.exe` 保留，自动重启 |
+| Pages 线上清单 | `update.json` | 200；`version=19.47.0 / size=4408208 / sha256=188ee787…` |
+| Release 线上下载 | `releases/latest/download/MiniToolbox.exe` | 4,408,208 字节，SHA256 与 `update.json` 一致（镜像下载校验） |
+| 自动更新源回退 | `/upctest` | PASS；9 候选源读取成功，404 错误路径能被正确捕获 |
 
 ## 4. 构建与校验
 
