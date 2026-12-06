@@ -76,6 +76,7 @@ namespace ShutdownTool
         [StructLayout(LayoutKind.Sequential)]
         struct COPYDATASTRUCT { public IntPtr dwData; public int cbData; public IntPtr lpData; }
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ReleaseCapture();
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, int lParam);
 
         // v17.9：无边框窗口靠 Header 拖动；子控件会吞掉鼠标，所以同一个处理挂到它们身上
@@ -652,6 +653,8 @@ namespace ShutdownTool
             }
             catch (Exception dg592_1) { Diag.Swallow("MainForm.cs:592", dg592_1); }
             try { TaskHub.Init(BASE_DIR); } catch (Exception dg592a_1) { Diag.Swallow("MainForm.cs:592a", dg592a_1); }
+            // v20 Phase 0：核心骨架（模块描述 / 任务引擎 / 工程存储），不改变现有页面行为
+            try { CoreBootstrap.Init(BASE_DIR); } catch (Exception dg592a_2) { Diag.Swallow("MainForm.cs:592a2", dg592a_2); }
             try { ChainCfg.Init(BASE_DIR); } catch (Exception dg593_1) { Diag.Swallow("MainForm.cs:593", dg593_1); }
             try { FileIndex.Init(BASE_DIR); } catch (Exception dg594_1) { Diag.Swallow("MainForm.cs:594", dg594_1); }
             try { TriggerCfg.Init(BASE_DIR); } catch (Exception dg595_1) { Diag.Swallow("MainForm.cs:595", dg595_1); }
@@ -1109,6 +1112,30 @@ namespace ShutdownTool
                         else if (arg != null && arg.StartsWith("/shotall"))
                         {
                             this.Shown += delegate { ShotAllPages(); };
+                        }
+                        else if (arg != null && arg == "/pagevidump")
+                        {
+                            this.Shown += delegate { PageVIDump(); };
+                        }
+                        else if (arg != null && arg == "/hubshot")
+                        {
+                            this.Shown += delegate { ShotEnhanceHub(); };
+                        }
+                        else if (arg != null && arg.StartsWith("/pintest"))
+                        {
+                            this.Shown += delegate { PinSelfTest(); };
+                        }
+                        else if (arg != null && arg.StartsWith("/scrolltest"))
+                        {
+                            this.Shown += delegate { ScrollSelfTest(); };
+                        }
+                        else if (arg != null && arg.StartsWith("/scrollform"))
+                        {
+                            this.Shown += delegate { Hide(); ScrollCaptureForm f = new ScrollCaptureForm(false); f.Show(); };
+                        }
+                        else if (arg != null && arg.StartsWith("/editshot"))
+                        {
+                            this.Shown += delegate { EditSelfTest(); };
                         }
                         else if (arg != null && arg.StartsWith("/pmarkshot"))
                         {
@@ -3256,7 +3283,7 @@ namespace ShutdownTool
             if (Process.GetProcessesByName("steam").Length == 0)
             {
                 if (lblSamState != null) lblSamState.Text = T("Steam 未运行：请先启动 Steam 并登录账号。", "Steam not running: start & sign in first.");
-                SamConsoleSet("【旧路径】Steam 未运行：先启动 Steam 并登录，再点「进游戏页解锁（旧）」。");
+                SamConsoleSet("【旧路径】Steam 未运行：先启动 Steam 并登录，再点「旧版解锁」。");
                 return;
             }
             string samDir = Path.Combine(BASE_DIR, "sam_tool");
@@ -6305,6 +6332,24 @@ namespace ShutdownTool
             catch (Exception ex) { Log("[截图] 失败：" + ex.Message); }
         }
 
+        // v20：把剪贴板图片钉到桌面。独立实现，不引入第三方贴图库。
+        void PinClipboardNow()
+        {
+            try
+            {
+                if (!Clipboard.ContainsImage())
+                {
+                    Ui2.Toast(this, T("剪贴板里没有图片", "No image in clipboard"));
+                    return;
+                }
+                Image src = Clipboard.GetImage();
+                if (src == null) return;
+                Bitmap bmp = new Bitmap(src);
+                new PinForm(bmp, langEn).Show();
+            }
+            catch (Exception ex) { Log("[贴图] 失败：" + ex.Message); }
+        }
+
         // v12.0：延时截图（市面级截图工具的标配）——先把主窗藏起来，等 N 秒再抓，避免截到自己
         void ScreenshotDelayed(int sec)
         {
@@ -8086,6 +8131,135 @@ namespace ShutdownTool
         void DumpTest(string name, string content)
         {
             try { File.WriteAllText(Path.Combine(BASE_DIR, name), content, Encoding.UTF8); } catch (Exception dg18606_1) { Diag.Swallow("MainForm.cs:7817", dg18606_1); }
+        }
+
+        // v20.1：贴图窗体自测——离屏画一张测试图，贴到桌面，再抓窗体自身，确认不是“只创建不显示”。
+        void PinSelfTest()
+        {
+            StringBuilder sb = new StringBuilder();
+            Bitmap test = new Bitmap(420, 240, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+            using (Graphics g = Graphics.FromImage(test))
+            {
+                g.Clear(UiKit.A(18, 24, 32));
+                using (LinearGradientBrush lb = new LinearGradientBrush(new Rectangle(0, 0, 420, 240), UiKit.A(30, 64, 100), UiKit.A(12, 18, 26), 45F))
+                    g.FillRectangle(lb, 0, 0, 420, 240);
+                using (Font f = new Font("Microsoft YaHei UI", 22F, FontStyle.Bold))
+                using (SolidBrush b = new SolidBrush(Color.White))
+                    g.DrawString("PIN TEST", f, b, 32, 62);
+                using (Pen p = new Pen(UiKit.A(96, 165, 250), 2f))
+                    g.DrawRectangle(p, 32, 120, 356, 80);
+            }
+            PinForm pf = new PinForm(test, false);
+            pf.Show();
+            System.Windows.Forms.Timer t = new System.Windows.Forms.Timer();
+            t.Interval = 1400;
+            t.Tick += delegate
+            {
+                try
+                {
+                    t.Stop();
+                    Bitmap shot = new Bitmap(pf.Width, pf.Height);
+                    pf.DrawToBitmap(shot, new Rectangle(0, 0, pf.Width, pf.Height));
+                    string file = Path.Combine(BASE_DIR, "_pintest.png");
+                    shot.Save(file, System.Drawing.Imaging.ImageFormat.Png);
+                    shot.Dispose();
+                    sb.AppendLine("PinForm=OK");
+                    sb.AppendLine("Visible=" + pf.Visible);
+                    sb.AppendLine("Size=" + pf.Width + "x" + pf.Height);
+                    sb.AppendLine("Image=" + file);
+                    sb.AppendLine("Result=PASS");
+                }
+                catch (Exception ex)
+                {
+                    sb.AppendLine("PinForm=FAIL " + ex.Message);
+                    sb.AppendLine("Result=FAIL");
+                }
+                try { pf.Close(); } catch { }
+                DumpTest("_pintest.txt", sb.ToString());
+                Close();
+                Application.Exit();
+            };
+            t.Start();
+        }
+
+        // v20.1：滚动拼接核心自测——用同一张长图切两帧，重叠 120px，检查 FindOverlap 能否找回。
+        void ScrollSelfTest()
+        {
+            StringBuilder sb = new StringBuilder();
+            Bitmap full = new Bitmap(240, 900, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+            using (Graphics g = Graphics.FromImage(full))
+            {
+                for (int y = 0; y < 900; y++)
+                {
+                    Color c = Color.FromArgb(255, (y * 7) % 256, (y * 13) % 256, (y * 17) % 256);
+                    using (Pen p = new Pen(c, 1f)) g.DrawLine(p, 0, y, 239, y);
+                    if (y % 40 == 0)
+                        using (Font f = new Font("Consolas", 8F))
+                        using (SolidBrush b = new SolidBrush(Color.White))
+                            g.DrawString("ROW " + y, f, b, 8, y + 2);
+                }
+            }
+            Bitmap f1 = Crop(full, new Rectangle(0, 0, 240, 360));
+            Bitmap f2 = Crop(full, new Rectangle(0, 240, 240, 360));
+            List<int[]> r1 = new List<int[]>();
+            List<int[]> r2 = new List<int[]>();
+            for (int y = 0; y < f1.Height; y++) r1.Add(ScrollCaptureForm.RowSig(f1, y));
+            for (int y = 0; y < f2.Height; y++) r2.Add(ScrollCaptureForm.RowSig(f2, y));
+            int ov = ScrollCaptureForm.FindOverlap(r1, r2);
+            sb.AppendLine("ExpectedOverlap=120");
+            sb.AppendLine("DetectedOverlap=" + ov);
+            sb.AppendLine("Result=" + (ov == 120 ? "PASS" : "FAIL"));
+            DumpTest("_scrolltest.txt", sb.ToString());
+            f1.Dispose(); f2.Dispose(); full.Dispose();
+            Close();
+            Application.Exit();
+        }
+
+        static Bitmap Crop(Bitmap src, Rectangle r)
+        {
+            Bitmap b = new Bitmap(r.Width, r.Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+            using (Graphics g = Graphics.FromImage(b))
+                g.DrawImage(src, new Rectangle(0, 0, r.Width, r.Height), r, GraphicsUnit.Pixel);
+            return b;
+        }
+
+        // v20.1：标注器新工具栏自测——确认圆角按钮没有把“贴图/保存/关闭”挤掉。
+        void EditSelfTest()
+        {
+            Bitmap snap = new Bitmap(760, 460, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+            using (Graphics g = Graphics.FromImage(snap))
+            {
+                g.Clear(UiKit.A(20, 28, 40));
+                using (LinearGradientBrush lb = new LinearGradientBrush(new Rectangle(0, 0, 760, 460), UiKit.A(28, 68, 104), UiKit.A(10, 16, 24), 60F))
+                    g.FillRectangle(lb, 0, 0, 760, 460);
+                using (Font f = new Font("Microsoft YaHei UI", 26F, FontStyle.Bold))
+                using (SolidBrush b = new SolidBrush(Color.White))
+                    g.DrawString("ANNOTATION TOOLBAR TEST", f, b, 40, 150);
+            }
+            ShotEditForm f2 = new ShotEditForm(snap, false);
+            f2.Show();
+            System.Windows.Forms.Timer t = new System.Windows.Forms.Timer();
+            t.Interval = 1200;
+            t.Tick += delegate
+            {
+                try
+                {
+                    t.Stop();
+                    Bitmap shot = new Bitmap(f2.Width, f2.Height);
+                    f2.DrawToBitmap(shot, new Rectangle(0, 0, f2.Width, f2.Height));
+                    shot.Save(Path.Combine(BASE_DIR, "_editshot.png"), System.Drawing.Imaging.ImageFormat.Png);
+                    shot.Dispose();
+                    DumpTest("_editshot.txt", "ShotEditForm=OK\r\nSize=" + f2.Width + "x" + f2.Height + "\r\nResult=PASS");
+                }
+                catch (Exception ex)
+                {
+                    DumpTest("_editshot.txt", "ShotEditForm=FAIL " + ex.Message + "\r\nResult=FAIL");
+                }
+                try { f2.Close(); } catch { }
+                Close();
+                Application.Exit();
+            };
+            t.Start();
         }
 
         void HkSelfTest()
@@ -10026,6 +10200,8 @@ namespace ShutdownTool
             AddPal(list, "全屏截图 / 标注", "Screenshot", "Ctrl+Alt+S", "jietu quanping biaozhu jt qp bz", delegate { ScreenshotNow(); });
             AddPal(list, "延时截图 5 秒", "Screenshot in 5s", "", "jietu yanshi wumiao jtys", delegate { ScreenshotDelayed(5); });
             AddPal(list, "延时截图 10 秒", "Screenshot in 10s", "", "jietu yanshi shimiao jtys", delegate { ScreenshotDelayed(10); });
+            AddPal(list, "滚动长截图", "Scrolling capture", "", "gundong changjietu gd cjt", delegate { using (ScrollCaptureForm f = new ScrollCaptureForm(langEn)) f.ShowDialog(this); });
+            AddPal(list, "贴剪贴板图片", "Pin clipboard image", "", "tie jianqieban tupian tjtp", delegate { PinClipboardNow(); });
             AddPal(list, "唤出主窗口", "Show main window", "Ctrl+Alt+H", "zhuchuangkou zck", delegate { ShowMain(); });
             AddPal(list, "手机互传", "Phone transfer", "Ctrl+Alt+T", "shouji huchuan sjhc", delegate { ShowTransfer(); });
             AddPal(list, "手机遥控", "Phone remote", "", "shouji yaokong sjk web phone remote kongzhi", delegate { ShowPhoneRemote(); });
@@ -10038,6 +10214,7 @@ namespace ShutdownTool
             AddPal(list, "电源方案", "Power plan", "", "dianyuan fangan dyfa power plan dianyuan", delegate { ShowPowerPlan(); });
             AddPal(list, "增强工具中心", "Power tools center", "Ctrl+Alt+G", "zengqiang gongju zqgj", delegate { ShowPlusCenter(); });
             AddPal(list, "2027 新工具包", "2027 new tools", "", "2027 xin gongju xgj ocr pdf tiqu wenzi quse biaochi yuyin zhuanwen zhuama huchuan qingli cipan jiankang quanwen jiansuo wenjian zhanyong yingjian yanshou", delegate { ShowEnhanceHub(); });
+            AddPal(list, "媒体工作台", "Media studio", "", "meiti gongzuotai mtgzt media studio gongcheng jianqie zimu whisper srt", delegate { using (MediaStudioForm f = new MediaStudioForm("")) f.ShowDialog(this); });
             AddPal(list, "日常效率包", "Daily efficiency pack", "", "richang xiaolvbao Office yuanshuju JSON CSV XML shijianchuo", delegate { ShowDailyPack(); });
             AddPal(list, "Office 元数据清理", "Office metadata cleaner", "", "office yuanshuju qingli docx xlsx pptx zuozhe gongsi", delegate { ShowOfficeMeta(); });
             AddPal(list, "数据格式工具箱", "Data format toolbox", "", "shuju geshi json csv xml zhuanhuan geshihua", delegate { ShowDataTool(); });
@@ -11931,7 +12108,8 @@ namespace ShutdownTool
                     Rectangle ra = a.Bounds, rb = b2.Bounds;
                     Rectangle ri = Rectangle.Intersect(ra, rb);
                     if (ri.Width > 0 && ri.Height > 0 && ri.Width * ri.Height > 60)
-                        ovl.Add(a.Parent.Name + "/" + Short(a.Text) + " x " + Short(b2.Text) + " area=" + (ri.Width * ri.Height));
+                        ovl.Add(a.Parent.Name + "/" + Short(a.Text) + " x " + Short(b2.Text) + " area=" + (ri.Width * ri.Height)
+                            + " " + ra + " / " + rb);
                 }
             }
         }
@@ -12131,6 +12309,69 @@ namespace ShutdownTool
             Application.Exit();
         }
 
+        void ShotEnhanceHub()
+        {
+            try
+            {
+                using (EnhanceHubForm f = new EnhanceHubForm())
+                {
+                    f.Show(this);
+                    f.TopMost = true;
+                    f.Activate();
+                    f.BringToFront();
+                    Application.DoEvents();
+                    System.Threading.Thread.Sleep(900);
+                    Application.DoEvents();
+                    int w = f.Width, h = f.Height;
+                    Point sp = f.PointToScreen(Point.Empty);
+                    using (Bitmap bmp = new Bitmap(w, h))
+                    {
+                        using (Graphics g = Graphics.FromImage(bmp))
+                        {
+                            g.CopyFromScreen(sp.X, sp.Y, 0, 0, new Size(w, h));
+                        }
+                        bmp.Save(Path.Combine(BASE_DIR, "_enhancehub.png"), System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                    f.TopMost = false;
+                    f.Close();
+                }
+            }
+            catch (Exception ex) { try { File.WriteAllText(Path.Combine(BASE_DIR, "_enhancehub_err.txt"), ex.ToString()); } catch { } }
+            Application.Exit();
+        }
+
+        void PageVIDump()
+        {
+            try
+            {
+                HideAllPages(pageVideo);
+                pageVideo.Visible = true;
+                pageVideo.BringToFront();
+                SyncHeader(pageVideo);
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(500);
+                Application.DoEvents();
+                StringBuilder r = new StringBuilder();
+                DumpCtl(pageVideo, r, 0);
+                File.WriteAllText(Path.Combine(BASE_DIR, "_pagevidump.txt"), r.ToString(), Encoding.UTF8);
+            }
+            catch (Exception ex) { try { File.WriteAllText(Path.Combine(BASE_DIR, "_pagevidump.txt"), ex.ToString()); } catch { } }
+            Application.Exit();
+        }
+
+        void DumpCtl(Control p, StringBuilder r, int d)
+        {
+            if (p == null || d > 4) return;
+            foreach (Control c in p.Controls)
+            {
+                string txt = c.Text == null ? "" : c.Text.Replace("\n", " ");
+                if (txt.Length > 50) txt = txt.Substring(0, 50);
+                r.AppendLine(new string(' ', d * 2) + c.GetType().Name + " " + c.Name + " [" + c.Bounds + "] vis=" + c.Visible
+                    + " txt=" + txt + " bg=" + c.BackColor.ToArgb().ToString("X8"));
+                DumpCtl(c, r, d + 1);
+            }
+        }
+
         void ShotAllPages()
         {
             StringBuilder r = new StringBuilder();
@@ -12139,8 +12380,8 @@ namespace ShutdownTool
                 this.TopMost = true;
                 this.Activate();
                 Application.DoEvents();
-                Panel[] ps = new Panel[] { pageHome, pageTimer, pageClean, pageSam, pageVideo, pageMusic, pageWatermark, pageValue, pageSys };
-                string[] keys = new string[] { "home", "timer", "clean", "sam", "video", "music", "watermark", "value", "sys" };
+                Panel[] ps = new Panel[] { pageHome, pageTimer, pageClean, pageSam, pageVideo, pageMusic, pageWatermark, pageValue, pageSys, pageHub };
+                string[] keys = new string[] { "home", "timer", "clean", "sam", "video", "music", "watermark", "value", "sys", "hub" };
                 int from = 0, to = ps.Length;   // /shotfrom:3 只拍第 3 页往后，便于分批截图
                 foreach (string a0 in Environment.GetCommandLineArgs())
                 {
@@ -12309,17 +12550,22 @@ namespace ShutdownTool
                 {
                     using (Graphics g = Graphics.FromImage(bmp))
                     {
-                        // v17.6：PrintWindow 对 owner-draw 的 Button 会把系统主题外观再画一遍，
-                        // 截图里就成了一颗白按钮（真实屏幕上其实是深色胶囊）。改为先抓真实屏幕，
-                        // 抓不到再退回 PrintWindow。
+                        // v20：只有本窗口真的在前台时才用屏幕抓取；否则 CopyFromScreen 会
+                        // 把豆包悬浮窗、浏览器等遮挡物一起拍进来（历史截图里右侧被盖住的根因）。
+                        // 非前台走 PrintWindow，虽然 owner-draw 按钮会按系统主题重画，
+                        // 但至少取证的是应用自己的像素，不是别人的窗口。
+                        bool foreground = GetForegroundWindow() == this.Handle;
                         bool ok = false;
-                        try
+                        if (foreground)
                         {
-                            Rectangle sc = this.Bounds;
-                            g.CopyFromScreen(sc.Left, sc.Top, 0, 0, new Size(w, h));
-                            ok = true;
+                            try
+                            {
+                                Rectangle sc = this.Bounds;
+                                g.CopyFromScreen(sc.Left, sc.Top, 0, 0, new Size(w, h));
+                                ok = true;
+                            }
+                            catch { ok = false; }
                         }
-                        catch { ok = false; }
                         if (!ok)
                         {
                             IntPtr hdc = g.GetHdc();

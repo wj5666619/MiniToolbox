@@ -1,7 +1,7 @@
 {
-  "version": "19.46.1",
-  "size": 4337552,
-  "sha256": "c8c9e4418f8f068114abd5e7d63f94c049366a71081f3f158edc7b6b9111d589",
+  "version": "19.47.0",
+  "size": 4408208,
+  "sha256": "188ee7872ef4f0784e85c72b088b35e914f402f6e3b39926a86989b1c4206774",
   "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
-  "notes": "v19.46.1：组件中心下载链路加固。四套官方原版组件（Winhance 539 项 Windows 调校 87.2MB、MyDouyin 七平台视频 28.1MB、Mirbox 压缩包挂盘 8.3MB、FluxDown 多协议下载 87.8MB）按需从 GitHub 官方 Release 下载，不随主程序分发。下载改为「直连 → 系统代理 → gh-proxy 加速镜像」三段回退，每段 60 秒无进度超时；临时文件独立命名，成功后按 GitHub 资产 digest 校验 SHA256 再落盘，失败/校验不一致自动清理并换源；修复代理不可用时 0 字节文件残留与界面卡在「开始下载」。"
+  "notes": "v19.47.0：Tools3000 能力整合第一批。新增桌面贴图（无边框置顶、拖动、滚轮缩放、Ctrl+滚轮透明度、双击关闭、右键复制/另存 PNG）与滚动长截图（框选区域自动滚轮抓帧、按行灰度签名拼接，最多 36 帧 / 20,000 px）；工具包扩到 35 项，命令面板新增两项；工具包卡片与截图标注器工具栏完成第一轮视觉重做。"
 }

@@ -64,7 +64,7 @@
       <h1>安全，<br><span>先把边界说清。</span></h1>
       <p class="lead">这是一个单机 Windows 工具集。安全问题按“本地工具 + 自签名发布链 + 可选联网功能”的边界处理；控制措施不等于第三方认证。</p>
       <div class="badges">
-        <span class="badge"><b>●</b> 最新 v19.46.1</span>
+        <span class="badge"><b>●</b> 最新 v19.47.0</span>
         <span class="badge"><b>●</b> GitHub 私密公告</span>
         <span class="badge"><b>●</b> SHA256 + SBOM</span>
         <span class="badge"><b>●</b> 6 个 Release 资产</span>
@@ -79,12 +79,12 @@
       <div class="table-wrap"><table>
         <thead><tr><th>版本</th><th>安全更新</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td>最新 Release（v19.46.1）</td><td>支持</td><td>优先修复，安全更新默认只发最新版</td></tr>
+          <tr><td>最新 Release（v19.47.0）</td><td>支持</td><td>优先修复，安全更新默认只发最新版</td></tr>
           <tr><td>上一 Release</td><td>评估</td><td>影响面大时评估回补，不保证</td></tr>
           <tr><td>更早版本</td><td>建议升级</td><td>先升级再复测；旧版独有问题通常不再单独修</td></tr>
         </tbody>
       </table></div>
-      <p class="note">当前发布：v19.46.1，主程序 4,337,552 字节，SHA256 <code>c8c9e4418f8f068114abd5e7d63f94c049366a71081f3f158edc7b6b9111d589</code>；Authenticode Valid，签名者 <code>CN=MiniToolbox (wj5666619)</code>。</p>
+      <p class="note">当前发布：v19.47.0，主程序 4,408,208 字节，SHA256 <code>188ee7872ef4f0784e85c72b088b35e914f402f6e3b39926a86989b1c4206774</code>；Authenticode Valid，签名者 <code>CN=MiniToolbox (wj5666619)</code>。</p>
     </div>
   </section>
 
@@ -120,7 +120,7 @@
       <div class="sec-head"><span class="idx">04<br>CONTROL</span><div><h2>已经落地的控制。</h2><p class="sub">这些是控制措施，不是认证证书；每一条都尽量给出可核验入口。</p></div></div>
       <div class="grid">
         <div class="card"><span class="no">SEC–01</span><h3>分支与 CI</h3><p><code>main</code> 要求 PR、<code>compile</code> 状态检查、线性历史；禁止强推 / 删除分支。</p><span class="tag">GOVERNANCE</span></div>
-        <div class="card"><span class="no">SEC–02</span><h3>发布资产</h3><p>v19.46.1 的 6 个 Release 资产包含 <code>SHA256SUMS.txt</code>、<code>sbom.cdx.json</code> 与 <code>update.json</code>，大小 / 哈希一致。</p><span class="tag">SUPPLY CHAIN</span></div>
+        <div class="card"><span class="no">SEC–02</span><h3>发布资产</h3><p>v19.47.0 的 6 个 Release 资产包含 <code>SHA256SUMS.txt</code>、<code>sbom.cdx.json</code> 与 <code>update.json</code>，大小 / 哈希一致。</p><span class="tag">SUPPLY CHAIN</span></div>
         <div class="card"><span class="no">SEC–03</span><h3>更新验签</h3><p>更新链路校验大小、SHA256 和 Authenticode 证书指纹；不一致直接拒绝替换。</p><span class="tag">UPDATE CHAIN</span></div>
         <div class="card"><span class="no">SEC–04</span><h3>最小权限</h3><p>默认当前用户运行，不自动提权；需要管理员的功能由用户显式确认。</p><span class="tag">LEAST PRIVILEGE</span></div>
         <div class="card"><span class="no">SEC–05</span><h3>策略只收紧</h3><p>机器级 + 程序级策略；程序级文件不能放宽机器级限制；审计日志记录敏感动作。</p><span class="tag">POLICY + AUDIT</span></div>

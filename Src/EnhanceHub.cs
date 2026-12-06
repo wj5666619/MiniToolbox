@@ -15,18 +15,23 @@ namespace ShutdownTool
             Text = "2027 新工具包 · 栖岚匣";
             BackColor = EnhanceUi.BG;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(1110, 1000);
-            MinimumSize = new Size(1110, 1000);
+            // v20：固定 1000px 高在 1366×768 / 125% 缩放下会顶到任务栏，底部四个按钮点不到。
+            // 改为按工作区自适应高度，卡片区独立滚动，底部操作条始终留在可视区。
+            Rectangle wa = Screen.PrimaryScreen.WorkingArea;
+            int winW = Math.Min(1110, Math.Max(900, wa.Width - 40));
+            int winH = Math.Min(1000, Math.Max(600, wa.Height - 48));
+            ClientSize = new Size(winW, winH);
+            MinimumSize = new Size(Math.Min(960, winW), Math.Min(680, winH));
             ShowIcon = false;
             MaximizeBox = false;
             Font = new Font("Microsoft YaHei UI", 9F);
             Shown += delegate { try { UiKit.DarkCaption(this); } catch { } ShowMem(); };
 
-            EnhanceUi.Head(this, "2027 新工具包", "三十二项本地能力：新增全局语音听写、无损视频剪切、PDF 页面管理");
+            EnhanceUi.Head(this, "2027 新工具包", "三十五项本地能力：新增滚动长截图、桌面贴图、媒体工作台、全局语音听写、无损视频剪切、PDF 页面管理");
 
             canvas = new Panel();
             canvas.Location = new Point(0, 104);
-            canvas.Size = new Size(1110, 840);
+            canvas.Size = new Size(winW, winH - 104 - 64);
             canvas.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
             canvas.AutoScroll = true;
             canvas.BackColor = EnhanceUi.BG;
@@ -69,27 +74,31 @@ namespace ShutdownTool
             Card(x0 + (cw + gx) * 2, y0 + (ch + gy) * 6, cw, ch, "全局语音听写", "按住热键说话，松开自动转写并粘贴；录音与识别全部本机完成。", "开始听写", delegate { Open(new DictationForm()); });
             Card(x0 + (cw + gx) * 3, y0 + (ch + gy) * 6, cw, ch, "无损视频剪切", "关键帧无损剪切、删中段、拼接；默认不重编码，画质不掉。", "打开剪切", delegate { Open(new VideoCutForm("")); });
             Card(x0, y0 + (ch + gy) * 7, cw, ch, "PDF 页面管理", "缩略图排序、删页、旋转、拆分、压缩；原 PDF 不动。", "管理页面", delegate { Open(new PdfPagesForm("")); });
+            Card(x0, y0 + (ch + gy) * 8, cw, ch, "媒体工作台", "工程化媒体处理：导入、探测、无损剪切、Whisper 字幕；产物与工程可追溯。", "打开工作台", delegate { Open(new MediaStudioForm("")); });
+            Card(x0, y0 + (ch + gy) * 9, cw, ch, "滚动长截图", "框选网页或文档正文，自动滚轮抓取并按重叠拼接；固定表头等边界会明确提示。", "开始长截图", delegate { Open(new ScrollCaptureForm()); });
+            Card(x0 + cw + gx, y0 + (ch + gy) * 9, cw, ch, "桌面贴图", "把剪贴板或刚截的图钉在屏幕上；拖动、滚轮缩放、Ctrl+滚轮透明、双击关闭。", "贴剪贴板图", delegate { PinClipboard(); });
 
             mem = new Label();
             mem.Text = "";
             mem.ForeColor = EnhanceUi.SUB;
             mem.Font = new Font("Consolas", 9F);
-            mem.Location = new Point(28, 960);
-            mem.Size = new Size(420, 20);
+            mem.Location = new Point(28, winH - 34);
+            mem.Size = new Size(400, 20);
+            mem.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             Controls.Add(mem);
             mem.BringToFront();
 
-            Button trim = EnhanceUi.Btn("整理内存", UiKit.A(56, 189, 248), 470, 952, 100, 32);
-            trim.Click += delegate { TrimNow(); };
-            Controls.Add(trim);
-            trim.BringToFront();
+            // v20：底部操作条右对齐；窗口高度变化时始终贴底，不再写死 y=952。
+            int by = winH - 46;
+            int bx = winW - 24;
+            Button close = EnhanceUi.Btn("关闭", UiKit.A(51, 65, 85), bx - 96, by, 96, 34);
+            close.Click += delegate { Close(); };
+            close.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            Controls.Add(close);
+            close.BringToFront();
 
-            Button comp = EnhanceUi.Btn("组件目录", UiKit.A(148, 163, 184), 582, 952, 96, 32);
-            comp.Click += delegate { EnhanceRuntime.OpenPath(EnhanceRuntime.ComponentDir); };
-            Controls.Add(comp);
-            comp.BringToFront();
-
-            Button daily = EnhanceUi.Btn("日常效率包", EnhanceUi.CYAN, 690, 952, 116, 32);
+            Button daily = EnhanceUi.Btn("日常效率包", EnhanceUi.CYAN, bx - 96 - 12 - 116, by + 1, 116, 32);
+            daily.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             daily.Click += delegate
             {
                 using (DailyPackForm f = new DailyPackForm()) f.ShowDialog(this);
@@ -99,10 +108,17 @@ namespace ShutdownTool
             Controls.Add(daily);
             daily.BringToFront();
 
-            Button close = EnhanceUi.Btn("关闭", UiKit.A(51, 65, 85), 986, 952, 96, 34);
-            close.Click += delegate { Close(); };
-            Controls.Add(close);
-            close.BringToFront();
+            Button comp = EnhanceUi.Btn("组件目录", UiKit.A(148, 163, 184), bx - 96 - 12 - 116 - 12 - 96, by + 1, 96, 32);
+            comp.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            comp.Click += delegate { EnhanceRuntime.OpenPath(EnhanceRuntime.ComponentDir); };
+            Controls.Add(comp);
+            comp.BringToFront();
+
+            Button trim = EnhanceUi.Btn("整理内存", UiKit.A(56, 189, 248), bx - 96 - 12 - 116 - 12 - 96 - 12 - 100, by + 1, 100, 32);
+            trim.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            trim.Click += delegate { TrimNow(); };
+            Controls.Add(trim);
+            trim.BringToFront();
         }
 
         void Open(Form f)
@@ -110,6 +126,26 @@ namespace ShutdownTool
             f.ShowDialog(this);
             EnhanceRuntime.TrimQuiet();
             ShowMem();
+        }
+
+        void PinClipboard()
+        {
+            try
+            {
+                if (!Clipboard.ContainsImage())
+                {
+                    EnhanceUi.Say(this, "剪贴板里没有图片。先截图或复制一张图片再试。");
+                    return;
+                }
+                Image src = Clipboard.GetImage();
+                if (src == null) return;
+                Bitmap bmp = new Bitmap(src);
+                new PinForm(bmp, Lang.Id == Lang.EN).Show();
+            }
+            catch (Exception ex)
+            {
+                EnhanceUi.Say(this, "贴图失败：" + ex.Message);
+            }
         }
 
         void ShowMem()

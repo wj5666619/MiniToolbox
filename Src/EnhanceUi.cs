@@ -8,26 +8,41 @@ namespace ShutdownTool
     /// <summary>v19.32 新工具统一外观：深色玻璃、青色强调、紧凑企业排版。</summary>
     static class EnhanceUi
     {
-        public static readonly Color BG = UiKit.A(15, 19, 26);
-        public static readonly Color HEAD = UiKit.A(21, 27, 37);
-        public static readonly Color CARD = UiKit.A(28, 34, 44);
-        public static readonly Color INPUT = UiKit.A(23, 28, 36);
-        public static readonly Color TEXT = UiKit.A(232, 238, 248);
-        public static readonly Color SUB = UiKit.A(150, 163, 182);
-        public static readonly Color CYAN = UiKit.A(45, 212, 191);
-        public static readonly Color BLUE = UiKit.A(96, 165, 250);
-        public static readonly Color GREEN = UiKit.A(74, 222, 128);
-        public static readonly Color WARN = UiKit.A(250, 190, 90);
-        public static readonly Color RED = UiKit.A(248, 113, 113);
+        // v20：30+ 个独立工具窗不再写死深色。所有颜色跟随当前琉璃 / 云母主题，
+        // 这样黑、白两套皮肤和独立工具窗是同一套语义色，不会出现“主界面白色、工具窗黑色”。
+        public static Color BG { get { return Theme().BgBottom; } }
+        public static Color HEAD { get { return Theme().HeadTop; } }
+        public static Color CARD { get { return Theme().Surface; } }
+        public static Color INPUT { get { return Theme().Input; } }
+        public static Color TEXT { get { return Theme().Ink; } }
+        public static Color SUB { get { return Theme().Ink2; } }
+        public static Color CYAN { get { return Theme().Accent; } }
+        public static Color BLUE { get { return Theme().AuraA; } }
+        public static Color GREEN { get { return Theme().Success; } }
+        public static Color WARN { get { return Theme().Warn; } }
+        public static Color RED { get { return Theme().Danger; } }
+
+        static ThemeProfile Theme()
+        {
+            try { return UiKit.Current ?? ThemeProfile.Build()[0]; }
+            catch { return ThemeProfile.Build()[0]; }
+        }
 
         public static Form Form(string title, int w, int h)
         {
             Form f = new Form();
             f.Text = title + " · 栖岚匣";
+            // v20：小屏 / 125%-150% DPI 下不再强行弹 1000px 高窗口。
+            // 只钳到工作区，并给需要滚动的长表单开启 AutoScroll，避免底部按钮被任务栏吃掉。
+            Rectangle wa = Screen.PrimaryScreen.WorkingArea;
+            int cw = Math.Min(w, Math.Max(640, wa.Width - 32));
+            int chh = Math.Min(h, Math.Max(480, wa.Height - 48));
+            bool clamped = (cw < w || chh < h);
+            f.ClientSize = new Size(cw, chh);
+            f.MinimumSize = new Size(Math.Min(w, cw), Math.Min(h, chh));
+            if (clamped) f.AutoScroll = true;
             f.BackColor = BG;
             f.StartPosition = FormStartPosition.CenterParent;
-            f.ClientSize = new Size(w, h);
-            f.MinimumSize = new Size(w, h);
             f.ShowIcon = false;
             f.MaximizeBox = false;
             f.KeyPreview = true;
@@ -50,26 +65,42 @@ namespace ShutdownTool
                     g.FillRectangle(lb, 0, 0, band.Width, 3);
                 using (Pen p = new Pen(UiKit.AA(40, 45, 212, 191), 1f))
                     g.DrawLine(p, 0, band.Height - 1, band.Width, band.Height - 1);
+                // v20：不再依赖 Label 的 ForeColor。白琉璃主题下 UiKit.A 会把浅色映射成深墨色，
+                // 页头会出现深字压深底。这里直接用 GDI+ 画死白字与冷白灰副标题，跨主题稳定。
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+                using (Font tf = new Font("Microsoft YaHei UI", 16F, FontStyle.Bold))
+                using (SolidBrush tb = new SolidBrush(Color.FromArgb(255, 255, 255)))
+                    g.DrawString(title, tf, tb, new PointF(24, 10));
+                using (Font sf = new Font("Microsoft YaHei UI", 8.5F))
+                using (SolidBrush sb = new SolidBrush(Color.FromArgb(188, 202, 218)))
+                using (StringFormat fmt = new StringFormat())
+                {
+                    fmt.Trimming = StringTrimming.EllipsisCharacter;
+                    fmt.FormatFlags = StringFormatFlags.NoWrap;
+                    g.DrawString(sub, sf, sb, new RectangleF(25, 46, Math.Max(100, band.Width - 50), 22), fmt);
+                }
             };
             f.Controls.Add(band);
 
             Label t = new Label();
             t.Text = title;
-            t.ForeColor = TEXT;
+            t.ForeColor = Color.White;
             t.Font = new Font("Microsoft YaHei UI", 16F, FontStyle.Bold);
             t.BackColor = HEAD;
             t.Location = new Point(24, 13);
             t.AutoSize = true;
+            t.Visible = false;
             band.Controls.Add(t);
 
             Label subLbl = new Label();
             subLbl.Text = sub;
-            subLbl.ForeColor = SUB;
+            subLbl.ForeColor = Color.FromArgb(188, 202, 218);
             subLbl.Font = new Font("Microsoft YaHei UI", 8.5F);
             subLbl.BackColor = HEAD;
             subLbl.Location = new Point(25, 47);
             subLbl.Size = new Size(f.ClientSize.Width - 48, 20);
             subLbl.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            subLbl.Visible = false;
             band.Controls.Add(subLbl);
             return t;
         }
@@ -83,10 +114,18 @@ namespace ShutdownTool
             RoundBtn rb = b as RoundBtn;
             if (rb != null)
             {
-                Color c = UiKit.ContrastRatio(UiKit.Current.Ink, rb.Bg) >= UiKit.ContrastRatio(rb.Fg, rb.Bg)
-                    ? UiKit.Current.Ink : rb.Fg;
-                rb.Fg = c;
-                rb.ForeColor = c;
+                // v20：按实际底色从「主题前景 / 白 / 墨黑」里选对比度最高的一种。
+                // 黑色琉璃的 Accent 是浅冰蓝，白字会掉到 1.6:1；自动落成深墨字才可读。
+                Color best = rb.Fg;
+                double bestRatio = UiKit.ContrastRatio(best, rb.Bg);
+                Color[] cand = new Color[] { Color.White, UiKit.Current.Ink, Color.FromArgb(12, 16, 22) };
+                for (int i = 0; i < cand.Length; i++)
+                {
+                    double ratio = UiKit.ContrastRatio(cand[i], rb.Bg);
+                    if (ratio > bestRatio + 0.2) { best = cand[i]; bestRatio = ratio; }
+                }
+                rb.Fg = best;
+                rb.ForeColor = best;
             }
             return b;
         }
@@ -120,6 +159,9 @@ namespace ShutdownTool
             p.Location = new Point(x, y);
             p.Size = new Size(w, h);
             p.BackColor = CARD;
+            bool hot = false;
+            p.MouseEnter += delegate { hot = true; p.Invalidate(); };
+            p.MouseLeave += delegate { hot = false; p.Invalidate(); };
             p.Paint += delegate (object s, PaintEventArgs e)
             {
                 Graphics g = e.Graphics;
@@ -127,10 +169,18 @@ namespace ShutdownTool
                 Rectangle rc = new Rectangle(0, 0, p.Width - 1, p.Height - 1);
                 using (GraphicsPath path = UiKit.RoundedPath(rc, 14))
                 {
-                    using (LinearGradientBrush lb = new LinearGradientBrush(rc, UiKit.A(34, 41, 53), UiKit.A(24, 29, 37), 90F))
+                    // v20：卡片渐变随主题走。黑色琉璃仍是深玻璃，白色琉璃 / 云母改成
+                    // 近白到浅灰的纸面渐变，不再在浅色页里嵌一块深色“洞”。
+                    ThemeProfile tp = Theme();
+                    Color top = UiKit.Blend(tp.Surface, tp.AuraA, tp.Light ? 0.05f : 0.12f);
+                    Color bottom = UiKit.Blend(tp.SurfaceAlt, tp.BgBottom, tp.Light ? 0.06f : 0.22f);
+                    using (LinearGradientBrush lb = new LinearGradientBrush(rc, top, bottom, 90F))
                         g.FillPath(lb, path);
-                    using (Pen pen = new Pen(UiKit.A(49, 59, 75), 1f))
+                    using (Pen pen = new Pen(Color.FromArgb(hot ? 220 : (tp.Light ? 176 : 96), hot ? tp.Accent : tp.Border), hot ? 1.6f : 1f))
                         g.DrawPath(pen, path);
+                    // v20.1：卡片顶部加一条 2px 强调线，悬停时点亮；不改变原布局，只强化层级。
+                    using (SolidBrush br = new SolidBrush(Color.FromArgb(hot ? 220 : 90, tp.Accent)))
+                        g.FillRectangle(br, new Rectangle(18, 0, Math.Max(20, p.Width - 36), 2));
                 }
             };
             return p;

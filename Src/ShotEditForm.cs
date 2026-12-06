@@ -28,7 +28,7 @@ namespace ShutdownTool
         ShotCanvas cv;
         int tool = 0;
         List<ShotAnn> anns = new List<ShotAnn>();
-        List<Button> toolBtns = new List<Button>();
+        List<RoundBtn> toolBtns = new List<RoundBtn>();
         bool dragging = false;
         Point p0, p1;
         Label st;
@@ -40,14 +40,10 @@ namespace ShutdownTool
 
         Button MkBtn(string t, Color bg, int x, int y, int w, int h)
         {
-            Button b = new Button();
+            RoundBtn b = new RoundBtn(bg, UiKit.Txt(Color.White));
             b.Text = t;
             b.Location = new Point(x, y);
             b.Size = new Size(w, h);
-            b.FlatStyle = FlatStyle.Standard;
-            b.FlatAppearance.BorderSize = 0;
-            b.BackColor = bg;
-            b.ForeColor = UiKit.Txt(Color.White);
             b.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
             b.Cursor = Cursors.Hand;
             return b;
@@ -65,11 +61,11 @@ namespace ShutdownTool
             Font = new Font("Microsoft YaHei UI", 9F);
             int vw = Math.Min(src.Width, 1280);
             int vh = Math.Min(src.Height, 780);
-            ClientSize = new Size(Math.Max(820, vw + 24), vh + 96);
+            ClientSize = new Size(Math.Max(820, vw + 24), vh + 112);
 
             Panel bar = new Panel();
             bar.Dock = DockStyle.Bottom;
-            bar.Height = 48;
+            bar.Height = 64;
             bar.BackColor = UiKit.A(26, 31, 39);
             Controls.Add(bar);
 
@@ -160,18 +156,22 @@ namespace ShutdownTool
             for (int i = 0; i < 5; i++)
             {
                 Button b = MkBtn(names[i], UiKit.A(44, 50, 60), bx, 9, 72, 30);
+                RoundBtn rb = (RoundBtn)b;
                 int idx = i;
                 b.Click += delegate
                 {
                     tool = idx;
                     for (int j = 0; j < toolBtns.Count; j++)
-                        toolBtns[j].BackColor = j == idx ? colors[j] : UiKit.A(44, 50, 60);
+                    {
+                        toolBtns[j].Bg = j == idx ? colors[j] : UiKit.A(44, 50, 60);
+                        toolBtns[j].Invalidate();
+                    }
                 };
-                toolBtns.Add(b);
+                toolBtns.Add(rb);
                 bar.Controls.Add(b);
                 bx += 78;
             }
-            toolBtns[0].BackColor = colors[0];
+            toolBtns[0].Bg = colors[0];
 
             Button bUndo = MkBtn(L("撤销", "Undo"), UiKit.A(44, 50, 60), bx, 9, 72, 30);
             bx += 78;
@@ -191,6 +191,22 @@ namespace ShutdownTool
                 catch (Exception ex) { st.Text = ex.Message; }
             };
             bar.Controls.Add(bCopy);
+
+            Button bPin = MkBtn(L("贴图", "Pin"), UiKit.A(167, 139, 250), bx, 9, 80, 30);
+            bx += 86;
+            bPin.Click += delegate
+            {
+                Bitmap outb = ShotEditForm.Compose(src, anns);
+                Result = outb;
+                try
+                {
+                    PinForm pin = new PinForm(outb, en);
+                    pin.Show();
+                    st.Text = L("已贴到桌面：拖动 / 滚轮缩放 / Ctrl+滚轮透明 / 双击关闭", "Pinned: drag / wheel zoom / Ctrl+wheel opacity / double-click close");
+                }
+                catch (Exception ex) { st.Text = ex.Message; }
+            };
+            bar.Controls.Add(bPin);
 
             Button bSave = MkBtn(L("保存", "Save"), UiKit.A(16, 185, 129), bx, 9, 80, 30);
             bx += 86;
@@ -222,8 +238,10 @@ namespace ShutdownTool
 
             st = new Label();
             st.ForeColor = UiKit.A(150, 160, 176);
-            st.AutoSize = true;
-            st.Location = new Point(bx + 92, 17);
+            st.AutoSize = false;
+            st.Location = new Point(10, 42);
+            st.Size = new Size(ClientSize.Width - 20, 18);
+            st.TextAlign = ContentAlignment.MiddleLeft;
             bar.Controls.Add(st);
         }
 
