@@ -2,6 +2,17 @@
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
+## v19.48.0 · Tools3000 全局输入能力（2026-12-06）
+
+- 新增 `Src/PowerKeys.cs` 与 `Src/PowerToolsForm.cs`：文本扩展、CapsLock 方向层、右键鼠标手势三项能力合并为一个「全局输入增强」工具；默认全部关闭，不开启时不安装任何钩子。
+- 文本扩展：`;date` / `;time` / `;now` / `;sig` / `;mail` 等触发词，按空格 / Tab / 回车展开；支持 `{date}` `{time}` `{datetime}` `{weekday}` `{user}` `{clip}`；规则每行 `触发词=替换内容`，写入 `配置.json`。
+- CapsLock 方向层：按住 CapsLock + I/J/K/L 映射方向键，U/O 首尾，H 退格，N 删除，空格回车；钩子关闭后恢复系统原生 CapsLock。
+- 鼠标手势：右键拖动 L 后退 / R 前进 / U 下一个标签 / D 上一个标签；900ms 暂停取消；应用自身窗口不拦截；未识别手势不吞右键菜单。
+- 工具包扩到 36 项；命令面板新增「全局输入增强」；启动时按 `配置.json` 恢复已启用状态，`/inputtest` 自测安装 / 卸载钩子。
+- 自测：`/inputtest` PASS；`CapsMap(I)=38`、`NormalizeGesture(LLUUD)=LUD`、钩子开关无错误；`/formaudit` 95 窗体 / 1593 控件 `ovf=0 clip=0 lowcontrast=0`；`/uiaudit` 321 控件 `overflow=0 clipped=0 overlap=0`。
+- 边界：真实物理键盘、鼠标手势、管理员权限窗口与远程桌面尚未人工复测；文件对话框跳转、8 语离线 OCR、原位翻译、自动缩放录屏、Picasa 风格看图仍未实现。
+- 构建：主程序 4,422,544 字节，7z 1,709,392 字节；主程序 SHA256 `527d8b80c32da581544cf78d3311ad6be41fc8fa997600635f66d3b575fc2c00`；7z SHA256 `bfc29ba16aefc1fe51407e8f57b3fd09461f2cb0e8f872c870f6144da4563e4c`；Authenticode Valid（`CN=MiniToolbox (wj5666619)`）。
+
 ## v19.47.0 · Tools3000 能力整合第一批（2026-12-06）
 
 - 新增「桌面贴图」：`PinForm` 无边框置顶贴图窗口；拖动、滚轮缩放、`Ctrl+滚轮` 透明度、双击关闭、右键复制 / 另存 PNG / 适应屏幕 / 100%。入口有三处：截图标注器「贴图」、工具包「桌面贴图」、命令面板「贴剪贴板图片」。

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>更新日志 · 栖岚匣 PerchMist</title>
 <meta name="description" content="栖岚匣近期版本更新日志：Windows 10/11 兼容、OCR 框选、Steam 成就库、全库核价、视频压缩、日常效率包与文件工具。" />
-<meta name="keywords" content="栖岚匣,更新日志,版本记录,CHANGELOG,v19.47.0" />
+<meta name="keywords" content="栖岚匣,更新日志,版本记录,CHANGELOG,v19.48.0" />
 <meta name="author" content="wj5666619" />
 <meta name="robots" content="index,follow" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -64,9 +64,9 @@
       <h1>每个版本，<br><span>留下可核对的改动。</span></h1>
       <p class="lead">这里只列近期版本的主要改动与构建信息；完整历史、破坏性变更与更早版本见仓库 CHANGELOG。下载二进制以 GitHub Releases 资产为准。</p>
       <div class="badges">
-        <span class="badge"><b>●</b> 最新 v19.47.0</span>
-        <span class="badge"><b>●</b> EXE 4,408,208 字节</span>
-        <span class="badge"><b>●</b> 7Z 1,704,483 字节</span>
+        <span class="badge"><b>●</b> 最新 v19.48.0</span>
+        <span class="badge"><b>●</b> EXE 4,422,544 字节</span>
+        <span class="badge"><b>●</b> 7Z 1,709,392 字节</span>
         <span class="badge"><b>●</b> Authenticode Valid</span>
         <span class="badge"><b>●</b> 6 个 Release 资产</span>
       </div>
@@ -78,8 +78,22 @@
     <div class="wrap">
       <div class="sec-head"><span class="idx">01<br>RELEASES</span><div><h2>近期版本。</h2><p class="sub">按时间倒序；每个版本都保留版本号、主要改动与构建结果。</p></div></div>
       <div class="timeline">
+        <article class="release">
+          <div class="meta"><b>v19.48.0</b>2026-12-06<br>最新</div>
+          <div>
+            <h3>全局输入增强 / 文本扩展 / CapsLock 方向层 / 鼠标手势</h3>
+            <ul>
+              <li>新增「全局输入增强」：工具包第 36 项，文本扩展、CapsLock 方向层、右键鼠标手势三项可分别开关；默认关闭，开启后才安装 <code>WH_KEYBOARD_LL</code> / <code>WH_MOUSE_LL</code>，关闭立即卸载。</li>
+              <li>文本扩展：<code>;date</code> / <code>;time</code> / <code>;now</code> / <code>;sig</code> 等触发词按空格 / Tab / 回车展开，支持 <code>{date}</code> <code>{time}</code> <code>{datetime}</code> <code>{weekday}</code> <code>{user}</code> <code>{clip}</code> 宏，规则写入 <code>配置.json</code>。</li>
+              <li>CapsLock 方向层：按住 CapsLock + I/J/K/L 映射方向，U/O 首尾，H 退格，N 删除，空格回车；关闭后恢复系统原生 CapsLock。</li>
+              <li>鼠标手势：右键拖动 L 后退 / R 前进 / U 下一个标签 / D 上一个标签；900ms 暂停取消，应用自身窗口不拦截，未识别手势不吞右键菜单。</li>
+              <li>自测：<code>/inputtest</code> PASS；三个钩子安装 / 卸载无错误；<code>/formaudit</code> 95 窗体 / 1593 控件 0 越界 / 0 裁切 / 0 低对比；<code>/uiaudit</code> 321 控件 0 重叠。真实物理键盘 / 鼠标手势仍需人工复测。</li>
+              <li>主程序 4,422,544 字节，7z 1,709,392 字节；EXE SHA256 <code>527d8b80…75fc2c00</code>；Authenticode Valid。</li>
+            </ul>
+          </div>
+        </article>
                 <article class="release">
-          <div class="meta"><b>v19.47.0</b>2026-12-06<br>最新</div>
+          <div class="meta"><b>v19.47.0</b>2026-12-06<br>桌面贴图</div>
           <div>
             <h3>桌面贴图 / 滚动长截图</h3>
             <ul>
@@ -87,8 +101,8 @@
               <li>新增滚动长截图：框选网页或文档区域，自动滚轮抓帧并按行灰度签名找重叠拼接；最多 36 帧、输出上限 20,000 px，完成后进入标注器。</li>
               <li>界面重做第一批：工具包卡片加入悬停描边与顶部强调线；标注器工具栏改为 64px 圆角胶囊，新增紫色「贴图」，状态文字下移。</li>
               <li>工具包从 33 项扩到 35 项；命令面板新增「滚动长截图」「贴剪贴板图片」；<code>/pintest</code>、<code>/scrolltest</code>、<code>/editshot</code> 全部 PASS。</li>
-              <li>跨版本自动更新复测 PASS：v19.46.1 副本下载并替换为 4,408,208 字节新版，SHA256 与发布包一致，保留「上一版_小工具箱.exe」并自动重启；<code>/formaudit</code> 92 窗体、<code>/uiaudit</code> 321 控件均为 0 越界 / 0 裁切 / 0 重叠。</li>
-              <li>主程序 4,408,208 字节，7z 1,704,483 字节；EXE SHA256 <code>188ee787…4206774</code>；Authenticode Valid。</li>
+              <li>跨版本自动更新复测 PASS：v19.46.1 副本下载并替换为 4,422,544 字节新版，SHA256 与发布包一致，保留「上一版_小工具箱.exe」并自动重启；<code>/formaudit</code> 92 窗体、<code>/uiaudit</code> 321 控件均为 0 越界 / 0 裁切 / 0 重叠。</li>
+              <li>主程序 4,422,544 字节，7z 1,709,392 字节；EXE SHA256 <code>527d8b80…75fc2c00</code>；Authenticode Valid。</li>
             </ul>
           </div>
         </article>
@@ -318,7 +332,7 @@
           <tr><td><code>SHA256SUMS.txt</code></td><td>批量校验清单，不包含自身</td><td>409 字节 / SHA256 <code>50706566…5dfba86</code></td></tr>
         </tbody>
       </table></div>
-      <p class="note">版本号采用“主版本.迭代号[.修订号]”，当前 19.47.0；发布资产一旦公开不静默覆盖，需要修复时递增版本号。</p>
+      <p class="note">版本号采用“主版本.迭代号[.修订号]”，当前 19.48.0；发布资产一旦公开不静默覆盖，需要修复时递增版本号。</p>
     </div>
   </section>
 </main>

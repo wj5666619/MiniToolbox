@@ -27,7 +27,7 @@ namespace ShutdownTool
             Font = new Font("Microsoft YaHei UI", 9F);
             Shown += delegate { try { UiKit.DarkCaption(this); } catch { } ShowMem(); };
 
-            EnhanceUi.Head(this, "2027 新工具包", "三十五项本地能力：新增滚动长截图、桌面贴图、媒体工作台、全局语音听写、无损视频剪切、PDF 页面管理");
+            EnhanceUi.Head(this, "2027 新工具包", "三十六项本地能力：新增全局输入增强、滚动长截图、桌面贴图、媒体工作台、全局语音听写、无损视频剪切、PDF 页面管理");
 
             canvas = new Panel();
             canvas.Location = new Point(0, 104);
@@ -77,6 +77,15 @@ namespace ShutdownTool
             Card(x0, y0 + (ch + gy) * 8, cw, ch, "媒体工作台", "工程化媒体处理：导入、探测、无损剪切、Whisper 字幕；产物与工程可追溯。", "打开工作台", delegate { Open(new MediaStudioForm("")); });
             Card(x0, y0 + (ch + gy) * 9, cw, ch, "滚动长截图", "框选网页或文档正文，自动滚轮抓取并按重叠拼接；固定表头等边界会明确提示。", "开始长截图", delegate { Open(new ScrollCaptureForm()); });
             Card(x0 + cw + gx, y0 + (ch + gy) * 9, cw, ch, "桌面贴图", "把剪贴板或刚截的图钉在屏幕上；拖动、滚轮缩放、Ctrl+滚轮透明、双击关闭。", "贴剪贴板图", delegate { PinClipboard(); });
+
+            Card2(x0, y0 + (ch + gy) * 10, cw * 2 + gx, ch, "全局输入增强", "文本扩展、CapsLock 方向层、右键鼠标手势；默认关闭，开启后才挂全局钩子，可一键停用。", "打开设置", delegate { Open(new PowerToolsForm()); }, "全部停用", delegate
+            {
+                Cfg.Set("power.caps", "0");
+                Cfg.Set("power.expand", "0");
+                Cfg.Set("power.gesture", "0");
+                PowerKeys.Apply(false, false, false);
+                EnhanceUi.Say(this, "已停用全局输入增强，键盘与鼠标钩子已卸载。");
+            });
 
             mem = new Label();
             mem.Text = "";

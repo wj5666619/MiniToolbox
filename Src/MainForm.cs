@@ -1137,6 +1137,10 @@ namespace ShutdownTool
                         {
                             this.Shown += delegate { EditSelfTest(); };
                         }
+                        else if (arg != null && arg.StartsWith("/inputtest"))
+                        {
+                            this.Shown += delegate { PowerSelfTest(); };
+                        }
                         else if (arg != null && arg.StartsWith("/pmarkshot"))
                         {
                             // v9.2：验证快捷预设的"选中光环"，命令行走一遍并把窗口拍下来
@@ -2339,6 +2343,7 @@ namespace ShutdownTool
             }
             catch (Exception ex) { try { Log("[热键] 初始化失败：" + ex.Message); } catch (Exception dg6560_1) { Diag.Swallow("MainForm.cs:2312", dg6560_1); } }
             StartClipCapture();
+            try { PowerKeys.ApplyFromConfig(); } catch (Exception ex) { try { Log("[输入增强] 初始化失败：" + ex.Message); } catch { } }
         }
 
         protected override void WndProc(ref Message m)
@@ -8262,6 +8267,58 @@ namespace ShutdownTool
             t.Start();
         }
 
+        void PowerSelfTest()
+        {
+            StringBuilder sb = new StringBuilder();
+            try
+            {
+                PowerKeys.LoadSnippets("");
+                sb.AppendLine("date=" + PowerKeys.ExpandForTest(";date"));
+                sb.AppendLine("sig=" + PowerKeys.ExpandForTest(";sig"));
+                sb.AppendLine("caps_I=" + PowerKeys.CapsMapForTest(0x49));
+                sb.AppendLine("gesture=" + PowerKeys.NormalizeGestureForTest("LLUUD"));
+                PowerKeys.Apply(false, true, false);
+                sb.AppendLine("hook_expand=" + PowerKeys.StatusLine());
+                PowerKeys.Apply(true, false, false);
+                sb.AppendLine("hook_caps=" + PowerKeys.StatusLine());
+                PowerKeys.Apply(false, false, false);
+                sb.AppendLine("hook_off=" + PowerKeys.StatusLine());
+                PowerToolsForm f = new PowerToolsForm();
+                f.Show();
+                System.Windows.Forms.Timer t = new System.Windows.Forms.Timer();
+                t.Interval = 1200;
+                t.Tick += delegate
+                {
+                    try
+                    {
+                        t.Stop();
+                        Bitmap shot = new Bitmap(f.Width, f.Height);
+                        f.DrawToBitmap(shot, new Rectangle(0, 0, f.Width, f.Height));
+                        shot.Save(Path.Combine(BASE_DIR, "_powertest.png"), System.Drawing.Imaging.ImageFormat.Png);
+                        shot.Dispose();
+                        sb.AppendLine("form=" + f.Width + "x" + f.Height);
+                        sb.AppendLine("Result=PASS");
+                        DumpTest("_powertest.txt", sb.ToString());
+                    }
+                    catch (Exception ex)
+                    {
+                        sb.AppendLine("Result=FAIL " + ex.Message);
+                        DumpTest("_powertest.txt", sb.ToString());
+                    }
+                    try { f.Close(); } catch { }
+                    Close();
+                    Application.Exit();
+                };
+                t.Start();
+            }
+            catch (Exception ex)
+            {
+                DumpTest("_powertest.txt", "Result=FAIL " + ex.Message);
+                Close();
+                Application.Exit();
+            }
+        }
+
         void HkSelfTest()
         {
             StringBuilder sb = new StringBuilder();
@@ -10202,6 +10259,7 @@ namespace ShutdownTool
             AddPal(list, "延时截图 10 秒", "Screenshot in 10s", "", "jietu yanshi shimiao jtys", delegate { ScreenshotDelayed(10); });
             AddPal(list, "滚动长截图", "Scrolling capture", "", "gundong changjietu gd cjt", delegate { using (ScrollCaptureForm f = new ScrollCaptureForm(langEn)) f.ShowDialog(this); });
             AddPal(list, "贴剪贴板图片", "Pin clipboard image", "", "tie jianqieban tupian tjtp", delegate { PinClipboardNow(); });
+            AddPal(list, "全局输入增强", "Input enhancer", "", "shuru zengqiang sr", delegate { using (PowerToolsForm f = new PowerToolsForm()) f.ShowDialog(this); });
             AddPal(list, "唤出主窗口", "Show main window", "Ctrl+Alt+H", "zhuchuangkou zck", delegate { ShowMain(); });
             AddPal(list, "手机互传", "Phone transfer", "Ctrl+Alt+T", "shouji huchuan sjhc", delegate { ShowTransfer(); });
             AddPal(list, "手机遥控", "Phone remote", "", "shouji yaokong sjk web phone remote kongzhi", delegate { ShowPhoneRemote(); });

@@ -17,7 +17,7 @@
 | ADB / 手机互传 | [scrcpy](https://github.com/Genymobile/scrcpy) / [LocalSend](https://github.com/localsend/localsend) | Apache-2.0 | 行为对标 | ADB 仍依赖用户本机 adb；局域网传输走自有 HTTP 分片 |
 | 热键 / 宏 | [AutoHotkey](https://github.com/AutoHotkey/AutoHotkey) | GPL-2.0 | 行为对标 | 使用 RegisterHotKey + SendInput 原生实现，不复制 GPL 代码 |
 | 桌面整理 / 窗口管理 | [PowerToys](https://github.com/microsoft/PowerToys) | MIT | 行为对标 | FancyZones / PowerToys Run 的分区与窗口吸附思路可继续借鉴 |
-| 桌面工具集合 | [Tools3000](https://github.com/yuan278501381/Tools3000) | GPL-3.0 | 部分落地 | v19.47.0 已按行为独立实现桌面贴图与滚动长截图；剪贴板、文本扩展、窗口管理、8 语 OCR、录屏 Studio 仍待做；C++20/Rust 微内核代码不复制，不引入全局钩子与独立运行时 |
+| 桌面工具集合 | [Tools3000](https://github.com/yuan278501381/Tools3000) | GPL-3.0 | 部分落地 | v19.47.0 已独立实现桌面贴图与滚动长截图；v19.48.0 新增文本扩展、CapsLock 方向层、右键鼠标手势，钩子默认关闭；剪贴板历史、窗口管理、文件占用、录屏、全文搜索已有自有实现；文件对话框跳转、8 语离线 OCR、原位翻译、自动缩放录屏、Picasa 风格看图仍待做；C++20/Rust 微内核代码不复制 |
 | 截图标注 | [ShareX](https://github.com/ShareX/ShareX) / [Flameshot](https://github.com/flameshot-org/flameshot) | GPL-3.0 | 行为对标 | 标注画布与快捷键为原生实现；不引入 GPL 代码 |
 | 拼音面板 | [pinyin](https://github.com/hotoo/pinyin) | MIT | 已对齐 | 拼音首字母、模糊匹配与 `cpl` 等指令别名已通过断言 |
 | 系统悬浮窗 / 硬件 | [TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor) / [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | 多许可 / MPL-2.0 | 行为对标 | 使用系统性能计数器，避免内核驱动依赖 |
