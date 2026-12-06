@@ -88,6 +88,7 @@
               <li>CapsLock 方向层：按住 CapsLock + I/J/K/L 映射方向，U/O 首尾，H 退格，N 删除，空格回车；关闭后恢复系统原生 CapsLock。</li>
               <li>鼠标手势：右键拖动 L 后退 / R 前进 / U 下一个标签 / D 上一个标签；900ms 暂停取消，应用自身窗口不拦截，未识别手势不吞右键菜单。</li>
               <li>自测：<code>/inputtest</code> PASS；三个钩子安装 / 卸载无错误；<code>/formaudit</code> 95 窗体 / 1593 控件 0 越界 / 0 裁切 / 0 低对比；<code>/uiaudit</code> 321 控件 0 重叠。真实物理键盘 / 鼠标手势仍需人工复测。</li>
+              <li>构建链：<code>build.ps1</code> 改为递归收集 <code>Src/**/*.cs</code>，修复 GitHub Actions 只编译顶层、漏掉 <code>Core/Jobs</code> 与 <code>Engines/Media</code> 的问题；<code>ci</code> 已恢复 success。</li>
               <li>主程序 4,422,544 字节，7z 1,709,392 字节；EXE SHA256 <code>527d8b80…75fc2c00</code>；Authenticode Valid。</li>
             </ul>
           </div>

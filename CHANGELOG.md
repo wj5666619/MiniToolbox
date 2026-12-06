@@ -12,6 +12,7 @@
 - 自测：`/inputtest` PASS；`CapsMap(I)=38`、`NormalizeGesture(LLUUD)=LUD`、钩子开关无错误；`/formaudit` 95 窗体 / 1593 控件 `ovf=0 clip=0 lowcontrast=0`；`/uiaudit` 321 控件 `overflow=0 clipped=0 overlap=0`。
 - 边界：真实物理键盘、鼠标手势、管理员权限窗口与远程桌面尚未人工复测；文件对话框跳转、8 语离线 OCR、原位翻译、自动缩放录屏、Picasa 风格看图仍未实现。
 - 构建：主程序 4,422,544 字节，7z 1,709,392 字节；主程序 SHA256 `527d8b80c32da581544cf78d3311ad6be41fc8fa997600635f66d3b575fc2c00`；7z SHA256 `bfc29ba16aefc1fe51407e8f57b3fd09461f2cb0e8f872c870f6144da4563e4c`；Authenticode Valid（`CN=MiniToolbox (wj5666619)`）。
+- 构建链：`build.ps1` 改为递归收集 `Src/**/*.cs`，修复 GitHub Actions 只编译顶层、漏掉 `Core/Jobs` 与 `Engines/Media` 的问题；`ci` 已恢复 success。
 
 ## v19.47.0 · Tools3000 能力整合第一批（2026-12-06）
 

@@ -43,6 +43,7 @@
 - 鼠标手势：按住右键拖动，L 后退 / R 前进 / U 下一个标签 / D 上一个标签；暂停 900ms 取消，应用自身窗口不拦截，未识别手势不吞右键菜单。
 - 自测：`/inputtest` PASS；`CapsMap(I)=38`、`NormalizeGesture(LLUUD)=LUD`、三个钩子安装 / 卸载无错误；`/formaudit` 95 窗体 / 1593 控件 `ovf=0 clip=0 lowcontrast=0`；`/uiaudit` 321 控件 `overflow=0 clipped=0 overlap=0`。真实物理键盘 / 鼠标手势仍需人工复测。
 - 构建：主程序 4,422,544 字节，7z 1,709,392 字节；主程序 SHA256 `527d8b80c32da581544cf78d3311ad6be41fc8fa997600635f66d3b575fc2c00`；Authenticode Valid（`CN=MiniToolbox (wj5666619)`）。
+- 构建链：修复仓库 `build.ps1` 只编译 `Src` 顶层的问题，改为递归收集 `Src/Core`、`Src/Engines` 等子目录；GitHub Actions `ci` 已由失败恢复为 success。
 - 报告：[docs/PREVIEW-v19.48.md](docs/PREVIEW-v19.48.md)。
 
 ## v19.47.0 更新（2026-12-06）
