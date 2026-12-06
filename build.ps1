@@ -52,8 +52,15 @@ $cscArgs = @(
     "/resource:$root\refs\WV2Loader32.dll,WV2Loader32",
     "/resource:$root\refs\WV2Loader64.dll,WV2Loader64",
     "/out:$root\小工具箱_new.exe",
-    "$root\定时关机.cs", "$root\Src\*.cs"
+    "$root\定时关机.cs"
 )
+
+# v20 Phase 0：支持 Src 子目录递归编译；模块化后源码会分到 Core/Engines/Modules/Ui 等子目录
+$srcFiles = @(Get-ChildItem -LiteralPath (Join-Path $root 'Src') -Filter '*.cs' -Recurse -File |
+              ForEach-Object { $_.FullName })
+if ($srcFiles.Count -eq 0) { throw "Src 下没有找到 .cs 文件" }
+$cscArgs += $srcFiles
+
 & "$f\csc.exe" @cscArgs
 if ($LASTEXITCODE -ne 0) { throw "编译失败，退出码 $LASTEXITCODE" }
 
