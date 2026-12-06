@@ -17,6 +17,7 @@
 | ADB / 手机互传 | [scrcpy](https://github.com/Genymobile/scrcpy) / [LocalSend](https://github.com/localsend/localsend) | Apache-2.0 | 行为对标 | ADB 仍依赖用户本机 adb；局域网传输走自有 HTTP 分片 |
 | 热键 / 宏 | [AutoHotkey](https://github.com/AutoHotkey/AutoHotkey) | GPL-2.0 | 行为对标 | 使用 RegisterHotKey + SendInput 原生实现，不复制 GPL 代码 |
 | 桌面整理 / 窗口管理 | [PowerToys](https://github.com/microsoft/PowerToys) | MIT | 行为对标 | FancyZones / PowerToys Run 的分区与窗口吸附思路可继续借鉴 |
+| 桌面工具集合 | [Tools3000](https://github.com/yuan278501381/Tools3000) | GPL-3.0 | 仅行为对标 | 28 项合 1（滚动截图、贴图置顶、剪贴板、文本扩展、窗口管理、8 语 OCR、录屏 Studio）；C++20/Rust 微内核，不复制代码、不引入全局钩子与独立运行时 |
 | 截图标注 | [ShareX](https://github.com/ShareX/ShareX) / [Flameshot](https://github.com/flameshot-org/flameshot) | GPL-3.0 | 行为对标 | 标注画布与快捷键为原生实现；不引入 GPL 代码 |
 | 拼音面板 | [pinyin](https://github.com/hotoo/pinyin) | MIT | 已对齐 | 拼音首字母、模糊匹配与 `cpl` 等指令别名已通过断言 |
 | 系统悬浮窗 / 硬件 | [TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor) / [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | 多许可 / MPL-2.0 | 行为对标 | 使用系统性能计数器，避免内核驱动依赖 |
