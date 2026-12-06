@@ -39,3 +39,19 @@
 2. **GPL / AGPL 只做行为对标**：不复制源码、不静态链接、不把其二进制并入主程序；需要时由用户自行安装或按需下载独立组件。
 3. **每次发版前核对上游最新 Release**：至少检查 7-Zip、KaTeX、heic2any、UTIF.js、FFmpeg 组件与 yt-dlp 的版本；版本变化写入 `来源.txt` 与本台账。
 4. **第三方组件必须有回退路径**：离线工具站保留旧包兜底；FFmpeg / adb 缺失时给出明确部署入口，不把外部依赖伪装成内置能力。
+
+## v20 预更新对照（2026-12-06，未发版）
+
+本轮只做已有能力的稳定性、视觉与文案收口，不新增工具，也不把“下载一堆上游软件再聚合”作为方案。完整报告见 [`docs/PREUPDATE-v20.md`](docs/PREUPDATE-v20.md)。
+
+| 上游 | 对照能力 | 本项目落点 | 本轮结论 |
+| --- | --- | --- | --- |
+| [PowerToys](https://github.com/microsoft/PowerToys) | 窗口置顶/布局、命令面板、取色、标尺、OCR、文件占用、预览、保持唤醒 | 窗口增强、命令面板、取色/标尺、OCR、文件占用、文件预览、保持唤醒 | 已有近似能力；不复制代码，不拆成 30 个独立模块 |
+| [DevToys](https://github.com/DevToys-app/DevToys) | JSON/CSV/XML 格式化、哈希、Base64、文本对比、编码转换 | 开发工具页的离线同类工具 | 已有；继续走单文件、离线 |
+| [UniGetUI](https://github.com/marticliment/UniGetUI) | Winget / Scoop / Chocolatey 包管理器聚合 | 组件中心 + Winget 入口 | 已有；不内置多个包管理器运行时 |
+| [LosslessCut](https://github.com/mifi/lossless-cut) | 无损剪切、拼接、remux、轨道提取、Smart Cut | `VideoCutCore` 的 `-map 0 -c copy`、关键帧提示、批量剪切 | **部分对齐**；Smart Cut 未实现，不声称支持 |
+| [HandBrake](https://github.com/HandBrake/HandBrake) | 转码、预设、批量队列、字幕/章节 | 视频压缩、媒体工作台批量队列 | 基础能力已有；高级滤镜与章节编辑未纳入 |
+| [ShareX](https://github.com/ShareX/ShareX) | 截图、滚动捕获、OCR、上传目的地 | 截图 / 标注 / OCR | 截图与 OCR 已有；滚动捕获、上传目的地未核验，本轮不纳入 |
+| [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF) | 合并、拆分、旋转、压缩、页面管理、裁剪 | `PdfPagesCore` 缩略图、页序、删页、旋转、拆分、压缩 | 页面管理已有；裁剪未做，本轮不纳入 |
+
+结论：Smart Cut、滚动捕获、上传目的地、PDF 裁剪列后续单独立项；本轮不冒充完成，也不把 GPL / AGPL 代码并入 MIT 主程序。

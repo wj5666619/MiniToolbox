@@ -1,6 +1,6 @@
 # 企业部署基线
 
-当前已核验基线：**v19.45.1 / 4,315,024 字节 / SHA256 `ee7f61624d4f4005cff717a0c50b484238875166272df8e4ba3bf15c6de52b9b`**；7z 为 1,677,193 字节 / SHA256 `f3deb1b9f92ca8baec787bd61d2c19e50660b3160d2d38f48bfbff6b024f2175`。签名者 `CN=MiniToolbox (wj5666619)`，Authenticode Valid。
+当前已核验基线：**v19.46.1 / 4,337,552 字节 / SHA256 `c8c9e4418f8f068114abd5e7d63f94c049366a71081f3f158edc7b6b9111d589`**；7z 为 1,683,311 字节 / SHA256 `4a556cee46013fea454106b4417d9d498d2c0d04f29bb5a41b17cde43b2fc21b`。签名者 `CN=MiniToolbox (wj5666619)`，Authenticode Valid。
 
 这不是“企业版许可证”，也不是认证证书。它是一套可核验的部署基线：哪些控制已经落地、怎么验证、哪些风险仍由企业自己承担。
 

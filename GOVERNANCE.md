@@ -41,8 +41,8 @@
 
 ## 版本与发布
 
-- 版本号采用 `主版本.迭代号[.修订号]`，当前为 `19.45.1`；标签写 `v19.45.1`，必须与 `Src/UiKit.cs` 的 `VER` 一致。
-- 新版本 Release 固定 6 个资产：`MiniToolbox.exe`、`MiniToolbox_vX.Y.Z.7z`、`ToolSite.zip`、`SHA256SUMS.txt`、`sbom.cdx.json`、`update.json`；当前 `v19.45.1` 按此发布。更早的 `v19.15` 旧资产已补 `SHA256SUMS.txt` 与 `sbom.cdx.json`。
+- 版本号采用 `主版本.迭代号[.修订号]`，当前为 `19.46.1`；标签写 `v19.46.1`，必须与 `Src/UiKit.cs` 的 `VER` 一致。
+- 新版本 Release 固定 6 个资产：`MiniToolbox.exe`、`MiniToolbox_vX.Y.Z.7z`、`ToolSite.zip`、`SHA256SUMS.txt`、`sbom.cdx.json`、`update.json`；当前 `v19.46.1` 按此发布。更早的 `v19.15` 旧资产已补 `SHA256SUMS.txt` 与 `sbom.cdx.json`。
 - 发布资产一旦公开不静默覆盖；需要修复时递增版本号。
 - 发布后 24 小时内完成官网、`update.json`、README 下载表和 Release 说明的一致性核对。
 
