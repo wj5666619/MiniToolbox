@@ -1,7 +1,7 @@
 {
-  "version": "19.48.0",
-  "size": 4422544,
-  "sha256": "527d8b80c32da581544cf78d3311ad6be41fc8fa997600635f66d3b575fc2c00",
+  "version": "20.1.0",
+  "size": 5246224,
+  "sha256": "0696ee3229fcf12aa75f26a297d49bde75b0375230ccc821198d45431f9009ba",
   "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
-  "notes": "v19.48.0：Tools3000 全局输入能力。新增文本扩展（;date / ;time / ;sig 等触发词与日期、剪贴板宏）、CapsLock 方向层（CapsLock+I/J/K/L 映射方向键）、右键鼠标手势（后退 / 前进 / 切标签）；三项默认关闭，开启后才挂全局钩子，关闭立即卸载。工具包扩到 36 项，命令面板新增「全局输入增强」。"
+  "notes": "v20.1.0：新增「下载中心」单页（左侧竖排导航 8 项原地换页）。分段并发下载与 .mtbpart 续传、全局限速、镜像兜底、SHA-256 校验、时间窗计划、站点规则；BT 支持 magnet 与种子（MonoTorrent 内嵌）；视频走 yt-dlp 逐行回显；网页抓取 / RSS / 剪贴板监听；浏览器接管走本地端口 + 令牌，可一键复制书签脚本。"
 }

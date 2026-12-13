@@ -2,11 +2,11 @@
 
 > **归档状态**：2026-12-06 发布 v20.0.0 后停止更新，仓库保持 Public，仅保留源码、文档与历史 Release。后续不再新增功能或处理新的 Issue / PR。
 
-> **例外**：2026-12-13 按作者要求追加「下载中心」模块，见下方「未发布」段；v20.0.0 的版本号、`update.json` 与已发布 Release 均未改动。
+> **例外**：2026-12-13 按作者要求追加「下载中心」并以 v20.1.0 发版，见下方该版本条目；除此之外仍按归档处理。
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
-## 未发布 · 下载中心（2026-12-13）
+## v20.1.0 · 下载中心（2026-12-13）
 
 - 新增「下载中心」单页（`Src/DownloadKit/`）：左侧竖排导航 8 项原地换页，不弹子窗；指令舱输入「下载 / xiazai / xzzx」进入。
 - S1 基础下载：分段并发 + `.mtbpart` 续传、全局限速（`nextFree` 节流）、镜像兜底、SHA-256 校验、时间窗计划、站点规则（UA / Referer / Cookie / 代理 / 连接数）。
@@ -16,8 +16,11 @@
 - S5 浏览器接管：`DlHook` 起仅绑 `127.0.0.1` 的监听（端口递试 47801 起、随机令牌），`/add?token=&url=` 直接入队，界面可复制书签脚本或添加地址；不发浏览器扩展，走顶层跳转不受 https→http 混用限制。
 - 许可边界：按功能独立实现，不搬运上游 GPL-3.0 的 Mister Download Manager 源码；MonoTorrent / Mono.Nat / ReusableTasks 为 MIT，仅调用不改，已在 `THIRD-PARTY-NOTICES.md` 补登。
 - 验证：8 页逐页截图核验；BT 冒烟（引擎启动 → magnet 解析 → AddAsync → Metadata → Stop）PASS；抓取后端 3 项 PASS；浏览器接管 8 项 PASS（错误令牌 403、非法链接 400、入队、端口释放与复用）；编译零错误，全资源包 5,238,784 字节。
-- 边界：yt-dlp / ffmpeg 未内嵌（本机拉不到二进制），视频链路用伪造输出行验证；BT 未做长时间做种与真实公网 peer 压测；未出 Release 资产，`update.json` 保持 v20.0.0。
+- 边界：yt-dlp / ffmpeg 未内嵌（需自备），视频链路用伪造输出行验证，未接真实站点复测；BT 未做长时间做种与公网 peer 压测。
 
+
+- 构建：`MiniToolbox.exe` 5,246,224 字节，7z 1,956,322 字节；SHA256 `0696ee32…309ba`（exe）/ `5d686a50…ccde5`（7z）；Authenticode Valid（`CN=MiniToolbox (wj5666619)`，含 DigiCert 时间戳）。
+- 资产：`MiniToolbox.exe`、`MiniToolbox_v20.1.0.7z`、`SHA256SUMS.txt`、`sbom.cdx.json`、`update.json`（`update.json` 同步到 20.1.0）。
 
 ## v20.0.0 · 全页面视觉重做与收口（2026-12-06）
 
