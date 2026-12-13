@@ -14,6 +14,10 @@ MiniToolbox 的**原始代码**采用 [MIT](LICENSE)。以下组件可能随发�
 | MyDouyin | 组件中心按需从官方 Release 下载 | Apache-2.0；上游 `margbug01/MyDouyin`，下载原版 `MyDouyin.exe`，不修改、不内嵌 |
 | Mirbox | 组件中心按需从官方 Release 下载 | GPL-3.0；上游 `qinglong-ql/mirbox`，原版安装包；运行依赖 WinFsp 驱动与 UAC，主程序不复制其代码 |
 | FluxDown | 组件中心按需从官方 Release 下载 | AGPL-3.0；上游 `zerx-lab/FluxDown`，原版 Windows 便携包；桌面端会拉起上游 daemon，主程序不把其代码并入 |
+| MonoTorrent 2.0.7 | `refs/MonoTorrent.dll`，编译引用并以资源内嵌 | MIT；上游 `alanmcgovern/monotorrent`，仅调用其 API，不修改其代码 |
+| Mono.Nat 3.0.1 | `refs/Mono.Nat.dll`，同上 | MIT；提供 UPnP / NAT-PMP 端口映射 |
+| ReusableTasks 2.0.0 | `refs/ReusableTasks.dll`，同上 | MIT；MonoTorrent 的依赖库 |
+| yt-dlp / FFmpeg（下载中心视频页） | 外部组件，用户自备，不随仓库分发 | yt-dlp 为 Unlicense，FFmpeg 见上；主程序只做进程调用与输出解析 |
 | 其他 `*_tool.zip` 组件 | 发布包或按需下载 | 以压缩包内 `LICENSE` / `README` 为准 |
 
 ## 分发注意事项

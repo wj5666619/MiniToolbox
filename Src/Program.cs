@@ -149,6 +149,8 @@ namespace ShutdownTool
         {
             runClock.Start();
             string baseDir = Path.GetDirectoryName(Application.ExecutablePath);
+            // v21：下载中心的 BT 组件以资源内嵌，必须在任何 MonoTorrent 类型被加载前装好解析器
+            try { DlBt.InstallResolver(); } catch { }
             try { Diag.Init(baseDir); } catch (Exception dg152_1) { Diag.Swallow("Program.cs:152", dg152_1); }
             // 无窗口子进程模式：--steam-unlock <appid> [dry|selftest]
             // 必须放在单实例 mutex 之前，否则子进程会被当成「已在运行」直接退出

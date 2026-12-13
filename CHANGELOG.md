@@ -2,7 +2,22 @@
 
 > **归档状态**：2026-12-06 发布 v20.0.0 后停止更新，仓库保持 Public，仅保留源码、文档与历史 Release。后续不再新增功能或处理新的 Issue / PR。
 
+> **例外**：2026-12-13 按作者要求追加「下载中心」模块，见下方「未发布」段；v20.0.0 的版本号、`update.json` 与已发布 Release 均未改动。
+
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
+
+## 未发布 · 下载中心（2026-12-13）
+
+- 新增「下载中心」单页（`Src/DownloadKit/`）：左侧竖排导航 8 项原地换页，不弹子窗；指令舱输入「下载 / xiazai / xzzx」进入。
+- S1 基础下载：分段并发 + `.mtbpart` 续传、全局限速（`nextFree` 节流）、镜像兜底、SHA-256 校验、时间窗计划、站点规则（UA / Referer / Cookie / 代理 / 连接数）。
+- S2 BT：内嵌 MonoTorrent 2.0.7 + Mono.Nat 3.0.1 + ReusableTasks 2.0.0（均 MIT），`DlBt.InstallResolver()` 在 `Program.Main` 最前注册资源解析器；支持 magnet 与 `.torrent`、做种、暂停/继续、移除保留文件，磁力清单以暂停态恢复。
+- S3 视频：只做 yt-dlp 进程编排与逐行输出转发，画质片选（最佳 / 1080 / 720 / 480 / 仅音频），缺组件时提示放置路径。
+- S4 抓取：页面抽链接（相对补全 / 去重 / 剔脚本样式）、RSS/Atom 只入队新条目（`rss_seen.txt`）、剪贴板监听；队列页新增「导出清单 / 导入链接」。
+- S5 浏览器接管：`DlHook` 起仅绑 `127.0.0.1` 的监听（端口递试 47801 起、随机令牌），`/add?token=&url=` 直接入队，界面可复制书签脚本或添加地址；不发浏览器扩展，走顶层跳转不受 https→http 混用限制。
+- 许可边界：按功能独立实现，不搬运上游 GPL-3.0 的 Mister Download Manager 源码；MonoTorrent / Mono.Nat / ReusableTasks 为 MIT，仅调用不改，已在 `THIRD-PARTY-NOTICES.md` 补登。
+- 验证：8 页逐页截图核验；BT 冒烟（引擎启动 → magnet 解析 → AddAsync → Metadata → Stop）PASS；抓取后端 3 项 PASS；浏览器接管 8 项 PASS（错误令牌 403、非法链接 400、入队、端口释放与复用）；编译零错误，全资源包 5,238,784 字节。
+- 边界：yt-dlp / ffmpeg 未内嵌（本机拉不到二进制），视频链路用伪造输出行验证；BT 未做长时间做种与真实公网 peer 压测；未出 Release 资产，`update.json` 保持 v20.0.0。
+
 
 ## v20.0.0 · 全页面视觉重做与收口（2026-12-06）
 

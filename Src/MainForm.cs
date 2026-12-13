@@ -10266,6 +10266,7 @@ namespace ShutdownTool
             AddPal(list, "配置同步", "Config sync", "", "peizhi tongbu pztb sync config mtb1", delegate { ShowSyncCfg(); });
             AddPal(list, "视频任务队列", "Video queue", "", "shipin renwu duilie spdl queue batch piliang", delegate { ShowVideoQueue(); });
             AddPal(list, "控制中心", "Control center", "", "kongzhi zhongxin kzzx control center dashboard task", delegate { OpenControlCenter(); });
+            AddPal(list, "下载中心", "Download center", "", "xiazai zhongxin xzzx download manager idm xzgl", delegate { OpenDownloadManager(); });
             AddPal(list, "全局搜索", "Global search", "Ctrl+K", "quanju sousuo qjss global search quanji", delegate { ShowGlobalSearch(); });
             AddPal(list, "文件秒搜", "File search", "", "wenjian miaosou wjms everything search", delegate { ShowFileSearch(); });
             AddPal(list, "自动化触发器", "Triggers", "", "zidonghua chufaqi zdhcfq trigger auto automation", delegate { ShowTriggers(); });
