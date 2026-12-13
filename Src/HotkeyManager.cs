@@ -51,7 +51,7 @@ namespace ShutdownTool
             Items.Add(new Item { Key = "shot", NameZh = "全屏截图", NameEn = "Screenshot", Mods = 3, Vk = 83 });
             Items.Add(new Item { Key = "main", NameZh = "唤出主窗口", NameEn = "Show main window", Mods = 3, Vk = 72 });
             Items.Add(new Item { Key = "xfer", NameZh = "打开手机互传", NameEn = "Phone transfer", Mods = 3, Vk = 84 });
-            Items.Add(new Item { Key = "plus", NameZh = "打开增强中心", NameEn = "Power tools", Mods = 3, Vk = 71 });
+            Items.Add(new Item { Key = "plus", NameZh = "展开增强工具分类", NameEn = "Power tools", Mods = 3, Vk = 71 });
             Items.Add(new Item { Key = "checkup", NameZh = "一键体检", NameEn = "Checkup", Mods = 0, Vk = 0 });
             Items.Add(new Item { Key = "boost", NameZh = "一键游戏加速", NameEn = "Game boost", Mods = 0, Vk = 0 });
             Items.Add(new Item { Key = "desk", NameZh = "桌面整理", NameEn = "Desktop sort", Mods = 0, Vk = 0 });

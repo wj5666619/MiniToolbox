@@ -800,7 +800,6 @@ namespace ShutdownTool
                         else if (arg != null && arg.StartsWith("/power"))
                         {
                             keepFormAfterGrab = true;
-                            this.Shown += delegate { ShowPlusCenter(); };
                         }
                         else if (arg != null && arg.StartsWith("/timer"))
                         {
@@ -1157,10 +1156,6 @@ namespace ShutdownTool
                                 UpdateForm.SelfTest(Path.Combine(BASE_DIR, "_updtest.txt"));
                                 Application.Exit();
                             };
-                        }
-                        else if (arg != null && arg.StartsWith("/plus"))
-                        {
-                            this.Shown += delegate { ShowPlusCenter(); };
                         }
                         else if (arg != null && arg.StartsWith("/bg"))
                         {
@@ -3733,22 +3728,11 @@ namespace ShutdownTool
         void SidebarSelect(int idx)
         {
             sidebarSel = idx;
-            for (int i = 0; i < ACTIONS.Length; i++)
-            {
-                convItem[i].BackColor = Color.Transparent;
-                convName[i].BackColor = Color.Transparent;
-                convName[i].ForeColor = (i == idx) ? Color.White : Color.FromArgb(190, 205, 220);
-                foreach (Control c in convItem[i].Controls)
-                {
-                    if (c is Panel && (c.Tag as string) == "bar") c.Visible = (i == idx);
-                    else if (c is Label && c.Font != null && Math.Abs(c.Font.Size - 7F) < 0.1F)
-                    {
-                        c.ForeColor = (i == idx) ? Color.FromArgb(205, 220, 236) : Color.FromArgb(145, 162, 180);
-                        c.BackColor = Color.Transparent;
-                    }
-                }
-                convItem[i].Invalidate();
-            }
+            // v20.2：侧栏换成分类手风琴后，选中态、所在分类的展开、滚动定位都交给导航自己处理；
+            // 这里只把行重画一遍（原来那套靠 convName 改颜色 + 单独一根滑动针的做法已撤掉）。
+            for (int i = 0; i < ACTIONS.Length && i < convItem.Length; i++)
+                if (convItem[i] != null) convItem[i].Invalidate();
+            try { NavSyncSelection(); } catch (Exception dgNavSel) { Diag.Swallow("MainForm.cs:navsel", dgNavSel); }
             try { if (navSlideTimer != null) navSlideTimer.Start(); } catch (Exception dg13981_1) { Diag.Swallow("MainForm.cs:3592", dg13981_1); }
         }
 
@@ -4630,7 +4614,7 @@ namespace ShutdownTool
             catch (Exception ex) { err = ex.Message; return false; }
         }
 
-        // ================= v6.8 增强工具中心 =================
+        // ================= v6.8 增强工具（v20.2 起入口统一在左侧栏分类） =================
 
         HotkeyManager hkMgr;
         bool v68AutoDump = false;
@@ -6287,7 +6271,7 @@ namespace ShutdownTool
                     case "shot": ScreenshotNow(); break;
                     case "main": ShowMain(); break;
                     case "xfer": ShowTransfer(); break;
-                    case "plus": ShowPlusCenter(); break;
+                    case "plus": ShowPowerTools(); break;
                     case "checkup": ShowCheckup(); break;
                     case "boost": ShowGameBoost(); break;
                     case "desk": ShowDeskSort(); break;
@@ -7037,298 +7021,6 @@ namespace ShutdownTool
             sb.AppendLine("fail=" + fail);
             try { File.WriteAllText(Path.Combine(BASE_DIR, "_mactest.txt"), sb.ToString(), new UTF8Encoding(false)); } catch (Exception dg17547_1) { Diag.Swallow("MainForm.cs:6758", dg17547_1); }
             Application.Exit();
-        }
-
-        void ShowPlusCenter()
-        {
-            Form f = new Form();
-            f.Text = T("增强工具中心 · 栖岚匣", "Power Tools · PerchMist");
-            f.StartPosition = FormStartPosition.CenterParent;
-            f.ClientSize = new Size(1184, 660);
-            f.MinimumSize = new Size(1184, 660);
-            f.ShowIcon = false;
-            f.MaximizeBox = false;
-            f.KeyPreview = true;
-            f.Font = new Font(Ui2.FamilyName, 9F);
-
-            Color cHead = UiKit.A(21, 27, 37);
-            Color cFoot = UiKit.A(11, 14, 20);
-
-            Font fTtl = new Font(Ui2.FamilyName, 17F, FontStyle.Bold);
-            Font fSub = new Font(Ui2.FamilyName, 8.5F);
-            Font fCardT = new Font(Ui2.FamilyName, 11.5F, FontStyle.Bold);
-            Font fCardD = new Font(Ui2.FamilyName, 8.5F);
-            Font fNum = new Font(Ui2.FamilyName, 9F, FontStyle.Bold);
-            Font fTip = new Font(Ui2.FamilyName, 8.5F);
-
-            // ---- 底板：整窗渐变 + 实心标题带 + 顶部光带
-            Panel bg = new Panel();
-            bg.Dock = DockStyle.Fill;
-            bg.BackColor = UiKit.A(13, 17, 23);
-            bg.Paint += delegate (object s0, PaintEventArgs e0)
-            {
-                Graphics g = e0.Graphics;
-                Rectangle rc = bg.ClientRectangle;
-                using (LinearGradientBrush lb = new LinearGradientBrush(rc, UiKit.A(19, 24, 33), UiKit.A(9, 12, 17), 90F))
-                    g.FillRectangle(lb, rc);
-                using (SolidBrush hb = new SolidBrush(cHead))
-                    g.FillRectangle(hb, 0, 0, rc.Width, 92);
-                using (SolidBrush fb = new SolidBrush(cFoot))
-                    g.FillRectangle(fb, 0, 600, rc.Width, rc.Height - 600);
-                using (LinearGradientBrush tb = new LinearGradientBrush(new Rectangle(0, 0, rc.Width, 3),
-                    UiKit.A(96, 165, 250), UiKit.A(45, 212, 191), 0F))
-                    g.FillRectangle(tb, 0, 0, rc.Width, 3);
-                using (Pen hp = new Pen(UiKit.AA(44, 96, 165, 250), 1f))
-                    g.DrawLine(hp, 0, 91, rc.Width, 91);
-                using (Pen fp = new Pen(UiKit.AA(26, 255, 255, 255), 1f))
-                    g.DrawLine(fp, 0, 600, rc.Width, 600);
-            };
-            f.Controls.Add(bg);
-
-            Label ttl = new Label();
-            ttl.Text = T("增强工具中心", "Power Tools");
-            ttl.ForeColor = UiKit.Txt(Color.White);
-            ttl.Font = fTtl;
-            ttl.BackColor = cHead;
-            ttl.Location = new Point(26, 16);
-            ttl.AutoSize = true;
-            bg.Controls.Add(ttl);
-
-            Label cnt = new Label();
-            cnt.Text = T("16 项", "16 tools");
-            cnt.ForeColor = UiKit.A(147, 197, 253);
-            cnt.Font = fNum;
-            cnt.BackColor = cHead;
-            cnt.Location = new Point(26, 56);
-            cnt.Size = new Size(46, 20);
-            bg.Controls.Add(cnt);
-
-            Label sub = new Label();
-            sub.Text = T("热键 · 剪贴板 · 查重 · 录屏 · 加密 · 更新 · 批量转换 · 插件仓库",
-                "Hotkeys, clipboard, duplicates, recorder, encrypt, update, batch, plugins");
-            sub.ForeColor = UiKit.A(150, 164, 184);
-            sub.Font = fSub;
-            sub.BackColor = cHead;
-            sub.Location = new Point(78, 58);
-            sub.Size = new Size(700, 20);
-            bg.Controls.Add(sub);
-
-            // ---- 搜索框
-            Panel sbox = new Panel();
-            sbox.Location = new Point(796, 27);
-            sbox.Size = new Size(364, 38);
-            sbox.BackColor = UiKit.A(25, 31, 40);
-            sbox.Paint += delegate (object s0, PaintEventArgs e0)
-            {
-                Graphics g = e0.Graphics;
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                Rectangle rc = new Rectangle(0, 0, sbox.Width - 1, sbox.Height - 1);
-                using (GraphicsPath p = UiKit.RoundedPath(rc, 10))
-                {
-                    using (SolidBrush sb2 = new SolidBrush(UiKit.A(25, 31, 40))) g.FillPath(sb2, p);
-                    using (Pen pen = new Pen(UiKit.A(52, 63, 80))) g.DrawPath(pen, p);
-                }
-                using (Pen sp = new Pen(UiKit.A(118, 134, 156), 1.6f))
-                {
-                    g.DrawEllipse(sp, 13, 11, 13, 13);
-                    g.DrawLine(sp, 25, 24, 30, 29);
-                }
-            };
-            bg.Controls.Add(sbox);
-
-            TextBox search = new TextBox();
-            search.BorderStyle = BorderStyle.None;
-            search.BackColor = UiKit.A(25, 31, 40);
-            search.ForeColor = UiKit.Txt(Color.White);
-            search.Font = new Font(Ui2.FamilyName, 9.5F);
-            search.Location = new Point(38, 9);
-            search.Size = new Size(312, 22);
-            sbox.Controls.Add(search);
-
-            string phText = T("搜索：热键 / 剪贴板 / 录屏 / 插件 …", "Search: hotkey, clipboard, recorder …");
-            Label ph = new Label();
-            ph.Text = phText;
-            ph.ForeColor = UiKit.A(112, 126, 146);
-            ph.BackColor = UiKit.A(25, 31, 40);
-            ph.Font = new Font(Ui2.FamilyName, 9F);
-            ph.AutoSize = true;
-            ph.Location = new Point(38, 11);
-            ph.Cursor = Cursors.IBeam;
-            sbox.Controls.Add(ph);
-
-            // ---- 卡片数据
-            string[] TT = new string[]
-            {
-                T("全局热键中心", "Global hotkeys"),
-                T("局域网剪贴板", "LAN clipboard"),
-                T("重复文件清理", "Duplicate finder"),
-                T("剪贴板历史", "Clipboard history"),
-                T("录屏 / GIF 工坊", "Screen recorder"),
-                T("单文件加密", "File encrypt"),
-                T("检查更新", "Update check"),
-                T("快捷指令面板", "Command palette"),
-                T("批量重命名 / 格式转换", "Batch rename & convert"),
-                T("端口映射 / 开服助手", "UPnP port mapping"),
-                T("延迟优选", "Latency picker"),
-                T("Wi-Fi 信号分析", "Wi-Fi analyzer"),
-                T("插件仓库", "Plugin store"),
-                T("2027 新工具包", "2027 New Tools"),
-            };
-            string[] DD = new string[]
-            {
-                T("给截图、互传、录屏、加密等动作绑组合键，游戏中也能触发", "Bind shortcuts to actions, even in games"),
-                T("手机浏览器读写电脑剪贴板，不用发微信", "Phone reads/writes the PC clipboard"),
-                T("大小 + 指纹 + MD5 三重比对，删进回收站", "Size + fingerprint + MD5, to Recycle Bin"),
-                T("自动记录复制过的文字，Ctrl+Alt+V 随时翻", "Auto-recorded, flip with Ctrl+Alt+V"),
-                T("抓屏录 MP4，Ctrl+Alt+R 启停，一键压 GIF", "Record MP4, Ctrl+Alt+R, one-click GIF"),
-                T("文件拖进来加密成 .mtbx，密码解回", "Encrypt any file to .mtbx with a password"),
-                T("连 GitHub 清单对比版本，可一键下载替换", "Compare with GitHub manifest and update"),
-                T("Ctrl+Alt+Space 唤出，输几个字跳到任意功能", "Ctrl+Alt+Space, type a word, jump anywhere"),
-                T("整个文件夹改名 + 图片 / 音频 / 视频 / GIF 一键转", "Rename a folder, convert media in one go"),
-                T("用路由器 UPnP 把本机端口映射到外网，开私服不用登后台", "Map a local port via router UPnP"),
-                T("Steam / Epic / WeGame 各节点 TCP 测速，挑最快下载区", "TCP timing across Steam, Epic, WeGame"),
-                T("周围 AP 的信号与信道占用，算出最空信道固定过去", "Nearby AP signal and channel load"),
-                T("4 个示例插件 + 远程源 + 本地缓存，断网也能浏览安装", "Built-ins, sources, offline cache"),
-                T("OCR、PDF、媒体、窗口、取色、语音、转码、互传、清理、磁盘、搜索、文件占用、硬件验收", "OCR, PDF, media, windows, color, speech, transcode, LAN, cleanup, disk, search, file locks, hardware"),
-            };
-            Color[] AC = new Color[]
-            {
-                UiKit.A(96, 165, 250), UiKit.A(14, 165, 233), UiKit.A(232, 82, 61), UiKit.A(250, 190, 90),
-                UiKit.A(56, 189, 248), UiKit.A(167, 139, 250), UiKit.A(72, 208, 130), UiKit.A(96, 165, 250),
-                UiKit.A(251, 146, 60), UiKit.A(232, 82, 61), UiKit.A(72, 208, 130), UiKit.A(96, 165, 250),
-                UiKit.A(34, 197, 94), UiKit.A(249, 115, 22), UiKit.A(14, 165, 233), UiKit.A(45, 212, 191),
-            };
-            EventHandler[] ACT = new EventHandler[]
-            {
-                delegate { ShowHotkeys(); },
-                delegate { ShowTransfer(); },
-                delegate { ShowDupClean(); },
-                delegate { ShowClipHist(); },
-                delegate { ShowRecorder(); },
-                delegate { ShowFileCrypto(); },
-                delegate { ShowUpdateCenter(); },
-                delegate { ShowPalette(); },
-                delegate { ShowBatchTool(); },
-                delegate { ShowUpnpTool(); },
-                delegate { ShowLatencyTool(); },
-                delegate { ShowWifiTool(); },
-                delegate { ShowPluginStore(); },
-                delegate { ShowEnhanceHub(); },
-            };
-
-            int cw = 272, chh = 108, gap = 15, x0 = 24, y0 = 110;
-            int capCount = TT.Length;
-            cnt.Text = T(capCount + " 项", capCount + " tools");
-            Panel[] cards = new Panel[TT.Length];
-            string[] keys = new string[TT.Length];
-            for (int i = 0; i < TT.Length; i++) keys[i] = (TT[i] + " " + DD[i]).ToLower();
-
-            for (int i = 0; i < TT.Length; i++)
-            {
-                int ni = i + 1;
-                string t1 = TT[i], t2 = DD[i];
-                Color ac = AC[i];
-                Panel p = new Panel();
-                p.BackColor = UiKit.A(30, 36, 47);
-                p.Cursor = Cursors.Hand;
-                bool[] hot = new bool[1];
-                p.Paint += delegate (object s0, PaintEventArgs e0)
-                {
-                    Graphics g = e0.Graphics;
-                    g.SmoothingMode = SmoothingMode.AntiAlias;
-                    Rectangle rc = new Rectangle(0, 0, p.Width - 1, p.Height - 1);
-                    using (GraphicsPath path = UiKit.RoundedPath(rc, 14))
-                    {
-                        using (LinearGradientBrush lb = new LinearGradientBrush(rc,
-                            hot[0] ? UiKit.A(46, 55, 70) : UiKit.A(33, 40, 52),
-                            hot[0] ? UiKit.A(31, 37, 48) : UiKit.A(24, 29, 38), 90F))
-                            g.FillPath(lb, path);
-                        using (Pen pen = new Pen(hot[0] ? Color.FromArgb(200, ac) : UiKit.A(48, 58, 74), hot[0] ? 2f : 1f))
-                            g.DrawPath(pen, path);
-                    }
-                    using (LinearGradientBrush ab = new LinearGradientBrush(new Rectangle(0, 0, 5, p.Height),
-                        Color.FromArgb(235, ac), Color.FromArgb(60, ac), 90F))
-                        g.FillRectangle(ab, 1, 18, 4, p.Height - 36);
-                    TextRenderer.DrawText(g, ni < 10 ? "0" + ni : ni.ToString(), fNum, new Rectangle(p.Width - 48, 10, 34, 18),
-                        Color.FromArgb(hot[0] ? 240 : 148, ac), TextFormatFlags.NoPadding | TextFormatFlags.Right);
-                    TextRenderer.DrawText(g, t1, fCardT, new Rectangle(22, 12, p.Width - 76, 24), UiKit.A(238, 244, 252),
-                        TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-                    TextRenderer.DrawText(g, t2, fCardD, new Rectangle(22, 42, p.Width - 44, p.Height - 66),
-                        hot[0] ? UiKit.A(182, 196, 214) : UiKit.A(137, 149, 167),
-                        TextFormatFlags.NoPadding | TextFormatFlags.WordBreak);
-                    TextRenderer.DrawText(g, "打开 ›", fTip, new Rectangle(0, p.Height - 28, p.Width - 22, 20),
-                        Color.FromArgb(hot[0] ? 240 : 120, ac), TextFormatFlags.NoPadding | TextFormatFlags.Right);
-                };
-                p.MouseEnter += delegate { hot[0] = true; p.Invalidate(); };
-                p.MouseLeave += delegate { hot[0] = false; p.Invalidate(); };
-                p.Click += ACT[i];
-                bg.Controls.Add(p);
-                cards[i] = p;
-            }
-
-            Action relayout = delegate
-            {
-                string q = (search.Text ?? "").Trim().ToLower();
-                if (q.Length > 0 && q == phText.ToLower()) q = "";
-                bool all = (q.Length == 0);
-                int shown = 0;
-                for (int i = 0; i < cards.Length; i++)
-                {
-                    bool ok = all || keys[i].Contains(q);
-                    cards[i].Visible = ok;
-                    if (!ok) continue;
-                    int col = shown % 4, row = shown / 4;
-                    cards[i].Location = new Point(x0 + col * (cw + gap), y0 + row * (chh + gap));
-                    cards[i].Size = new Size(cw, chh);
-                    if (cards[i].Region == null)
-                    {
-                        using (GraphicsPath gp = UiKit.RoundedPath(new Rectangle(0, 0, cw - 1, chh - 1), 14))
-                            cards[i].Region = new Region(gp);
-                    }
-                    shown++;
-                }
-                cnt.Text = shown == 0 ? T("无匹配", "No match") : T(shown + " 项", shown + " tools");
-            };
-
-            search.TextChanged += delegate { try { relayout(); } catch (Exception dg17797_1) { Diag.Swallow("MainForm.cs:7008", dg17797_1); } };
-            ph.Click += delegate { search.Focus(); };
-            search.GotFocus += delegate { if (search.Text == phText) search.Text = ""; ph.Visible = false; };
-            search.LostFocus += delegate { if (search.Text.Trim().Length == 0) { search.Text = ""; ph.Visible = true; } };
-            search.KeyDown += delegate (object s0, KeyEventArgs e0)
-            {
-                if (e0.KeyCode == Keys.Escape) { f.Close(); return; }
-                if (e0.KeyCode == Keys.Enter)
-                {
-                    for (int i = 0; i < cards.Length; i++)
-                    {
-                        if (cards[i].Visible) { ACT[i](null, EventArgs.Empty); break; }
-                    }
-                }
-            };
-            search.Text = "";
-
-            Label hint = new Label();
-            hint.Text = T("提示：截图（Ctrl+Alt+S）后直接打开标注器；热键默认 S 截图 / H 主窗口 / T 互传 / G 本窗口 / V 剪贴板历史 / R 录屏 / 空格 快捷指令，均可在 01 里改。",
-                "Tip: Ctrl+Alt+S opens the editor; S/H/T/G/V/R/Space are editable in 01.");
-            hint.ForeColor = UiKit.A(118, 130, 146);
-            hint.Font = fTip;
-            hint.BackColor = cFoot;
-            hint.Location = new Point(24, 614);
-            hint.Size = new Size(960, 24);
-            bg.Controls.Add(hint);
-
-            Button close = MakeBtn(T("关闭", "Close"), UiKit.A(38, 45, 58), Color.White, 1054, 607, 104, 34);
-            close.Click += delegate { f.Close(); };
-            bg.Controls.Add(close);
-
-            f.KeyDown += delegate (object s0, KeyEventArgs e0)
-            {
-                if (e0.KeyCode == Keys.Escape) f.Close();
-                if (e0.Control && e0.KeyCode == Keys.F) { search.Focus(); search.SelectAll(); }
-            };
-
-            relayout();
-            ShowOrTrack(f);
         }
 
         void ShowDailyPack()
@@ -8540,7 +8232,6 @@ namespace ShutdownTool
             StringBuilder sb = new StringBuilder();
             try
             {
-                ShowPlusCenter();
                 ShowHotkeys();
                 ShowGameBoost();
                 ShowDeskSort();
@@ -10172,7 +9863,6 @@ namespace ShutdownTool
             StringBuilder sb = new StringBuilder();
             try
             {
-                ShowPlusCenter();
                 ShowClipHist();
                 ShowRecorder();
                 ShowBackup();
@@ -10271,7 +9961,7 @@ namespace ShutdownTool
             AddPal(list, "文件秒搜", "File search", "", "wenjian miaosou wjms everything search", delegate { ShowFileSearch(); });
             AddPal(list, "自动化触发器", "Triggers", "", "zidonghua chufaqi zdhcfq trigger auto automation", delegate { ShowTriggers(); });
             AddPal(list, "电源方案", "Power plan", "", "dianyuan fangan dyfa power plan dianyuan", delegate { ShowPowerPlan(); });
-            AddPal(list, "增强工具中心", "Power tools center", "Ctrl+Alt+G", "zengqiang gongju zqgj", delegate { ShowPlusCenter(); });
+            AddPal(list, "增强工具", "Power tools", "Ctrl+Alt+G", "zengqiang gongju zqgj", delegate { ShowPowerTools(); });
             AddPal(list, "2027 新工具包", "2027 new tools", "", "2027 xin gongju xgj ocr pdf tiqu wenzi quse biaochi yuyin zhuanwen zhuama huchuan qingli cipan jiankang quanwen jiansuo wenjian zhanyong yingjian yanshou", delegate { ShowEnhanceHub(); });
             AddPal(list, "媒体工作台", "Media studio", "", "meiti gongzuotai mtgzt media studio gongcheng jianqie zimu whisper srt", delegate { using (MediaStudioForm f = new MediaStudioForm("")) f.ShowDialog(this); });
             AddPal(list, "日常效率包", "Daily efficiency pack", "", "richang xiaolvbao Office yuanshuju JSON CSV XML shijianchuo", delegate { ShowDailyPack(); });
@@ -11008,7 +10698,6 @@ namespace ShutdownTool
                 ShowMacroRecorder();
                 ShowPwdBook();
                 ShowPrivacy();
-                ShowPlusCenter();
                 sb.AppendLine("opened=" + v68Forms.Count);
             }
             catch (Exception ex) { sb.AppendLine("EX " + ex); }
@@ -11123,8 +10812,8 @@ namespace ShutdownTool
                 UiKit.A(139, 92, 246), delegate { ShowStickyBoard(); }));
 
             Label hint = new Label();
-            hint.Text = T("提示：这七项都在「增强工具中心」第 ⑪ 张卡进入；快捷指令里直接输「窗口」「启动项」「网络」「steam」「二维码」「视频进阶」「便签」也能跳。",
-                "Tip: all seven open from card ⑱ of Power Tools; the palette also jumps on those keywords.");
+            hint.Text = T("提示：这七项都在左侧栏「增强工具 → 2027 新工具包」里进入；快捷指令里直接输「窗口」「启动项」「网络」「steam」「二维码」「视频进阶」「便签」也能跳。",
+                "Tip: all seven live under Power Tools → 2027 toolkit in the left rail; the palette also jumps on those keywords.");
             hint.ForeColor = UiKit.A(120, 132, 148);
             hint.Font = new Font("Microsoft YaHei UI", 8.5F);
             hint.Location = new Point(20, 378);
@@ -11399,8 +11088,8 @@ namespace ShutdownTool
                 UiKit.A(139, 92, 246), delegate { ShowAdbTool(); }));
 
             Label hint = new Label();
-            hint.Text = T("提示：这五项都在「增强工具中心」第 ⑫ 张卡进入；快捷指令里输「端口」「录屏」「音频」「代理」「手机」也能直接跳。",
-                "Tip: all five open from card ⑲ of Power Tools; palette keywords: port, record, audio, proxy, adb.");
+            hint.Text = T("提示：这五项都在左侧栏「增强工具 → 2027 新工具包」里进入；快捷指令里输「端口」「录屏」「音频」「代理」「手机」也能直接跳。",
+                "Tip: all five live under Power Tools → 2027 toolkit in the left rail; palette keywords: port, record, audio, proxy, adb.");
             hint.ForeColor = UiKit.A(120, 132, 148);
             hint.Font = new Font("Microsoft YaHei UI", 8.5F);
             hint.Location = new Point(20, 292);
