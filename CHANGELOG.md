@@ -1,8 +1,6 @@
 # 更新日志
 
-> **归档状态**：2026-12-06 发布 v20.0.0 后停止更新，仓库保持 Public，仅保留源码、文档与历史 Release。后续不再新增功能或处理新的 Issue / PR。
-
-> **例外**：2026-12-13 按作者要求追加「下载中心」并以 v20.1.0 发版，见下方该版本条目；除此之外仍按归档处理。
+> **维护策略**：v20.0.0（2026-12-06）完成全页面视觉重做后转入维护期。此后只做功能迭代与 Bug 修复补丁，不新增独立工具品类；v20.1.0（2026-12-13）是维护期第一个迭代版本。
 
 采用「版本号 + 变更类型」记录。完整功能说明见 [README](README.md)，发布资产见 [Releases](https://github.com/wj5666619/MiniToolbox/releases)。
 
@@ -17,7 +15,6 @@
 - 许可边界：按功能独立实现，不搬运上游 GPL-3.0 的 Mister Download Manager 源码；MonoTorrent / Mono.Nat / ReusableTasks 为 MIT，仅调用不改，已在 `THIRD-PARTY-NOTICES.md` 补登。
 - 验证：8 页逐页截图核验；BT 冒烟（引擎启动 → magnet 解析 → AddAsync → Metadata → Stop）PASS；抓取后端 3 项 PASS；浏览器接管 8 项 PASS（错误令牌 403、非法链接 400、入队、端口释放与复用）；编译零错误，全资源包 5,238,784 字节。
 - 边界：yt-dlp / ffmpeg 未内嵌（需自备），视频链路用伪造输出行验证，未接真实站点复测；BT 未做长时间做种与公网 peer 压测。
-
 
 - 构建：`MiniToolbox.exe` 5,246,224 字节，7z 1,956,322 字节；SHA256 `0696ee32…309ba`（exe）/ `5d686a50…ccde5`（7z）；Authenticode Valid（`CN=MiniToolbox (wj5666619)`，含 DigiCert 时间戳）。
 - 资产：`MiniToolbox.exe`、`MiniToolbox_v20.1.0.7z`、`SHA256SUMS.txt`、`sbom.cdx.json`、`update.json`（`update.json` 同步到 20.1.0）。
