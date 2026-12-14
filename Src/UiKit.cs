@@ -41,7 +41,7 @@ namespace ShutdownTool
             catch (Exception dg41_1) { Diag.Swallow("UiKit.cs:41", dg41_1); }
         }
         /// <summary>全程序唯一的版本号来源，改这里即可（侧栏、启动画面、更新公告、更新包清单同步）。</summary>
-        public const string VER = "20.2.1";
+        public const string VER = "20.3.0";
 
         static Icon appIcon;
         /// <summary>应用图标统一从嵌入的 MiniToolbox.ico 读取，避免 Windows 图标缓存或外部 ico 影响窗口/托盘。</summary>
@@ -794,6 +794,13 @@ namespace ShutdownTool
                         g.DrawLine(p, 14, 16.5f, 14, 21);
                         g.DrawLine(p, 9, 24, 19, 24);
                         g.DrawLine(p, 11.5f, 21, 16.5f, 21);
+                        break;
+                    case 10:  // 系统激活：钥匙
+                        g.DrawEllipse(p, 4, 4, 11, 11);
+                        g.DrawEllipse(p, 7.2f, 7.2f, 4.6f, 4.6f);
+                        g.DrawLine(p, 13.6f, 13.6f, 23.5f, 23.5f);
+                        g.DrawLine(p, 18.6f, 18.6f, 15.8f, 21.4f);
+                        g.DrawLine(p, 21.1f, 21.1f, 18.3f, 23.9f);
                         break;
                     default:  // 一键重装：循环
                         g.DrawArc(p, 4.5f, 4.5f, 19, 19, 38, 292);

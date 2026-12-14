@@ -237,6 +237,7 @@ namespace ShutdownTool
         Button btnStart, btnCancel, btnImm, btnLog;
 
         Panel pageTimer, pageReset, pageClean, pageSam, pageVideo, pageMusic, pageWatermark, pageValue, pageSys, pageHub;
+        Panel pageAct;    // v20.3 系统激活
         Panel pageHome;   // v14.2 工作台首页
 
         // ===== v7.9 投递舱：侧栏入口 + 全窗拖放 + 投递遮罩 =====
@@ -424,14 +425,14 @@ namespace ShutdownTool
         static extern bool GlobalMemoryStatusEx([In, Out] MEMORYSTATUSEX lpBuffer);
         bool sysAutoTest = false;
         // v4：侧栏顺序由 SLOT 决定，颜色/页面按 key 查找，重排顺序不再需要改索引
-        string[] SLOT = { "home", "power", "clean", "wm", "val", "sys", "video", "music", "sam", "hub" };
-        string[] ACTIONS_ZH = { "工作台", "关机", "磁盘清理", "去水印", "Steam 估值", "电脑配置", "视频下载", "音乐下载", "Steam 成就", "资源中枢" };
-        string[] ACTIONS_EN = { "Dashboard", "Shutdown", "Disk Clean", "Watermark", "Steam Value", "System", "Video", "Music", "Achievements", "Resource Hub" };
-        string[] ACTION_SUB_ZH = { "状态一览 · 常用入口", "关闭计算机", "缓存、临时文件与大件", "视频 / 图片链接解析", "库价值与重置成本", "硬件、系统与运行状态", "视频链接解析与下载", "音乐搜索与链接下载", "成就管理与本地记录", "发布下载 · 福利雷达 · 网卡体检" };
-        string[] ACTION_SUB_EN = { "Overview & shortcuts", "Shut down computer", "Clean system cache & junk", "Remove watermark from video/image", "Account value estimate", "Hardware specs", "Download video from 1000+ sites", "NetEase music download", "Unlock whole library in one click", "Releases · Radar · Network" };
-        string[] ACTIONS_FR = { "Tableau de bord", "Arrêt", "Nettoyage C:", "Filigrane", "Valeur Steam", "Configuration", "Vidéos", "Musique", "Succès Steam", "Ressources" };
-        string[] ACTIONS_RU = { "Панель", "Завершение", "Очистка C:", "Водяной знак", "Цена Steam", "Конфигурация", "Видео", "Музыка", "Достижения Steam", "Ресурсы" };
-        string[] ACTIONS_ES = { "Panel", "Apagar", "Limpieza C:", "Marca de agua", "Valor Steam", "Hardware", "Vídeos", "Música", "Logros Steam", "Recursos" };
+        string[] SLOT = { "home", "power", "clean", "wm", "val", "sys", "video", "music", "sam", "hub", "act" };
+        string[] ACTIONS_ZH = { "工作台", "关机", "磁盘清理", "去水印", "Steam 估值", "电脑配置", "视频下载", "音乐下载", "Steam 成就", "资源中枢", "系统激活" };
+        string[] ACTIONS_EN = { "Dashboard", "Shutdown", "Disk Clean", "Watermark", "Steam Value", "System", "Video", "Music", "Achievements", "Resource Hub", "Activation" };
+        string[] ACTION_SUB_ZH = { "状态一览 · 常用入口", "关闭计算机", "缓存、临时文件与大件", "视频 / 图片链接解析", "库价值与重置成本", "硬件、系统与运行状态", "视频链接解析与下载", "音乐搜索与链接下载", "成就管理与本地记录", "发布下载 · 福利雷达 · 网卡体检", "授权状态 · 密钥与激活" };
+        string[] ACTION_SUB_EN = { "Overview & shortcuts", "Shut down computer", "Clean system cache & junk", "Remove watermark from video/image", "Account value estimate", "Hardware specs", "Download video from 1000+ sites", "NetEase music download", "Unlock whole library in one click", "Releases · Radar · Network", "License status & activation" };
+        string[] ACTIONS_FR = { "Tableau de bord", "Arrêt", "Nettoyage C:", "Filigrane", "Valeur Steam", "Configuration", "Vidéos", "Musique", "Succès Steam", "Ressources", "Activation" };
+        string[] ACTIONS_RU = { "Панель", "Завершение", "Очистка C:", "Водяной знак", "Цена Steam", "Конфигурация", "Видео", "Музыка", "Достижения Steam", "Ресурсы", "Активация" };
+        string[] ACTIONS_ES = { "Panel", "Apagar", "Limpieza C:", "Marca de agua", "Valor Steam", "Hardware", "Vídeos", "Música", "Logros Steam", "Recursos", "Activación" };
         string[] ACTIONS
         {
             get
@@ -470,11 +471,11 @@ namespace ShutdownTool
         {
             switch (Lang.Id)
             {
-                case Lang.EN: return new string[] { "Dashboard", "Scheduler", "Disk Clean", "Watermark", "Steam Value", "System", "Video", "Music", "Achievements", "Hub" };
-                case Lang.FR: return new string[] { "Accueil", "Minuterie", "Nettoyage", "Filigrane", "Valeur", "Matériel", "Vidéos", "Musique", "Succès", "Ressources" };
-                case Lang.RU: return new string[] { "Панель", "Таймер", "Очистка", "Знак", "Цена", "Железо", "Видео", "Музыка", "Достиж.", "Ресурсы" };
-                case Lang.ES: return new string[] { "Panel", "Temporizador", "Limpieza", "Marca", "Valor", "Hardware", "Vídeos", "Música", "Logros", "Recursos" };
-                default: return new string[] { "工作台", "定时关机", "磁盘清理", "去水印", "Steam 估值", "电脑配置", "视频下载", "音乐下载", "Steam 成就", "资源中枢" };
+                case Lang.EN: return new string[] { "Dashboard", "Scheduler", "Disk Clean", "Watermark", "Steam Value", "System", "Video", "Music", "Achievements", "Hub", "Activation" };
+                case Lang.FR: return new string[] { "Accueil", "Minuterie", "Nettoyage", "Filigrane", "Valeur", "Matériel", "Vidéos", "Musique", "Succès", "Ressources", "Activation" };
+                case Lang.RU: return new string[] { "Панель", "Таймер", "Очистка", "Знак", "Цена", "Железо", "Видео", "Музыка", "Достиж.", "Ресурсы", "Активация" };
+                case Lang.ES: return new string[] { "Panel", "Temporizador", "Limpieza", "Marca", "Valor", "Hardware", "Vídeos", "Música", "Logros", "Recursos", "Activación" };
+                default: return new string[] { "工作台", "定时关机", "磁盘清理", "去水印", "Steam 估值", "电脑配置", "视频下载", "音乐下载", "Steam 成就", "资源中枢", "系统激活" };
             }
         }
 
@@ -482,11 +483,11 @@ namespace ShutdownTool
         {
             switch (Lang.Id)
             {
-                case Lang.EN: return new string[] { "Overview", "Timer", "Caches", "Media", "Value", "Specs", "Sites", "NetEase", "Games", "Radar" };
-                case Lang.FR: return new string[] { "Aperçu", "Éteindre", "Caches", "Média", "Estimation", "Spécs", "Sites", "NetEase", "Jeux", "Radar" };
-                case Lang.RU: return new string[] { "Обзор", "Выключение", "Кэш", "Медиа", "Оценка", "Железо", "Сайты", "NetEase", "Игры", "Радар" };
-                case Lang.ES: return new string[] { "Resumen", "Apagar", "Caché", "Multimedia", "Valor", "Equipo", "Sitios", "NetEase", "Juegos", "Radar" };
-                default: return new string[] { "状态一览", "定时与提醒", "缓存与大件", "链接解析", "库价值与成本", "硬件与系统", "链接解析", "搜索与下载", "成就管理", "下载 · 雷达" };
+                case Lang.EN: return new string[] { "Overview", "Timer", "Caches", "Media", "Value", "Specs", "Sites", "NetEase", "Games", "Radar", "License" };
+                case Lang.FR: return new string[] { "Aperçu", "Éteindre", "Caches", "Média", "Estimation", "Spécs", "Sites", "NetEase", "Jeux", "Radar", "Licence" };
+                case Lang.RU: return new string[] { "Обзор", "Выключение", "Кэш", "Медиа", "Оценка", "Железо", "Сайты", "NetEase", "Игры", "Радар", "Лицензия" };
+                case Lang.ES: return new string[] { "Resumen", "Apagar", "Caché", "Multimedia", "Valor", "Equipo", "Sitios", "NetEase", "Juegos", "Radar", "Licencia" };
+                default: return new string[] { "状态一览", "定时与提醒", "缓存与大件", "链接解析", "库价值与成本", "硬件与系统", "链接解析", "搜索与下载", "成就管理", "下载 · 雷达", "授权状态" };
             }
         }
 
@@ -530,7 +531,7 @@ namespace ShutdownTool
         Color[] BuildActionColors()
         {
             // v20.0：功能色不再跟旧双皮肤写死，统一交给主题映射。
-            // 保留 10 个功能色相（青/蓝/绿/海/紫/灰/青/叶/紫/玫），
+            // 保留 11 个功能色相（青/蓝/绿/海/紫/灰/青/叶/紫/玫），
             // 明度与饱和度由当前主题决定，黑色 / 白色琉璃都各自成立。
             int[][] raw = new int[][] {
                 new int[] { 55, 184, 158 },
@@ -542,7 +543,8 @@ namespace ShutdownTool
                 new int[] { 47, 166, 194 },
                 new int[] { 76, 154, 112 },
                 new int[] { 139, 111, 196 },
-                new int[] { 188, 92, 116 }
+                new int[] { 188, 92, 116 },
+                new int[] { 212, 166, 72 }
             };
             Color[] c = new Color[raw.Length];
             for (int i = 0; i < raw.Length; i++) c[i] = UiKit.A(raw[i][0], raw[i][1], raw[i][2]);
@@ -564,6 +566,7 @@ namespace ShutdownTool
             try { this.Icon = UiKit.AppIcon(); } catch (Exception dg507_1) { Diag.Swallow("MainForm.cs:507", dg507_1); }
             InitUI();
             BuildHubPage();
+            BuildActPage();
             // v8.1：窗口一建完先补一遍皮肤。启动过程中生成的深层控件（卡片内的说明字、提示字）
             // 第一遍巡检可能还没轮到，这里在上屏前统一收口，字号与可读性都在此刻定型。
             this.Shown += delegate
@@ -1289,6 +1292,7 @@ namespace ShutdownTool
                                     if (pageWatermark.Visible) vis.Append("wm ");
                                     if (pageValue.Visible) vis.Append("val ");
                                     if (pageSys.Visible) vis.Append("sys ");
+                                    if (pageAct != null && pageAct.Visible) vis.Append("act ");
                                     rep.AppendLine(si + "  " + SLOT[si] + "  " + ACTIONS_ZH[si] + "  =>  " + vis.ToString().Trim());
                                 }
                                 try { File.WriteAllText(Path.Combine(BASE_DIR, "_v4_check.txt"), rep.ToString(), Encoding.UTF8); } catch (Exception dg1184_1) { Diag.Swallow("MainForm.cs:1184", dg1184_1); }
@@ -1329,7 +1333,7 @@ namespace ShutdownTool
         Panel VisiblePage()
         {
             Panel[] list = new Panel[] { pageHome, pageTimer, pageReset, pageClean, pageSam,
-                pageVideo, pageMusic, pageWatermark, pageValue, pageSys, pageHub };
+                pageVideo, pageMusic, pageWatermark, pageValue, pageSys, pageHub, pageAct };
             foreach (Panel p in list)
                 if (p != null && p.Visible)
                 {
@@ -3847,6 +3851,7 @@ namespace ShutdownTool
             if (k == "video") return pageVideo;
             if (k == "music") return pageMusic;
             if (k == "hub") return pageHub;
+            if (k == "act") return pageAct;
             return pageTimer;
         }
 
@@ -3874,6 +3879,7 @@ namespace ShutdownTool
             else if (k == "val") ShowValuePage(true);
             else if (k == "sys") ShowSysPage(true);
             else if (k == "video") ShowVideoPage(true);
+            else if (k == "act") ShowActPage(true);
             else if (k == "music") ShowMusicPage(true);
             else if (k == "hub") ShowHubPage(true);
             else
@@ -11643,8 +11649,8 @@ namespace ShutdownTool
                 r.AppendLine("family=" + Ui2.FamilyName + "  client=" + ClientSize.Width + "x" + ClientSize.Height + "  sidebar=" + sidebar.Width);
                 r.AppendLine("bounds hdr=" + header.Bounds + " st=" + statusbar.Bounds + " main=" + mainArea.Bounds + " page=" + pageTimer.Bounds);
                 r.AppendLine("shell mainClient=" + mainArea.ClientSize + " content=" + content.Bounds + " cDock=" + content.Dock + " pDock=" + pageTimer.Dock + " cParent=" + (content.Parent == mainArea));
-                string[] keys = new string[] { "home", "timer", "clean", "wm", "val", "sys", "video", "music", "sam", "hub" };
-                Control[] pgs = new Control[] { pageHome, pageTimer, pageClean, pageWatermark, pageValue, pageSys, pageVideo, pageMusic, pageSam, pageHub };
+                string[] keys = new string[] { "home", "timer", "clean", "wm", "val", "sys", "video", "music", "sam", "hub", "act" };
+                Control[] pgs = new Control[] { pageHome, pageTimer, pageClean, pageWatermark, pageValue, pageSys, pageVideo, pageMusic, pageSam, pageHub, pageAct };
                 Dictionary<string, int> fonts = new Dictionary<string, int>();
                 int totCtrl = 0, totOvf = 0, totClp = 0, totOvl = 0;
                 for (int i = 0; i < keys.Length; i++)
@@ -12140,8 +12146,8 @@ namespace ShutdownTool
                 this.TopMost = true;
                 this.Activate();
                 Application.DoEvents();
-                Panel[] ps = new Panel[] { pageHome, pageTimer, pageClean, pageSam, pageVideo, pageMusic, pageWatermark, pageValue, pageSys, pageHub };
-                string[] keys = new string[] { "home", "timer", "clean", "sam", "video", "music", "watermark", "value", "sys", "hub" };
+                Panel[] ps = new Panel[] { pageHome, pageTimer, pageClean, pageSam, pageVideo, pageMusic, pageWatermark, pageValue, pageSys, pageHub, pageAct };
+                string[] keys = new string[] { "home", "timer", "clean", "sam", "video", "music", "watermark", "value", "sys", "hub", "act" };
                 int from = 0, to = ps.Length;   // /shotfrom:3 只拍第 3 页往后，便于分批截图
                 foreach (string a0 in Environment.GetCommandLineArgs())
                 {

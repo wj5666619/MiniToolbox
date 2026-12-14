@@ -407,7 +407,7 @@ namespace ShutdownTool
         // 可见页（9 页里当前显示的那块 PagePanel）
         Panel VisiblePagePanel()
         {
-            Panel[] all = new Panel[] { pageHome, pageTimer, pageClean, pageSam, pageVideo, pageMusic, pageWatermark, pageValue, pageSys };
+            Panel[] all = new Panel[] { pageHome, pageTimer, pageClean, pageSam, pageVideo, pageMusic, pageWatermark, pageValue, pageSys, pageHub, pageAct };
             for (int i = 0; i < all.Length; i++) if (all[i] != null && all[i].Visible) return all[i];
             return null;
         }

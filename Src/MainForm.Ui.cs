@@ -3407,6 +3407,7 @@ namespace ShutdownTool
                 else if (pg == pageMusic) { n = T("音乐下载", "Music"); code = "07 / MUSIC"; d = T("音乐搜索与链接下载", "Search and download music links"); }
                 else if (pg == pageSam) { n = T("Steam 成就", "Achievements"); code = "08 / STEAM"; d = T("成就管理与本地记录", "Achievement manager and local records"); }
                 else if (pg == pageHub) { n = T("资源中枢", "Resource Hub"); code = "09 / HUB"; d = T("发布下载 · 福利雷达 · 网卡体检 · 组件中心", "Releases · Freebies · Network · Components"); }
+                else if (pg == pageAct) { n = T("系统激活", "Activation"); code = "10 / LICENSE"; d = T("授权状态 · 产品密钥 · 在线激活", "License status · product key · activation"); }
                 hName.Text = n;
                 hCode.Text = code;
                 hDesc.Text = d;

@@ -383,13 +383,18 @@ namespace ShutdownTool
             fCap.AutoSize = true;
             pageHome.Controls.Add(fCap);
 
-            int nTiles = SLOT.Length - 1;
+            // v20.3：工作台磁贴只列「日常会用」的页，系统激活这类维护页只在侧栏出现，磁贴数保持 9 项三列
+            int nTiles = 0;
+            for (int i = 1; i < SLOT.Length; i++) if (SLOT[i] != "act") nTiles++;
             int tileCols = (nTiles % 3 == 0) ? 3 : 4;   // v17.9：8 项时按四列排，正好两行铺满
+            int tileIdx = 0;
             for (int i = 1; i < SLOT.Length; i++)
             {
+                if (SLOT[i] == "act") continue;
                 int si = i;
-                int col = (i - 1) % tileCols;
-                int row = (i - 1) / tileCols;
+                int col = tileIdx % tileCols;
+                int row = tileIdx / tileCols;
+                tileIdx++;
                 Panel tile = new Panel();
                 tile.BackColor = Color.Transparent;
                 tile.Location = new Point(30 + col * 258, 344 + row * 74);
@@ -976,6 +981,7 @@ namespace ShutdownTool
             if (pageValue != null && pageValue != except) pageValue.Visible = false;
             if (pageSys != null && pageSys != except) pageSys.Visible = false;
             if (pageHub != null && pageHub != except) pageHub.Visible = false;
+            if (pageAct != null && pageAct != except) pageAct.Visible = false;
             if (except != null)
             {
                 try { Ui2.HideNativeScrollbars(except); } catch (Exception dgHideScroll) { Diag.Swallow("MainForm.HomeValue.cs:hide-scroll", dgHideScroll); }
