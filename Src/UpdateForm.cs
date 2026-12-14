@@ -35,6 +35,9 @@ namespace ShutdownTool
         Label lblState;
         Panel stateDot;
         Button btnCheck;
+        // v20.3：更新下载改为可续传、可取消，并加一条细进度条
+        DlBar pbDl;
+        bool dlActive, dlCancel;
         string T(string zh, string en2) { return Lang.T(zh, en2); }
 
         // 关于页的胶囊被点击时记下目标工具页（值 = MainForm.SLOT 的下标），
@@ -536,8 +539,20 @@ namespace ShutdownTool
             btnCheck.Font = new Font("Microsoft YaHei UI", 8.5F);
             btnCheck.Location = new Point(462, 96);
             btnCheck.Size = new Size(122, 28);
-            btnCheck.Click += (s2, e2) => CheckUpdate();
+            btnCheck.Click += delegate
+            {
+                // 下载中这枚按钮变成「取消」，再点一次就中断当前下载（已下部分保留，可续传）
+                if (dlActive) { dlCancel = true; btnCheck.Enabled = false; btnCheck.Text = T("正在取消…", "Cancelling..."); return; }
+                CheckUpdate();
+            };
             ver.Controls.Add(btnCheck);
+
+            pbDl = new DlBar();
+            pbDl.Location = new Point(44, 123);
+            pbDl.Size = new Size(498, 5);
+            pbDl.BackColor = Color.Transparent;
+            pbDl.Visible = false;
+            ver.Controls.Add(pbDl);
 
             // ---- 四张入口卡片（v19.6 加官网）----
             Controls.Add(MakeLinkCard(T("官方网站", "Website"), T("截图与更新日志", "Shots & changelog"), "\uE774",
@@ -849,6 +864,23 @@ namespace ShutdownTool
         // 文件不存在时自动补一份默认源，保证全新安装后开箱就能在线更新
         static readonly string DEFAULT_UPDATE_URL = "https://raw.githubusercontent.com/wj5666619/MiniToolbox/main/update.json";
 
+        // v20.3：清单是从镜像拿到的，说明直连不通，下载更新包时也把镜像排到前面
+        static bool MirrorFirst;
+        static void NoteUsed(string used)
+        {
+            try
+            {
+                if (used == null) return;
+                // 只有 GitHub 官方域名算直连，其余（jsDelivr / gh-proxy / ghfast …）都记成镜像
+                bool direct = used.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase)
+                           || used.StartsWith("https://raw.githubusercontent.com/", StringComparison.OrdinalIgnoreCase)
+                           || used.StartsWith("https://api.github.com/", StringComparison.OrdinalIgnoreCase)
+                           || used.StartsWith("https://objects.githubusercontent.com/", StringComparison.OrdinalIgnoreCase);
+                if (!direct) MirrorFirst = true;
+            }
+            catch (Exception dgNoteUsed) { Diag.Swallow("UpdateForm.cs:noteused", dgNoteUsed); }
+        }
+
         public static void SelfTest(string outPath)
         {
             StringBuilder sb = new StringBuilder();
@@ -1063,7 +1095,7 @@ namespace ShutdownTool
                     try
                     {
                         string t = FetchText(cands[i], tmo[round]);
-                        if (t != null && t.Trim().Length > 0) { used = cands[i]; return t; }
+                        if (t != null && t.Trim().Length > 0) { used = cands[i]; NoteUsed(used); return t; }
                         if (round == tmo.Length - 1) lg.Append((i + 1) + ". " + cands[i] + " → 空内容；");
                     }
                     catch (Exception ex)
@@ -1119,24 +1151,27 @@ namespace ShutdownTool
                 }
             }
             catch (Exception dg1028_1) { Diag.Swallow("UpdateForm.cs:1028", dg1028_1); }
-            // 全部再挂一层代理源，绕开直连被重置
-            int n0 = list.Count;
-            for (int i = 0; i < n0; i++)
-            {
-                if (list[i].StartsWith("http", StringComparison.OrdinalIgnoreCase))
-                {
-                    list.Add("https://ghproxy.net/" + list[i]);
-                    list.Add("https://gh-proxy.com/" + list[i]);
-                }
-            }
-            List<string> uniq = new List<string>();
+            // v20.3：镜像紧跟在各自直链后面。原来统一追加到队尾，而最终只保留 14 条，
+            // 镜像往往被整段砍掉——直连被墙时就在死源上耗完所有重试。现在最多浪费一次短超时就换到镜像。
+            List<string> mix = new List<string>();
             for (int i = 0; i < list.Count; i++)
             {
-                bool dup = false;
-                for (int k = 0; k < uniq.Count; k++) if (uniq[k] == list[i]) { dup = true; break; }
-                if (!dup && list[i].Trim().Length > 0) uniq.Add(list[i]);
+                string b = list[i];
+                if (!b.StartsWith("http", StringComparison.OrdinalIgnoreCase)) { mix.Add(b); continue; }
+                bool isMirror = b.IndexOf("ghproxy.net/", StringComparison.OrdinalIgnoreCase) >= 0
+                             || b.IndexOf("gh-proxy.com/", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (isMirror) { mix.Add(b); continue; }
+                if (MirrorFirst) { mix.Add("https://gh-proxy.com/" + b); mix.Add("https://ghfast.top/" + b); mix.Add("https://ghproxy.net/" + b); mix.Add(b); }
+                else { mix.Add(b); mix.Add("https://gh-proxy.com/" + b); mix.Add("https://ghfast.top/" + b); mix.Add("https://ghproxy.net/" + b); }
             }
-            if (uniq.Count > 14) uniq.RemoveRange(14, uniq.Count - 14);
+            List<string> uniq = new List<string>();
+            for (int i = 0; i < mix.Count; i++)
+            {
+                bool dup = false;
+                for (int k = 0; k < uniq.Count; k++) if (uniq[k] == mix[i]) { dup = true; break; }
+                if (!dup && mix[i].Trim().Length > 0) uniq.Add(mix[i]);
+            }
+            if (uniq.Count > 18) uniq.RemoveRange(18, uniq.Count - 18);
             return uniq.ToArray();
         }
 
@@ -1214,7 +1249,8 @@ namespace ShutdownTool
             return v;
         }
 
-        // 真下载：流式写到临时目录，带进度；下载完写一个 PowerShell 脚本，等本程序退出后替换 exe 并重启
+        // v20.3：真下载。逐源、逐次重试都交给 UpdFetch（Range 续传 + 卡顿超时 + 进度回调），
+        // 界面同步刷新细进度条与「百分比 · 速度 · 剩余秒」；下载期间这枚按钮变成「取消」。
         void DownloadAndApply(string url, long expectSize, string ver, string expectHash)
         {
             string tmp = Path.Combine(Path.GetTempPath(), "小工具箱_新版本.exe");
@@ -1227,62 +1263,77 @@ namespace ShutdownTool
             if (File.Exists(url))
             {
                 try { File.Copy(url, tmp, true); } catch (Exception ex) { MessageBox.Show(this, "更新文件复制失败：" + ex.Message); return; }
-                ApplyUpdate(tmp, expectSize);
+                ApplyUpdate(tmp, expectSize, expectHash);
                 return;
             }
 
-            btnCheck.Enabled = false;
+            dlActive = true; dlCancel = false;
+            btnCheck.Enabled = true;
+            btnCheck.Text = T("取消", "Cancel");
             lblState.ForeColor = UiKit.A(250, 190, 90);
+            if (pbDl != null) { pbDl.Value = 0; pbDl.Visible = true; pbDl.Invalidate(); }
+
             string[] cands = DownloadCandidates(url, ver);
-            Diag.Info("开始更新 v" + ver + "，期望 " + expectSize + " 字节，候选源 " + cands.Length + " 个");
+            Diag.Info("开始更新 v" + ver + "，期望 " + (expectSize > 0 ? expectSize + " 字节" : "长度未知") + "，候选源 " + cands.Length + " 个");
             StringBuilder tried = new StringBuilder();
             string lastErr = "";
             for (int i = 0; i < cands.Length; i++)
             {
-                for (int tryIdx = 0; tryIdx < 2; tryIdx++)
+                string part = tmp + ".p" + i + ".part";
+                for (int attempt = 0; attempt < 3; attempt++)
                 {
-                    try
+                    if (dlCancel) break;
+                    int idx = i + 1;
+                    if (pbDl != null) { pbDl.Value = 0; pbDl.Invalidate(); }
+                    string err = UpdFetch.Fetch(cands[i], part, tmp, expectSize,
+                        delegate (UpdFetch.Stat st) { DlTick(idx, cands.Length, st); },
+                        delegate { return dlCancel; }, 15000, attempt == 0 ? 8000 : 20000);
+                    if (err.Length == 0)
                     {
-                        lblState.Text = "正在下载更新…（第 " + (i + 1) + "/" + cands.Length + " 个源）";
-                        Application.DoEvents();
-                        using (WebClient wc = new WebClient())
+                        string gotHash = "";
+                        if (!HashMatch(tmp, expectHash, out gotHash))
                         {
-                            wc.Headers.Add("User-Agent", "MiniToolboxUpdater/1.0");
-                            wc.DownloadProgressChanged += delegate (object s, DownloadProgressChangedEventArgs e)
-                            {
-                                lblState.Text = "正在下载更新… " + (e.ProgressPercentage > 0 ? e.ProgressPercentage + "%" : (e.BytesReceived / 1024) + " KB");
-                                try { Application.DoEvents(); } catch (Exception dg1161_1) { Diag.Swallow("UpdateForm.cs:1161", dg1161_1); }
-                            };
-                            wc.DownloadFile(new Uri(cands[i]), tmp);
+                            lastErr = "SHA256 校验不通过（实际 " + gotHash + "）";
+                            Diag.Warn("更新包校验失败：" + cands[i] + " 实际 " + gotHash + " 期望 " + expectHash);
+                            tried.Append((i + 1) + ". " + cands[i] + " → 校验不通过；");
+                            TryDelete(tmp); TryDelete(part);
+                            break;
                         }
-                        if (File.Exists(tmp) && new FileInfo(tmp).Length >= 100 * 1024)
-                        {
-                            // v18.6：清单里带 sha256 时先校验再替换；不带就退回旧的大小校验
-                            string gotHash = "";
-                            if (!HashMatch(tmp, expectHash, out gotHash))
-                            {
-                                lastErr = "SHA256 校验不通过（实际 " + gotHash + "）";
-                                Diag.Warn("更新包校验失败：" + cands[i] + " 实际 " + gotHash + " 期望 " + expectHash);
-                                tried.Append((i + 1) + ". " + cands[i] + " → 校验不通过；");
-                                try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception dg1174_1) { Diag.Swallow("UpdateForm.cs:1174", dg1174_1); }
-                                continue;
-                            }
-                            ApplyUpdate(tmp, expectSize);
-                            return;
-                        }
-                        lastErr = "下载到的文件不完整";
-                        tried.Append((i + 1) + ". " + cands[i] + " → 文件不完整；");
+                        DlDone();
+                        ApplyUpdate(tmp, expectSize, expectHash);
+                        return;
                     }
-                    catch (Exception ex)
-                    {
-                        lastErr = ex.Message;
-                        Diag.Warn("更新下载失败：" + cands[i] + " → " + ex.Message);
-                        tried.Append((i + 1) + ". " + cands[i] + " → " + ex.Message + "；");
-                        try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception dg1188_1) { Diag.Swallow("UpdateForm.cs:1188", dg1188_1); }
-                        if (tryIdx == 0) { try { Thread.Sleep(600); } catch (Exception dg1189_1) { Diag.Swallow("UpdateForm.cs:1189", dg1189_1); } }
-                    }
+                    if (err == "已取消") { lastErr = "已取消"; break; }
+                    lastErr = err;
+                    Diag.Warn("更新下载失败：" + cands[i] + " 第 " + (attempt + 1) + " 次 → " + err);
+                    tried.Append((i + 1) + "." + (attempt + 1) + " " + cands[i] + " → " + err + "；");
+                    if (pbDl != null) { pbDl.Value = 0; pbDl.Invalidate(); }
+                    // 死源（超时 / 连不上 / 解析失败 / 4xx / 长度不符）不留着耗重试，
+                    // 但已经下到一部分时仍值得原地续一次，别丢进度。
+                    bool partial = false;
+                    try { partial = File.Exists(part) && new FileInfo(part).Length > 0 && (expectSize <= 0 || new FileInfo(part).Length < expectSize); }
+                    catch (Exception dgPartLen) { Diag.Swallow("UpdateForm.cs:partlen", dgPartLen); }
+                    bool hard = err.StartsWith("连接超时") || err.StartsWith("连不上") || err.StartsWith("域名解析")
+                             || err.StartsWith("证书") || err.StartsWith("HTTP 4") || err.StartsWith("源文件大小不符");
+                    if (hard && !partial) { Diag.Info("源不可用，换下一个：" + cands[i]); break; }
+                    try { Thread.Sleep(attempt == 0 ? 600 : 1200); } catch (Exception dgRetry) { Diag.Swallow("UpdateForm.cs:retry", dgRetry); }
                 }
+                if (dlCancel) break;
             }
+
+            dlActive = false; dlCancel = false;
+            btnCheck.Enabled = true;
+            btnCheck.Text = T("检查更新", "Check for updates");
+            if (pbDl != null) pbDl.Visible = false;
+
+            if (lastErr == "已取消")
+            {
+                lblState.ForeColor = UiKit.A(160, 172, 190);
+                lblState.Text = T("已取消下载，已下载的部分会保留，下次从断点续传。",
+                                  "Cancelled — the partial download is kept and will resume next time.");
+                return;
+            }
+
             lblState.ForeColor = UiKit.A(255, 120, 120);
             try
             {
@@ -1301,7 +1352,51 @@ namespace ShutdownTool
             }
             catch (Exception dg1209_1) { Diag.Swallow("UpdateForm.cs:1209", dg1209_1); }
             lblState.Text = T("下载失败，可换本地安装包更新", "Download failed — use a local installer");
+        }
+
+        // 下载进度：百分比优先，长度未知时退回已下字节；速度与剩余秒按 120ms 节流刷新
+        void DlTick(int idx, int total, UpdFetch.Stat st)
+        {
+            try
+            {
+                if (pbDl != null)
+                {
+                    if (st.Percent >= 0) pbDl.Value = st.Percent / 100.0;
+                    pbDl.Invalidate();
+                }
+                string body = st.Percent >= 0
+                    ? st.Percent + "%（" + Mb(st.Got) + " / " + Mb(st.Total) + "）"
+                    : Mb(st.Got);
+                string speed = UpdFetch.FormatSpeed(st.Speed);
+                string eta = st.EtaSeconds > 0 ? (" · " + T("剩 " + st.EtaSeconds + " 秒", st.EtaSeconds + "s left")) : "";
+                if (speed.Length > 0) body += " · " + speed;
+                lblState.Text = T("正在下载更新… ", "Downloading… ") + body + eta + " · " + idx + "/" + total;
+                Application.DoEvents();
+            }
+            catch (Exception dgTick) { Diag.Swallow("UpdateForm.cs:dltick", dgTick); }
+        }
+
+        void DlDone()
+        {
+            dlActive = false; dlCancel = false;
+            if (pbDl != null) { pbDl.Value = 1; pbDl.Invalidate(); }
             btnCheck.Enabled = true;
+            btnCheck.Text = T("检查更新", "Check for updates");
+            lblState.ForeColor = UiKit.A(72, 208, 130);
+            lblState.Text = T("更新包已下载并校验通过，正在替换…", "Downloaded and verified — applying…");
+            Application.DoEvents();
+        }
+
+        static string Mb(long bytes)
+        {
+            if (bytes <= 0) return "0 MB";
+            if (bytes < 1024 * 1024) return (bytes / 1024.0).ToString("0.0") + " KB";
+            return (bytes / 1024.0 / 1024.0).ToString("0.0") + " MB";
+        }
+
+        static void TryDelete(string path)
+        {
+            try { if (File.Exists(path)) File.Delete(path); } catch (Exception dgDel) { Diag.Swallow("UpdateForm.cs:trydel", dgDel); }
         }
 
         // 更新失败的统一出口：给出可诊断信息 + 两条退路（选本地安装包 / 打开发布页）
@@ -1374,7 +1469,7 @@ namespace ShutdownTool
                 string tmp = Path.Combine(Path.GetTempPath(), "小工具箱_新版本.exe");
                 if (File.Exists(tmp)) File.Delete(tmp);
                 File.Copy(f, tmp, true);
-                ApplyUpdate(tmp, 0);
+                ApplyUpdate(tmp, 0, null);
             }
             catch (Exception ex)
             {
@@ -1402,7 +1497,9 @@ namespace ShutdownTool
             catch { return true; }
         }
 
-        void ApplyUpdate(string tmp, long expectSize)
+        // v20.3：替换与重启。相比旧版：等本进程真正退出（PID 等待，不再死等 2 秒）、
+        // 覆盖后同时校验大小与 SHA256、失败自动回滚，并顺手清掉续传用的 .part 片段。
+        void ApplyUpdate(string tmp, long expectSize, string expectHash)
         {
             Diag.Info("更新包就绪：" + tmp + "（" + new FileInfo(tmp).Length + " 字节），准备替换并重启");
             if (!File.Exists(tmp) || new FileInfo(tmp).Length < 100 * 1024)
@@ -1438,38 +1535,62 @@ namespace ShutdownTool
             Audit.Write("安装更新", signNote + " | " + new FileInfo(tmp).Length + " 字节 | " + tmp);
             string target = Application.ExecutablePath;
             string ps1 = Path.Combine(Path.GetTempPath(), "mtb_update.ps1");
+            string hashArg = (expectHash == null ? "" : expectHash.Trim().ToLowerInvariant());
             string body =
                 "$ErrorActionPreference = 'SilentlyContinue'\r\n" +
-                "Start-Sleep -Seconds 2\r\n" +
                 "$target = '" + target + "'\r\n" +
                 "$tmp = '" + tmp + "'\r\n" +
+                "$pid0 = " + Process.GetCurrentProcess().Id + "\r\n" +
+                "$hash = '" + hashArg + "'\r\n" +
                 "$old = $target + '.old'\r\n" +
                 "$prev = Join-Path (Split-Path -Parent $target) '上一版_小工具箱.exe'\r\n" +
                 "$log = Join-Path $env:TEMP 'mtb_update.log'\r\n" +
                 "function Log($m) { Add-Content -LiteralPath $log -Value ('[' + (Get-Date -Format 'HH:mm:ss') + '] ' + $m) -Encoding UTF8 }\r\n" +
-                "Log '开始更新'\r\n" +
-                "$ok = $false\r\n" +
-                "for ($i = 0; $i -lt 40; $i++) {\r\n" +
-                "  Get-Process -Name '小工具箱' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue\r\n" +
-                "  Start-Sleep -Milliseconds 500\r\n" +
+                // 不依赖 Get-FileHash（有的机器 PSModulePath 被改过会找不到该 cmdlet），直接走 .NET
+                "function HashOf($p) {\r\n" +
                 "  try {\r\n" +
-                "    if (Test-Path -LiteralPath $target) { Move-Item -LiteralPath $target -Destination $old -Force -ErrorAction SilentlyContinue }\r\n" +
+                "    $s = [System.Security.Cryptography.SHA256]::Create()\r\n" +
+                "    $f = [System.IO.File]::OpenRead($p)\r\n" +
+                "    $b = $s.ComputeHash($f)\r\n" +
+                "    $f.Close(); $s.Dispose()\r\n" +
+                "    return (([System.BitConverter]::ToString($b)) -replace '-','').ToLower()\r\n" +
+                "  } catch { return '' }\r\n" +
+                "}\r\n" +
+                "Log ('开始更新 pid=' + $pid0)\r\n" +
+                // 等本进程退出再动手，避免固定 sleep 碰上慢退出
+                "try { Wait-Process -Id $pid0 -Timeout 30 -ErrorAction SilentlyContinue } catch {}\r\n" +
+                "Get-Process -Name '小工具箱','MiniToolbox','栖岚匣' -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $PID } | Stop-Process -Force -ErrorAction SilentlyContinue\r\n" +
+                "$ok = $false\r\n" +
+                "for ($i = 0; $i -lt 60; $i++) {\r\n" +
+                "  $wrote = $false\r\n" +
+                "  try {\r\n" +
+                // Move-Item 覆盖已有文件会报「文件已存在」，重试前先清掉上一轮的备份
+                "    if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue }\r\n" +
+                "    if (Test-Path -LiteralPath $target) { Move-Item -LiteralPath $target -Destination $old -Force -ErrorAction Stop }\r\n" +
                 "    Copy-Item -LiteralPath $tmp -Destination $target -Force -ErrorAction Stop\r\n" +
+                "    $wrote = $true\r\n" +
                 "    $src = (Get-Item -LiteralPath $tmp).Length\r\n" +
                 "    $dst = (Get-Item -LiteralPath $target).Length\r\n" +
                 "    if ($src -ne $dst) { throw ('大小不一致 ' + $src + ' / ' + $dst) }\r\n" +
+                "    if ($hash -ne '') {\r\n" +
+                "      $got = HashOf $target\r\n" +
+                "      if ($got -ne $hash) { throw ('哈希不一致 ' + $got) }\r\n" +
+                "    }\r\n" +
                 "    $ok = $true\r\n" +
                 "    Log ('替换成功 大小=' + $dst)\r\n" +
                 "    break\r\n" +
                 "  } catch {\r\n" +
                 "    Log ('第' + ($i + 1) + ' 次尝试失败: ' + $_.Exception.Message)\r\n" +
-                "    if (-not (Test-Path -LiteralPath $target)) { if (Test-Path -LiteralPath $old) { Move-Item -LiteralPath $old -Destination $target -Force -ErrorAction SilentlyContinue } }\r\n" +
-                "    Start-Sleep -Milliseconds 400\r\n" +
+                // 只清理本次自己写进去的文件；覆盖失败时原文件仍在，绝不能删
+                "    if ($wrote -and (Test-Path -LiteralPath $target)) { Remove-Item -LiteralPath $target -Force -ErrorAction SilentlyContinue }\r\n" +
+                "    if ((-not (Test-Path -LiteralPath $target)) -and (Test-Path -LiteralPath $old)) { Move-Item -LiteralPath $old -Destination $target -Force -ErrorAction SilentlyContinue }\r\n" +
+                "    Start-Sleep -Milliseconds 500\r\n" +
                 "  }\r\n" +
                 "}\r\n" +
                 "if ($ok) {\r\n" +
                 "  Remove-Item -LiteralPath $prev -Force -ErrorAction SilentlyContinue\r\n" +
                 "  Move-Item -LiteralPath $old -Destination $prev -Force -ErrorAction SilentlyContinue\r\n" +
+                "  Get-ChildItem -Path ($tmp + '.p*.part') -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue\r\n" +
                 "  Start-Process -FilePath $target\r\n" +
                 "  Log '已重启新版本'\r\n" +
                 "} else {\r\n" +
@@ -1486,7 +1607,7 @@ namespace ShutdownTool
                 {
                     WindowStyle = ProcessWindowStyle.Hidden
                 });
-                lblState.Text = "下载完成，正在替换并重启…";
+                lblState.Text = T("下载完成，正在替换并重启…", "Downloaded — replacing and restarting…");
                 lblState.ForeColor = UiKit.A(72, 208, 130);
                 Application.DoEvents();
                 Close();

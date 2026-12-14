@@ -4,8 +4,8 @@
 
 ## 维护说明
 
-- **维护范围**：只做功能迭代与 Bug 修复补丁（v20.1.0 的「下载中心」、v20.2.0 的侧栏导航改版都属此范围内的迭代）；不新增独立工具品类，不接第三方解析接口。
-- **版本线**：v20.0.0 全页面视觉重做与收口；v20.1.0 追加下载中心（分段下载 / BT / 视频 / 抓取 / 浏览器接管）；v20.2.0 侧栏改为分类手风琴并下线「增强工具中心」窗口。
+- **维护范围**：只做功能迭代与 Bug 修复补丁（v20.1.0 的「下载中心」、v20.2.0 的侧栏导航改版、v20.2.1 的更新下载重写都属此范围内的迭代）；不新增独立工具品类，不接第三方解析接口。
+- **版本线**：v20.0.0 全页面视觉重做与收口；v20.1.0 追加下载中心（分段下载 / BT / 视频 / 抓取 / 浏览器接管）；v20.2.0 侧栏改为分类手风琴并下线「增强工具中心」窗口；v20.2.1 重写更新下载链路（断点续传 / 可取消 / 镜像交错 / 细进度条）。
 - **仓库保持 Public**：源码、文档、构建脚本与历史 Release 均可查阅、下载。
 - **代码仍可使用**：项目以 MIT 许可开放，任何人可以自行编译、修改或分发，但请保留版权与许可声明。
 - **为什么收窄**：功能已基本够用，横向铺开新品类的维护与兼容成本过高，纵向打磨与修缺陷更划算。
@@ -13,7 +13,7 @@
 
 ## 它是什么
 
-栖岚匣把常见 Windows 小事收进一个约 5.24 MB 的单文件程序：
+栖岚匣把常见 Windows 小事收进一个约 5.25 MB 的单文件程序：
 
 - **磁盘与文件**：C 盘清理、大文件扫描、重复文件、空文件夹、文件指纹、哈希基线、拆分 / 合并、文件加密。
 - **Steam**：库价值估值、成就管理、愿望单降价、游戏库统计。
@@ -30,12 +30,12 @@
 
 | 文件 | 大小 | 说明 |
 | --- | ---: | --- |
-| [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 5,244,416 字节 | 单文件主程序，Windows 10 / 11，双击即用 |
-| [MiniToolbox_v20.2.0.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v20.2.0.7z) | 1,959,215 字节 | 含主程序与主题配置，适合离线拷贝 |
+| [MiniToolbox.exe](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe) | 5,253,392 字节 | 单文件主程序，Windows 10 / 11，双击即用 |
+| [MiniToolbox_v20.2.1.7z](https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox_v20.2.1.7z) | 1,962,095 字节 | 含主程序与主题配置，适合离线拷贝 |
 | [全部版本](https://github.com/wj5666619/MiniToolbox/releases) | — | 历史 Release、校验和与 SBOM |
 
-主程序 SHA256：`2fcf33ba669d527f1267fdb60e8d983160f95d91fe7efb05fd42a1225dec7a6e`  
-7z SHA256：`3a934cf74c3e447d9b850fe0fa357583930cdab7890868578bd7f12ebbbc845f`  
+主程序 SHA256：`216a01107751750dc11840dced8941cf14604d5ed681f89b85725f61767f9a0d`  
+7z SHA256：`222bd5342b6e26e9737d481180e984a508613e90fc2e6fe44c27199ca962769c`  
 Authenticode：`Valid`（项目自签名证书，不在公共 CA 信任链）。
 
 ## 从源码构建
