@@ -169,9 +169,27 @@ namespace ShutdownTool
             host.Controls.Add(toolShell);
             toolShell.BringToFront();
 
-            toolShell.Resize += delegate { LayoutToolBar(); };
+            toolShell.Resize += delegate { LayoutToolBar(); LayoutToolInBody(toolCurrent); };
             LayoutToolBar();
             toolShellOwner = this;
+        }
+
+        // 工具在坞里的摆放：够窄够矮就居中，超出视口才开外层滚动（避免内外两层滚动条叠着）
+        void LayoutToolInBody(Form f)
+        {
+            if (f == null || f.IsDisposed || toolBody == null) return;
+            try
+            {
+                int room = toolBody.ClientSize.Width;
+                int tall = toolBody.ClientSize.Height;
+                bool needScroll = f.Width > room + 2 || f.Height + 10 > tall;
+                if (toolBody.AutoScroll != needScroll) toolBody.AutoScroll = needScroll;
+                room = toolBody.ClientSize.Width;
+                tall = toolBody.ClientSize.Height;
+                f.Left = f.Width + 4 < room ? Math.Max(0, (room - f.Width) / 2) : 0;
+                f.Top = f.Height + 40 < tall ? Math.Max(0, (tall - f.Height) / 2) : 8;
+            }
+            catch (Exception ex) { Diag.Swallow("MainForm.ToolShell.cs:laytool", ex); }
         }
 
         void LayoutToolBar()
@@ -220,11 +238,8 @@ namespace ShutdownTool
                 toolBody.Controls.Add(f);
                 toolStack.Add(f);
 
-                // 比坞窄/矮的工具居中摆放，看得像"这一页的内容"；宽的交给 AutoScroll 滚
-                int room = toolBody.ClientSize.Width;
-                int tall = toolBody.ClientSize.Height;
-                f.Left = want.Width + 4 < room ? Math.Max(0, (room - want.Width) / 2) : 0;
-                f.Top = want.Height + 40 < tall ? Math.Max(0, (tall - want.Height) / 2) : 8;
+                // 比坞窄/矮的工具居中摆放，看得像"这一页的内容"；宽的才开外层滚动
+                LayoutToolInBody(f);
 
                 f.Show();
                 if (toolPrevPage != null) toolPrevPage.Visible = false;
@@ -293,6 +308,7 @@ namespace ShutdownTool
                 {
                     Form prev = toolStack[toolStack.Count - 1];
                     toolCurrent = prev;
+                    LayoutToolInBody(prev);
                     prev.Visible = true;
                     prev.BringToFront();
                     try { toolBody.Invalidate(); } catch (Exception dgInv) { Diag.Swallow("MainForm.ToolShell.cs:inv", dgInv); }

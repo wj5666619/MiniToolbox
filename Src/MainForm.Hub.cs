@@ -673,6 +673,13 @@ namespace ShutdownTool
                 0, 20, 786, 18, 8F, false, C_SUB));
 
             hubSaveDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "MiniToolbox", "Releases");
+            // 上次选过的目录 / 分片数 / 限速档都记在 配置.json 里，重启不用重设
+            try
+            {
+                string saved = Cfg.Get("hubSaveDir", "");
+                if (saved != null && saved.Length > 2) hubSaveDir = saved;
+            }
+            catch (Exception dgHubCfg) { Diag.Swallow("MainForm.Hub.cs:cfgDir", dgHubCfg); }
             try { if (!Directory.Exists(hubSaveDir)) Directory.CreateDirectory(hubSaveDir); } catch (Exception dgHubDir) { Diag.Swallow("MainForm.Hub.cs:saveDir", dgHubDir); }
             HubUpdateDirLabel();
         }
@@ -752,6 +759,14 @@ namespace ShutdownTool
         // ---------- LINK ----------
         void BuildHubLink()
         {
+            // 分片数与限速档读上次的选择，没设过就用默认 6 路 / 不限速
+            try
+            {
+                hubSegments = Math.Max(1, Cfg.GetInt("hubSeg", 6));
+                hubLimitKb = Math.Max(0, Cfg.GetInt("hubLimitKb", 0));
+                HubApplyLimit(hubLimitKb);
+            }
+            catch (Exception dgHubLoad) { Diag.Swallow("MainForm.Hub.cs:loadCfg", dgHubLoad); }
             Panel card = HubCard(0, 0, 786, 104, UiKit.ThemeColor);
             hubLink.Controls.Add(card);
             card.Controls.Add(HubText(T("网卡链路体检", "Network link check"), 18, 10, 420, 24, 11F, true, C_TEXT));
@@ -787,7 +802,7 @@ namespace ShutdownTool
                 int n = 4 + i * 2;
                 Button b = MakeBtn(segs[i], UiKit.A(38, 46, 60), Color.White, 18 + i * 84, 64, 72, 30);
                 b.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
-                b.Click += delegate { hubSegments = n; HubStyleSegs(); HubReleaseStatus(T("下载并发已设为 ", "Segments set to ") + n + T(" 路", ""), C_SUB); };
+                b.Click += delegate { hubSegments = n; try { Cfg.Set("hubSeg", n); } catch (Exception dgHubSegCfg) { Diag.Swallow("MainForm.Hub.cs:segCfg", dgHubSegCfg); } HubStyleSegs(); HubReleaseStatus(T("下载并发已设为 ", "Segments set to ") + n + T(" 路", ""), C_SUB); };
                 b.Tag = n;
                 seg.Controls.Add(b);
             }
@@ -804,6 +819,7 @@ namespace ShutdownTool
                 {
                     hubLimitKb = kb;
                     HubApplyLimit(kb);
+                    try { Cfg.Set("hubLimitKb", kb); } catch (Exception dgHubCapCfg) { Diag.Swallow("MainForm.Hub.cs:capCfg", dgHubCapCfg); }
                     HubStyleSegs();
                     HubReleaseStatus(kb <= 0 ? T("已取消限速", "Cap removed") : T("限速已设为 ", "Cap set to ") + (kb >= 1024 ? (kb / 1024) + " MB/s" : kb + " KB/s"), C_SUB);
                 };
@@ -929,6 +945,7 @@ namespace ShutdownTool
                 if (fd.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(fd.SelectedPath))
                 {
                     hubSaveDir = fd.SelectedPath;
+                try { Cfg.Set("hubSaveDir", hubSaveDir); } catch (Exception dgHubDirCfg) { Diag.Swallow("MainForm.Hub.cs:dirCfg", dgHubDirCfg); }
                     HubUpdateDirLabel();
                 }
             }

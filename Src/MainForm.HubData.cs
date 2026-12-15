@@ -315,6 +315,9 @@ namespace ShutdownTool
             long size = a.Size;
             if (size <= 0) size = HubContentLength(a.Url, token);
             if (size <= 0) throw new Exception("无法获取文件大小");
+            int n = Math.Min(Math.Max(1, segs), (int)Math.Max(1, size / (1024 * 1024)));
+            if (n > 64) n = 64;
+
             string metaPath = target + ".part.meta";
             bool resume = false;
             try
@@ -322,7 +325,9 @@ namespace ShutdownTool
                 if (File.Exists(metaPath))
                 {
                     string meta = File.ReadAllText(metaPath, Encoding.UTF8);
-                    resume = meta.Contains("size=" + size) && meta.Contains("url=" + a.Url);
+                    // v2：分片数也参与判定。中途改过 4/6/8 路的话，旧 .partN 的边界已经对不上，
+                    // 只比 size+url 会照旧去拼，最后卡在"合并后大小不一致"。这里直接判成不可续传。
+                    resume = meta.Contains("size=" + size) && meta.Contains("url=" + a.Url) && meta.Contains("n=" + n);
                 }
             }
             catch (Exception dgHubMetaRead) { Diag.Swallow("MainForm.HubData.cs:metaRead", dgHubMetaRead); }
@@ -330,12 +335,10 @@ namespace ShutdownTool
             try
             {
                 File.WriteAllText(metaPath,
-                    "v=1\nrepo=" + a.Repo + "\nsize=" + size + "\nurl=" + a.Url + "\nname=" + a.Name + "\n", Encoding.UTF8);
+                    "v=2\nrepo=" + a.Repo + "\nsize=" + size + "\nurl=" + a.Url + "\nname=" + a.Name + "\nn=" + n + "\n", Encoding.UTF8);
             }
             catch (Exception dgHubMetaWrite) { Diag.Swallow("MainForm.HubData.cs:metaWrite", dgHubMetaWrite); }
 
-            int n = Math.Min(Math.Max(1, segs), (int)Math.Max(1, size / (1024 * 1024)));
-            if (n > 64) n = 64;
             // 断点续传时把已下完的分片计入进度，否则进度条永远停在原地
             if (resume)
             {
@@ -381,7 +384,7 @@ namespace ShutdownTool
                 if (first is HubRangeUnsupported)
                 {
                     HubDeleteParts(target);
-                    HubDownloadSingle(a.Url, target, token, counter);
+                    HubDownloadSingle(a.Url, target, token, a.Digest, counter);
                     try { File.Delete(metaPath); } catch (Exception dgHubMetaDel) { Diag.Swallow("MainForm.HubData.cs:metaDel", dgHubMetaDel); }
                     return;
                 }
@@ -406,6 +409,12 @@ namespace ShutdownTool
                 }
             }
             if (new FileInfo(tmp).Length != size) throw new Exception("合并后大小不一致");
+            // 合并完成先按 GitHub 给的 digest 校验，不通过就不落盘、保留分片，避免把坏文件当成功
+            if (!HubDigestOk(tmp, a.Digest))
+            {
+                try { File.Delete(tmp); } catch (Exception dgHubBadDel) { Diag.Swallow("MainForm.HubData.cs:badDel", dgHubBadDel); }
+                throw new Exception("SHA256 校验不通过，已保留分片可重试");
+            }
             try { if (File.Exists(target)) File.Delete(target); } catch (Exception dgHubTargetDel) { Diag.Swallow("MainForm.HubData.cs:targetDel", dgHubTargetDel); }
             File.Move(tmp, target);
             HubDeleteParts(target);
@@ -538,6 +547,33 @@ namespace ShutdownTool
             throw last == null ? new Exception("下载失败") : last;
         }
 
+        // 按 GitHub 资产 digest（"sha256:xxxx"）校验；没有 digest 或算法不认识就当通过
+        bool HubDigestOk(string path, string digest)
+        {
+            if (string.IsNullOrEmpty(digest)) return true;
+            string d = digest.Trim();
+            int c = d.IndexOf(':');
+            if (c > 0)
+            {
+                string alg = d.Substring(0, c).Trim().ToLowerInvariant();
+                d = d.Substring(c + 1).Trim();
+                if (alg != "sha256") return true;
+            }
+            if (d.Length != 64) return true;
+            try
+            {
+                using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20))
+                using (System.Security.Cryptography.SHA256 sha = System.Security.Cryptography.SHA256.Create())
+                {
+                    byte[] h = sha.ComputeHash(fs);
+                    StringBuilder sb = new StringBuilder(64);
+                    for (int i = 0; i < h.Length; i++) sb.Append(h[i].ToString("x2"));
+                    return string.Equals(sb.ToString(), d, StringComparison.OrdinalIgnoreCase);
+                }
+            }
+            catch (Exception dgHubDig) { Diag.Swallow("MainForm.HubData.cs:digest", dgHubDig); return true; }
+        }
+
         DateTime hubLastProgress = DateTime.MinValue;
         long hubSpeedLastDone = 0;
         DateTime hubSpeedLastTime = DateTime.MinValue;
@@ -581,7 +617,7 @@ namespace ShutdownTool
             });
         }
 
-        void HubDownloadSingle(string url, string target, string token, HubCounter counter)
+        void HubDownloadSingle(string url, string target, string token, string digest, HubCounter counter)
         {
             HubEnsureTls();
             string tmp = target + ".single";
@@ -606,10 +642,14 @@ namespace ShutdownTool
                     HubProgressThrottled(counter);
                 }
             }
+            if (!HubDigestOk(tmp, digest))
+            {
+                try { File.Delete(tmp); } catch (Exception dgHubSglBad) { Diag.Swallow("MainForm.HubData.cs:sglBad", dgHubSglBad); }
+                throw new Exception("SHA256 校验不通过");
+            }
             try { if (File.Exists(target)) File.Delete(target); } catch (Exception dgHubSingleTarget) { Diag.Swallow("MainForm.HubData.cs:singleTarget", dgHubSingleTarget); }
             File.Move(tmp, target);
         }
-
         void HubDeleteParts(string target)
         {
             try
