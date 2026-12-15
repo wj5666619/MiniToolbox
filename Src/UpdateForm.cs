@@ -20,9 +20,13 @@ using Accessibility;
 
 namespace ShutdownTool
 {
-    class UpdateForm : Form
+    // v20.8.1：实现 IToolPage，进坞后按「页面」呈现（没有自带标题栏和托底卡，铺满内容区）
+    class UpdateForm : Form, IToolPage
     {
         bool en;
+        Panel pageBar;
+        int[] pageOrigLeft;
+        int pageShifted = int.MinValue;
         internal bool autoRun = false;
         internal bool autoYes = false;
         const string APP_VER = UiKit.VER;
@@ -49,6 +53,31 @@ namespace ShutdownTool
             if (btnCheck != null && !btnCheck.Enabled) return;   // 正检查/下载更新时先别关窗
             PendingJump = slot;
             Close();
+        }
+
+        // 入坞成页面：藏掉自带标题栏（主窗页头已经写了页名），内容列居中，
+        // 底色跟页面一致——这样看起来就是主窗口里的一页，而不是页里浮着一个对话框
+        public void OnToolPageHosted(int bodyW, int bodyH)
+        {
+            try
+            {
+                if (pageBar != null) pageBar.Visible = false;
+                BackColor = UiKit.Paper ? UiKit.PaperBg : UiKit.Current.BgBottom;
+                if (pageOrigLeft == null)
+                {
+                    pageOrigLeft = new int[Controls.Count];
+                    for (int i = 0; i < Controls.Count; i++) pageOrigLeft[i] = Controls[i].Left;
+                }
+                // 窗宽变化就按原始左边距重新居中，避免反复拖动后内容偏到一边
+                int shift = bodyW > 660 ? (bodyW - 640) / 2 : 0;
+                if (shift != pageShifted)
+                {
+                    for (int i = 0; i < Controls.Count && i < pageOrigLeft.Length; i++)
+                        Controls[i].Left = pageOrigLeft[i] + shift;
+                    pageShifted = shift;
+                }
+            }
+            catch (Exception ex) { Diag.Swallow("UpdateForm.cs:pagehost", ex); }
         }
 
         void GlassCard(object sender, PaintEventArgs e, Color top, Color bot)
@@ -203,6 +232,7 @@ namespace ShutdownTool
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(640, 596);
+            Text = Lang.T("关于 · 软件更新", "About · Update");
             BackColor = UiKit.Paper ? UiKit.PaperBg : UiKit.A(20, 24, 31);
             ShowInTaskbar = false;
             DoubleBuffered = true;
@@ -212,6 +242,7 @@ namespace ShutdownTool
             bar.BackColor = UiKit.A(26, 30, 38);
             bar.Location = new Point(0, 0);
             bar.Size = new Size(640, 44);
+            pageBar = bar;
             Controls.Add(bar);
 
             Label ti = new Label();

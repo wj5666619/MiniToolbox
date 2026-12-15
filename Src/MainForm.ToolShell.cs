@@ -7,6 +7,14 @@ using System.Windows.Forms;
 
 namespace ShutdownTool
 {
+    // v20.8.1：页面型工具。实现这个接口的窗体进坞后按「页面」呈现——
+    // 去掉坞自己的返回条和托底玻璃卡，窗体铺满内容区，像是主窗口自带的一页，
+    // 而不是在一页里再嵌一个对话框。
+    public interface IToolPage
+    {
+        void OnToolPageHosted(int bodyW, int bodyH);
+    }
+
     // v20.7：工具坞（Tool Shell）——把小工具的独立窗口收进主窗口里显示，不再多开窗。
     // 做法是最稳的那条：不重写各工具的界面类，只把已经实例化的 Form 设成 TopLevel=false，
     // 塞进主窗体的内容区当一个子控件；返回时关闭它并还原原来的页面。
@@ -24,6 +32,7 @@ namespace ShutdownTool
         readonly List<Form> toolStack = new List<Form>();
         Panel toolPrevPage;
         Form toolCurrent;
+        bool toolPageMode;
         Label toolEscHint;
         static MainForm toolShellOwner;
 
@@ -159,7 +168,7 @@ namespace ShutdownTool
                         e.Graphics.FillRectangle(b, toolBody.ClientRectangle);
                     // 比坞窄的工具给一张托底的玻璃卡，免得小工具像浮在空地上
                     Form cur = toolCurrent;
-                    if (cur != null && !cur.IsDisposed && cur.Width + 48 < toolBody.ClientSize.Width)
+                    if (!toolPageMode && cur != null && !cur.IsDisposed && cur.Width + 48 < toolBody.ClientSize.Width)
                     {
                         Rectangle card = new Rectangle(cur.Left - 12, Math.Max(4, cur.Top - 12), cur.Width + 24,
                             Math.Min(toolBody.ClientSize.Height - 8, cur.Height + 24));
@@ -186,7 +195,8 @@ namespace ShutdownTool
             toolShell.Resize += delegate
             {
                 LayoutToolBar();
-                LayoutToolInBody(toolCurrent);
+                if (toolPageMode) PlaceToolAsPage(toolCurrent);
+                else LayoutToolInBody(toolCurrent);
                 // 面包屑宽度跟着变时重建，但拖动窗口的连续小变化不重建，避免闪烁
                 if (toolCrumb != null && toolCrumb.Visible && Math.Abs(toolCrumb.Width - toolCrumbBuiltAt) > 24) RebuildToolCrumb();
             };
@@ -194,9 +204,41 @@ namespace ShutdownTool
             toolShellOwner = this;
         }
 
-        // 工具在坞里的摆放：够窄够矮就居中，超出视口才开外层滚动（避免内外两层滚动条叠着）
-        void LayoutToolInBody(Form f)
+        void ShowToolChrome(bool on)
         {
+            toolPageMode = !on;
+            if (toolBar != null) toolBar.Visible = on;
+            if (!on)
+            {
+                if (toolCrumb != null) toolCrumb.Visible = false;
+            }
+        }
+
+        // 页面型工具：铺满内容区，没有坞的返回条，也不画托底卡
+        void PlaceToolAsPage(Form f)
+        {
+            if (f == null || f.IsDisposed || toolBody == null) return;
+            try
+            {
+                ShowToolChrome(false);
+                int bw = Math.Max(320, toolBody.ClientSize.Width);
+                int bh = Math.Max(320, toolBody.ClientSize.Height);
+                f.Dock = DockStyle.None;
+                f.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                f.Size = new Size(bw, Math.Max(bh, f.Height));
+                f.Left = 0;
+                f.Top = 0;
+                toolBody.AutoScroll = f.Height > bh + 2;
+                try { ((IToolPage)f).OnToolPageHosted(f.Width, f.Height); }
+                catch (Exception dgPh) { Diag.Swallow("MainForm.ToolShell.cs:pagehost", dgPh); }
+                f.Invalidate(true);
+                toolBody.Invalidate();
+            }
+            catch (Exception ex) { Diag.Swallow("MainForm.ToolShell.cs:pagetool", ex); }
+        }
+
+        // 工具在坞里的摆放：够窄够矮就居中，超出视口才开外层滚动（避免内外两层滚动条叠着）
+        void LayoutToolInBody(Form f)        {
             if (f == null || f.IsDisposed || toolBody == null) return;
             try
             {
@@ -387,8 +429,14 @@ namespace ShutdownTool
                 toolBody.Controls.Add(f);
                 toolStack.Add(f);
 
-                // 比坞窄/矮的工具居中摆放，看得像"这一页的内容"；宽的才开外层滚动
-                LayoutToolInBody(f);
+                // 页面型工具（关于 · 软件更新）铺满内容区、去掉返回条；普通工具照旧居中 + 托底卡
+                if (f is IToolPage) PlaceToolAsPage(f);
+                else
+                {
+                    ShowToolChrome(true);
+                    // 比坞窄/矮的工具居中摆放，看得像"这一页的内容"；宽的才开外层滚动
+                    LayoutToolInBody(f);
+                }
 
                 f.Show();
                 if (toolPrevPage != null) toolPrevPage.Visible = false;
@@ -423,14 +471,17 @@ namespace ShutdownTool
             {
                 if (hName == null) return;
                 hName.Text = name;
-                if (hCode != null) hCode.Text = "TOOL";
+                if (hCode != null) hCode.Text = toolPageMode ? "PAGE" : "TOOL";
                 // v20.7.3：副标题给实际路径，比固定那句长提示有用，也短
                 if (hDesc != null)
                 {
                     string path = ToolCrumbPath(3);
-                    hDesc.Text = toolStack.Count > 1
-                        ? Lang.T("工具坞 › ", "Dock › ") + path
-                        : Lang.T("工具坞 · Esc 返回页面", "Tool dock · Esc to return");
+                    if (toolPageMode && toolStack.Count <= 1)
+                        hDesc.Text = Lang.T("系统页 · Esc 返回页面", "System page · Esc to return");
+                    else
+                        hDesc.Text = toolStack.Count > 1
+                            ? Lang.T("工具坞 › ", "Dock › ") + path
+                            : Lang.T("工具坞 · Esc 返回页面", "Tool dock · Esc to return");
                 }
                 if (hbBg != null) hbBg.Visible = false;
                 if (hbCmd != null) hbCmd.Visible = false;
@@ -465,7 +516,12 @@ namespace ShutdownTool
                 {
                     Form prev = toolStack[toolStack.Count - 1];
                     toolCurrent = prev;
-                    LayoutToolInBody(prev);
+                    if (prev is IToolPage) PlaceToolAsPage(prev);
+                    else
+                    {
+                        ShowToolChrome(true);
+                        LayoutToolInBody(prev);
+                    }
                     prev.Visible = true;
                     prev.BringToFront();
                     try { toolBody.Invalidate(); } catch (Exception dgInv) { Diag.Swallow("MainForm.ToolShell.cs:inv", dgInv); }
@@ -484,6 +540,7 @@ namespace ShutdownTool
             try
             {
                 if (toolShell != null) toolShell.Visible = false;
+                ShowToolChrome(true);
                 if (toolCrumb != null) { toolCrumb.Visible = false; toolCrumb.Controls.Clear(); }
                 if (toolPrevPage != null)
                 {
