@@ -209,7 +209,6 @@ namespace ShutdownTool
             NavAddRow(3, -1, -1, NavCap("效率", "Productivity"), NAV_CAP_H, true);
             NavAddRow(3, -1, 0, NavToolShort()[0], NAV_TOOL_H, false);
             NavAddRow(3, -1, 3, NavToolShort()[3], NAV_TOOL_H, false);
-            NavAddRow(3, -1, 7, NavToolShort()[7], NAV_TOOL_H, false);
             NavAddRow(3, -1, 8, NavToolShort()[8], NAV_TOOL_H, false);
 
             NavAddRow(3, -1, -1, NavCap("网络与互传", "Network & transfer"), NAV_CAP_H, true);
@@ -222,7 +221,6 @@ namespace ShutdownTool
             NavAddRow(3, -1, -1, NavCap("系统与文件", "System & files"), NAV_CAP_H, true);
             NavAddRow(3, -1, 2, NavToolShort()[2], NAV_TOOL_H, false);
             NavAddRow(3, -1, 5, NavToolShort()[5], NAV_TOOL_H, false);
-            NavAddRow(3, -1, 6, NavToolShort()[6], NAV_TOOL_H, false);
 
             NavAddRow(3, -1, -1, NavCap("媒体与更多", "Media & more"), NAV_CAP_H, true);
             NavAddRow(3, -1, 4, NavToolShort()[4], NAV_TOOL_H, false);
