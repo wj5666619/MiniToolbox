@@ -1188,7 +1188,7 @@ namespace ShutdownTool
                         {
                             this.Shown += delegate
                             {
-                                try { using (AppearanceForm af = new AppearanceForm()) af.ShowDialog(this); } catch (Exception dg1086_1) { Diag.Swallow("MainForm.cs:1086", dg1086_1); }
+                                try { OpenTool(new AppearanceForm()); } catch (Exception dg1086_1) { Diag.Swallow("MainForm.cs:1086", dg1086_1); }
                             };
                         }
                         else if (arg != null && arg.StartsWith("/hit"))
@@ -1241,7 +1241,7 @@ namespace ShutdownTool
                         }
                         else if (arg == "/compat")
                         {
-                            this.Shown += delegate { new CompatForm().ShowDialog(this); };
+                            this.Shown += delegate { OpenTool(new CompatForm()); };
                         }
                         else if (arg == "/compatcheck")
                         {
@@ -1531,7 +1531,7 @@ namespace ShutdownTool
             }
             trayMenu.Items.Add(miVol);
             trayMenu.Items.Add(T("音效设置…", "Sound settings…"), null, (s2, e2) => ShowSfxPanel());
-            trayMenu.Items.Add(T("外观设置…", "Appearance…"), null, (s2, e2) => { using (AppearanceForm af = new AppearanceForm()) af.ShowDialog(this); });
+            trayMenu.Items.Add(T("外观设置…", "Appearance…"), null, (s2, e2) => { OpenTool(new AppearanceForm()); });
 
             // v18.4：四套界面风格，整站一起换（颜色 + 圆角比例），重启生效
             ToolStripMenuItem miSkin = new ToolStripMenuItem(langEn ? "Interface style" : "界面风格");
@@ -3869,6 +3869,8 @@ namespace ShutdownTool
             if (idx == sidebarSel && idx >= 0 && VisiblePage() != null) { Sfx.Click(); return; }
             if (idx != sidebarSel && idx >= 0) prevSelIdx = sidebarSel;
             Sfx.Switch();
+            // v20.7：换页时把工具坞收掉，避免工具浮在新页面上
+            ToolShellDismissForPage();
             HideAllPages(null);
             SidebarSelect(idx);
             string k = (idx >= 0 && idx < SLOT.Length) ? SLOT[idx] : "power";
@@ -4220,8 +4222,7 @@ namespace ShutdownTool
         // ================= 日志 / 关于 =================
         void ShowLog()
         {
-            LogForm f = new LogForm(logFile, langEn);
-            f.ShowDialog(this);
+            OpenTool(new LogForm(logFile, langEn));
         }
 
         // ===== 定时提醒：1 秒巡检，到点弹窗（托盘/后台也照常提醒）=====
@@ -4252,8 +4253,7 @@ namespace ShutdownTool
 
         void ShowReminders()
         {
-            ReminderForm f = new ReminderForm();
-            f.ShowDialog(this);
+            OpenTool(new ReminderForm());
         }
 
         // ================= 主界面背景 =================
@@ -4972,7 +4972,6 @@ namespace ShutdownTool
                 else idxState();
             };
             ShowOrTrack(f);
-            f.Show();
         }
 
         // ================= v12.2 自动化触发器 =================
@@ -5208,7 +5207,6 @@ namespace ShutdownTool
 
             refresh();
             ShowOrTrack(f);
-            f.Show();
         }
 
         bool FolderNewer(string dir, string pat, long lastTicks)
@@ -5445,7 +5443,6 @@ namespace ShutdownTool
             bClose.Click += delegate { f.Close(); };
 
             ShowOrTrack(f);
-            f.Show();
         }
 
         void ShowGlobalSearch()
@@ -5766,7 +5763,6 @@ namespace ShutdownTool
                 try { File.WriteAllText(queueFile, tb.Text, new UTF8Encoding(false)); } catch (Exception dgQ3) { Diag.Swallow("MainForm.videoQueueClose", dgQ3); }
             };
             ShowOrTrack(f);
-            f.ShowDialog(this);
         }
 
         // ===================== v11.0 手机遥控 =====================
@@ -5981,7 +5977,6 @@ namespace ShutdownTool
 
             f.FormClosed += delegate { try { if (remoteSrv != null) remoteSrv.Stop(); } catch (Exception dg16523_1) { Diag.Swallow("MainForm.cs:5734", dg16523_1); } };
             ShowOrTrack(f);
-            f.ShowDialog(this);
         }
 
         // ===================== v11.0 配置同步 =====================
@@ -6149,7 +6144,6 @@ namespace ShutdownTool
             };
 
             ShowOrTrack(f);
-            f.ShowDialog(this);
         }
 
         void ShowOrTrack(Form f)
@@ -6171,8 +6165,10 @@ namespace ShutdownTool
             }
             catch (Exception dg16713_1) { Diag.Swallow("MainForm.cs:5924", dg16713_1); }
             try { if (f.IsHandleCreated) UiKit.DarkCaption(f); } catch (Exception dg16714_1) { Diag.Swallow("MainForm.cs:5925", dg16714_1); }
-            if (v68AutoDump) { v68Forms.Add(f); f.Show(); }
-            else f.ShowDialog(this);
+            if (v68AutoDump) { v68Forms.Add(f); f.Show(); return; }
+            // v20.7：不再另开窗。工具窗体直接进主窗口的工具坞（TopLevel=false 后当子控件显示），
+            // 返回按钮/Esc 回上一页。宿主不可用时 OpenTool 内部会退回普通显示。
+            OpenTool(f);
         }
 
         // v10.0 自测：把新增窗口挨个开一遍（模态窗用定时器在它的消息循环里关掉），
@@ -6731,7 +6727,6 @@ namespace ShutdownTool
 
             reload();
             ShowOrTrack(f);
-            f.Show();
         }
 
         // ---------- 自测：意图解析 ----------
@@ -7032,32 +7027,29 @@ namespace ShutdownTool
 
         void ShowDailyPack()
         {
-            using (DailyPackForm f = new DailyPackForm()) f.ShowDialog(this);
+            OpenTool(new DailyPackForm());
         }
 
         void ShowOfficeMeta()
         {
-            using (OfficeMetaForm f = new OfficeMetaForm(langEn)) f.ShowDialog(this);
+            OpenTool(new OfficeMetaForm(langEn));
         }
 
         void ShowDataTool()
         {
-            using (DataToolForm f = new DataToolForm(langEn)) f.ShowDialog(this);
+            OpenTool(new DataToolForm(langEn));
         }
 
         void ShowStamp()
         {
-            using (StampForm f = new StampForm(langEn)) f.ShowDialog(this);
+            OpenTool(new StampForm(langEn));
         }
 
         void ShowEnhanceHub()
         {
             try
             {
-                using (EnhanceHubForm f = new EnhanceHubForm())
-                {
-                    f.ShowDialog(this);
-                }
+                OpenTool(new EnhanceHubForm());
                 EnhanceRuntime.TrimQuiet();
             }
             catch (Exception ex)
@@ -9740,9 +9732,7 @@ namespace ShutdownTool
         {
             try
             {
-                UpdateForm uf = new UpdateForm(langEn);
-                uf.ShowDialog(this);
-                ApplyPendingJump();
+                UpdateForm uf = new UpdateForm(langEn); uf.FormClosed += delegate { try { ApplyPendingJump(); } catch (Exception dgJmp) { Diag.Swallow("MainForm.cs:jmp", dgJmp); } }; OpenTool(uf);
             }
             catch (Exception ex)
             {
@@ -10203,9 +10193,9 @@ namespace ShutdownTool
             AddPal(list, "全屏截图 / 标注", "Screenshot", "Ctrl+Alt+S", "jietu quanping biaozhu jt qp bz", delegate { ScreenshotNow(); });
             AddPal(list, "延时截图 5 秒", "Screenshot in 5s", "", "jietu yanshi wumiao jtys", delegate { ScreenshotDelayed(5); });
             AddPal(list, "延时截图 10 秒", "Screenshot in 10s", "", "jietu yanshi shimiao jtys", delegate { ScreenshotDelayed(10); });
-            AddPal(list, "滚动长截图", "Scrolling capture", "", "gundong changjietu gd cjt", delegate { using (ScrollCaptureForm f = new ScrollCaptureForm(langEn)) f.ShowDialog(this); });
+            AddPal(list, "滚动长截图", "Scrolling capture", "", "gundong changjietu gd cjt", delegate { OpenTool(new ScrollCaptureForm(langEn)); });
             AddPal(list, "贴剪贴板图片", "Pin clipboard image", "", "tie jianqieban tupian tjtp", delegate { PinClipboardNow(); });
-            AddPal(list, "全局输入增强", "Input enhancer", "", "shuru zengqiang sr", delegate { using (PowerToolsForm f = new PowerToolsForm()) f.ShowDialog(this); });
+            AddPal(list, "全局输入增强", "Input enhancer", "", "shuru zengqiang sr", delegate { OpenTool(new PowerToolsForm()); });
             AddPal(list, "唤出主窗口", "Show main window", "Ctrl+Alt+H", "zhuchuangkou zck", delegate { ShowMain(); });
             AddPal(list, "手机互传", "Phone transfer", "Ctrl+Alt+T", "shouji huchuan sjhc", delegate { ShowTransfer(); });
             AddPal(list, "手机遥控", "Phone remote", "", "shouji yaokong sjk web phone remote kongzhi", delegate { ShowPhoneRemote(); });
@@ -10219,14 +10209,14 @@ namespace ShutdownTool
             AddPal(list, "电源方案", "Power plan", "", "dianyuan fangan dyfa power plan dianyuan", delegate { ShowPowerPlan(); });
             AddPal(list, "增强工具", "Power tools", "Ctrl+Alt+G", "zengqiang gongju zqgj", delegate { ShowPowerTools(); });
             AddPal(list, "2027 新工具包", "2027 new tools", "", "2027 xin gongju xgj ocr pdf tiqu wenzi quse biaochi yuyin zhuanwen zhuama huchuan qingli cipan jiankang quanwen jiansuo wenjian zhanyong yingjian yanshou", delegate { ShowEnhanceHub(); });
-            AddPal(list, "媒体工作台", "Media studio", "", "meiti gongzuotai mtgzt media studio gongcheng jianqie zimu whisper srt", delegate { using (MediaStudioForm f = new MediaStudioForm("")) f.ShowDialog(this); });
+            AddPal(list, "媒体工作台", "Media studio", "", "meiti gongzuotai mtgzt media studio gongcheng jianqie zimu whisper srt", delegate { OpenTool(new MediaStudioForm("")); });
             AddPal(list, "日常效率包", "Daily efficiency pack", "", "richang xiaolvbao Office yuanshuju JSON CSV XML shijianchuo", delegate { ShowDailyPack(); });
             AddPal(list, "Office 元数据清理", "Office metadata cleaner", "", "office yuanshuju qingli docx xlsx pptx zuozhe gongsi", delegate { ShowOfficeMeta(); });
             AddPal(list, "数据格式工具箱", "Data format toolbox", "", "shuju geshi json csv xml zhuanhuan geshihua", delegate { ShowDataTool(); });
             AddPal(list, "文件时间戳批量", "Batch timestamps", "", "wenjian shijianchuo piliang chuanggai shijian", delegate { ShowStamp(); });
-            AddPal(list, "文件快速预览", "Quick file preview", "Space", "wenjian kuaishu yulan wjksyl preview space kongge", delegate { using (FilePreviewForm f = new FilePreviewForm()) f.ShowDialog(this); });
-            AddPal(list, "卸载残留扫描", "Uninstall leftovers", "", "xiezai canliu saomiao xzclsm uninstall leftover residue", delegate { using (UninstallResidueForm f = new UninstallResidueForm()) f.ShowDialog(this); });
-            AddPal(list, "计算器 / 四则运算", "Calculator", "", "jisuanqi sizhe yunsuan jsq calc calculator", delegate { using (QuickCalcForm f = new QuickCalcForm()) f.ShowDialog(this); });
+            AddPal(list, "文件快速预览", "Quick file preview", "Space", "wenjian kuaishu yulan wjksyl preview space kongge", delegate { OpenTool(new FilePreviewForm()); });
+            AddPal(list, "卸载残留扫描", "Uninstall leftovers", "", "xiezai canliu saomiao xzclsm uninstall leftover residue", delegate { OpenTool(new UninstallResidueForm()); });
+            AddPal(list, "计算器 / 四则运算", "Calculator", "", "jisuanqi sizhe yunsuan jsq calc calculator", delegate { OpenTool(new QuickCalcForm()); });
             AddPal(list, "选择文件并预览", "Pick and preview", "", "xuanze wenjian yulan xzwjyl pick preview", delegate
             {
                 string p = EnhanceUi.PickOpen(this, "所有文件|*.*");
@@ -10242,8 +10232,8 @@ namespace ShutdownTool
                 string p = EnhanceUi.PickFolder(this, "选择要打开的文件夹");
                 if (p.Length > 0) { try { System.Diagnostics.Process.Start("explorer.exe", p); } catch (Exception ex) { Log("[快速打开] " + ex.Message); } }
             });
-            AddPal(list, "文件占用急救", "File lock rescue", "", "wenjian zhanyong jijiu wjzy flock lock", delegate { using (FileLockForm f = new FileLockForm()) f.ShowDialog(this); });
-            AddPal(list, "新机硬件验收", "Hardware check", "", "xinji yingjian yanshou xjyj screen battery keyboard", delegate { using (HardwareCheckForm f = new HardwareCheckForm()) f.ShowDialog(this); });
+            AddPal(list, "文件占用急救", "File lock rescue", "", "wenjian zhanyong jijiu wjzy flock lock", delegate { OpenTool(new FileLockForm()); });
+            AddPal(list, "新机硬件验收", "Hardware check", "", "xinji yingjian yanshou xjyj screen battery keyboard", delegate { OpenTool(new HardwareCheckForm()); });
             AddPal(list, "保持唤醒", "Keep awake", "", "baochi huanxing bc hx awake sleep", delegate { AwakeForm.Open(this); });
             AddPal(list, "剪贴板历史", "Clipboard history", "Ctrl+Alt+V", "jiantieban lishi jtb", delegate { ShowClipHist(); });
             AddPal(list, "录屏 / 停止录屏", "Recorder toggle", "Ctrl+Alt+R", "luping tingzhi lp", delegate { ToggleRecord(); });
@@ -10255,18 +10245,18 @@ namespace ShutdownTool
             AddPal(list, "单文件加密", "File encrypt", "", "danwenjian jiami dwj", delegate { ShowFileCrypto(); });
             AddPal(list, "检查更新", "Check update", "", "jiancha gengxin gx", delegate { ShowUpdateCenter(); });
             AddPal(list, "全局热键设置", "Hotkey settings", "", "rejian shezhi rjsz rj", delegate { ShowHotkeys(); });
-            AddPal(list, "外观设置：皮肤与缩放", "Appearance: skin and scale", "", "waiguan pifu suofang wgpf sf", delegate { using (AppearanceForm af = new AppearanceForm()) af.ShowDialog(this); });
+            AddPal(list, "外观设置：皮肤与缩放", "Appearance: skin and scale", "", "waiguan pifu suofang wgpf sf", delegate { OpenTool(new AppearanceForm()); });
             AddPal(list, "快捷指令面板", "Command palette", "Ctrl+Alt+Space", "kuaijie zhiling mianban kzzl kzml", delegate { ShowPalette(); });
             AddPal(list, "系统监控悬浮条", "System HUD", "", "xitong jiankong xuantiaotiao xtjk", delegate { ShowSysHud(); });
             AddPal(list, "批量重命名 / 格式转换", "Batch rename / convert", "", "piliang chongmingming geshi zhuanhuan plcm gszh", delegate { ShowBatchTool(); });
             AddPal(list, "文件指纹 / 哈希校验", "File hash check", "", "wenjian zhiwen haxi jiaoyan hash sha256 md5", delegate
             {
-                try { using (HashToolForm hf = new HashToolForm(Lang.Id != Lang.ZH)) hf.ShowDialog(this); }
+                try { OpenTool(new HashToolForm(Lang.Id != Lang.ZH)); }
                 catch (Exception dgPalHash) { Diag.Swallow("MainForm.cs:palette-hash", dgPalHash); }
             });
             AddPal(list, "大文件扫描", "Large file scan", "", "dawenjian saomiao dwjsm large file disk", delegate
             {
-                try { using (LargeFileForm lf = new LargeFileForm(Lang.Id != Lang.ZH)) lf.ShowDialog(this); }
+                try { OpenTool(new LargeFileForm(Lang.Id != Lang.ZH)); }
                 catch (Exception dgPalBig) { Diag.Swallow("MainForm.cs:palette-big", dgPalBig); }
             });
             AddPal(list, "插件仓库", "Plugin store", "", "chajian cangku cangku pluginstore plugin store", delegate { ShowPluginStore(); });
@@ -13156,8 +13146,7 @@ namespace ShutdownTool
             btnClose.Click += (s, e) => f.Close();
             f.Controls.Add(btnClose);
 
-            f.Shown += delegate { btnScan.PerformClick(); };
-            f.ShowDialog(this);
+            f.Shown += delegate { btnScan.PerformClick(); }; OpenTool(f);
         }
 
         long DirectorySizeQuick(string dir)
@@ -13293,12 +13282,7 @@ namespace ShutdownTool
             btnClose2.Click += (s, e) => f.Close();
             f.Controls.Add(btnClose2);
 
-            f.Shown += delegate
-            {
-                System.Threading.Thread th = new System.Threading.Thread(delegate () { reload(); });
-                th.IsBackground = true; th.Start();
-            };
-            f.ShowDialog(this);
+            f.Shown += delegate { System.Threading.Thread th = new System.Threading.Thread(delegate () { reload(); }); th.IsBackground = true; th.Start(); }; OpenTool(f);
         }
 
         // ============ v14.0 启动项体检 ============
@@ -13475,8 +13459,7 @@ namespace ShutdownTool
             cClose.Click += delegate { cf.Close(); };
             cf.Controls.Add(cClose);
 
-            Ui2.Polish(cf);
-            cf.ShowDialog(this);
+            Ui2.Polish(cf); OpenTool(cf);
         }
 
         string BootBackupPath { get { return Path.Combine(BASE_DIR, "启动项禁用备份.tsv"); } }
@@ -13808,16 +13791,12 @@ namespace ShutdownTool
                 if (p != null && p.Length > 0 && File.Exists(p)) { try { Process.Start("explorer.exe", "/select,\"" + p + "\""); } catch (Exception dg23784_1) { Diag.Swallow("MainForm.cs:12995", dg23784_1); } }
             };
 
-            f.FormClosing += delegate { srv.Stop(); };
-            f.Shown += delegate { btnStart.PerformClick(); refreshList(); };
-            f.ShowDialog(this);
+            f.FormClosing += delegate { srv.Stop(); }; f.Shown += delegate { btnStart.PerformClick(); refreshList(); }; OpenTool(f);
         }
 
         void ShowAbout()
         {
-            UpdateForm uf = new UpdateForm(langEn);
-            uf.ShowDialog(this);
-            ApplyPendingJump();
+            UpdateForm uf = new UpdateForm(langEn); uf.FormClosed += delegate { try { ApplyPendingJump(); } catch (Exception dgJmp) { Diag.Swallow("MainForm.cs:jmp", dgJmp); } }; OpenTool(uf);
         }
 
         // 关于页六格胶囊：点了先关窗，这里接着把主界面切到那一页
@@ -13898,20 +13877,14 @@ namespace ShutdownTool
 
         void OpenWingetDialog()
         {
-            using (WingetForm f = new WingetForm(langEn))
-            {
-                f.ShowDialog(this);
-            }
+            OpenTool(new WingetForm(langEn));
         }
 
         void OpenIsoDialog()
         {
             string dir = Path.Combine(vOutDir, "镜像");
             try { if (!Directory.Exists(dir)) Directory.CreateDirectory(dir); } catch (Exception dg23886_1) { Diag.Swallow("MainForm.cs:13097", dg23886_1); }
-            using (IsoForm f = new IsoForm(langEn, dir))
-            {
-                f.ShowDialog(this);
-            }
+            OpenTool(new IsoForm(langEn, dir));
         }
 
         bool RunSystemAction(string action)

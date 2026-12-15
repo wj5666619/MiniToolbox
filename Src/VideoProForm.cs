@@ -95,7 +95,7 @@ namespace ShutdownTool
             bCut.Click += delegate
             {
                 string src = lbox.SelectedItems.Count > 0 ? (string)lbox.SelectedItems[0] : (lbox.Items.Count > 0 ? (string)lbox.Items[0] : "");
-                using (VideoCutForm vf = new VideoCutForm(src)) vf.ShowDialog(this);
+                MainForm.OpenToolAny(new VideoCutForm(src));
             };
 
             st = V71Ui.Note("", 20, 456, 840, 44);

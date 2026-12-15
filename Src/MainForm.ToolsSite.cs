@@ -10,8 +10,7 @@ namespace ShutdownTool
         {
             try
             {
-                ToolsSiteForm f = new ToolsSiteForm();
-                f.ShowDialog(this);
+                OpenTool(new ToolsSiteForm());
             }
             catch (Exception ex)
             {

@@ -30,6 +30,8 @@ namespace ShutdownTool
         Button hubScan, hubDownload, hubStop, hubChooseDir, hubOpenDir, hubSelectAll, hubInvert;
         string hubSaveDir;
         int hubSegments = 6;
+        int hubLimitKb = 0;
+        Label hubSegHint;
         bool hubBusy = false;
         volatile bool hubStopFlag = false;
         List<HubAsset> hubAssets = new List<HubAsset>();
@@ -773,25 +775,43 @@ namespace ShutdownTool
             hubLink.Controls.Add(hubLinkList);
             HubScrollCorner(hubLinkList, hubLink);
 
-            Panel seg = HubCard(0, 280, 380, 190, UiKit.ThemeColor);
+            Panel seg = HubCard(0, 280, 380, 196, UiKit.ThemeColor);
             hubLink.Controls.Add(seg);
-            seg.Controls.Add(HubText(T("下载分片", "Download segments"), 18, 10, 300, 22, 10F, true, C_TEXT));
-            seg.Controls.Add(HubText(T("只影响本页 Release 下载；分片越多越吃带宽与磁盘，不稳定线路建议 4 路。",
-                "Only affects Release downloads here. More segments use more bandwidth and disk; use 4 on unstable links."),
-                18, 34, 340, 40, 8F, false, C_SUB));
+            seg.Controls.Add(HubText(T("下载分片与限速", "Segments & speed cap"), 18, 8, 320, 22, 10F, true, C_TEXT));
+            seg.Controls.Add(HubText(T("分片越多越吃带宽，不稳线路选 4 路；限速对所有分片生效。",
+                "More segments cost bandwidth; use 4 on unstable links. The cap covers all segments."),
+                18, 30, 350, 32, 8F, false, C_SUB));
             string[] segs = new string[] { "4", "6", "8" };
             for (int i = 0; i < 3; i++)
             {
                 int n = 4 + i * 2;
-                Button b = MakeBtn(segs[i], UiKit.A(38, 46, 60), Color.White, 18 + i * 84, 84, 72, 34);
+                Button b = MakeBtn(segs[i], UiKit.A(38, 46, 60), Color.White, 18 + i * 84, 64, 72, 30);
                 b.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
                 b.Click += delegate { hubSegments = n; HubStyleSegs(); HubReleaseStatus(T("下载并发已设为 ", "Segments set to ") + n + T(" 路", ""), C_SUB); };
                 b.Tag = n;
                 seg.Controls.Add(b);
             }
-            seg.Controls.Add(HubText(T("当前：6 路 · 支持 Range 时并发，服务器不支持则自动回退单连接。",
-                "Current: 6 · parallel when Range is supported, otherwise single-stream fallback."),
-                18, 130, 310, 40, 8F, false, C_SUB));
+            seg.Controls.Add(HubText(T("限速", "Cap"), 18, 105, 40, 18, 8F, false, C_SUB));
+            string[] caps = new string[] { T("不限", "Off"), "2 MB", "1 MB", "512 KB" };
+            int[] capKb = new int[] { 0, 2048, 1024, 512 };
+            for (int i = 0; i < caps.Length; i++)
+            {
+                int kb = capKb[i];
+                Button b = MakeBtn(caps[i], UiKit.A(38, 46, 60), Color.White, 62 + i * 70, 100, 64, 28);
+                b.Font = new Font("Microsoft YaHei UI", 8F, FontStyle.Bold);
+                b.Tag = "cap" + kb;
+                b.Click += delegate
+                {
+                    hubLimitKb = kb;
+                    HubApplyLimit(kb);
+                    HubStyleSegs();
+                    HubReleaseStatus(kb <= 0 ? T("已取消限速", "Cap removed") : T("限速已设为 ", "Cap set to ") + (kb >= 1024 ? (kb / 1024) + " MB/s" : kb + " KB/s"), C_SUB);
+                };
+                seg.Controls.Add(b);
+            }
+            hubSegHint = HubText(T("当前：6 路 · 不限速", "Current: 6 · no cap"), 18, 142, 344, 40, 8F, false, C_SUB);
+            seg.Controls.Add(hubSegHint);
+
             HubStyleSegs();
 
             Panel hypo = HubCard(406, 280, 380, 190, UiKit.Paper ? UiKit.Current.Accent : UiKit.A(63, 183, 154));
@@ -834,11 +854,22 @@ namespace ShutdownTool
                 foreach (Control b in c.Controls)
                 {
                     if (!(b is Button) || b.Tag == null) continue;
-                    int n = 0;
-                    try { n = Convert.ToInt32(b.Tag); } catch (Exception dgHubSeg) { Diag.Swallow("MainForm.Hub.cs:seg", dgHubSeg); }
-                    if (n != 4 && n != 6 && n != 8) continue;
                     RoundBtn rb = b as RoundBtn;
-                    bool on = (n == hubSegments);
+                    bool on = false;
+                    string tag = Convert.ToString(b.Tag);
+                    if (tag != null && tag.StartsWith("cap", StringComparison.Ordinal))
+                    {
+                        int kb = 0;
+                        try { kb = Convert.ToInt32(tag.Substring(3)); } catch (Exception dgHubCap) { Diag.Swallow("MainForm.Hub.cs:cap", dgHubCap); }
+                        on = (kb == hubLimitKb);
+                    }
+                    else
+                    {
+                        int n = 0;
+                        try { n = Convert.ToInt32(b.Tag); } catch (Exception dgHubSeg) { Diag.Swallow("MainForm.Hub.cs:seg", dgHubSeg); }
+                        if (n != 4 && n != 6 && n != 8) continue;
+                        on = (n == hubSegments);
+                    }
                     if (rb != null)
                     {
                         rb.Bg = on ? UiKit.ThemeColor : (UiKit.Paper ? Color.FromArgb(232, 223, 207) : UiKit.A(38, 46, 60));
@@ -849,6 +880,9 @@ namespace ShutdownTool
                     b.Invalidate();
                 }
             }
+            if (hubSegHint != null)
+                hubSegHint.Text = T("当前：", "Current: ") + hubSegments + T(" 路 · ", " segs · ")
+                    + (hubLimitKb <= 0 ? T("不限速", "no cap") : (hubLimitKb >= 1024 ? (hubLimitKb / 1024) + " MB/s" : hubLimitKb + " KB/s"));
         }
 
         // ---------- 通用 UI 状态 ----------

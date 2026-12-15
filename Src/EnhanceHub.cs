@@ -110,7 +110,7 @@ namespace ShutdownTool
             daily.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             daily.Click += delegate
             {
-                using (DailyPackForm f = new DailyPackForm()) f.ShowDialog(this);
+                MainForm.OpenToolAny(new DailyPackForm());
                 EnhanceRuntime.TrimQuiet();
                 ShowMem();
             };
@@ -132,7 +132,7 @@ namespace ShutdownTool
 
         void Open(Form f)
         {
-            f.ShowDialog(this);
+            MainForm.OpenToolAny(f);
             EnhanceRuntime.TrimQuiet();
             ShowMem();
         }

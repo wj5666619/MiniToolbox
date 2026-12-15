@@ -466,7 +466,7 @@ namespace ShutdownTool
             autoSet.Location = new Point(320, 14);
             autoSet.AutoSize = true;
             autoSet.Cursor = Cursors.Hand;
-            autoSet.Click += delegate { using (AutoUpdateForm af = new AutoUpdateForm(en)) af.ShowDialog(this); };
+            autoSet.Click += delegate { MainForm.OpenToolAny(new AutoUpdateForm(en)); };
             ver.Controls.Add(autoSet);
 
             Label compat = new Label();
@@ -477,7 +477,7 @@ namespace ShutdownTool
             compat.Location = new Point(392, 14);
             compat.AutoSize = true;
             compat.Cursor = Cursors.Hand;
-            compat.Click += delegate { new CompatForm().ShowDialog(this); };
+            compat.Click += delegate { MainForm.OpenToolAny(new CompatForm()); };
             ver.Controls.Add(compat);
 
             Label logs = new Label();

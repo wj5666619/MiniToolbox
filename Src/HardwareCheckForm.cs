@@ -132,7 +132,7 @@ namespace ShutdownTool
                 if (idx < 0 || idx >= Screen.AllScreens.Length) { EnhanceUi.Bad(this, "没有检测到显示器。"); return; }
                 MessageBox.Show(this, "下一页会全屏显示纯色、渐变和棋盘。\r\n纯白页亮度较高，请先调低屏幕亮度。\r\n按 Esc 退出，点击或空格切换。",
                     "屏幕检测", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                using (ScreenTestForm f = new ScreenTestForm(Screen.AllScreens[idx])) f.ShowDialog(this);
+                MainForm.OpenToolAny(new ScreenTestForm(Screen.AllScreens[idx]));
                 screenStatus.Text = "检测结束。若发现亮点、暗点或偏色，请记录颜色页与位置。";
             };
             screenPanel.Controls.Add(go);

@@ -149,7 +149,7 @@ namespace ShutdownTool
                 using (UpdateForm uf = new UpdateForm(en))
                 {
                     uf.autoRun = true;
-                    uf.ShowDialog(this);
+                    MainForm.OpenToolAny(uf);
                 }
                 lblLast.Text = AutoUpdateCfg.LastText();
             };

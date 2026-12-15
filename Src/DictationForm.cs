@@ -91,7 +91,7 @@ namespace ShutdownTool
             Controls.Add(rec);
 
             Button whisper = EnhanceUi.Btn("语音组件", UiKit.A(167, 139, 250), 432, 292, 112, 36);
-            whisper.Click += delegate { using (SpeechForm f = new SpeechForm()) f.ShowDialog(this); };
+            whisper.Click += delegate { MainForm.OpenToolAny(new SpeechForm()); };
             Controls.Add(whisper);
 
             Label lr = EnhanceUi.Note("最近听写", 24, 344, 120, 20);

@@ -211,7 +211,7 @@ namespace ShutdownTool
             Controls.Add(close);
 
             Button dict = EnhanceUi.Btn("全局听写", EnhanceUi.CYAN, 694, 634, 112, 34);
-            dict.Click += delegate { using (DictationForm df = new DictationForm()) df.ShowDialog(this); };
+            dict.Click += delegate { MainForm.OpenToolAny(new DictationForm()); };
             Controls.Add(dict);
 
             status = EnhanceUi.Status(this);

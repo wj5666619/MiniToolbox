@@ -2407,7 +2407,7 @@ namespace ShutdownTool
             btnHash.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
             btnHash.Click += delegate
             {
-                try { using (HashToolForm hf = new HashToolForm(Lang.Id != Lang.ZH)) hf.ShowDialog(this); }
+                try { OpenTool(new HashToolForm(Lang.Id != Lang.ZH)); }
                 catch (Exception dgHash) { Diag.Swallow("MainForm.Ui.cs:hash", dgHash); }
             };
             pageSys.Controls.Add(btnHash);
@@ -2416,7 +2416,7 @@ namespace ShutdownTool
             btnBig.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
             btnBig.Click += delegate
             {
-                try { using (LargeFileForm lf = new LargeFileForm(Lang.Id != Lang.ZH)) lf.ShowDialog(this); }
+                try { OpenTool(new LargeFileForm(Lang.Id != Lang.ZH)); }
                 catch (Exception dgBig) { Diag.Swallow("MainForm.Ui.cs:bigfile", dgBig); }
             };
             pageSys.Controls.Add(btnBig);

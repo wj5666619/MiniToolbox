@@ -1884,7 +1884,7 @@ namespace ShutdownTool
             Button bclose = MakeBtn(T("关闭", "Close"), C_BUBBLE_ALT(), Color.White, 450, 232, 90, 30);
             bclose.Click += delegate { f.Close(); };
             f.Controls.Add(bclose);
-            f.ShowDialog(this);
+            OpenTool(f);
         }
 
         void VideoDownloadBilibili(bool audioOnly, int selIdx)

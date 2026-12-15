@@ -352,7 +352,7 @@ namespace ShutdownTool
             pageMgr.Click += delegate
             {
                 List<string> fs = Selected();
-                using (PdfPagesForm pf = new PdfPagesForm(fs.Count > 0 ? fs[0] : "")) pf.ShowDialog(this);
+                MainForm.OpenToolAny(new PdfPagesForm(fs.Count > 0 ? fs[0] : ""));
             };
             Controls.Add(pageMgr);
 

@@ -223,10 +223,7 @@ namespace ShutdownTool
                 string file = Path.Combine(dir, "scroll_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png");
                 try { result.Save(file, ImageFormat.Png); } catch { }
 
-                using (ShotEditForm sef = new ShotEditForm(result, en))
-                {
-                    sef.ShowDialog(this);
-                }
+                MainForm.OpenToolAny(new ShotEditForm(result, en));
             }
             catch (Exception ex)
             {

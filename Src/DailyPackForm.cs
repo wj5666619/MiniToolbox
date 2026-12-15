@@ -72,7 +72,7 @@ namespace ShutdownTool
 
         void Open(Form f)
         {
-            f.ShowDialog(this);
+            MainForm.OpenToolAny(f);
             try { EnhanceRuntime.TrimQuiet(); } catch { }
         }
     }

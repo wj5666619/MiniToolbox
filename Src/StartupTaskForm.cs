@@ -197,7 +197,7 @@ namespace ShutdownTool
                 V71Ui.Say(this, V71Ui.TT(en, "已创建：", "created: ") + name);
                 Refresh2();
             };
-            f.ShowDialog(this);
+            MainForm.OpenToolAny(f);
         }
     }
 }

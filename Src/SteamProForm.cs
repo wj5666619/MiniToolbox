@@ -77,11 +77,11 @@ namespace ShutdownTool
             Controls.Add(bNode);
 
             Button bWish = V71Ui.Btn(V71Ui.TT(en, "愿望单降价", "Wishlist drops"), UiKit.A(250, 190, 90), 370, 506, 120, 32);
-            bWish.Click += delegate { try { WishForm wf = new WishForm(en, dir); wf.ShowDialog(this); } catch (Exception dg80_1) { Diag.Swallow("SteamProForm.cs:80", dg80_1); } };
+            bWish.Click += delegate { try { WishForm wf = new WishForm(en, dir); MainForm.OpenToolAny(wf); } catch (Exception dg80_1) { Diag.Swallow("SteamProForm.cs:80", dg80_1); } };
             Controls.Add(bWish);
 
             Button bHealth = V71Ui.Btn(V71Ui.TT(en, "库体检 + 一键修", "Library health"), UiKit.A(232, 82, 61), 496, 506, 140, 32);
-            bHealth.Click += delegate { try { LibHealthForm lf = new LibHealthForm(en, dir); lf.ShowDialog(this); } catch (Exception dg84_1) { Diag.Swallow("SteamProForm.cs:84", dg84_1); } };
+            bHealth.Click += delegate { try { LibHealthForm lf = new LibHealthForm(en, dir); MainForm.OpenToolAny(lf); } catch (Exception dg84_1) { Diag.Swallow("SteamProForm.cs:84", dg84_1); } };
             Controls.Add(bHealth);
 
             lvNode = V71Ui.List(new string[] { V71Ui.TT(en, "节点", "Node"), V71Ui.TT(en, "延迟", "Latency") },

@@ -210,6 +210,9 @@ namespace ShutdownTool
             hubStopFlag = false;
             HubSetBusy(true);
             HubProgress(0, 100);
+            hubSpeedBps = 0;
+            hubSpeedLastTime = DateTime.MinValue;
+            HubApplyLimit(hubLimitKb);
             HubReleaseStatus(T("准备下载 ", "Preparing ") + picked.Count + T(" 个文件…", " files…"), C_SUB);
             string token = hubToken.Text == null ? "" : hubToken.Text.Trim();
             bool mirror = hubMirror.Checked;
@@ -230,6 +233,7 @@ namespace ShutdownTool
                     string dir = Path.Combine(root, HubSafe(a.Repo), a.Platform);
                     try { Directory.CreateDirectory(dir); } catch (Exception dgHubMk) { Diag.Swallow("MainForm.HubData.cs:mkdir", dgHubMk); }
                     string target = Path.Combine(dir, HubSafe(a.Name));
+                    hubCurName = a.Name;
                     HubUi(delegate
                     {
                         HubReleaseStatus(T("正在下载 ", "Downloading ") + (i + 1) + "/" + picked.Count + "：" + a.Name, C_SUB);
@@ -332,6 +336,21 @@ namespace ShutdownTool
 
             int n = Math.Min(Math.Max(1, segs), (int)Math.Max(1, size / (1024 * 1024)));
             if (n > 64) n = 64;
+            // 断点续传时把已下完的分片计入进度，否则进度条永远停在原地
+            if (resume)
+            {
+                long had = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    try
+                    {
+                        string pt = target + ".part" + i;
+                        if (File.Exists(pt)) had += new FileInfo(pt).Length;
+                    }
+                    catch (Exception dgHubHad) { Diag.Swallow("MainForm.HubData.cs:had", dgHubHad); }
+                }
+                if (had > 0) Interlocked.Add(ref counter.Done, had);
+            }
             long each = size / n;
             List<string> parts = new List<string>();
             List<Thread> ths = new List<Thread>();
@@ -396,6 +415,34 @@ namespace ShutdownTool
         class HubRangeUnsupported : Exception
         {
             public HubRangeUnsupported(string m) : base(m) { }
+        }
+
+        // ===== 全局限速：所有分片线程共享一个令牌桶（0 = 不限速） =====
+        static long hubLimitBps = 0;
+        static readonly object hubLimitLock = new object();
+        static double hubLimitNext = 0;
+        static readonly System.Diagnostics.Stopwatch hubLimitClock = System.Diagnostics.Stopwatch.StartNew();
+
+        static void HubLimitTake(int bytes)
+        {
+            long cap = Interlocked.Read(ref hubLimitBps);
+            if (cap <= 0) return;
+            long wait = 0;
+            lock (hubLimitLock)
+            {
+                double now = hubLimitClock.Elapsed.TotalMilliseconds;
+                if (hubLimitNext < now) hubLimitNext = now;
+                hubLimitNext += bytes * 1000.0 / cap;
+                // 允许半秒的突发缓冲，避免每 64KB 都精确休眠导致吞吐抖动
+                wait = (long)(hubLimitNext - now - 500);
+            }
+            if (wait > 0) Thread.Sleep((int)Math.Min(wait, 400));
+        }
+
+        void HubApplyLimit(int kbPerSec)
+        {
+            Interlocked.Exchange(ref hubLimitBps, kbPerSec <= 0 ? 0 : (long)kbPerSec * 1024);
+            lock (hubLimitLock) hubLimitNext = hubLimitClock.Elapsed.TotalMilliseconds;
         }
 
         long HubContentLength(string url, string token)
@@ -492,13 +539,46 @@ namespace ShutdownTool
         }
 
         DateTime hubLastProgress = DateTime.MinValue;
+        long hubSpeedLastDone = 0;
+        DateTime hubSpeedLastTime = DateTime.MinValue;
+        double hubSpeedBps = 0;
+        string hubCurName = "";
+
+        string HubSizeText(double kb)
+        {
+            if (kb <= 0) return ""; 
+            if (kb >= 1024 * 1024) return (kb / 1024.0 / 1024.0).ToString("0.0") + " GB/s";
+            if (kb >= 1024) return (kb / 1024.0).ToString("0.0") + " MB/s";
+            return kb.ToString("0") + " KB/s";
+        }
+
         void HubProgressThrottled(HubCounter c)
         {
             DateTime now = DateTime.Now;
             if ((now - hubLastProgress).TotalMilliseconds < 180) return;
             hubLastProgress = now;
             long done = Interlocked.Read(ref c.Done);
-            HubUi(delegate { HubProgress(done, c.Total); });
+            // 速度：两次采样之间的增量，做一点平滑，避免数字乱跳
+            if (hubSpeedLastTime != DateTime.MinValue)
+            {
+                double dt = (now - hubSpeedLastTime).TotalSeconds;
+                if (dt > 0.05)
+                {
+                    double inst = Math.Max(0, done - hubSpeedLastDone) / dt;
+                    hubSpeedBps = hubSpeedBps <= 0 ? inst : hubSpeedBps * 0.65 + inst * 0.35;
+                    hubSpeedLastDone = done;
+                    hubSpeedLastTime = now;
+                }
+            }
+            else { hubSpeedLastDone = done; hubSpeedLastTime = now; }
+            int pct = c.Total > 0 ? (int)Math.Min(100, done * 100 / c.Total) : 0;
+            double kb = hubSpeedBps / 1024.0;
+            string line = (hubCurName.Length > 0 ? hubCurName + " · " : "") + HubSizeText(kb) + " · " + pct + "%";
+            HubUi(delegate
+            {
+                HubProgress(done, c.Total);
+                HubReleaseStatus(line, C_SUB);
+            });
         }
 
         void HubDownloadSingle(string url, string target, string token, HubCounter counter)

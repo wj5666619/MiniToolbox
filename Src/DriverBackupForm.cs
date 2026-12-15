@@ -170,7 +170,7 @@ namespace ShutdownTool
             Controls.Add(open);
 
             Button safety = EnhanceUi.Btn("系统护栏", UiKit.A(51, 65, 85), 600, 392, 100, 32);
-            safety.Click += delegate { new SafetyForm().ShowDialog(this); };
+            safety.Click += delegate { MainForm.OpenToolAny(new SafetyForm()); };
             Controls.Add(safety);
 
             Label hint = new Label();
