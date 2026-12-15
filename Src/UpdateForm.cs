@@ -1399,7 +1399,57 @@ namespace ShutdownTool
                 if (!dup && mix[i].Trim().Length > 0) uniq.Add(mix[i]);
             }
             if (uniq.Count > 18) uniq.RemoveRange(18, uniq.Count - 18);
+            // 上次从哪条源下成功的，这次把它提到最前面：省掉在最前面那几条死源上白等的十几秒
+            string memo = SrcMemo();
+            if (memo.Length > 0 && uniq.Count > 1)
+            {
+                List<string> head = new List<string>(), tail = new List<string>();
+                for (int i = 0; i < uniq.Count; i++)
+                {
+                    if (uniq[i].StartsWith(memo, StringComparison.OrdinalIgnoreCase)) head.Add(uniq[i]);
+                    else tail.Add(uniq[i]);
+                }
+                head.AddRange(tail);
+                uniq = head;
+            }
             return uniq.ToArray();
+        }
+
+        // 上次下载成功的源（记到程序目录的「更新源.txt」，写不进去就算了）
+        static string SrcMemoPath
+        {
+            get
+            {
+                try { return Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "更新源.txt"); }
+                catch { return ""; }
+            }
+        }
+
+        static string SrcMemo()
+        {
+            try
+            {
+                string p = SrcMemoPath;
+                if (p.Length > 0 && File.Exists(p)) return File.ReadAllText(p, Encoding.UTF8).Trim();
+            }
+            catch (Exception dgMemo) { Diag.Swallow("UpdateForm.cs:memo", dgMemo); }
+            return "";
+        }
+
+        static void SrcMemoSave(string url)
+        {
+            try
+            {
+                string p = SrcMemoPath;
+                if (p.Length == 0 || url == null) return;
+                int k = url.IndexOf("://", StringComparison.Ordinal);
+                if (k < 0) return;
+                int e = url.IndexOf('/', k + 3);
+                string host = e > 0 ? url.Substring(0, e + 1) : url;
+                if (host.Length < 12) return;
+                File.WriteAllText(p, host, new UTF8Encoding(false));
+            }
+            catch (Exception dgMemo2) { Diag.Swallow("UpdateForm.cs:memo2", dgMemo2); }
         }
 
         // 自测探针：验证候选源生成、在线清单读取、失败日志（不下载、不替换）
@@ -1517,9 +1567,10 @@ namespace ShutdownTool
                     if (dlCancel) break;
                     int idx = i + 1;
                     if (pbDl != null) { pbDl.Value = 0; pbDl.Invalidate(); }
+                    // v20.8.4：固定单连接（多连接在这类镜像上实测反而慢 8 倍），靠 Range 续传兜中断
                     string err = UpdFetch.Fetch(cands[i], part, tmp, expectSize,
                         delegate (UpdFetch.Stat st) { DlTick(idx, cands.Length, st); },
-                        delegate { return dlCancel; }, 15000, attempt == 0 ? 8000 : 20000);
+                        delegate { return dlCancel; }, 15000, attempt == 0 ? 5000 : 15000);
                     if (err.Length == 0)
                     {
                         string gotHash = "";
@@ -1532,6 +1583,7 @@ namespace ShutdownTool
                             break;
                         }
                         DlDone();
+                        SrcMemoSave(cands[i]);   // 记住这条能下的源，下次先试它
                         ApplyUpdate(tmp, expectSize, expectHash);
                         return;
                     }

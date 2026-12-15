@@ -33,8 +33,8 @@ namespace ShutdownTool
                 if (wait > 0) sleep = (int)(wait / 10000.0);
                 if (sleep > 3000)
                 {
-                    sleep = 3000;
-                    nextFree = now + 3000 * 10000.0;
+                    sleep = 1000;
+                    nextFree = now + 1000 * 10000.0;
                 }
             }
             if (sleep > 0) Thread.Sleep(sleep);
@@ -67,6 +67,11 @@ namespace ShutdownTool
             inited = true;
             DlKit.BaseDir = baseDir;
             DlKit.EnsureDir();
+            // 下载引擎自己把 TLS 开到位：不依赖主窗体是否已经设过（独立跑/命令行也成立）
+            try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)(0xF00 | 0xC00); }
+            catch (Exception dgTls) { Diag.Swallow("DlEngine.cs:tls", dgTls); }
+            try { ServicePointManager.Expect100Continue = false; } catch { }
+            try { if (ServicePointManager.DefaultConnectionLimit < 16) ServicePointManager.DefaultConnectionLimit = 16; } catch { }
             if (DefaultDir.Length == 0) DefaultDir = Path.Combine(baseDir, "下载");
             try { if (!Directory.Exists(DefaultDir)) Directory.CreateDirectory(DefaultDir); } catch { }
             DlKit.LoadRules();
@@ -359,7 +364,9 @@ namespace ShutdownTool
                         {
                             long delta = done - prevDone[i];
                             if (delta < 0) delta = 0;
-                            t.Bps = (long)(delta / dt2);
+                            long inst = (long)(delta / dt2);
+                            // 500ms 采样的瞬时值跳动很大，做个指数平滑，进度条与剩余时间才稳
+                            t.Bps = t.Bps <= 0 ? inst : (long)(t.Bps * 0.6 + inst * 0.4);
                             if (t.State != DlKit.ST_RUN) t.Bps = 0;
                             t.SpeedBps = t.Bps;
                             if (t.Size > 0 && t.Bps > 0) t.Eta = (t.Size - done) / t.Bps;
@@ -446,7 +453,15 @@ namespace ShutdownTool
                     if (t.Segs.Count == 0)
                     {
                         long size = t.Size > 0 ? t.Size : 0;
-                        if (size > 0)
+                        // v20.8.4：单连接且从 0 开始时走普通 GET（不带 Range）——实测镜像对
+                        // 带 Range 的请求走慢速通道（同一文件 2.2 MB/s vs 0.4 MB/s）。
+                        if (size > 0 && t.Conn <= 1 && t.Done <= 0)
+                        {
+                            DlKit.Seg one = new DlKit.Seg();
+                            one.Start = 0; one.End = -1; one.Pos = 0;
+                            t.Segs.Add(one);
+                        }
+                        else if (size > 0)
                         {
                             int n = t.Conn;
                             long minChunk = 1024 * 1024;
@@ -488,12 +503,13 @@ namespace ShutdownTool
                 Exception lastEx = null;
                 List<Thread> ths = new List<Thread>();
                 object doneGate = new object();
+                object wgate = new object();   // 每个任务一个写锁，别和全局 Gate（任务表）抢
                 for (int i = 0; i < t.Segs.Count; i++)
                 {
                     DlKit.Seg seg = t.Segs[i];
                     Thread th = new Thread(delegate ()
                     {
-                        try { SegWorker(t, seg, fs); }
+                        try { SegWorker(t, seg, fs, wgate); }
                         catch (Exception ex)
                         {
                             lock (doneGate) { lastEx = ex; seg.Dead = true; }
@@ -736,10 +752,10 @@ namespace ShutdownTool
         }
 
         // ---------- 分片工作线程 ----------
-        static void SegWorker(DlKit.Task t, DlKit.Seg seg, FileStream fs)
+        static void SegWorker(DlKit.Task t, DlKit.Seg seg, FileStream fs, object wgate)
         {
             int fails = 0;
-            byte[] buf = new byte[64 * 1024];
+            byte[] buf = new byte[128 * 1024];
             while (!t.StopFlag)
             {
                 long pos = Interlocked.Read(ref seg.Pos);
@@ -769,7 +785,7 @@ namespace ShutdownTool
                         int got = st.Read(buf, 0, want);
                         if (got <= 0) break;
                         DlRate.Take(got);
-                        lock (Gate)
+                        lock (wgate)
                         {
                             fs.Seek(Interlocked.Read(ref seg.Pos), SeekOrigin.Begin);
                             fs.Write(buf, 0, got);

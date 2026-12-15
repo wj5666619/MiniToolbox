@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Net;
+using System.Text;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace ShutdownTool
@@ -74,81 +77,100 @@ namespace ShutdownTool
                     have = 0;
                 }
 
-                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
-                req.Timeout = connectMs > 0 ? connectMs : 20000;
-                req.ReadWriteTimeout = stallMs > 0 ? stallMs : 15000;
-                req.UserAgent = "MiniToolboxUpdater/2.0";
-                req.AllowAutoRedirect = true;
-                req.MaximumAutomaticRedirections = 12;
-                req.KeepAlive = true;
-                if (have > 0) req.AddRange(have);
-
-                long total = 0;
-                using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                // v20.8.4：续传的自适应。实测这类镜像的「带 Range 的请求」走的是慢速通道
+                // （同一文件 2.2 MB/s vs 400 KB/s），续传反而比从头下更慢。
+                // 所以续传开始 1.2 秒内如果拿不到 250 KB，就直接放弃续传、从 0 用普通 GET 重下。
+                for (int pass = 0; pass < 2; pass++)
                 {
-                    if (resp.StatusCode == HttpStatusCode.PartialContent)
-                    {
-                        total = TotalFromRange(resp.Headers["Content-Range"]);
-                        if (total <= 0 && expectSize > 0) total = expectSize;
-                    }
-                    else
-                    {
-                        // 源不支持 Range（或本来就没有片段）：从 0 覆盖写
-                        have = 0;
-                        total = resp.ContentLength > 0 ? resp.ContentLength : expectSize;
-                    }
-                    if (total > 0 && expectSize > 0 && total != expectSize)
-                        return "源文件大小不符（源 " + total + " 字节 / 清单 " + expectSize + " 字节）";
+                    long startPos = have;
+                    HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
+                    req.Timeout = connectMs > 0 ? connectMs : 20000;
+                    req.ReadWriteTimeout = stallMs > 0 ? stallMs : 15000;
+                    req.UserAgent = "MiniToolboxUpdater/2.0";
+                    req.AllowAutoRedirect = true;
+                    req.MaximumAutomaticRedirections = 12;
+                    req.KeepAlive = true;
+                    if (have > 0) req.AddRange(have);
 
-                    using (FileStream fs = new FileStream(part, have > 0 ? FileMode.Append : FileMode.Create,
-                                                          FileAccess.Write, FileShare.None, 131072))
-                    using (Stream rs = resp.GetResponseStream())
+                    long total = 0;
+                    bool restart = false;
+                    using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
                     {
-                        byte[] buf = new byte[65536];
-                        long got = have, lastTick = Environment.TickCount, lastBytes = have;
-                        double speed = 0;
-                        while (true)
+                        if (resp.StatusCode == HttpStatusCode.PartialContent)
                         {
-                            if (cancelled != null && cancelled()) return "已取消";
-                            int n = rs.Read(buf, 0, buf.Length);
-                            if (n <= 0) break;
-                            fs.Write(buf, 0, n);
-                            got += n;
-                            long now = Environment.TickCount;
-                            if (onTick != null && now - lastTick >= 120)
+                            total = TotalFromRange(resp.Headers["Content-Range"]);
+                            if (total <= 0 && expectSize > 0) total = expectSize;
+                        }
+                        else
+                        {
+                            // 源不支持 Range（或本来就没有片段）：从 0 覆盖写
+                            have = 0;
+                            total = resp.ContentLength > 0 ? resp.ContentLength : expectSize;
+                        }
+                        if (total > 0 && expectSize > 0 && total != expectSize)
+                            return "源文件大小不符（源 " + total + " 字节 / 清单 " + expectSize + " 字节）";
+
+                        using (FileStream fs = new FileStream(part, have > 0 ? FileMode.Append : FileMode.Create,
+                                                              FileAccess.Write, FileShare.None, 262144))
+                        using (Stream rs = resp.GetResponseStream())
+                        {
+                            byte[] buf = new byte[262144];
+                            long got = have, lastTick = Environment.TickCount, lastBytes = have;
+                            double speed = 0;
+                            int tStart = Environment.TickCount;
+                            while (true)
                             {
-                                double dt = (now - lastTick) / 1000.0;
-                                if (dt > 0)
+                                if (cancelled != null && cancelled()) return "已取消";
+                                int n = rs.Read(buf, 0, buf.Length);
+                                if (n <= 0) break;
+                                fs.Write(buf, 0, n);
+                                got += n;
+                                long now = Environment.TickCount;
+                                if (onTick != null && now - lastTick >= 120)
                                 {
-                                    double inst = (got - lastBytes) / dt;
-                                    speed = speed <= 0 ? inst : speed * 0.65 + inst * 0.35;
+                                    double dt = (now - lastTick) / 1000.0;
+                                    if (dt > 0)
+                                    {
+                                        double inst = (got - lastBytes) / dt;
+                                        speed = speed <= 0 ? inst : speed * 0.65 + inst * 0.35;
+                                    }
+                                    lastTick = now; lastBytes = got;
+                                    Stat s = new Stat(); s.Got = got; s.Total = total; s.Speed = speed;
+                                    onTick(s);
                                 }
-                                lastTick = now; lastBytes = got;
+                                if (pass == 0 && have > 0 && total > 1024 * 1024
+                                    && now - tStart > 1200 && got - startPos < 960 * 1024
+                                    && total - startPos > 1024 * 1024)
+                                {
+                                    Diag.Info("续传通道太慢（1.2 秒只拿到 " + (got - startPos) + " 字节），改为从 0 重下");
+                                    restart = true;
+                                    break;
+                                }
+                            }
+                            if (restart) { have = 0; continue; }
+                            fs.Flush();
+                            got = fs.Length;
+                            if (onTick != null)
+                            {
                                 Stat s = new Stat(); s.Got = got; s.Total = total; s.Speed = speed;
                                 onTick(s);
                             }
+                            if (total > 0 && got != total)
+                                return "下载不完整（" + got + " / " + total + " 字节）";
+                            if (got < 100 * 1024)
+                                return "下载到的文件过小（" + got + " 字节）";
                         }
-                        fs.Flush();
-                        got = fs.Length;
-                        if (onTick != null)
-                        {
-                            Stat s = new Stat(); s.Got = got; s.Total = total; s.Speed = speed;
-                            onTick(s);
-                        }
-                        if (total > 0 && got != total)
-                            return "下载不完整（" + got + " / " + total + " 字节）";
-                        if (got < 100 * 1024)
-                            return "下载到的文件过小（" + got + " 字节）";
                     }
-                }
 
-                try
-                {
-                    if (File.Exists(final)) File.Delete(final);
-                    File.Move(part, final);
+                    try
+                    {
+                        if (File.Exists(final)) File.Delete(final);
+                        File.Move(part, final);
+                    }
+                    catch (Exception ex) { return "落盘失败：" + ex.Message; }
+                    return "";
                 }
-                catch (Exception ex) { return "落盘失败：" + ex.Message; }
-                return "";
+                return "下载失败";
             }
             catch (Exception ex)
             {
@@ -156,6 +178,41 @@ namespace ShutdownTool
             }
         }
 
+        // v20.8.4：实测结论——GitHub 直链与 gh-proxy/ghfast 这类镜像对同 IP 有总带宽上限
+        // （单连接就能跑满 2~2.5 MB/s，切 4~8 连接总速度反而掉到 0.2~0.4 MB/s，
+        //  还常有一条连接被分到极慢路由把整包拖到十几倍时间）。
+        // 所以更新包固定走单连接 + Range 续传，不再做多连接分段。
+        static void NetPrep(int stallMs, int connectMs)
+        {
+            try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)(0xF00 | 0xC00); }
+            catch (Exception dgTls2) { Diag.Swallow("UpdFetch.cs:tls2", dgTls2); }
+            try { ServicePointManager.Expect100Continue = false; } catch { }
+            try { if (ServicePointManager.DefaultConnectionLimit < 16) ServicePointManager.DefaultConnectionLimit = 16; } catch { }
+        }
+
+        // 顺手探一下源的总长度（清单没给 size 时用，避免下完才知道多大）
+        public static long ProbeSize(string url, int connectMs)
+        {
+            NetPrep(15000, connectMs);
+            try
+            {
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
+                req.Timeout = connectMs > 0 ? connectMs : 20000;
+                req.ReadWriteTimeout = 15000;
+                req.UserAgent = "MiniToolboxUpdater/2.0";
+                req.AllowAutoRedirect = true;
+                req.MaximumAutomaticRedirections = 12;
+                req.KeepAlive = false;
+                req.AddRange(0, 0);
+                using (HttpWebResponse r = (HttpWebResponse)req.GetResponse())
+                {
+                    long t = TotalFromRange(r.Headers["Content-Range"]);
+                    if (t > 0) return t;
+                    return r.ContentLength > 0 ? r.ContentLength : 0;
+                }
+            }
+            catch { return 0; }
+        }
         static long TotalFromRange(string cr)
         {
             // bytes 100-999/1000  →  1000

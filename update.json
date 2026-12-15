@@ -1,8 +1,8 @@
 {
-  "version": "20.8.3",
-  "url": "https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.3/MiniToolbox.exe",
-  "size": 5314832,
+  "version": "20.8.4",
+  "url": "https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.4/MiniToolbox.exe",
+  "size": 5316368,
+  "notes": "更新下载按实测重做：单连接全速、续传遇慢通道自动回退、记住能用的更新源；下载中心修好 TLS 自启与单连接慢速问题。",
   "published": "2026-12-15",
-  "notes": "更新界面改回独立弹窗窗口：更新确认、下载进度与失败处理都在这张窗口里完成。",
-  "sha256": "fcc24f65e3caad297d8c7987545d13970e42fda2c0bfff8032fae6eb704fb317"
+  "sha256": "dcdb18254c1bcbed1f5269913ecb7d14357395072d02a973a60ac848d5fa912e"
 }
