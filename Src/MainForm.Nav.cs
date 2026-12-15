@@ -125,6 +125,20 @@ namespace ShutdownTool
 
         string NavCap(string zh, string en) { return T(zh, en); }
 
+        // v20.8：导航文案缓存。这两组文案原来每次引用都新建一个 14 项数组，
+        // 鼠标每划过一行就分配两次；这里缓存住，语言切换时（BuildSidebarNav 重跑）自然刷新。
+        string[] navToolShort, navToolLong;
+
+        string NavToolName(int tool)
+        {
+            return (navToolShort != null && tool >= 0 && tool < navToolShort.Length) ? navToolShort[tool] : "";
+        }
+
+        string NavToolTipText(int tool)
+        {
+            return (navToolLong != null && tool >= 0 && tool < navToolLong.Length) ? navToolLong[tool] : "";
+        }
+
         string[] NavToolShort()
         {
             return new string[]
@@ -181,6 +195,14 @@ namespace ShutdownTool
             navTip.AutoPopDelay = 4000;
             navTip.InitialDelay = 450;
 
+            // v20.8：文案数组只取一次。原来 12 行导航 + 每次悬停都各自重建两个 14 项数组，
+            // 鼠标一进一出就是几十次分配。索引 6/7（检查更新 / 快捷指令）自 v20.7.1 起没有行引用，
+            // 但保留占位：ACTIONS 的下标与工具号一一对应，删掉会让后面的工具全部错位。
+            string[] ts = NavToolShort();
+            string[] tl = NavToolLong();
+            navToolShort = ts;
+            navToolLong = tl;
+
             string[] titles = NavGroupTitles();
             for (int i = 0; i < titles.Length; i++)
             {
@@ -207,24 +229,24 @@ namespace ShutdownTool
 
             // 增强工具项：按用途再分四类，四级小标题做缩进
             NavAddRow(3, -1, -1, NavCap("效率", "Productivity"), NAV_CAP_H, true);
-            NavAddRow(3, -1, 0, NavToolShort()[0], NAV_TOOL_H, false);
-            NavAddRow(3, -1, 3, NavToolShort()[3], NAV_TOOL_H, false);
-            NavAddRow(3, -1, 8, NavToolShort()[8], NAV_TOOL_H, false);
+            NavAddRow(3, -1, 0, ts[0], NAV_TOOL_H, false);
+            NavAddRow(3, -1, 3, ts[3], NAV_TOOL_H, false);
+            NavAddRow(3, -1, 8, ts[8], NAV_TOOL_H, false);
 
             NavAddRow(3, -1, -1, NavCap("网络与互传", "Network & transfer"), NAV_CAP_H, true);
-            NavAddRow(3, -1, 1, NavToolShort()[1], NAV_TOOL_H, false);
-            NavAddRow(3, -1, 9, NavToolShort()[9], NAV_TOOL_H, false);
-            NavAddRow(3, -1, 10, NavToolShort()[10], NAV_TOOL_H, false);
-            NavAddRow(3, -1, 11, NavToolShort()[11], NAV_TOOL_H, false);
-            NavAddRow(3, -1, 12, NavToolShort()[12], NAV_TOOL_H, false);
+            NavAddRow(3, -1, 1, ts[1], NAV_TOOL_H, false);
+            NavAddRow(3, -1, 9, ts[9], NAV_TOOL_H, false);
+            NavAddRow(3, -1, 10, ts[10], NAV_TOOL_H, false);
+            NavAddRow(3, -1, 11, ts[11], NAV_TOOL_H, false);
+            NavAddRow(3, -1, 12, ts[12], NAV_TOOL_H, false);
 
             NavAddRow(3, -1, -1, NavCap("系统与文件", "System & files"), NAV_CAP_H, true);
-            NavAddRow(3, -1, 2, NavToolShort()[2], NAV_TOOL_H, false);
-            NavAddRow(3, -1, 5, NavToolShort()[5], NAV_TOOL_H, false);
+            NavAddRow(3, -1, 2, ts[2], NAV_TOOL_H, false);
+            NavAddRow(3, -1, 5, ts[5], NAV_TOOL_H, false);
 
             NavAddRow(3, -1, -1, NavCap("媒体与更多", "Media & more"), NAV_CAP_H, true);
-            NavAddRow(3, -1, 4, NavToolShort()[4], NAV_TOOL_H, false);
-            NavAddRow(3, -1, 13, NavToolShort()[13], NAV_TOOL_H, false);
+            NavAddRow(3, -1, 4, ts[4], NAV_TOOL_H, false);
+            NavAddRow(3, -1, 13, ts[13], NAV_TOOL_H, false);
 
             int selG = NavPageGroup(sidebarSel);
             for (int i = 0; i < navGroups.Count; i++)
@@ -321,7 +343,7 @@ namespace ShutdownTool
                 if (page >= 0)
                     navTip.SetToolTip(host, NavShort()[page] + (page < 9 ? "　Alt+" + (page + 1) + T(" 直达", " to jump") : ""));
                 else if (tool >= 0)
-                    navTip.SetToolTip(host, NavToolShort()[tool] + "\n" + NavToolLong()[tool]);
+                    navTip.SetToolTip(host, NavToolName(tool) + "\n" + NavToolTipText(tool));
             }
         }
 

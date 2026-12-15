@@ -31,6 +31,7 @@ namespace ShutdownTool
         string hubSaveDir;
         int hubSegments = 6;
         int hubLimitKb = 0;
+        int hubParallel = 2;
         Label hubSegHint;
         bool hubBusy = false;
         volatile bool hubStopFlag = false;
@@ -113,13 +114,38 @@ namespace ShutdownTool
             pageHub.Controls.Add(hubParse);
             pageHub.Controls.Add(hubSync);
 
-            BuildHubRelease();
-            BuildHubRadar();
-            BuildHubLink();
-            BuildHubParse();
-            BuildHubSync();
-            HubShowTab(0);
-            HubLoadRadarCache();
+            // v20.8：五个标签的内容改为首次进入本页才构建（见 HubEnsureBuilt）。
+            // 资源中枢是最重的一页（五个标签、若干列表和卡片），开局就建会让启动多花时间、多占几十 MB。
+            hubTabIdx = 0;
+            hubRelease.Visible = true;
+            hubRadar.Visible = false;
+            hubLink.Visible = false;
+            hubParse.Visible = false;
+            hubSync.Visible = false;
+            HubStyleTabs();
+        }
+
+        // 真正的重活：五个标签页内容 + 雷达缓存，第一次进页面时才建
+        bool hubBuilt = false;
+        void HubEnsureBuilt()
+        {
+            if (hubBuilt || pageHub == null) return;
+            hubBuilt = true;
+            try
+            {
+                BuildHubRelease();
+                BuildHubRadar();
+                BuildHubLink();
+                BuildHubParse();
+                BuildHubSync();
+                HubLoadRadarCache();
+                HubShowTab(hubTabIdx);
+            }
+            catch (Exception ex)
+            {
+                hubBuilt = false;
+                Diag.Warn("资源中枢延迟构建失败：" + ex.Message);
+            }
         }
 
         Panel HubTabPanel()
@@ -373,6 +399,7 @@ namespace ShutdownTool
 
         void HubShowTab(int i)
         {
+            HubEnsureBuilt();
             if (i < 0 || i > 4) i = 0;
             hubTabIdx = i;
             if (hubRelease != null) hubRelease.Visible = (i == 0);
@@ -429,6 +456,7 @@ namespace ShutdownTool
             }
             pageHub.Visible = true;
             pageHub.BringToFront();
+            HubEnsureBuilt();
             try { ApplyDarkScrollTheme(pageHub); } catch (Exception dgHubTheme) { Diag.Swallow("MainForm.Hub.cs:theme", dgHubTheme); }
             try { BeginInvoke(new MethodInvoker(delegate { try { ApplyDarkScrollTheme(pageHub); } catch (Exception dgHubTheme2) { Diag.Swallow("MainForm.Hub.cs:theme2", dgHubTheme2); } })); } catch (Exception dgHubTheme3) { Diag.Swallow("MainForm.Hub.cs:theme3", dgHubTheme3); }
             HubShowTab(hubTabIdx);   // 页面真正可见后再刷一次当前标签（纸感输入框遮罩依赖可见句柄）
@@ -764,6 +792,7 @@ namespace ShutdownTool
             {
                 hubSegments = Math.Max(1, Cfg.GetInt("hubSeg", 6));
                 hubLimitKb = Math.Max(0, Cfg.GetInt("hubLimitKb", 0));
+                hubParallel = Math.Max(1, Math.Min(3, Cfg.GetInt("hubPar", 2)));
                 HubApplyLimit(hubLimitKb);
             }
             catch (Exception dgHubLoad) { Diag.Swallow("MainForm.Hub.cs:loadCfg", dgHubLoad); }
@@ -790,9 +819,9 @@ namespace ShutdownTool
             hubLink.Controls.Add(hubLinkList);
             HubScrollCorner(hubLinkList, hubLink);
 
-            Panel seg = HubCard(0, 280, 380, 196, UiKit.ThemeColor);
+            Panel seg = HubCard(0, 280, 380, 236, UiKit.ThemeColor);
             hubLink.Controls.Add(seg);
-            seg.Controls.Add(HubText(T("下载分片与限速", "Segments & speed cap"), 18, 8, 320, 22, 10F, true, C_TEXT));
+            seg.Controls.Add(HubText(T("分片 · 限速 · 并行", "Segments, cap, parallel"), 18, 8, 320, 22, 10F, true, C_TEXT));
             seg.Controls.Add(HubText(T("分片越多越吃带宽，不稳线路选 4 路；限速对所有分片生效。",
                 "More segments cost bandwidth; use 4 on unstable links. The cap covers all segments."),
                 18, 30, 350, 32, 8F, false, C_SUB));
@@ -825,7 +854,24 @@ namespace ShutdownTool
                 };
                 seg.Controls.Add(b);
             }
-            hubSegHint = HubText(T("当前：6 路 · 不限速", "Current: 6 · no cap"), 18, 142, 344, 40, 8F, false, C_SUB);
+            seg.Controls.Add(HubText(T("同时下载", "Files"), 12, 173, 52, 18, 8F, false, C_SUB));
+            string[] pars = new string[] { T("1 个", "1 file"), T("2 个", "2 files"), T("3 个", "3 files") };
+            for (int i = 0; i < pars.Length; i++)
+            {
+                int pn = i + 1;
+                Button b = MakeBtn(pars[i], UiKit.A(38, 46, 60), Color.White, 62 + i * 70, 168, 64, 28);
+                b.Font = new Font("Microsoft YaHei UI", 8F, FontStyle.Bold);
+                b.Tag = "par" + pn;
+                b.Click += delegate
+                {
+                    hubParallel = pn;
+                    try { Cfg.Set("hubPar", pn); } catch (Exception dgHubParCfg) { Diag.Swallow("MainForm.Hub.cs:parCfg", dgHubParCfg); }
+                    HubStyleSegs();
+                    HubReleaseStatus(T("同时下载已设为 ", "Parallel files set to ") + pn, C_SUB);
+                };
+                seg.Controls.Add(b);
+            }
+            hubSegHint = HubText(T("当前：6 路 · 不限速 · 2 个并行", "Current: 6 segs · no cap · 2 files"), 18, 200, 344, 32, 8F, false, C_SUB);
             seg.Controls.Add(hubSegHint);
 
             HubStyleSegs();
@@ -856,7 +902,7 @@ namespace ShutdownTool
             hypo.Controls.Add(hubHypoRun);
 
             hubLinkStatus = HubText(T("未刷新。点「刷新网卡」查看活动链路。", "Not refreshed. Press Refresh to list active links."),
-                0, 484, 786, 20, 8F, false, C_SUB);
+                0, 528, 786, 20, 8F, false, C_SUB);
             hubLink.Controls.Add(hubLinkStatus);
             HubDetectHypoMux(false);
         }
@@ -879,6 +925,12 @@ namespace ShutdownTool
                         try { kb = Convert.ToInt32(tag.Substring(3)); } catch (Exception dgHubCap) { Diag.Swallow("MainForm.Hub.cs:cap", dgHubCap); }
                         on = (kb == hubLimitKb);
                     }
+                    else if (tag != null && tag.StartsWith("par", StringComparison.Ordinal))
+                    {
+                        int pn = 0;
+                        try { pn = Convert.ToInt32(tag.Substring(3)); } catch (Exception dgHubPar) { Diag.Swallow("MainForm.Hub.cs:par", dgHubPar); }
+                        on = (pn == hubParallel);
+                    }
                     else
                     {
                         int n = 0;
@@ -898,7 +950,8 @@ namespace ShutdownTool
             }
             if (hubSegHint != null)
                 hubSegHint.Text = T("当前：", "Current: ") + hubSegments + T(" 路 · ", " segs · ")
-                    + (hubLimitKb <= 0 ? T("不限速", "no cap") : (hubLimitKb >= 1024 ? (hubLimitKb / 1024) + " MB/s" : hubLimitKb + " KB/s"));
+                    + (hubLimitKb <= 0 ? T("不限速", "no cap") : (hubLimitKb >= 1024 ? (hubLimitKb / 1024) + " MB/s" : hubLimitKb + " KB/s"))
+                    + T(" · " + hubParallel + " 个并行", " · " + hubParallel + " files");
         }
 
         // ---------- 通用 UI 状态 ----------

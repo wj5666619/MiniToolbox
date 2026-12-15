@@ -189,6 +189,7 @@ namespace ShutdownTool
         // ================= 下载 =================
         void HubStartDownload()
         {
+            HubEnsureBuilt();
             if (hubBusy) return;
             List<HubAsset> picked = new List<HubAsset>();
             for (int i = 0; i < hubAssetList.Items.Count; i++)
@@ -217,6 +218,8 @@ namespace ShutdownTool
             string token = hubToken.Text == null ? "" : hubToken.Text.Trim();
             bool mirror = hubMirror.Checked;
             int segs = hubSegments;
+            int par = Math.Max(1, Math.Min(3, hubParallel));
+            if (par > picked.Count) par = picked.Count;
             string root = hubSaveDir;
             ThreadPool.QueueUserWorkItem(delegate
             {
@@ -226,45 +229,64 @@ namespace ShutdownTool
                 counter.Total = total;
                 int ok = 0, fail = 0;
                 string lastErr = "";
-                for (int i = 0; i < picked.Count; i++)
+                object errLock = new object();
+                // v20.8：多文件并行。worker 用原子索引从同一个队列里领文件，
+                // 每个文件的内部还是按分片走 n 个线程，限速令牌桶全局限速所以总和不会被放大。
+                int next = -1;
+                Thread[] workers = new Thread[par];
+                for (int w = 0; w < par; w++)
                 {
-                    if (hubStopFlag) break;
-                    HubAsset a = picked[i];
-                    string dir = Path.Combine(root, HubSafe(a.Repo), a.Platform);
-                    try { Directory.CreateDirectory(dir); } catch (Exception dgHubMk) { Diag.Swallow("MainForm.HubData.cs:mkdir", dgHubMk); }
-                    string target = Path.Combine(dir, HubSafe(a.Name));
-                    hubCurName = a.Name;
-                    HubUi(delegate
+                    workers[w] = new Thread(delegate()
                     {
-                        HubReleaseStatus(T("正在下载 ", "Downloading ") + (i + 1) + "/" + picked.Count + "：" + a.Name, C_SUB);
-                        if (hubAssetList.Items.Count > i) hubAssetList.Items[i].SubItems[5].Text = T("下载中", "Downloading");
+                        while (true)
+                        {
+                            if (hubStopFlag) break;
+                            int i = Interlocked.Increment(ref next);
+                            if (i >= picked.Count) break;
+                            HubAsset a = picked[i];
+                            string dir = Path.Combine(root, HubSafe(a.Repo), a.Platform);
+                            try { Directory.CreateDirectory(dir); } catch (Exception dgHubMk) { Diag.Swallow("MainForm.HubData.cs:mkdir", dgHubMk); }
+                            string target = Path.Combine(dir, HubSafe(a.Name));
+                            hubCurName = a.Name;
+                            HubUi(delegate
+                            {
+                                string head = hubParallel > 1
+                                    ? T("并行 " + par + " 路，正在下载 ", "Parallel x" + par + ", downloading ")
+                                    : T("正在下载 ", "Downloading ");
+                                HubReleaseStatus(head + (i + 1) + "/" + picked.Count + "：" + a.Name, C_SUB);
+                                if (hubAssetList.Items.Count > i) hubAssetList.Items[i].SubItems[5].Text = T("下载中", "Downloading");
+                            });
+                            try
+                            {
+                                if (File.Exists(target) && new FileInfo(target).Length == a.Size && a.Size > 0)
+                                {
+                                    Interlocked.Add(ref counter.Done, a.Size);
+                                    Interlocked.Increment(ref ok);
+                                    HubMarkAsset(a, T("已存在", "Exists"), true);
+                                    continue;
+                                }
+                                HubDownloadAsset(a, target, token, mirror, segs, counter);
+                                Interlocked.Increment(ref ok);
+                                HubMarkAsset(a, T("完成", "Done"), true);
+                            }
+                            catch (Exception ex)
+                            {
+                                if (hubStopFlag)
+                                {
+                                    HubMarkAsset(a, T("已停止", "Stopped"), false);
+                                    break;
+                                }
+                                Interlocked.Increment(ref fail);
+                                lock (errLock) lastErr = ex.Message;
+                                HubMarkAsset(a, T("失败", "Failed"), false);
+                                Diag.Warn("资源中枢下载失败 " + a.Repo + "/" + a.Name + "：" + ex.Message);
+                            }
+                        }
                     });
-                    try
-                    {
-                        if (File.Exists(target) && new FileInfo(target).Length == a.Size && a.Size > 0)
-                        {
-                            counter.Done += a.Size;
-                            ok++;
-                            HubMarkAsset(a, T("已存在", "Exists"), true);
-                            continue;
-                        }
-                        HubDownloadAsset(a, target, token, mirror, segs, counter);
-                        ok++;
-                        HubMarkAsset(a, T("完成", "Done"), true);
-                    }
-                    catch (Exception ex)
-                    {
-                        if (hubStopFlag)
-                        {
-                            HubMarkAsset(a, T("已停止", "Stopped"), false);
-                            break;
-                        }
-                        fail++;
-                        lastErr = ex.Message;
-                        HubMarkAsset(a, T("失败", "Failed"), false);
-                        Diag.Warn("资源中枢下载失败 " + a.Repo + "/" + a.Name + "：" + ex.Message);
-                    }
+                    workers[w].IsBackground = true;
+                    workers[w].Start();
                 }
+                for (int w = 0; w < workers.Length; w++) workers[w].Join();
                 HubUi(delegate
                 {
                     HubSetBusy(false);
@@ -669,6 +691,7 @@ namespace ShutdownTool
         // ================= RADAR =================
         void HubRadarRefresh()
         {
+            HubEnsureBuilt();
             if (hubRadarBusy) return;
             hubRadarBusy = true;
             hubRadarStatus.Text = T("正在拉取公开源（最多 5 个，单源超时会跳过）…", "Fetching public sources (max 5; timeouts are skipped)…");
@@ -1088,6 +1111,7 @@ namespace ShutdownTool
         // ================= LINK =================
         void HubRefreshLinks()
         {
+            HubEnsureBuilt();
             if (hubLinkList == null) return;
             hubLinkList.BeginUpdate();
             hubLinkList.Items.Clear();
@@ -1161,6 +1185,7 @@ namespace ShutdownTool
 
         void HubProbeLinks()
         {
+            HubEnsureBuilt();
             if (hubLinkList == null || hubLinkList.Items.Count == 0) { HubRefreshLinks(); return; }
             if (hubLinkStatus != null) { hubLinkStatus.Text = T("正在体检网关与外网延迟…", "Probing gateway and internet latency…"); hubLinkStatus.ForeColor = C_SUB; }
             List<LinkRow> rows = new List<LinkRow>();
@@ -1217,6 +1242,7 @@ namespace ShutdownTool
 
         void HubDetectHypoMux(bool verbose)
         {
+            HubEnsureBuilt();
             string found = "";
             List<string> paths = new List<string>();
             try
