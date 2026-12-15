@@ -1,8 +1,8 @@
 {
-  "version": "20.8.5",
-  "url": "https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.5/MiniToolbox.exe",
-  "size": 5318928,
-  "notes": "兼容性修复：启动验签改原生调用（更快、不依赖 PowerShell）、自签名证书不再被判「自检未通过」、视频时间码在非中文系统不再算错、首启引导窗置前、侧栏定位语超长省略。",
-  "published": "2026-12-15",
-  "sha256": "4a8d9541d860934efae04d3128d5a05096b815894a022ab1419cce263bb1f533"
+  "version": "20.8.6",
+  "url": "https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.6/MiniToolbox.exe",
+  "size": 5318416,
+  "sha256": "09a8a9ace344a8adccbe37053b03788b11228abb0cadadcfa63aa95726fa1d30",
+  "notes": "配色系统归一：首页 11 个功能色收成一条冷色相带（190°–228°），暖色只表达状态，新手场景卡改按语义上色，分区标题降一档，并新增 DESIGN.md 设计约定。",
+  "published": "2026-12-15"
 }
