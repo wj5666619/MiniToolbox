@@ -376,8 +376,9 @@ namespace ShutdownTool
             // —— 全部功能：九宫格入口 ——
             Label fCap = new Label();
             fCap.Text = T("全部功能", "All features");
-            fCap.ForeColor = UiKit.Paper ? UiKit.Ink : UiKit.A(166, 180, 200);
-            fCap.Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold);
+            // v20.8.6：分区标题与「新手任务」同级，字号/颜色统一，别和卡片标题抢同一种重量。
+            fCap.ForeColor = UiKit.Paper ? Color.FromArgb(40, 36, 30) : UiKit.A(166, 180, 200);
+            fCap.Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold);
             if (UiKit.Paper) fCap.BackColor = UiKit.PaperBg;   // 透明标签在自绘纸上会出白边空心字
             fCap.Location = new Point(30, 314);
             fCap.AutoSize = true;
@@ -612,12 +613,14 @@ namespace ShutdownTool
                     T("安装环境与下载链路", "Installer and downloads"),
                     T("网卡、网关、DNS、代理", "Adapter, gateway, proxy")
                 };
+                // v20.8.6：四张场景卡按「语义」上色，不再按序号随机取色。
+                // 01 常规入口＝品牌色，02 空间不足＝警告琥珀，03 装不上＝信息蓝，04 连不上＝故障红。
                 Color[] cols = new Color[]
                 {
-                    UiKit.A(96, 165, 250),
-                    UiKit.A(249, 115, 22),
-                    UiKit.A(45, 212, 191),
-                    UiKit.A(168, 85, 247)
+                    UiKit.ThemeColor,
+                    UiKit.A(245, 158, 11),
+                    UiKit.A(59, 130, 246),
+                    UiKit.A(239, 68, 68)
                 };
 
                 if (homeScenarioHint != null)

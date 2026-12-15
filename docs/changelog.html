@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>更新日志 · 栖岚匣 PerchMist</title>
 <meta name="description" content="栖岚匣近期版本更新日志：Windows 10/11 兼容、OCR 框选、Steam 成就库、全库核价、视频压缩、日常效率包与文件工具。" />
-<meta name="keywords" content="栖岚匣,更新日志,版本记录,CHANGELOG,v20.0.0" />
+<meta name="keywords" content="栖岚匣,更新日志,版本记录,CHANGELOG,v20.8.6" />
 <meta name="author" content="wj5666619" />
 <meta name="robots" content="index,follow" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -17,7 +17,7 @@
 <meta property="og:title" content="更新日志 · 栖岚匣 PerchMist" />
 <meta property="og:description" content="近期版本的可核对改动：兼容、OCR、Steam、视频压缩与文件效率。" />
 <meta property="og:url" content="https://wj5666619.github.io/MiniToolbox/changelog.html" />
-<meta property="og:image" content="https://wj5666619.github.io/MiniToolbox/assets/og-v1930.png?v=1930" />
+<meta property="og:image" content="https://wj5666619.github.io/MiniToolbox/assets/og-2086.jpg?v=2086" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#ffffff" />
 <link rel="icon" href="assets/favicon.ico?v=1928a" sizes="any" />
@@ -64,12 +64,12 @@
       <h1>每个版本，<br><span>留下可核对的改动。</span></h1>
       <p class="lead">这里只列近期版本的主要改动与构建信息；完整历史、破坏性变更与更早版本见仓库 CHANGELOG。下载二进制以 GitHub Releases 资产为准。</p>
       <div class="badges">
-        <span class="badge"><b>●</b> 最新 v20.0.0</span>
-        <span class="badge"><b>●</b> EXE 4,424,080 字节</span>
+        <span class="badge"><b>●</b> 最新 v20.8.6</span>
+        <span class="badge"><b>●</b> EXE 5,318,416 字节</span>
         <span class="badge"><b>●</b> Authenticode Valid</span>
-        <span class="badge"><b>●</b> 6 个 Release 资产</span>
+        <span class="badge"><b>●</b> 5 个 Release 资产</span>
       </div>
-      <p class="note">v20.0.0（2026-12-06，正式版）：全页面视觉重做、文案统一、WPS / Excel 剪贴板兼容修复；<code>formaudit</code> 95 窗体 / 1593 控件 0 越界 / 0 裁切 / 0 低对比，<code>uiaudit</code> 100% / 125% / 150% 均 0 重叠。报告见 <a href="https://github.com/wj5666619/MiniToolbox/blob/main/docs/PREVIEW-v20.0.md">docs/PREVIEW-v20.0.md ↗</a>。</p>
+      <p class="note">v20.8.6（2026-12-15）：配色系统归一——首页 11 个功能色从随手挑的 RGB 收成一条冷色相带（190°–228°），暖色只用于状态，场景卡改按语义上色，分区标题降一档；设计约定写入 <a href="https://github.com/wj5666619/MiniToolbox/blob/main/DESIGN.md">DESIGN.md ↗</a>。v20.8.5 修掉了验签依赖 PowerShell、自签名证书被误判失败、非中文系统时间码算错等真实环境问题。</p>
     </div>
   </section>
 
@@ -78,7 +78,49 @@
       <div class="sec-head"><span class="idx">01<br>RELEASES</span><div><h2>近期版本。</h2><p class="sub">按时间倒序；每个版本都保留版本号、主要改动与构建结果。</p></div></div>
       <div class="timeline">
         <article class="release">
-          <div class="meta"><b>v20.0.0</b>2026-12-06<br>最新</div>
+          <div class="meta"><b>v20.8.6</b>2026-12-15<br>最新</div>
+          <div>
+            <h3>配色系统归一 / 设计约定落盘</h3>
+            <ul>
+              <li>功能色不再是 11 个随手挑的 RGB：全部收进品牌邻近的冷色区间（190°–228°），饱和度与明度按皮肤固定（深色 S=0.56 L=0.60，浅色 S=0.50 L=0.42），只靠色相区分功能。</li>
+              <li>暖色只表达状态：琥珀＝空间不足、故障红＝连不上、信息蓝＝装不上；功能入口不再出现玫红、紫、金。</li>
+              <li>新手场景卡从「按序号取色」改为按语义上色：01 常规入口＝品牌色、02 空间不足＝警告、03 装不上＝信息、04 连不上＝故障。</li>
+              <li>分区标题「全部功能」11F → 10F，与「新手任务」同级，不再和卡片标题抢同一种重量。</li>
+              <li>新增 <code>DESIGN.md</code>：按 DESIGN.md 通用格式写九节（气质 / 色彩角色 / 排版 / 组件 / 8pt 布局 / 材质层次 / 该做不该做 / 缩放兼容 / 代理速查），色值全部取自 <code>Src/ThemeProfile.cs</code> 的三套真实皮肤。</li>
+              <li>主程序 5,318,416 字节，7z 1,981,560 字节；EXE SHA256 <code>09a8a9ac…fa1d30</code>；Authenticode Valid。</li>
+            </ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.8.5</b>2026-12-15<br>兼容性</div>
+          <div>
+            <h3>验签走原生 / 自签名不再误判 / 时间码按不变区域</h3>
+            <ul>
+              <li>启动验签不再起 <code>powershell.exe</code> 子进程，改调 <code>WinVerifyTrust</code>（只查本地证书链、不联网）：同一份文件 ~650 ms → 验签 16 ms + 读证书 5 ms + SHA-256 10 ms。</li>
+              <li>结果码分类：只有 <code>TRUST_E_BAD_DIGEST</code> 判篡改失败；<code>CERT_E_UNTRUSTEDROOT</code> 等视为「签名有效 · 自签名」提醒，没装根证书的用户不再一启动就被判「自检未通过」。</li>
+              <li>视频时间码改按 <code>InvariantCulture</code> 解析：<code>00:01:05.50</code> 在德语系统曾算成 610 秒、法语/俄语算成 60 秒（正确 65.5 秒），七个区域实测一致。</li>
+              <li>首启引导窗显示后置前 1.2 秒再放开 TopMost，修复被浏览器挡住时的「双击没反应」；侧栏定位语英文收成「1 file · portable」，115% 下不再断字。</li>
+              <li><code>app.manifest</code> 补 <code>longPathAware</code>；七场景兼容矩阵全通过（英文/中文路径、目录只读、配置文件写坏、32 位 WOW64、离线、受限权限）。</li>
+              <li>主程序 5,318,928 字节；EXE SHA256 <code>4a8d9541…bb1f533</code>；Authenticode Valid。</li>
+            </ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.1.0 – v20.8.4</b>2026-12-13 → 15<br>维护期</div>
+          <div>
+            <h3>下载中心 / 侧栏改版 / 激活页 / 工具坞单窗化 / 更新下载实测重做</h3>
+            <ul>
+              <li>v20.1.0 下载中心：分段下载、BT、视频、网页抓取与浏览器接管；v20.2.0 侧栏改为分类手风琴并下线「增强工具中心」窗口。</li>
+              <li>v20.3.0 新增系统激活页（授权状态 / 安装密钥 / 在线激活 / 电话激活 ID）；所有小工具改为在坞内单页打开，不再多开窗口。</li>
+              <li>v20.4.x 剪贴板历史可缩放、预览折叠、全套键盘操作，新增显示/电源变更守卫；机械盘友好扫描改后台 I/O。</li>
+              <li>v20.5.0 侧栏手风琴展开/收缩改固定时长三次缓出；v20.6.0 空态统一；v20.7.x 工具坞单窗化、下载限速、坞内面包屑。</li>
+              <li>v20.8.x 并行下载队列与页面懒加载、更新页改真页面、工具窗体收掉自带标题栏、更新界面改回独立弹窗窗口。</li>
+              <li>v20.8.4 按实测重做更新下载：固定单连接全速（2.1~2.5 s / 2.1~2.5 MB/s）、续传遇慢通道自动回退重下（5.8 s → 1.9 s）、记住上次可用的镜像源。</li>
+            </ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.0.0</b>2026-12-06<br>历史</div>
           <div>
             <h3>全页面视觉重做 / 文案统一 / 剪贴板兼容修复</h3>
             <ul>

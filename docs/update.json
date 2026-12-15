@@ -1,7 +1,8 @@
 {
-  "version": "20.0.0",
-  "size": 4424080,
-  "sha256": "cb48f7e69d0139ccb3d5dd8359f1ebfd34afea9edd8adfaf7c9b9cdbbb7e3a1c",
-  "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
-  "notes": "v20.0.0：全页面视觉重做（墨海 / 霜白 / 云母）、全局文案统一、WPS / Excel 剪贴板兼容修复；95 窗体 / 1593 控件 0 越界 / 0 裁切 / 0 低对比，100% / 125% / 150% DPI 均 0 重叠。"
+  "url": "https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.6/MiniToolbox.exe",
+  "published": "2026-12-15",
+  "size": 5318416,
+  "sha256": "09a8a9ace344a8adccbe37053b03788b11228abb0cadadcfa63aa95726fa1d30",
+  "notes": "配色系统归一：功能色收成一条冷色相带（190°–228°），暖色只用于状态，场景卡按语义上色，分区标题降一档，并新增 DESIGN.md 设计约定。",
+  "version": "20.8.6"
 }

@@ -527,24 +527,16 @@ namespace ShutdownTool
         }
         Color[] BuildActionColors()
         {
-            // v20.0：功能色不再跟旧双皮肤写死，统一交给主题映射。
-            // 保留 11 个功能色相（青/蓝/绿/海/紫/灰/青/叶/紫/玫），
-            // 明度与饱和度由当前主题决定，黑色 / 白色琉璃都各自成立。
-            int[][] raw = new int[][] {
-                new int[] { 55, 184, 158 },
-                new int[] { 59, 130, 196 },
-                new int[] { 46, 154, 134 },
-                new int[] { 74, 154, 184 },
-                new int[] { 123, 123, 200 },
-                new int[] { 122, 135, 155 },
-                new int[] { 47, 166, 194 },
-                new int[] { 76, 154, 112 },
-                new int[] { 139, 111, 196 },
-                new int[] { 188, 92, 116 },
-                new int[] { 212, 166, 72 }
-            };
-            Color[] c = new Color[raw.Length];
-            for (int i = 0; i < raw.Length; i++) c[i] = UiKit.A(raw[i][0], raw[i][1], raw[i][2]);
+            // v20.8.6：功能色改成一条设计过的色相带，而不是 11 个随手挑的 RGB。
+            // 全部落在品牌邻近的冷色区间（190°–234°），饱和度/明度按皮肤固定，
+            // 只靠色相区分功能。原来的青、绿、紫、玫红、金混排，一眼看过去像彩虹，
+            // 反而没有「一套系统」的感觉；暖色只留给状态（警告/故障/成功）。
+            // 注意 244° 以上的靛紫看着已经不是「冷色」了，上一版试过 252°，缩略图里仍然像紫罗兰。
+            double[] hues = new double[] { 202, 208, 190, 212, 218, 224, 196, 228, 210, 220, 216 };
+            double sat = UiKit.Paper ? 0.50 : 0.56;
+            double lum = UiKit.Paper ? 0.42 : 0.60;
+            Color[] c = new Color[hues.Length];
+            for (int i = 0; i < hues.Length; i++) c[i] = UiKit.HslToColor(hues[i], sat, lum);
             return c;
         }
         Color ActCol(string k)
