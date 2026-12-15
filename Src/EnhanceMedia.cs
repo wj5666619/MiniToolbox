@@ -174,10 +174,12 @@ namespace ShutdownTool
                 if (seg.Length == 3)
                 {
                     double sec = 0;
-                    double.TryParse(seg[0], out sec);
+                    // v20.8.5：同上，ffmpeg 日志里的时间码只认「点」小数点
                     double m = 0, s = 0;
-                    double.TryParse(seg[1], out m);
-                    double.TryParse(seg[2], out s);
+                    System.Globalization.CultureInfo inv = System.Globalization.CultureInfo.InvariantCulture;
+                    double.TryParse(seg[0], System.Globalization.NumberStyles.Float, inv, out sec);
+                    double.TryParse(seg[1], System.Globalization.NumberStyles.Float, inv, out m);
+                    double.TryParse(seg[2], System.Globalization.NumberStyles.Float, inv, out s);
                     sec = sec * 3600 + m * 60 + s;
                     Add(rows, "时长", TimeSpan.FromSeconds(sec).ToString(@"hh\:mm\:ss\.ff"));
                 }

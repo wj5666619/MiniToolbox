@@ -21,6 +21,9 @@
     <windowsSettings>
       <!-- 应用自己按字体缩放布局，保持系统 DPI 虚拟化，Win10/11 高分屏表现一致 -->
       <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">false</dpiAware>
+      <!-- v20.8.5：声明长路径可用。系统开了 LongPathsEnabled 时，数据目录/日志/插件路径
+           超过 260 字符也能正常读写，不用把路径缩回去 -->
+      <longPathAware xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">true</longPathAware>
     </windowsSettings>
   </application>
 </assembly>

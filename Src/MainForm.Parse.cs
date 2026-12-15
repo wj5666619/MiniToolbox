@@ -319,7 +319,8 @@ namespace ShutdownTool
                         if (duration.Length > 0)
                         {
                             double sec = 0;
-                            try { sec = Convert.ToDouble(duration); } catch (Exception dgDur) { Diag.Swallow("MainForm.Parse.cs:dur", dgDur); }
+                            // v20.8.5：yt-dlp 输出的是 JSON 数字（点小数点），不能按系统区域解析
+                            try { sec = Convert.ToDouble(duration, System.Globalization.CultureInfo.InvariantCulture); } catch (Exception dgDur) { Diag.Swallow("MainForm.Parse.cs:dur", dgDur); }
                             if (sec > 0) meta += " · " + WmFmtSec(sec);
                         }
                         if (extractor.Length > 0) meta += " · " + extractor;

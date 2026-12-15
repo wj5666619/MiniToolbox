@@ -59,6 +59,32 @@ namespace ShutdownTool
             ClientSize = new Size(660, 470);
             BackColor = UiKit.A(16, 20, 27);
             ShowInTaskbar = false;
+            // v20.8.5：首启引导是模态窗，之前只设了无边框 + 不进任务栏，
+            // 结果在「浏览器/播放器全屏或最大化」的机器上会被压在后面，
+            // 用户以为程序没启动（实测可复现：窗口存在但被别的窗口盖住，主界面一直等它）。
+            // 这里先置前 1.2 秒再放开 TopMost，既不挡住用户后面要看的窗口，也不会「开了没反应」。
+            try
+            {
+                Shown += delegate
+                {
+                    try
+                    {
+                        TopMost = true;
+                        Activate();
+                        BringToFront();
+                        System.Windows.Forms.Timer tk = new System.Windows.Forms.Timer();
+                        tk.Interval = 1200;
+                        tk.Tick += delegate
+                        {
+                            try { tk.Stop(); tk.Dispose(); } catch (Exception dgTop) { Diag.Swallow("FirstRunForm.cs:topmost", dgTop); }
+                            try { TopMost = false; } catch (Exception dgTop2) { Diag.Swallow("FirstRunForm.cs:topmost2", dgTop2); }
+                        };
+                        tk.Start();
+                    }
+                    catch (Exception dgShow) { Diag.Swallow("FirstRunForm.cs:bringfront", dgShow); }
+                };
+            }
+            catch (Exception dgHook) { Diag.Swallow("FirstRunForm.cs:shown-hook", dgHook); }
             KeyPreview = true;
             DoubleBuffered = true;
             pickSkin = UiKit.SkinIdx;

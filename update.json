@@ -1,8 +1,8 @@
 {
-  "version": "20.8.4",
-  "url": "https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.4/MiniToolbox.exe",
-  "size": 5316368,
-  "notes": "更新下载按实测重做：单连接全速、续传遇慢通道自动回退、记住能用的更新源；下载中心修好 TLS 自启与单连接慢速问题。",
+  "version": "20.8.5",
+  "url": "https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.5/MiniToolbox.exe",
+  "size": 5318928,
+  "notes": "兼容性修复：启动验签改原生调用（更快、不依赖 PowerShell）、自签名证书不再被判「自检未通过」、视频时间码在非中文系统不再算错、首启引导窗置前、侧栏定位语超长省略。",
   "published": "2026-12-15",
-  "sha256": "dcdb18254c1bcbed1f5269913ecb7d14357395072d02a973a60ac848d5fa912e"
+  "sha256": "4a8d9541d860934efae04d3128d5a05096b815894a022ab1419cce263bb1f533"
 }

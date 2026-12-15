@@ -923,8 +923,10 @@ namespace ShutdownTool
                 int w = int.Parse(parts[3]);
                 int h = int.Parse(parts[4]);
                 int mode = parts.Length > 5 ? int.Parse(parts[5]) : 0;
-                double vStart = parts.Length >= 12 ? double.Parse(parts[10]) : 0;
-                double vDur = parts.Length >= 12 ? double.Parse(parts[11]) : 0;
+                // v20.8.5：spec 是程序自己拼的内部参数串，数字一律按不变区域解析
+                System.Globalization.CultureInfo inv = System.Globalization.CultureInfo.InvariantCulture;
+                double vStart = parts.Length >= 12 ? double.Parse(parts[10], inv) : 0;
+                double vDur = parts.Length >= 12 ? double.Parse(parts[11], inv) : 0;
                 SelectAction(Array.IndexOf(SLOT, "wm"));
                 Application.DoEvents();
                 WmLoadFile(path);

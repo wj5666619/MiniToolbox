@@ -390,15 +390,20 @@ namespace ShutdownTool
             meName.AutoSize = false;
             header.Controls.Add(meName);
             Label meSub = new Label();
-            meSub.Text = T("单文件 · 免安装", "Single-file · Portable");
+            // v20.8.5：英文原来写 "Single-file · Portable"，115% 缩放下比侧栏那格还宽，被切掉半个词。
+            // 换成同义的短写法（实测 100% 80px / 115% 97px，留足余量），AutoEllipsis 只作兜底。
+            meSub.Text = T("单文件 · 免安装", "1 file · portable");
             meSub.ForeColor = Color.FromArgb(150, 255, 255, 255);
             meSub.BackColor = Color.Transparent;
             meSub.Tag = "dark-surface";
             meSub.Font = new Font("Microsoft YaHei UI", 7.5F);
             meSub.Location = new Point(73, 47);
-            meSub.Size = new Size(106, 16);
+            meSub.Size = new Size(112, 16);
             meSub.TextAlign = ContentAlignment.MiddleLeft;
             meSub.AutoSize = false;
+            // v20.8.5：英文/法文/俄文比中文长，115% 缩放下原来会被侧栏边缘直接切掉半个字母
+            // （实测 "Single-file · Porta|"）。改成超长自动省略号，任何语言都不会出现断字。
+            meSub.AutoEllipsis = true;
             header.Controls.Add(meSub);
             // v19.26.4：版本号只保留一处；v19.45.1 起改成可点击胶囊，宽度按文本量出来，避免末位被裁。
             bool meVerHover = false;

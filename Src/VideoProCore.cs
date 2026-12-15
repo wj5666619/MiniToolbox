@@ -58,9 +58,13 @@ namespace ShutdownTool
             string[] parts = s.Split(':');
             if (parts.Length != 3) return 0;
             double h = 0, m = 0, sec = 0;
-            double.TryParse(parts[0], out h);
-            double.TryParse(parts[1], out m);
-            double.TryParse(parts[2], out sec);
+            // v20.8.5：ffprobe 的时间码是固定用「点」作小数点的，不能跟着系统区域走。
+            // 之前用默认区域解析，德语/法语/俄语这类用逗号做小数点的系统上
+            // "00:01:05.500" 会被读成 65500 秒，剪出来的时间轴直接错乱。
+            System.Globalization.CultureInfo inv = System.Globalization.CultureInfo.InvariantCulture;
+            double.TryParse(parts[0], System.Globalization.NumberStyles.Float, inv, out h);
+            double.TryParse(parts[1], System.Globalization.NumberStyles.Float, inv, out m);
+            double.TryParse(parts[2], System.Globalization.NumberStyles.Float, inv, out sec);
             return h * 3600 + m * 60 + sec;
         }
 
