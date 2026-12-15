@@ -33,6 +33,7 @@ namespace ShutdownTool
         Panel toolPrevPage;
         Form toolCurrent;
         bool toolPageMode;
+        readonly System.Collections.Generic.HashSet<Form> toolStripped = new System.Collections.Generic.HashSet<Form>();
         Label toolEscHint;
         static MainForm toolShellOwner;
 
@@ -237,8 +238,141 @@ namespace ShutdownTool
             catch (Exception ex) { Diag.Swallow("MainForm.ToolShell.cs:pagetool", ex); }
         }
 
+        // 普通工具：去掉自带的「标题栏 + ×」。
+        // 坞顶上已经有 ← 返回 / Esc / ✕ 三个出口，工具再留一条自己的标题栏就变成
+        // 「一页里套着一个对话框」，而且两个 ✕ 叠在一起。只动外观，不改工具自身逻辑：
+        //   1) 顶部一条通栏标题条（带 × 的小 Panel）→ 整条藏掉，下面的内容整体上移；
+        //   2) 没有标题条、直接把标题和 ✕ 画在窗体上的 → 只藏那个 ✕。
+        void StripToolChrome(Form f)
+        {
+            if (f == null || f.IsDisposed || f.Controls.Count == 0) return;
+            if (toolStripped.Contains(f)) return;
+            try
+            {
+                Panel bar = null;
+                for (int i = 0; i < f.Controls.Count; i++)
+                {
+                    Panel p = f.Controls[i] as Panel;
+                    if (p == null || p.Width < f.ClientSize.Width - 8 || p.Left > 2 || p.Top > 2) continue;
+                    if (p.Height < 32 || p.Height > 64) continue;
+                    if (p.Controls.Count > 4) continue;
+                    if (!HasCloseGlyph(p)) continue;
+                    bar = p;
+                    break;
+                }
+                if (bar != null)
+                {
+                    int h = bar.Height;
+                    // 标题条上通常写着工具名，趁藏之前把它读出来补给窗体标题，
+                    // 免得页头退回兜底的「工具」
+                    if (string.IsNullOrEmpty((f.Text ?? "").Trim()))
+                    {
+                        string ttl = FirstLabelText(bar);
+                        if (ttl.Length > 0) f.Text = ttl;
+                    }
+                    bar.Visible = false;
+                    if (bar.Dock != DockStyle.None)
+                    {
+                        // 走 Dock 布局的窗体：藏掉顶部条，下面的 Fill 会自动补上来，不用手搬
+                        toolStripped.Add(f);
+                        try { f.PerformLayout(); f.Invalidate(true); } catch (Exception dg145) { Diag.Swallow("MainForm.ToolShell.cs:stripdocked", dg145); }
+                        return;
+                    }
+                    for (int i = 0; i < f.Controls.Count; i++)
+                    {
+                        Control c = f.Controls[i];
+                        if (c == bar) continue;
+                        if (c.Top >= h) c.Top -= h;
+                    }
+                    // 不缩窗体高度：底部有 Anchor 的按钮会跟着重排，容易和手动上移叠加成两倍位移
+                    toolStripped.Add(f);
+                    try { f.PerformLayout(); f.Invalidate(true); } catch (Exception dg147) { Diag.Swallow("MainForm.ToolShell.cs:stripbar", dg147); }
+                    return;
+                }
+                // 2) 没有标题条：藏着窗体右上角的关闭字形（不影响任何布局）
+                Control x = FindCloseGlyph(f, 0);
+                if (x != null)
+                {
+                    x.Visible = false;
+                    toolStripped.Add(f);
+                }
+            }
+            catch (Exception ex) { Diag.Swallow("MainForm.ToolShell.cs:strip", ex); }
+        }
+
+        static bool IsCloseGlyph(string t)
+        {
+            string s = (t ?? "").Trim();
+            return s == "×" || s == "✕" || s == "✖" || s == "X" || s == "x";
+        }
+
+        static bool HasCloseGlyph(Control root)
+        {
+            for (int i = 0; i < root.Controls.Count; i++)
+            {
+                Control c = root.Controls[i];
+                if (IsCloseGlyph(c.Text)) return true;
+                if (c.Controls.Count > 0 && HasCloseGlyph(c)) return true;
+            }
+            return false;
+        }
+
+        // 标题条上的第一段正常文字（跳过「×」这类字形）
+        static string FirstLabelText(Control root)
+        {
+            for (int i = 0; i < root.Controls.Count; i++)
+            {
+                Control c = root.Controls[i];
+                string t = (c.Text ?? "").Trim();
+                if (t.Length > 0 && !IsCloseGlyph(t)) return t;
+                if (c.Controls.Count > 0)
+                {
+                    string r = FirstLabelText(c);
+                    if (r.Length > 0) return r;
+                }
+            }
+            return "";
+        }
+
+        // 控件在窗体客户区里的位置：纯布局累加，不依赖句柄（入坞时窗体还没 Show，PointToScreen 不可靠）
+        static Point ToolClientPos(Control c, Control root)
+        {
+            int x = 0, y = 0;
+            Control cur = c;
+            while (cur != null && cur != root)
+            {
+                x += cur.Left;
+                y += cur.Top;
+                cur = cur.Parent;
+            }
+            return new Point(x, y);
+        }
+
+        // 只在「窗体右上角那一小块」找关闭字形，避免误伤列表里同名的按钮
+        static Control FindCloseGlyph(Control root, int depth)
+        {
+            for (int i = 0; i < root.Controls.Count; i++)
+            {
+                Control c = root.Controls[i];
+                // 注意：这里不能用 c.Visible —— 工具入坞时窗体还没 Show()，
+                // 所有子控件的 Visible 都是 false，会把该藏的控件全漏掉
+                if (c.Width <= 0 || c.Height <= 0) continue;
+                Point p = ToolClientPos(c, root);
+                if (IsCloseGlyph(c.Text) && p.Y <= 66 && p.X + c.Width >= root.ClientSize.Width - 64
+                    && c.Width <= 56 && c.Height <= 44)
+                    return c;
+                if (depth < 2 && c.Controls.Count > 0)
+                {
+                    Control r = FindCloseGlyph(c, depth + 1);
+                    if (r != null) return r;
+                }
+            }
+            return null;
+        }
+
         // 工具在坞里的摆放：够窄够矮就居中，超出视口才开外层滚动（避免内外两层滚动条叠着）
-        void LayoutToolInBody(Form f)        {
+        void LayoutToolInBody(Form f)
+        {
             if (f == null || f.IsDisposed || toolBody == null) return;
             try
             {
@@ -433,6 +567,8 @@ namespace ShutdownTool
                 if (f is IToolPage) PlaceToolAsPage(f);
                 else
                 {
+                    // v20.8.2：普通工具统一收掉自带的标题栏 / ×，只留坞顶上那一条
+                    StripToolChrome(f);
                     ShowToolChrome(true);
                     // 比坞窄/矮的工具居中摆放，看得像"这一页的内容"；宽的才开外层滚动
                     LayoutToolInBody(f);
