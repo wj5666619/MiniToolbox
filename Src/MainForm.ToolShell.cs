@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Text;
 using System.Windows.Forms;
 
 namespace ShutdownTool
@@ -15,6 +16,8 @@ namespace ShutdownTool
         Panel toolShell;
         Panel toolBody;
         Panel toolBar;
+        Panel toolCrumb;
+        int toolCrumbBuiltAt;
         Label toolTitle;
         Button toolBack;
         Button toolClose;
@@ -104,6 +107,17 @@ namespace ShutdownTool
             toolBack.Click += delegate { Sfx.Click(); ToolBack(); };
             toolBar.Controls.Add(toolBack);
 
+            // v20.7.3：面包屑——工具里再开工具时，工具栏直接显示走过的层级，点哪一级就退回哪一级
+            toolCrumb = new Panel();
+            toolCrumb.Left = 100;
+            toolCrumb.Top = 4;
+            toolCrumb.Height = 27;
+            toolCrumb.Width = 300;
+            toolCrumb.BackColor = Color.Transparent;
+            toolCrumb.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            toolCrumb.Visible = false;
+            toolBar.Controls.Add(toolCrumb);
+
             toolTitle = new Label();
             toolTitle.AutoSize = false;
             toolTitle.Text = Lang.T("工具", "Tool");
@@ -169,7 +183,13 @@ namespace ShutdownTool
             host.Controls.Add(toolShell);
             toolShell.BringToFront();
 
-            toolShell.Resize += delegate { LayoutToolBar(); LayoutToolInBody(toolCurrent); };
+            toolShell.Resize += delegate
+            {
+                LayoutToolBar();
+                LayoutToolInBody(toolCurrent);
+                // 面包屑宽度跟着变时重建，但拖动窗口的连续小变化不重建，避免闪烁
+                if (toolCrumb != null && toolCrumb.Visible && Math.Abs(toolCrumb.Width - toolCrumbBuiltAt) > 24) RebuildToolCrumb();
+            };
             LayoutToolBar();
             toolShellOwner = this;
         }
@@ -199,8 +219,137 @@ namespace ShutdownTool
             {
                 toolClose.Left = Math.Max(140, toolShell.ClientSize.Width - 44);
                 toolTitle.Width = Math.Max(60, toolClose.Left - toolTitle.Left - 12);
+                int escLeft = toolClose.Left - 104;
+                if (toolEscHint != null)
+                {
+                    toolEscHint.Left = Math.Max(120, escLeft);
+                    toolEscHint.Top = 7;
+                }
+                if (toolCrumb != null)
+                {
+                    toolCrumb.Left = 100;
+                    toolCrumb.Top = 4;
+                    toolCrumb.Width = Math.Max(80, escLeft - 8 - 100);
+                }
             }
             catch (Exception ex) { Diag.Swallow("MainForm.ToolShell.cs:layout", ex); }
+        }
+
+        // 工具窗标题常带「· 栖岚匣」后缀，进坞后没必要占位置
+        static string ToolCleanName(string t)
+        {
+            string s = (t ?? "").Trim();
+            string[] seps = { " · ", " - ", " | ", "｜", "—" };
+            for (int i = 0; i < seps.Length; i++)
+            {
+                string tail = seps[i] + "栖岚匣";
+                if (s.EndsWith(tail, StringComparison.Ordinal))
+                {
+                    s = s.Substring(0, s.Length - tail.Length).Trim();
+                    break;
+                }
+            }
+            if (s.Length == 0) return Lang.T("工具", "Tool");
+            return s;
+        }
+
+        static string ToolShortName(string t)
+        {
+            string s = ToolCleanName(t);
+            if (s.Length > 12) s = s.Substring(0, 11) + "…";
+            return s;
+        }
+
+        // 坞里走过的层级路径，用来填面包屑和页头副标题
+        string ToolCrumbPath(int budget)
+        {
+            StringBuilder sb = new StringBuilder();
+            int from = Math.Max(0, toolStack.Count - Math.Max(1, budget));
+            for (int i = from; i < toolStack.Count; i++)
+            {
+                if (i > from) sb.Append(" › ");
+                sb.Append(ToolShortName(toolStack[i].Text));
+            }
+            return sb.ToString();
+        }
+
+        // 重建面包屑：只显示当前工具之上的祖先项，放不下就从左边砍掉、末尾补「…」
+        void RebuildToolCrumb()
+        {
+            if (toolCrumb == null) return;
+            try
+            {
+                while (toolCrumb.Controls.Count > 0)
+                {
+                    Control c = toolCrumb.Controls[0];
+                    toolCrumb.Controls.RemoveAt(0);
+                    try { c.Dispose(); } catch (Exception dgDsp) { Diag.Swallow("MainForm.ToolShell.cs:crumbdsp", dgDsp); }
+                }
+                int n = toolStack.Count;
+                if (n <= 1) { toolCrumb.Visible = false; return; }
+                toolCrumb.Visible = true;
+
+                int avail = toolCrumb.Width;
+                Font fnt = new Font("Microsoft YaHei UI", 8.5F);
+                int x = 0;
+                bool skipped = false;
+                // 从离当前最近的一级往左加，直到宽度不够
+                for (int i = n - 2; i >= 0; i--)
+                {
+                    string label = ToolShortName(toolStack[i].Text) + "  ›";
+                    int w = TextRenderer.MeasureText(label, fnt).Width + 14;
+                    if (x + w + 26 > avail) { skipped = true; break; }
+                    int idx = i;
+                    Button b = new Button();
+                    b.Text = label;
+                    b.Font = fnt;
+                    b.FlatStyle = FlatStyle.Flat;
+                    b.FlatAppearance.BorderSize = 0;
+                    b.FlatAppearance.MouseOverBackColor = Color.FromArgb(34, UiKit.Current.AuraA);
+                    b.BackColor = Color.Transparent;
+                    b.ForeColor = UiKit.A(150, 164, 182);
+                    b.Cursor = Cursors.Hand;
+                    b.Size = new Size(w, 23);
+                    b.Click += delegate { Sfx.Click(); ToolJumpTo(idx); };
+                    b.Visible = false;   // 先算好位置再显示，避免闪一下
+                    b.Tag = x;
+                    toolCrumb.Controls.Add(b);
+                    b.Left = x;
+                    b.Top = 2;
+                    x += w;
+                }
+                if (skipped)
+                {
+                    Label dots = new Label();
+                    dots.AutoSize = false;
+                    dots.Text = "…";
+                    dots.Font = fnt;
+                    dots.ForeColor = UiKit.A(120, 132, 148);
+                    dots.TextAlign = ContentAlignment.MiddleCenter;
+                    dots.BackColor = Color.Transparent;
+                    dots.Size = new Size(20, 23);
+                    dots.Left = x;
+                    dots.Top = 2;
+                    toolCrumb.Controls.Add(dots);
+                }
+                foreach (Control c in toolCrumb.Controls) c.Visible = true;
+                toolCrumbBuiltAt = toolCrumb.Width;
+            }
+            catch (Exception ex) { Diag.Swallow("MainForm.ToolShell.cs:crumb", ex); }
+        }
+
+        // 点面包屑的第 idx 级：把它上面打开的工具都关掉，停在那一级
+        void ToolJumpTo(int idx)
+        {
+            if (idx < 0 || idx >= toolStack.Count) return;
+            int guard = 0;
+            while (toolStack.Count - 1 > idx && guard++ < 16)
+            {
+                Form top = toolStack[toolStack.Count - 1];
+                int before = toolStack.Count;
+                try { top.Close(); } catch (Exception ex) { Diag.Swallow("MainForm.ToolShell.cs:jump", ex); ToolPop(top); }
+                if (toolStack.Count == before) break;
+            }
         }
 
         // 打开一个工具到坞里。成功返回 true；拿不到宿主时退回原来的模态窗。
@@ -245,6 +394,8 @@ namespace ShutdownTool
                 if (toolPrevPage != null) toolPrevPage.Visible = false;
                 toolShell.Visible = true;
                 toolShell.BringToFront();
+                LayoutToolBar();
+                RebuildToolCrumb();
                 SetToolTitle(f.Text);
                 Sfx.Switch();
                 return true;
@@ -260,8 +411,7 @@ namespace ShutdownTool
         void SetToolTitle(string t)
         {
             if (toolTitle == null) return;
-            string s = (t ?? "").Trim();
-            if (s.Length == 0) s = Lang.T("工具", "Tool");
+            string s = ToolCleanName(t);
             toolTitle.Text = s;
             SyncHeaderTool(s);
         }
@@ -274,7 +424,14 @@ namespace ShutdownTool
                 if (hName == null) return;
                 hName.Text = name;
                 if (hCode != null) hCode.Text = "TOOL";
-                if (hDesc != null) hDesc.Text = Lang.T("工具坞 · 点「← 返回」或按 Esc 回到页面", "Tool dock · Back or Esc returns");
+                // v20.7.3：副标题给实际路径，比固定那句长提示有用，也短
+                if (hDesc != null)
+                {
+                    string path = ToolCrumbPath(3);
+                    hDesc.Text = toolStack.Count > 1
+                        ? Lang.T("工具坞 › ", "Dock › ") + path
+                        : Lang.T("工具坞 · Esc 返回页面", "Tool dock · Esc to return");
+                }
                 if (hbBg != null) hbBg.Visible = false;
                 if (hbCmd != null) hbCmd.Visible = false;
                 if (hbCenter != null) hbCenter.Visible = false;
@@ -312,6 +469,8 @@ namespace ShutdownTool
                     prev.Visible = true;
                     prev.BringToFront();
                     try { toolBody.Invalidate(); } catch (Exception dgInv) { Diag.Swallow("MainForm.ToolShell.cs:inv", dgInv); }
+                    LayoutToolBar();
+                    RebuildToolCrumb();
                     SetToolTitle(prev.Text);
                     return;
                 }
@@ -325,6 +484,7 @@ namespace ShutdownTool
             try
             {
                 if (toolShell != null) toolShell.Visible = false;
+                if (toolCrumb != null) { toolCrumb.Visible = false; toolCrumb.Controls.Clear(); }
                 if (toolPrevPage != null)
                 {
                     toolPrevPage.Visible = true;
@@ -349,6 +509,7 @@ namespace ShutdownTool
                 toolStack.Clear();
                 toolPrevPage = null;
                 if (toolShell != null) toolShell.Visible = false;
+                if (toolCrumb != null) { toolCrumb.Visible = false; toolCrumb.Controls.Clear(); }
             }
             catch (Exception ex) { Diag.Swallow("MainForm.ToolShell.cs:dismiss", ex); }
         }
