@@ -133,12 +133,14 @@ namespace ShutdownTool
 
         public static List<string> Collect(string root, long minSize, Action<string> progress, Func<bool> cancelled)
         {
+            ScanIo.Tune(root);   // v20.4.1：机械盘上自动转后台 I/O
             List<string> files = new List<string>();
             Stack<string> stack = new Stack<string>();
             stack.Push(root);
             int dirs = 0;
             while (stack.Count > 0)
             {
+                ScanIo.Pace();
                 string d = stack.Pop();
                 dirs++;
                 if (dirs % 30 == 0)

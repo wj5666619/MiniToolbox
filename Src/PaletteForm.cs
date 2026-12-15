@@ -248,11 +248,15 @@ namespace ShutdownTool
             }
 
             List<string> recent = null;
-            if (q.Length == 0 && RecentProvider != null)
+            if (RecentProvider != null)
             {
                 try { recent = RecentProvider(); } catch (Exception dg237_1) { Diag.Swallow("PaletteForm.cs:237", dg237_1); }
             }
-            if (recent != null)
+            // v20.6：最近项不再只在空查询时露脸。输入时给它们一个稳定加权，常用命令排在同等匹配之前；
+            // 名字放进集合，下面计分时按名字命中一次。
+            System.Collections.Generic.HashSet<string> recentSet = new System.Collections.Generic.HashSet<string>();
+            if (recent != null) for (int r = 0; r < recent.Count; r++) if (!string.IsNullOrEmpty(recent[r])) recentSet.Add(recent[r]);
+            if (q.Length == 0 && recent != null)
             {
                 for (int r = 0; r < recent.Count; r++)
                 {
@@ -301,6 +305,9 @@ namespace ShutdownTool
                         if (parts.Length > 0 && nm.StartsWith(parts[0])) sc += 30;
                         else if (parts.Length > 0 && nm.IndexOf(parts[0], StringComparison.Ordinal) >= 0) sc += 10;
                     }
+                    // v20.6：最近用过的命令在搜索态也置顶一档（同分时才起决定作用，不会盖掉更强的精确匹配）
+                    string nmRaw = (en ? it.En : it.Zh) ?? "";
+                    if (recentSet.Count > 0 && recentSet.Contains(nmRaw)) { sc += 16; it.Recent = true; }
                 }
                 if (ok) { hit.Add(it); score.Add(sc); }
             }

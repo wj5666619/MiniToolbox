@@ -712,7 +712,9 @@ namespace ShutdownTool
 
             hubRadarList = MakeDarkList(
                 new string[] { T("类型", "Type"), T("标题", "Title"), T("来源", "Source"), T("截止 / 价值", "Ends / Worth") },
-                new int[] { 62, 460, 110, 154 }, 0, 88, 786, 300);
+                new int[] { 62, 460, 110, 154 }, 0, 88, 786, 300,
+                T("雷达还没拉过数据", "Radar has not scanned yet"),
+                T("点上方「刷新雷达」，限免与活动会按时间排在这里", "Press Refresh Radar; freebies and events show up here"));
             hubRadarList.SelectedIndexChanged += delegate { HubRadarDetailShow(); };
             hubRadarList.DoubleClick += delegate { HubRadarOpen(); };
             hubRadar.Controls.Add(hubRadarList);

@@ -216,10 +216,7 @@ namespace ShutdownTool
         ToolTip navTip;
         Label lblPeer, lblStatus, lblDetail, lblTime, lblTimeSub, lblTyping, lblService;
         Panel ringPanel;
-        // v9.1：侧栏位置指示条（一条在全栏滑动的竖条）+ 倒计时盘的呼吸动画
-        double navY = 85.0;          // 指示针当前的纵向坐标（相对侧栏）
-        double navTargetY = 85.0;    // 目标坐标
-        System.Windows.Forms.Timer navSlideTimer;
+        // v20.5：v9.1 那根"滑动指示针"的三个字段彻底删除（侧栏改手风琴后已是死字段，只剩编译警告）
         System.Windows.Forms.Timer breathTimer;
         // v19.18：启动时页头一道很轻的边缘光扫过，随后收敛；不碰窗口透明度，避免破坏亚克力。
         double bootLight;
@@ -590,6 +587,9 @@ namespace ShutdownTool
             };
             // v19.6：记住上次停的位置（尺寸固定，只记 x/y 与最大化状态）
             this.Shown += delegate { LoadWindowGeometry(); };
+            // v20.4：显示/电源变更守卫（休眠唤醒、合盖、插拔外接屏、全屏游戏切换分辨率时把窗口拉回可见区，
+            // 全部异常吞掉并去抖，避免上游 #212 那类显示变更重入崩溃）
+            try { DisplayGuard.Attach(this); } catch (Exception dgd04_1) { Diag.Swallow("MainForm.cs:dguard", dgd04_1); }
             // v19.18：几何落定后再起一道启动边缘光，避免跟着首帧布局一起闪。
             this.Shown += delegate { StartBootLight(); };
             this.FormClosing += delegate { SaveWindowGeometry(); };
@@ -2515,6 +2515,7 @@ namespace ShutdownTool
         void CleanScanWorker()
         {
             Stopwatch sw = Stopwatch.StartNew();
+            ScanIo.Tune(@"C:\");   // v20.4.1：机械盘上自动转后台 I/O（快盘不受影响）
             List<CleanBlk> tops = new List<CleanBlk>();
             Dictionary<string, CleanBlk> lv2 = new Dictionary<string, CleanBlk>();
             List<string[]> bigs = new List<string[]>();
@@ -2632,6 +2633,7 @@ namespace ShutdownTool
             while (st.Count > 0)
             {
                 if (cleanStopFlag) return;
+                ScanIo.Pace();   // v20.4.1：机械盘每 40 个目录让出 2ms，前台不顿
                 string cur = st.Pop();
                 string rel = cur.Length > root.Length ? cur.Substring(root.Length).TrimStart('\\') : "";
                 string curSeg = rel.Length == 0 ? "." : rel.Split('\\')[0];
@@ -3737,7 +3739,6 @@ namespace ShutdownTool
             for (int i = 0; i < ACTIONS.Length && i < convItem.Length; i++)
                 if (convItem[i] != null) convItem[i].Invalidate();
             try { NavSyncSelection(); } catch (Exception dgNavSel) { Diag.Swallow("MainForm.cs:navsel", dgNavSel); }
-            try { if (navSlideTimer != null) navSlideTimer.Start(); } catch (Exception dg13981_1) { Diag.Swallow("MainForm.cs:3592", dg13981_1); }
         }
 
         protected override void OnMouseUp(MouseEventArgs e2)
@@ -7623,7 +7624,9 @@ namespace ShutdownTool
             f.Controls.Add(lmin);
 
             ListView lv = MakeDarkList(new string[] { T("组", "Group"), T("文件", "File"), T("大小", "Size"), T("所在目录", "Folder") },
-                new int[] { 50, 260, 90, 440 }, 20, 168, 860, 370);
+                new int[] { 50, 260, 90, 440 }, 20, 168, 860, 370,
+                T("还没查过重", "No duplicates yet"),
+                T("选好目录后点「扫描重复文件」，可回收的副本会列在这里", "Pick a folder, press Scan; removable copies appear here"));
             lv.CheckBoxes = true;
             f.Controls.Add(lv);
 
@@ -8293,14 +8296,43 @@ namespace ShutdownTool
 
         bool clipDiagOn = false;
         bool keepFormAfterGrab = false;
+        bool clipOpen = false;      // v20.4.1：模态窗重入保护（热键 / 侧栏 / 命令面板都可能并发调起）
         void ShowClipHist()
         {
+            // 修 Bug：之前没有重入保护，热键再按一次或侧栏重复点击会叠开第二个模态窗，
+            // 且关窗后 PreviewBox 里的 Bitmap 不会释放。这里一并收口。
+            if (clipOpen) { try { foreach (Form of in Application.OpenForms) if (of != null && of.Text != null && of.Text.IndexOf(T("剪贴板历史", "Clipboard History"), StringComparison.Ordinal) == 0) { of.Activate(); break; } } catch (Exception exo) { Diag.Swallow("MainForm.cs:clipraise", exo); } return; }
+            clipOpen = true;
             StartClipCapture();
             Form f = new Form();
             f.Text = T("剪贴板历史 · 栖岚匣", "Clipboard History · PerchMist");
             f.BackColor = UiKit.A(20, 24, 30);
             f.StartPosition = FormStartPosition.CenterParent;
             f.ClientSize = new Size(900, 682);
+            f.MinimumSize = new Size(396, 476);          // v20.4：可缩放到 380 宽的精简形态（对齐上游细条面板）
+            // v20.4.1：记住上次拖出来的尺寸，下次按同样大小打开（改完即用，不用每次重拖）
+            string clipSizeFile = Path.Combine(BASE_DIR, "剪贴板窗口尺寸.txt");
+            try
+            {
+                if (File.Exists(clipSizeFile))
+                {
+                    string[] wh = File.ReadAllText(clipSizeFile).Trim().Split('x', 'X', ',');
+                    int sw0, sh0;
+                    if (wh.Length >= 2 && int.TryParse(wh[0].Trim(), out sw0) && int.TryParse(wh[1].Trim(), out sh0))
+                    {
+                        System.Drawing.Rectangle wa = Screen.PrimaryScreen.WorkingArea;
+                        sw0 = Math.Max(200, Math.Min(sw0, wa.Width - 60));
+                        sh0 = Math.Max(200, Math.Min(sh0, wa.Height - 60));
+                        f.ClientSize = new Size(sw0, sh0);
+                        // 客户区 → 外框：低于 MinimumSize（含边框）时按外框补齐，避免记下来的 380 宽被撑成 396
+                        if (f.Width < f.MinimumSize.Width) f.Width = f.MinimumSize.Width;
+                        if (f.Height < f.MinimumSize.Height) f.Height = f.MinimumSize.Height;
+                    }
+                }
+            }
+            catch (Exception dgcs1) { Diag.Swallow("MainForm.cs:clipsize", dgcs1); }
+            f.FormBorderStyle = FormBorderStyle.Sizable;
+            f.MaximizeBox = true;
             f.ShowIcon = false;
             f.Font = new Font("Microsoft YaHei UI", 9F);
 
@@ -8602,11 +8634,7 @@ namespace ShutdownTool
                 int idx2 = Convert.ToInt32(lv.SelectedItems[0].Tag);
                 if (idx2 >= 0 && idx2 < clipHist.Items.Count && copyEntry != null) copyEntry(clipHist.Items[idx2]);
             };
-            f.KeyPreview = true;
-            f.KeyDown += delegate (object s7, KeyEventArgs e7)
-            {
-                if (e7.Control && e7.KeyCode == Keys.F) { tbSearch.Focus(); tbSearch.SelectAll(); e7.SuppressKeyPress = true; }
-            };
+            f.KeyPreview = true;   // v20.4：快捷键统一在布局函数之后注册（Enter / Alt+1..9 / Ctrl+P 等）
 
             if (clipDiagOn)
             {
@@ -8845,7 +8873,229 @@ namespace ShutdownTool
             bClose.Click += delegate { f.Close(); };
             f.Controls.Add(bClose);
 
-            f.Shown += delegate { refresh(); };
+            // v20.4（对齐 Tools3000 v1.6.45 #199）：预览面板可折叠 + 窗口可缩放（最窄 380）+ 全套键盘操作。
+            // 布局改成一次性函数，窗口变窄时自动收起类型胶囊/只看收藏/计数，进入"精简模式"。
+            bool previewOn = true;
+            RoundBtn bPrevTog = new RoundBtn(UiKit.A(43, 58, 80), Color.White);
+            bPrevTog.Text = T("预览 ✓", "Preview ✓");
+            bPrevTog.Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold);
+            bPrevTog.Location = new Point(560, 71);
+            bPrevTog.Size = new Size(92, 26);
+            bPrevTog.Mark = true;
+            f.Controls.Add(bPrevTog);
+
+            Action pinSel = delegate
+            {
+                if (lv.SelectedItems.Count == 0) { st.Text = T("先选一条", "Select an item"); return; }
+                int pi = Convert.ToInt32(lv.SelectedItems[0].Tag);
+                if (pi < 0 || pi >= clipHist.Items.Count) return;
+                clipHist.Items[pi].Pinned = !clipHist.Items[pi].Pinned;
+                clipHist.Save();
+                refresh();
+            };
+
+            Action delSel = delegate
+            {
+                if (lv.SelectedItems.Count == 0) { st.Text = T("先选一条", "Select an item"); return; }
+                int di = Convert.ToInt32(lv.SelectedItems[0].Tag);
+                if (di < 0 || di >= clipHist.Items.Count) return;
+                string df = clipHist.ImgFull(clipHist.Items[di]);
+                if (clipHist.Items[di].Kind == "i" && df.Length > 0) { try { if (File.Exists(df)) File.Delete(df); } catch (Exception dgd1) { Diag.Swallow("MainForm.cs:clipdel", dgd1); } }
+                clipHist.Items.RemoveAt(di);
+                clipHist.Save();
+                tbPrev.Text = "";
+                pimg.Visible = false;
+                try { if (pimg.Image != null) { pimg.Image.Dispose(); pimg.Image = null; } } catch (Exception dgd2) { Diag.Swallow("MainForm.cs:clipdel2", dgd2); }
+                refresh();
+            };
+
+            Action layout = delegate
+            {
+                try
+                {
+                    int W = f.ClientSize.Width, H = f.ClientSize.Height, M = 20;
+                    int cw = Math.Max(200, W - M * 2);
+                    bool narrow = cw < 620;                 // 精简模式阈值
+                    bool wide = cw >= 820;
+
+                    sub.Width = cw;
+
+                    // —— 搜索行：搜索框弹性，右侧按钮按可用宽度逐个收起
+                    int x = M;
+                    lbSr.Visible = !narrow;
+                    if (!narrow) { lbSr.Location = new Point(x, 77); x += 50; }
+                    else x += 0;
+                    int rightW = (narrow ? 0 : 112) + 100 + (wide ? 158 : 0);
+                    int sw = Math.Max(110, cw - (x - M) - rightW - 6);
+                    sbSearch.Bounds = new Rectangle(x, 70, sw, 28);
+                    tbSearch.Width = Math.Max(50, sw - 38);
+                    x += sw + 8;
+                    pinBtn.Visible = !narrow;
+                    if (!narrow) { pinBtn.Bounds = new Rectangle(x, 71, 104, 26); x += 112; }
+                    bPrevTog.Bounds = new Rectangle(x, 71, 92, 26);
+                    lbCnt.Visible = wide;
+                    if (wide) lbCnt.Bounds = new Rectangle(W - M - 150, 78, 150, 20);
+
+                    // —— 类型胶囊 / 复制全部链接
+                    bool showKb = cw >= 560;
+                    for (int li = 0; li < kb.Length; li++)
+                    {
+                        if (kb[li] == null) continue;
+                        kb[li].Visible = showKb;
+                        if (showKb) kb[li].Bounds = new Rectangle(M + li * 70, 104, 62, 24);
+                    }
+                    bLinks.Visible = cw >= 780;
+                    if (bLinks.Visible) bLinks.Bounds = new Rectangle(W - M - 120, 104, 120, 24);
+
+                    // —— 底部按钮区：先算按钮占几行，再往上排状态行 / 脱敏行 / 预览框
+                    int btnH = 34, gap = 8;
+                    bool twoRows = cw < 700;
+                    int row1Y = twoRows ? H - M - btnH * 2 - gap : H - M - btnH;
+                    int row2Y = H - M - btnH;
+                    bCopy.Bounds = new Rectangle(M, row1Y, 100, btnH);
+                    bPin.Bounds = new Rectangle(M + 110, row1Y, 100, btnH);
+                    bDel.Bounds = new Rectangle(M + 220, row1Y, 100, btnH);
+                    if (twoRows)
+                    {
+                        bClear.Bounds = new Rectangle(M, row2Y, Math.Max(110, Math.Min(130, cw - 260)), btnH);
+                        bPause.Bounds = new Rectangle(bClear.Right + 8, row2Y, 110, btnH);
+                        bClose.Bounds = new Rectangle(W - M - 100, row2Y, 100, btnH);
+                    }
+                    else
+                    {
+                        // 单行时右侧三颗按"从右往左"成组贴边，避免中间拉出一条空带
+                        int rx = W - M - 100 - 8 - 120 - 8 - 130;
+                        bClear.Bounds = new Rectangle(rx, row1Y, 130, btnH);
+                        bPause.Bounds = new Rectangle(rx + 138, row1Y, 120, btnH);
+                        bClose.Bounds = new Rectangle(W - M - 100, row1Y, 100, btnH);
+                    }
+
+                    sep.Bounds = new Rectangle(M, row1Y - 12, cw, 1);
+                    dot.Location = new Point(M, row1Y - 32);
+                    st.Bounds = new Rectangle(M + 20, row1Y - 33, cw - 20, 20);
+
+                    // —— 脱敏勾选 + 预览凹槽
+                    int chkY = row1Y - 64;
+                    lp.Visible = previewOn;
+                    if (previewOn) lp.Location = new Point(M, chkY + 1);
+                    chkMask.Bounds = new Rectangle(previewOn ? M + 84 : M, chkY - 1, cw - (previewOn ? 84 : 0), 20);
+                    chkMask.Text = narrow
+                        ? T("列表与复制脱敏", "Mask list & copy")
+                        : T("列表与复制脱敏（手机号/身份证/卡号/邮箱/IP/验证码）", "Mask list & copy (phone / ID / card / email / IP / OTP)");
+
+                    int listY = showKb ? 140 : 106;
+                    if (previewOn)
+                    {
+                        // 窗口拉到底（客户区 437 高）时，110 的预览框会和列表抢空间；
+                        // 这里按剩余高度把预览框压缩到 60~110，列表至少留 60，绝不重叠。
+                        int pvH = 110;
+                        int avail = chkY - 8 - (listY + 60);
+                        if (avail < pvH) pvH = Math.Max(60, avail);
+                        int pvY = chkY - 8 - pvH;
+                        pv.Visible = true;
+                        pv.Bounds = new Rectangle(M, pvY, cw, pvH);
+                        tbPrev.Bounds = new Rectangle(9, 9, Math.Max(80, cw - 18), Math.Max(40, pvH - 18));
+                        pimg.Bounds = new Rectangle(9, 9, Math.Max(80, cw - 18), Math.Max(40, pvH - 18));
+                        lv.Bounds = new Rectangle(M, listY, cw, Math.Max(60, pvY - 10 - listY));
+                    }
+                    else
+                    {
+                        pv.Visible = false;
+                        lv.Bounds = new Rectangle(M, listY, cw, Math.Max(60, chkY - 10 - listY));
+                    }
+
+                    // —— 列宽跟着宽度走：内容列吃掉剩余空间，并把横向滚动条重新压掉
+                    try
+                    {
+                        int lw = lv.ClientSize.Width;
+                        if (lv.Columns.Count >= 4)
+                        {
+                            bool tight = lw < 500;
+                            int c1 = tight ? 92 : 118, c2 = tight ? 56 : 72, c4 = tight ? 40 : 52;
+                            lv.Columns[0].Width = c1;
+                            lv.Columns[1].Width = c2;
+                            lv.Columns[3].Width = c4;
+                            lv.Columns[2].Width = Math.Max(110, lw - c1 - c2 - c4 - 4);
+                        }
+                        DarkScrollBar.HideHorz(lv);
+                        lv.Invalidate();
+                    }
+                    catch (Exception dgl2) { Diag.Swallow("MainForm.cs:cliplw", dgl2); }
+                }
+                catch (Exception dgl) { Diag.Swallow("MainForm.cs:cliplayout", dgl); }
+            };
+
+            bPrevTog.Click += delegate
+            {
+                previewOn = !previewOn;
+                bPrevTog.Mark = previewOn;
+                bPrevTog.Text = previewOn ? T("预览 ✓", "Preview ✓") : T("预览", "Preview");
+                bPrevTog.Invalidate();
+                Sfx.Click();
+                layout();
+            };
+
+            f.Resize += delegate { layout(); };
+
+            // —— 键盘：Enter 复制 / Shift+Enter 复制并关闭 / Alt+1..9 直接复制第 N 条 / Delete 删除 / Ctrl+P 钉住 / Ctrl+A 全选 / Home·End / Esc 关闭
+            f.KeyDown += delegate (object ks, KeyEventArgs ke)
+            {
+                try
+                {
+                    if (ke.Control && ke.KeyCode == Keys.F) { tbSearch.Focus(); tbSearch.SelectAll(); ke.SuppressKeyPress = true; return; }
+                    if (ke.Control && ke.KeyCode == Keys.P) { pinSel(); ke.SuppressKeyPress = true; return; }
+                    if (ke.Control && ke.KeyCode == Keys.A && !tbSearch.Focused)
+                    {
+                        for (int ai = 0; ai < lv.Items.Count; ai++) lv.Items[ai].Selected = true;
+                        ke.SuppressKeyPress = true; return;
+                    }
+                    if (ke.Alt && !ke.Control && !ke.Shift)
+                    {
+                        int n = -1;
+                        if (ke.KeyCode >= Keys.D1 && ke.KeyCode <= Keys.D9) n = (int)(ke.KeyCode - Keys.D1);
+                        else if (ke.KeyCode >= Keys.NumPad1 && ke.KeyCode <= Keys.NumPad9) n = (int)(ke.KeyCode - Keys.NumPad1);
+                        if (n >= 0)
+                        {
+                            if (n < lv.Items.Count)
+                            {
+                                int ii = Convert.ToInt32(lv.Items[n].Tag);
+                                if (ii >= 0 && ii < clipHist.Items.Count) { copyIt(clipHist.Items[ii]); f.Close(); }
+                            }
+                            else st.Text = T("没有第 " + (n + 1) + " 条", "No item #" + (n + 1));
+                            ke.SuppressKeyPress = true; return;
+                        }
+                    }
+                    if (ke.KeyCode == Keys.Enter)
+                    {
+                        if (lv.SelectedItems.Count > 0)
+                        {
+                            int ei = Convert.ToInt32(lv.SelectedItems[0].Tag);
+                            if (ei >= 0 && ei < clipHist.Items.Count) copyIt(clipHist.Items[ei]);
+                        }
+                        if (ke.Shift) f.Close();
+                        ke.SuppressKeyPress = true; return;
+                    }
+                    if (ke.KeyCode == Keys.Delete && !tbSearch.Focused) { delSel(); ke.SuppressKeyPress = true; return; }
+                    if (ke.KeyCode == Keys.Home && lv.Items.Count > 0) { lv.Items[0].Selected = true; lv.Items[0].Focused = true; ke.SuppressKeyPress = true; return; }
+                    if (ke.KeyCode == Keys.End && lv.Items.Count > 0) { lv.Items[lv.Items.Count - 1].Selected = true; lv.Items[lv.Items.Count - 1].Focused = true; ke.SuppressKeyPress = true; return; }
+                    if (ke.KeyCode == Keys.Escape) { f.Close(); }
+                }
+                catch (Exception dgk) { Diag.Swallow("MainForm.cs:clipkey", dgk); }
+            };
+
+            f.Shown += delegate { layout(); refresh(); };
+            // 关窗统一收口：解除重入锁 + 释放预览里的大图（否则每开一次历史就留一张 Bitmap 到 GC）
+            f.FormClosed += delegate
+            {
+                clipOpen = false;
+                try { if (pimg.Image != null) { pimg.Image.Dispose(); pimg.Image = null; } } catch (Exception dgc1) { Diag.Swallow("MainForm.cs:clipclose", dgc1); }
+                try
+                {
+                    if (f.WindowState == FormWindowState.Normal)
+                        File.WriteAllText(clipSizeFile, f.ClientSize.Width + "x" + f.ClientSize.Height);
+                }
+                catch (Exception dgc2) { Diag.Swallow("MainForm.cs:clipsavesize", dgc2); }
+            };
             ShowOrTrack(f);
         }
 

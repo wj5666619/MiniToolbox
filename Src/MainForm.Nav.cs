@@ -36,8 +36,25 @@ namespace ShutdownTool
             public int Shift;
             public bool Open;
             public float Anim;         // 0 = 收起，1 = 展开
+            public float AnimFrom;     // v20.5：缓动的起点/终点 + 起始时刻，固定时长三次缓出
+            public float AnimTo;
+            public DateTime AnimStart = DateTime.MinValue;
+            public bool Animating;
+            public bool PaintedOpen;   // 上一帧画出来的开合状态，用来判断要不要重画组头
             public float Hover;
             public bool HoverOn;
+        }
+
+        // v20.5：侧栏行容器统一换成双缓冲面板。
+        // 之前用的裸 Panel 每帧都会闪一下（父背景擦一遍再画自己），手风琴一动就是一片水波纹。
+        sealed class NavPanel : Panel
+        {
+            public NavPanel()
+            {
+                SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true);
+                SetStyle(ControlStyles.ResizeRedraw, false);
+                UpdateStyles();
+            }
         }
 
         sealed class NavWheelFilter : IMessageFilter
@@ -66,6 +83,25 @@ namespace ShutdownTool
         NavWheelFilter navWheel;
         int navScroll;
         int navContentH;
+        int navScrollTarget;                       // v20.5：滚轮平滑滚动的目标位置
+        Point navLastCursor = new Point(int.MinValue, int.MinValue);
+
+        const int NAV_ANIM_MS = 200;               // 展开/收起固定时长（三次缓出），比原来的指数逼近更稳
+        const int NAV_SCROLL_MS = 160;
+
+        // v20.5：侧栏字体缓存。原来每帧、每行都 new Font(...)，一次展开动画就是几百次字体对象分配 + GDI 句柄抖动，
+        // 这是手风琴"不跟手"的根因之一。改成进程内复用 5 个 Font。
+        static Font navFHead, navFName, navFSub, navFCap, navFTool, navFArrow, navFCtrl;
+        static Font NavFont(ref Font slot, float size, FontStyle style)
+        {
+            if (slot == null) slot = new Font(Ui2.FamilyName, size, style);
+            return slot;
+        }
+        static Font NavFontFamily(ref Font slot, string family, float size, FontStyle style)
+        {
+            if (slot == null) slot = new Font(family, size, style);
+            return slot;
+        }
 
         const int NAV_TOP = 64;        // 搜索框下方
         const int NAV_HEAD_H = 28;
@@ -151,7 +187,7 @@ namespace ShutdownTool
                 NavGroup g = new NavGroup();
                 g.Title = titles[i];
                 int gi = i;
-                Panel head = new Panel();
+                Panel head = new NavPanel();
                 head.Tag = "sidenav";
                 head.BackColor = Color.Transparent;
                 head.Cursor = Cursors.Hand;
@@ -197,6 +233,9 @@ namespace ShutdownTool
             {
                 navGroups[i].Open = (i == selG);
                 navGroups[i].Anim = navGroups[i].Open ? 1f : 0f;
+                navGroups[i].AnimFrom = navGroups[i].Anim;
+                navGroups[i].AnimTo = navGroups[i].Anim;
+                navGroups[i].PaintedOpen = navGroups[i].Open;
             }
 
             // 底部两个开关：跟随侧栏底边，不参与滚动
@@ -261,7 +300,7 @@ namespace ShutdownTool
             r.Text = text;
             r.H = h;
 
-            Panel host = new Panel();
+            Panel host = new NavPanel();
             host.Tag = "sidenav";
             host.BackColor = Color.Transparent;
             host.Size = new Size(168, h);
@@ -348,13 +387,20 @@ namespace ShutdownTool
                 {
                     navGroups[i].Open = (i == gi);
                     navGroups[i].Anim = navGroups[i].Open ? 1f : 0f;
+                    navGroups[i].AnimFrom = navGroups[i].Anim;
+                    navGroups[i].AnimTo = navGroups[i].Anim;
+                    navGroups[i].Animating = false;
+                    navGroups[i].PaintedOpen = navGroups[i].Open;
+                    if (navGroups[i].Head != null) navGroups[i].Head.Invalidate();
                 }
                 navScroll = 0;
+                navScrollTarget = 0;
                 NavRelayout();
                 if (navGroups[gi].Rows.Count > 0)
                 {
                     int ly = NavLogicalY(navGroups[gi].Rows[0]);
                     navScroll = Math.Max(0, ly - NAV_HEAD_H - 2);
+                    navScrollTarget = navScroll;
                 }
                 NavRelayout();
                 if (sidebar != null) sidebar.Invalidate();
@@ -365,7 +411,9 @@ namespace ShutdownTool
         void NavToggleGroup(int gi)
         {
             if (navGroups == null || gi < 0 || gi >= navGroups.Count) return;
-            navGroups[gi].Open = !navGroups[gi].Open;
+            NavGroup g = navGroups[gi];
+            g.Open = !g.Open;
+            NavAnimateGroup(g, g.Open);
             Sfx.Click();
             NavKick();
         }
@@ -374,13 +422,12 @@ namespace ShutdownTool
         {
             if (navGroups == null) return;
             int max = Math.Max(0, navContentH - NavViewH());
-            int ns = navScroll + dy;
-            if (ns < 0) ns = 0;
-            if (ns > max) ns = max;
-            if (ns == navScroll) return;
-            navScroll = ns;
-            NavRelayout();
-            if (sidebar != null) sidebar.Invalidate();
+            int nt = navScrollTarget + dy;
+            if (nt < 0) nt = 0;
+            if (nt > max) nt = max;
+            if (nt == navScrollTarget) return;
+            navScrollTarget = nt;
+            NavKick();
         }
 
         // 选中页变化时：展开它所在分类，并保证这一项在可视区内
@@ -391,7 +438,8 @@ namespace ShutdownTool
             if (gi >= 0 && gi < navGroups.Count && !navGroups[gi].Open)
             {
                 navGroups[gi].Open = true;
-                navGroups[gi].Anim = 1f;
+                NavAnimateGroup(navGroups[gi], true);
+                NavKick();
             }
             NavRelayout();
             NavRow target = null;
@@ -403,11 +451,14 @@ namespace ShutdownTool
             int viewH = NavViewH();
             if (ly < navScroll + 4) navScroll = Math.Max(0, ly - 4);
             else if (ly + target.H > navScroll + viewH - 4) navScroll = ly + target.H - viewH + 4;
+            navScrollTarget = navScroll;   // 换页时的滚动是"直接到位"，不做缓动，避免选中项迟到
             NavRelayout();
             if (sidebar != null) sidebar.Invalidate();
         }
 
         // ---------- 动画 ----------
+        bool navAnimTimerRunning() { return navAnimTimer != null && navAnimTimer.Enabled; }
+
         void NavKick()
         {
             if (navAnimTimer == null)
@@ -419,21 +470,54 @@ namespace ShutdownTool
             if (!navAnimTimer.Enabled) navAnimTimer.Start();
         }
 
+        // 把某个分类从当前值缓动到 1/0：固定 200ms + 三次缓出，起步快、收尾软，不会像指数逼近那样"最后一截拖泥带水"
+        void NavAnimateGroup(NavGroup g, bool open)
+        {
+            if (g == null) return;
+            float to = open ? 1f : 0f;
+            if (Math.Abs(g.Anim - to) < 0.0015f && !g.Animating) { g.Anim = to; return; }
+            g.AnimFrom = g.Anim;
+            g.AnimTo = to;
+            g.AnimStart = DateTime.UtcNow;
+            g.Animating = true;
+        }
+
+        static void NavSetBounds(Control c, Rectangle rc)
+        {
+            if (c == null) return;
+            if (c.Bounds != rc) c.Bounds = rc;
+        }
+
+        static void NavSetVisible(Control c, bool on)
+        {
+            if (c == null) return;
+            if (c.Visible != on) c.Visible = on;
+        }
+
         void NavAnimTick()
         {
             if (navGroups == null) { if (navAnimTimer != null) navAnimTimer.Stop(); return; }
+            DateTime now = DateTime.UtcNow;
             bool busy = false;
             bool needLayout = false;
+
             foreach (NavGroup g in navGroups)
             {
-                float t = g.Open ? 1f : 0f;
-                if (Math.Abs(g.Anim - t) > 0.002f)
+                if (g.Animating)
                 {
-                    g.Anim += (t - g.Anim) * 0.32f;
-                    if (Math.Abs(g.Anim - t) < 0.015f) g.Anim = t;
+                    double p = (now - g.AnimStart).TotalMilliseconds / NAV_ANIM_MS;
+                    if (p < 0) p = 0;
+                    if (p > 1) p = 1;
+                    double e = 1 - Math.Pow(1 - p, 3);          // ease-out cubic
+                    g.Anim = (float)(g.AnimFrom + (g.AnimTo - g.AnimFrom) * e);
+                    if (p >= 1) { g.Anim = g.AnimTo; g.Animating = false; }
                     busy = true;
                     needLayout = true;
+                    bool openNow = g.AnimTo > 0.5f;
+                    if (g.Head != null && g.PaintedOpen != openNow) { g.PaintedOpen = openNow; g.Head.Invalidate(); }
+                    else if (g.Head != null) g.Head.Invalidate();
                 }
+
                 float ht = g.HoverOn ? 1f : 0f;
                 if (Math.Abs(g.Hover - ht) > 0.02f)
                 {
@@ -442,6 +526,7 @@ namespace ShutdownTool
                     busy = true;
                     if (g.Head != null) g.Head.Invalidate();
                 }
+
                 foreach (NavRow r in g.Rows)
                 {
                     float rh = r.HoverOn ? 1f : 0f;
@@ -454,6 +539,18 @@ namespace ShutdownTool
                     }
                 }
             }
+
+            // 滚轮平滑滚动：逐步逼近目标，到达后停手
+            if (navScroll != navScrollTarget)
+            {
+                int d = navScrollTarget - navScroll;
+                int step = (int)Math.Round(d * 0.34);
+                if (Math.Abs(d) <= 1 || step == 0) navScroll = navScrollTarget;
+                else navScroll += step;
+                needLayout = true;
+                busy = true;
+            }
+
             if (needLayout) NavRelayout();
             if (!busy && navAnimTimer != null) navAnimTimer.Stop();
         }
@@ -488,6 +585,9 @@ namespace ShutdownTool
             int max = Math.Max(0, content - viewH);
             if (navScroll > max) navScroll = max;
             if (navScroll < 0) navScroll = 0;
+            if (navScrollTarget > max) navScrollTarget = max;
+            if (navScrollTarget < 0) navScrollTarget = 0;
+            if (!navAnimTimerRunning()) navScroll = navScrollTarget;
 
             int top = NAV_TOP;
             int bottom = top + viewH;
@@ -499,11 +599,11 @@ namespace ShutdownTool
                 int hb = Math.Min(bottom, y + NAV_HEAD_H);
                 if (hb - ha > 2)
                 {
-                    g.Head.Bounds = new Rectangle(0, ha, 164, hb - ha);
+                    NavSetBounds(g.Head, new Rectangle(0, ha, 164, hb - ha));
                     g.Shift = ha - y;
-                    g.Head.Visible = true;
+                    NavSetVisible(g.Head, true);
                 }
-                else g.Head.Visible = false;
+                else NavSetVisible(g.Head, false);
 
                 int rowsTop = y + NAV_HEAD_H;
                 int openH = (int)Math.Round(NavGroupRowsH(g) * g.Anim);
@@ -519,11 +619,11 @@ namespace ShutdownTool
                     int b = Math.Min(rt + r.H, eyeBot);
                     if (b - a > 1)
                     {
-                        r.Host.Bounds = new Rectangle(0, a, 164, b - a);
+                        NavSetBounds(r.Host, new Rectangle(0, a, 164, b - a));
                         r.Shift = a - rt;
-                        r.Host.Visible = true;
+                        NavSetVisible(r.Host, true);
                     }
-                    else r.Host.Visible = false;
+                    else NavSetVisible(r.Host, false);
                     ry += r.H;
                 }
                 y += NAV_HEAD_H + openH;
@@ -623,7 +723,7 @@ namespace ShutdownTool
                 g.FillEllipse(dot, 14f, 11f, 5.5f, 5.5f);
 
             Color cText = UiKit.Paper ? Color.FromArgb(232, 224, 208) : Color.FromArgb(198, 214, 232);
-            using (Font f = new Font(Ui2.FamilyName, 8.2F, FontStyle.Bold))
+            Font f = NavFont(ref navFHead, 8.2F, FontStyle.Bold);
             using (SolidBrush b = new SolidBrush(cText))
                 g.DrawString(grp.Title, f, b, new PointF(27f, 5.5f));
 
@@ -631,21 +731,21 @@ namespace ShutdownTool
             Color chev = UiKit.Paper
                 ? Color.FromArgb(grp.Open ? 190 : 140, 210, 198, 176)
                 : Color.FromArgb(grp.Open ? 190 : 140, 255, 255, 255);
-            using (Pen cp = new Pen(chev, 1.5f))
+            // v20.5：箭头跟着 Anim 转，收/展时是一个连续的翻转，而不是在 0.5 处突然换向
+            GraphicsState gs = g.Save();
+            try
             {
-                cp.StartCap = LineCap.Round;
-                cp.EndCap = LineCap.Round;
-                if (grp.Anim > 0.5f)
+                g.TranslateTransform(144.5f, 14f);
+                g.RotateTransform(-90f * (1f - Math.Max(0f, Math.Min(1f, grp.Anim))));
+                using (Pen cp = new Pen(chev, 1.5f))
                 {
-                    g.DrawLine(cp, 140.5f, 11.5f, 144.5f, 15.5f);
-                    g.DrawLine(cp, 144.5f, 15.5f, 148.5f, 11.5f);
-                }
-                else
-                {
-                    g.DrawLine(cp, 142.5f, 10f, 146.5f, 14f);
-                    g.DrawLine(cp, 146.5f, 14f, 142.5f, 18f);
+                    cp.StartCap = LineCap.Round;
+                    cp.EndCap = LineCap.Round;
+                    g.DrawLine(cp, -4f, -2.5f, 0f, 1.5f);
+                    g.DrawLine(cp, 0f, 1.5f, 4f, -2.5f);
                 }
             }
+            finally { g.Restore(gs); }
         }
 
         void NavPaintRow(NavRow r, Graphics g)
@@ -662,7 +762,7 @@ namespace ShutdownTool
         void NavPaintCaption(NavRow r, Graphics g)
         {
             Color c = UiKit.Paper ? Color.FromArgb(172, 154, 128) : Color.FromArgb(118, 136, 158);
-            using (Font f = new Font(Ui2.FamilyName, 7F))
+            Font f = NavFont(ref navFCap, 7F, FontStyle.Regular);
             using (SolidBrush b = new SolidBrush(c))
                 g.DrawString(r.Text, f, b, new PointF(32f, 1.5f));
         }
@@ -727,10 +827,10 @@ namespace ShutdownTool
 
             Color nc = sel ? Color.White : (UiKit.Paper ? Color.FromArgb(230, 222, 206) : Color.FromArgb(214, 227, 241));
             Color sc = sel ? Color.FromArgb(198, 255, 255, 255) : (UiKit.Paper ? Color.FromArgb(174, 158, 134) : Color.FromArgb(144, 162, 184));
-            using (Font fn = new Font(Ui2.FamilyName, 8.8F, FontStyle.Bold))
+            Font fn = NavFont(ref navFName, 8.8F, FontStyle.Bold);
+            Font fs = NavFont(ref navFSub, 7F, FontStyle.Regular);
             using (SolidBrush nb = new SolidBrush(nc))
                 g.DrawString(NavShort()[r.Page], fn, nb, new PointF(44f, 3f));
-            using (Font fs = new Font(Ui2.FamilyName, 7F))
             using (SolidBrush sb = new SolidBrush(sc))
                 g.DrawString(NavSubShort()[r.Page], fs, sb, new PointF(44f, 21f));
         }
@@ -763,13 +863,13 @@ namespace ShutdownTool
 
             Color tc = UiKit.Paper ? Color.FromArgb(224, 216, 200) : Color.FromArgb(196, 212, 230);
             if (hov > 0.35f) tc = Color.White;
-            using (Font f = new Font(Ui2.FamilyName, 8.3F))
+            Font f = NavFont(ref navFTool, 8.3F, FontStyle.Regular);
             using (SolidBrush b = new SolidBrush(tc))
                 g.DrawString(r.Text, f, b, new PointF(40f, r.H / 2f - 6.5f));
 
             if (hov > 0.25f)
             {
-                using (Font fa = new Font("Segoe UI", 9F))
+                Font fa = NavFontFamily(ref navFArrow, "Segoe UI", 9F, FontStyle.Regular);
                 using (SolidBrush b = new SolidBrush(Color.FromArgb((int)(180 * hov), ac)))
                     g.DrawString("›", fa, b, new PointF(141f, r.H / 2f - 7f));
             }

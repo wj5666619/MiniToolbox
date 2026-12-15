@@ -977,7 +977,9 @@ namespace ShutdownTool
             pageClean.Controls.Add(cOpenSel);
 
             lvCleanBig = MakeDarkList(new string[] { T("大小", "Size"), T("文件名", "File"), T("所在目录", "Folder"), T("修改", "Date") },
-                new int[] { 84, 210, 300, 86 }, 30, 446, 700, 122);
+                new int[] { 84, 210, 300, 86 }, 30, 446, 700, 122,
+                T("还没扫描过", "Not scanned yet"),
+                T("点上方「开始扫描」，最占空间的文件会排在这里", "Press Scan above; the biggest files land here"));
             lvCleanBig.DoubleClick += (s, e) => CleanOpenBig();
             pageClean.Controls.Add(lvCleanBig);
 
@@ -1493,7 +1495,9 @@ namespace ShutdownTool
             vQueue.Click += (s, e) => ShowVideoQueue();
             pageVideo.Controls.Add(vQueue);
 
-            lvVideos = MakeDarkList(langEn ? new string[] { "File", "Size", "Progress", "Speed", "Status" } : new string[] { "文件名", "大小", "进度", "速度", "状态" }, new int[] { 330, 80, 90, 90, 100 }, 30, 396, 700, 160);
+            lvVideos = MakeDarkList(langEn ? new string[] { "File", "Size", "Progress", "Speed", "Status" } : new string[] { "文件名", "大小", "进度", "速度", "状态" }, new int[] { 330, 80, 90, 90, 100 }, 30, 396, 700, 160,
+                T("下载队列是空的", "Download queue is empty"),
+                T("粘贴视频链接后点「开始下载」，任务会排在这里", "Paste a video link, press Download, tasks queue here"));
             pageVideo.Controls.Add(lvVideos);
 
             // v13.2：压缩条——「市面级」下载器都带体积压制，这里做成一行，下载完就地压
@@ -1638,7 +1642,9 @@ namespace ShutdownTool
             pageMusic.Controls.Add(btnMUrl);
             SetPlat(0);
 
-            lvSongs = MakeDarkList(langEn ? new string[] { "Song", "Artist", "Album", "Length", "Source" } : new string[] { "歌曲", "歌手", "专辑", "时长", "平台" }, new int[] { 230, 140, 180, 60, 90 }, 30, 160, 700, 306);
+            lvSongs = MakeDarkList(langEn ? new string[] { "Song", "Artist", "Album", "Length", "Source" } : new string[] { "歌曲", "歌手", "专辑", "时长", "平台" }, new int[] { 230, 140, 180, 60, 90 }, 30, 160, 700, 306,
+                T("还没有搜到歌曲", "No songs yet"),
+                T("在上方输入歌名或粘贴播放页链接，回车开始搜索", "Type a title or paste a track link, then press Enter"));
             lvSongs.MouseDoubleClick += (s, e) => MusicDownloadSelected();
             pageMusic.Controls.Add(lvSongs);
 
@@ -2141,7 +2147,9 @@ namespace ShutdownTool
             lblValSize = vVals[3];
 
             lvValue = MakeDarkList(langEn ? new string[] { "Game / item", "CN price", "Size", "AppID" } : new string[] { "游戏 / 内容", "国区现价", "占用", "AppID" },
-                new int[] { 330, 130, 120, 90 }, 30, 246, 700, 228);
+                new int[] { 330, 130, 120, 90 }, 30, 246, 700, 228,
+                T("还没有游戏清单", "No games loaded"),
+                T("点上方「读取我的库」或粘贴 AppID，清单会出现在这里", "Press Load Library above, or paste an AppID"));
             pageValue.Controls.Add(lvValue);
 
             lblValStatus = new Label();
@@ -3923,6 +3931,13 @@ namespace ShutdownTool
 
         ListView MakeDarkList(string[] cols, int[] widths, int x, int y, int w, int h)
         {
+            return MakeDarkList(cols, widths, x, y, w, h, null, null);
+        }
+
+        // v20.6：可定制空态文案的重载。各页结果区终于能说人话（"搜一次就有了" / "点刷新雷达拉数据"），
+        // 不再是全应用一句"按上方的操作开始"。
+        ListView MakeDarkList(string[] cols, int[] widths, int x, int y, int w, int h, string emptyTitle, string emptyHint)
+        {
             DarkListView lv = new DarkListView();
             lv.View = View.Details;
             lv.FullRowSelect = true;
@@ -3966,8 +3981,6 @@ namespace ShutdownTool
             // v15.1：空态从"一行灰字"升级成「矢量图标 + 主文 + 副文」三件套。
             // 文字改由 Paint 里自己画（Label 的 Text 清空），这样图标与文字能各占一行、字号也能分两档。
             cover.Text = "";
-            Font emptyMainFont = new Font("Microsoft YaHei UI", 12F, FontStyle.Bold);
-            Font emptySubFont = new Font("Microsoft YaHei UI", 8.5F);
             cover.Paint += delegate (object s2, PaintEventArgs e2)
             {
                 try
@@ -3982,56 +3995,7 @@ namespace ShutdownTool
                             UiKit.Blend(UiKit.Current.SurfaceAlt, UiKit.Current.AuraB, 0.12f), 88);
                     }
                     g2.SmoothingMode = SmoothingMode.AntiAlias;
-                    Rectangle cr2 = cover.ClientRectangle;
-                    int cx2 = cr2.X + cr2.Width / 2;
-                    int cy2 = cr2.Y + cr2.Height / 2;
-                    if (cr2.Height >= 110)
-                    {
-                        // 空列表图标：圆角方框 + 三条渐短的横线
-                        int iw = 38, ih = 28;
-                        Rectangle ib = new Rectangle(cx2 - iw / 2, cy2 - 56, iw, ih);
-                        using (GraphicsPath ip = UiKit.RoundedPath(ib, 7))
-                        using (Pen bp2 = new Pen(UiKit.AA(78, 152, 168, 194), 1.2f))
-                            g2.DrawPath(bp2, ip);
-                        using (Pen ln = new Pen(UiKit.AA(52, 152, 168, 194), 1f))
-                        {
-                            g2.DrawLine(ln, ib.Left + 8, ib.Top + 9, ib.Right - 8, ib.Top + 9);
-                            g2.DrawLine(ln, ib.Left + 8, ib.Top + 14, ib.Right - 13, ib.Top + 14);
-                            g2.DrawLine(ln, ib.Left + 8, ib.Top + 19, ib.Right - 18, ib.Top + 19);
-                        }
-                    }
-                    if (UiKit.Paper)
-                    {
-                        g2.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                        using (StringFormat sf2 = new StringFormat())
-                        {
-                            sf2.Alignment = StringAlignment.Center;
-                            sf2.LineAlignment = StringAlignment.Center;
-                            sf2.FormatFlags = StringFormatFlags.NoWrap;
-                            sf2.Trimming = StringTrimming.EllipsisCharacter;
-                            using (SolidBrush b2 = new SolidBrush(Color.FromArgb(70, 63, 50)))
-                                g2.DrawString(T("这里还没有内容", "Nothing here yet"), emptyMainFont, b2,
-                                    new RectangleF(cr2.X, cy2 - 14, cr2.Width, 24), sf2);
-                            if (cr2.Height >= 70)
-                            {
-                                using (SolidBrush b3 = new SolidBrush(Color.FromArgb(104, 94, 78)))
-                                    g2.DrawString(T("按上方的操作开始，结果会出现在这里", "Run the action above and results show up here"), emptySubFont, b3,
-                                        new RectangleF(cr2.X, cy2 + 12, cr2.Width, 20), sf2);
-                            }
-                        }
-                    }
-                    else
-                    {
-                    Color emptyInk = UiKit.Current.Light ? Color.FromArgb(70, 63, 50) : Color.FromArgb(196, 208, 222);
-                    Color emptySub = UiKit.Current.Light ? Color.FromArgb(108, 98, 82) : Color.FromArgb(150, 164, 180);
-                    TextRenderer.DrawText(g2, T("这里还没有内容", "Nothing here yet"), emptyMainFont,
-                        new Rectangle(cr2.X, cy2 - 14, cr2.Width, 24), emptyInk,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-                    if (cr2.Height >= 70)
-                        TextRenderer.DrawText(g2, T("按上方的操作开始，结果会出现在这里", "Run the action above and results show up here"), emptySubFont,
-                            new Rectangle(cr2.X, cy2 + 12, cr2.Width, 20), emptySub,
-                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-                    }
+                    EmptyState.Draw(g2, cover.ClientRectangle, emptyTitle, emptyHint);
                 }
                 catch (Exception dg4872_1) { Diag.Swallow("MainForm.Ui.cs:3518", dg4872_1); }
             };
@@ -4388,6 +4352,88 @@ namespace ShutdownTool
                 }
             }
             finally { g.Restore(st); }
+        }
+    }
+
+    // v20.6：全应用统一的"列表空态"绘制。
+    // 之前 MakeDarkList 里内联了一套、各页又零散写了几套，字号/留白/对比度各不相同。
+    // 这里收成一个入口：圆角空表图标 + 主文 + 副文，深墨与纸感两套配色一次定好。
+    static class EmptyState
+    {
+        static readonly Font FMain = new Font("Microsoft YaHei UI", 12F, FontStyle.Bold);
+        static readonly Font FSub = new Font("Microsoft YaHei UI", 8.5F);
+
+        public static void Draw(Graphics g, Rectangle cr, string title, string hint)
+        {
+            try
+            {
+                if (cr.Width < 40 || cr.Height < 40) return;
+                bool paper = UiKit.Paper;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+
+                int cx = cr.X + cr.Width / 2;
+
+                string t = string.IsNullOrEmpty(title) ? Lang.T("这里还没有内容", "Nothing here yet") : title;
+                string h = string.IsNullOrEmpty(hint) ? Lang.T("按上方的操作开始，结果会出现在这里", "Run the action above and results show up here") : hint;
+
+                // v20.6：改成"整块上下居中"的堆叠布局。原来图标钉在 cy-56，空面板只有一百来像素时
+                // 图标被顶到框外看不见（矮列表干脆只剩两行字）。现在按可用高度决定画几件、再整体居中。
+                bool showIcon = cr.Height >= 88;
+                bool showHint = cr.Height >= 60;
+                int hIcon = showIcon ? 24 : 0;
+                int gapIcon = showIcon ? 8 : 0;
+                int hTitle = 22;
+                int gapLine = 2;
+                int hHint = showHint ? 18 : 0;
+                int total = hIcon + gapIcon + hTitle + (hHint > 0 ? gapLine + hHint : 0);
+                int y0 = cr.Y + (cr.Height - total) / 2;
+                if (y0 < cr.Y + 4) y0 = cr.Y + 4;
+                int iy = y0;
+                int ty = y0 + hIcon + gapIcon;
+                int hy = ty + hTitle + gapLine;
+
+                if (showIcon)
+                {
+                    int iw = 32, ih = 24;
+                    Rectangle ib = new Rectangle(cx - iw / 2, iy, iw, ih);
+                    using (GraphicsPath ip = UiKit.RoundedPath(ib, 6))
+                    using (Pen bp = new Pen(paper ? Color.FromArgb(96, 120, 104, 82) : UiKit.AA(78, 152, 168, 194), 1.2f))
+                        g.DrawPath(bp, ip);
+                    using (Pen ln = new Pen(paper ? Color.FromArgb(70, 120, 104, 82) : UiKit.AA(52, 152, 168, 194), 1f))
+                    {
+                        g.DrawLine(ln, ib.Left + 7, ib.Top + 8, ib.Right - 7, ib.Top + 8);
+                        g.DrawLine(ln, ib.Left + 7, ib.Top + 12, ib.Right - 11, ib.Top + 12);
+                        g.DrawLine(ln, ib.Left + 7, ib.Top + 16, ib.Right - 15, ib.Top + 16);
+                    }
+                }
+
+                if (paper)
+                {
+                    using (StringFormat sf = new StringFormat())
+                    {
+                        sf.Alignment = StringAlignment.Center;
+                        sf.LineAlignment = StringAlignment.Center;
+                        sf.FormatFlags = StringFormatFlags.NoWrap;
+                        sf.Trimming = StringTrimming.EllipsisCharacter;
+                        using (SolidBrush b1 = new SolidBrush(Color.FromArgb(70, 63, 50)))
+                            g.DrawString(t, FMain, b1, new RectangleF(cr.X, ty, cr.Width, hTitle), sf);
+                        if (showHint)
+                            using (SolidBrush b2 = new SolidBrush(Color.FromArgb(104, 94, 78)))
+                                g.DrawString(h, FSub, b2, new RectangleF(cr.X, hy, cr.Width, hHint), sf);
+                    }
+                    return;
+                }
+
+                Color ink = UiKit.Current.Light ? Color.FromArgb(70, 63, 50) : Color.FromArgb(196, 208, 222);
+                Color sub = UiKit.Current.Light ? Color.FromArgb(108, 98, 82) : Color.FromArgb(150, 164, 180);
+                TextRenderer.DrawText(g, t, FMain, new Rectangle(cr.X, ty, cr.Width, hTitle), ink,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                if (showHint)
+                    TextRenderer.DrawText(g, h, FSub, new Rectangle(cr.X, hy, cr.Width, hHint), sub,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+            }
+            catch (Exception ex) { Diag.Swallow("EmptyState.cs:draw", ex); }
         }
     }
 
@@ -4851,6 +4897,13 @@ namespace ShutdownTool
     // 这样自定义壁纸、浅色页面、高 DPI 缩放都不会把侧栏洗成灰白。
     class SidePanel : Panel
     {
+        // v20.5：底色缓存。侧栏里二十来个透明子控件每帧都要"擦一遍父背景"，
+        // 而父背景是渐变 + 两团光晕 + 材质噪点 + 顶部高光 + 两条描边，
+        // 手风琴展开时等于每帧重画十几次这套东西。现在只在尺寸/主题变化时烘焙一次，之后一律位图平移。
+        Bitmap bgCache;
+        Size bgCacheSize = Size.Empty;
+        int bgCacheKey;
+
         public SidePanel()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
@@ -4862,23 +4915,63 @@ namespace ShutdownTool
         {
             Rectangle rc = ClientRectangle;
             if (rc.Width <= 0 || rc.Height <= 0) return;
+            try
+            {
+                ThemeProfile cur = UiKit.Current;
+                int key = 17;
+                key = key * 31 + cur.SideTop.ToArgb();
+                key = key * 31 + cur.SideBottom.ToArgb();
+                key = key * 31 + cur.AuraA.ToArgb();
+                key = key * 31 + cur.AuraB.ToArgb();
+                key = key * 31 + cur.Ink.ToArgb();
+                key = key * 31 + cur.BorderSoft.ToArgb();
+                key = key * 31 + (cur.Light ? 1 : 2);
+                if (bgCache == null || bgCacheSize != rc.Size || bgCacheKey != key)
+                {
+                    if (bgCache != null) { try { bgCache.Dispose(); } catch (Exception dgbc0) { Diag.Swallow("SidePanel.cs:bgdisp", dgbc0); } }
+                    bgCache = new Bitmap(Math.Max(1, rc.Width), Math.Max(1, rc.Height));
+                    using (Graphics bg = Graphics.FromImage(bgCache))
+                        PaintSideBg(bg, new Rectangle(0, 0, rc.Width, rc.Height));
+                    bgCacheSize = rc.Size;
+                    bgCacheKey = key;
+                }
+                e.Graphics.DrawImage(bgCache, rc, rc, GraphicsUnit.Pixel);
+                return;
+            }
+            catch (Exception dgbc1) { Diag.Swallow("SidePanel.cs:bgcache", dgbc1); }
+            PaintSideBg(e.Graphics, rc);
+        }
+
+        // 原来 OnPaintBackground 的绘制体，抽出来给缓存烘焙和兜底共用
+        void PaintSideBg(Graphics e0, Rectangle rc)
+        {
+            Graphics e = e0;
             ThemeProfile tp = UiKit.Current;
             using (LinearGradientBrush b = new LinearGradientBrush(rc, tp.SideTop, tp.SideBottom, 90f))
-                e.Graphics.FillRectangle(b, rc);
+                e.FillRectangle(b, rc);
             // 侧栏与页面共用同一套液态折射，不再保留旧纸感的暖棕立柱。
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            UiKit.Orb(e.Graphics, rc.Width + 18, 96, 190, tp.AuraA, tp.Light ? 40 : 58);
-            UiKit.Orb(e.Graphics, -8, rc.Height * 0.72f, 170, tp.AuraB, tp.Light ? 32 : 46);
-            UiKit.MaterialTexture(e.Graphics, rc, tp, 1f);
+            e.SmoothingMode = SmoothingMode.AntiAlias;
+            UiKit.Orb(e, rc.Width + 18, 96, 190, tp.AuraA, tp.Light ? 40 : 58);
+            UiKit.Orb(e, -8, rc.Height * 0.72f, 170, tp.AuraB, tp.Light ? 32 : 46);
+            UiKit.MaterialTexture(e, rc, tp, 1f);
             Rectangle band = new Rectangle(-rc.Width / 2, 0, rc.Width * 2, Math.Max(120, rc.Height / 5));
             using (LinearGradientBrush sh = new LinearGradientBrush(band,
                 Color.FromArgb(0, 255, 255, 255),
                 Color.FromArgb(tp.Light ? 18 : 22, 255, 255, 255), 90f))
-                e.Graphics.FillRectangle(sh, band);
+                e.FillRectangle(sh, band);
             using (Pen ar = new Pen(Color.FromArgb(46, tp.Light ? tp.AuraA : tp.BorderSoft), 1f))
-                e.Graphics.DrawLine(ar, rc.Width - 1, 0, rc.Width - 1, rc.Height);
+                e.DrawLine(ar, rc.Width - 1, 0, rc.Width - 1, rc.Height);
             using (Pen gl = new Pen(Color.FromArgb(38, tp.Ink), 1f))
-                e.Graphics.DrawLine(gl, 0, 0, 0, rc.Height);
+                e.DrawLine(gl, 0, 0, 0, rc.Height);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                if (bgCache != null) { try { bgCache.Dispose(); } catch (Exception dgbc2) { Diag.Swallow("SidePanel.cs:dispose", dgbc2); } bgCache = null; }
+            }
+            base.Dispose(disposing);
         }
 
         protected override void OnPaint(PaintEventArgs e)

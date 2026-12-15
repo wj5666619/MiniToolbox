@@ -146,6 +146,12 @@ namespace ShutdownTool
                         g.FillRectangle(ab, 4, y + 8, 3, RowH - 16);
                     tx = 14;
                 }
+                else if (it.Recent)
+                {
+                    // v20.6：最近用过的条目加一条低对比强调线，搜索态下也能一眼认出"这条我常用"
+                    using (SolidBrush rb = new SolidBrush(light ? Color.FromArgb(198, 168, 112) : UiKit.A(90, 168, 132)))
+                        g.FillRectangle(rb, 4, y + 10, 2, RowH - 20);
+                }
                 string title = en ? it.En : it.Zh;
                 Color fg = light ? Color.FromArgb(32, 28, 24)
                     : (s2 ? Color.White : (it.Intent ? UiKit.A(150, 200, 255) : UiKit.A(210, 220, 234)));
