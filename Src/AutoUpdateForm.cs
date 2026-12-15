@@ -149,7 +149,9 @@ namespace ShutdownTool
                 using (UpdateForm uf = new UpdateForm(en))
                 {
                     uf.autoRun = true;
-                    MainForm.OpenToolAny(uf);
+                    // v20.8.3：更新界面是独立弹窗窗口，直接弹在这层上面
+                    try { uf.ShowDialog(this); }
+                    catch (Exception ex2) { Diag.Swallow("AutoUpdateForm.cs:showdlg", ex2); }
                 }
                 lblLast.Text = AutoUpdateCfg.LastText();
             };

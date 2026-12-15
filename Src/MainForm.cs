@@ -9732,7 +9732,11 @@ namespace ShutdownTool
         {
             try
             {
-                UpdateForm uf = new UpdateForm(langEn); uf.FormClosed += delegate { try { ApplyPendingJump(); } catch (Exception dgJmp) { Diag.Swallow("MainForm.cs:jmp", dgJmp); } }; OpenTool(uf);
+                using (UpdateForm uf = new UpdateForm(langEn))
+                {
+                    uf.ShowDialog(this);
+                }
+                try { ApplyPendingJump(); } catch (Exception dgJmp) { Diag.Swallow("MainForm.cs:jmp", dgJmp); }
             }
             catch (Exception ex)
             {
@@ -13796,7 +13800,19 @@ namespace ShutdownTool
 
         void ShowAbout()
         {
-            UpdateForm uf = new UpdateForm(langEn); uf.FormClosed += delegate { try { ApplyPendingJump(); } catch (Exception dgJmp) { Diag.Swallow("MainForm.cs:jmp", dgJmp); } }; OpenTool(uf);
+            // v20.8.3：更新界面回到独立弹窗窗口（自己一条标题栏，居中弹在主窗口上）
+            try
+            {
+                using (UpdateForm uf = new UpdateForm(langEn))
+                {
+                    uf.ShowDialog(this);
+                }
+                try { ApplyPendingJump(); } catch (Exception dgJmp) { Diag.Swallow("MainForm.cs:jmp", dgJmp); }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, T("打开更新窗口失败：", "Failed to open updater: ") + ex.Message, "栖岚匣", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         // 关于页六格胶囊：点了先关窗，这里接着把主界面切到那一页

@@ -20,13 +20,11 @@ using Accessibility;
 
 namespace ShutdownTool
 {
-    // v20.8.1：实现 IToolPage，进坞后按「页面」呈现（没有自带标题栏和托底卡，铺满内容区）
-    class UpdateForm : Form, IToolPage
+    // v20.8.3：改回「独立弹窗窗口」——自己一条标题栏，居中弹在主窗口上，不再塞进工具坞当内嵌页
+    class UpdateForm : Form
     {
         bool en;
         Panel pageBar;
-        int[] pageOrigLeft;
-        int pageShifted = int.MinValue;
         internal bool autoRun = false;
         internal bool autoYes = false;
         const string APP_VER = UiKit.VER;
@@ -39,6 +37,15 @@ namespace ShutdownTool
         Label lblState;
         Panel stateDot;
         Button btnCheck;
+        // v20.8.3：更新确认 / 进度 / 失败全部收进页内的更新卡，不再弹系统对话框
+        Panel updCard;
+        Label updTitle, updSub, updState;
+        TextBox updNotes;
+        DlBar updBar;
+        RoundBtn updGo, updAlt, updLater;
+        Action updGoAct, updAltAct;
+        string pendUrl = "", pendVer = "", pendHash = "", pendNotes = "";
+        long pendSize;
         // v20.3：更新下载改为可续传、可取消，并加一条细进度条
         DlBar pbDl;
         bool dlActive, dlCancel;
@@ -55,30 +62,9 @@ namespace ShutdownTool
             Close();
         }
 
-        // 入坞成页面：藏掉自带标题栏（主窗页头已经写了页名），内容列居中，
-        // 底色跟页面一致——这样看起来就是主窗口里的一页，而不是页里浮着一个对话框
-        public void OnToolPageHosted(int bodyW, int bodyH)
-        {
-            try
-            {
-                if (pageBar != null) pageBar.Visible = false;
-                BackColor = UiKit.Paper ? UiKit.PaperBg : UiKit.Current.BgBottom;
-                if (pageOrigLeft == null)
-                {
-                    pageOrigLeft = new int[Controls.Count];
-                    for (int i = 0; i < Controls.Count; i++) pageOrigLeft[i] = Controls[i].Left;
-                }
-                // 窗宽变化就按原始左边距重新居中，避免反复拖动后内容偏到一边
-                int shift = bodyW > 660 ? (bodyW - 640) / 2 : 0;
-                if (shift != pageShifted)
-                {
-                    for (int i = 0; i < Controls.Count && i < pageOrigLeft.Length; i++)
-                        Controls[i].Left = pageOrigLeft[i] + shift;
-                    pageShifted = shift;
-                }
-            }
-            catch (Exception ex) { Diag.Swallow("UpdateForm.cs:pagehost", ex); }
-        }
+        // 入坞成页面（v20.8.1 的形态）——v20.8.3 改回独立弹窗窗口后不再使用，
+        // 保留注释说明历史：真正走的是窗体自己的标题栏 + ShowDialog。
+        void PageHostedUnused() { }
 
         void GlassCard(object sender, PaintEventArgs e, Color top, Color bot)
         {
@@ -574,6 +560,9 @@ namespace ShutdownTool
             {
                 // 下载中这枚按钮变成「取消」，再点一次就中断当前下载（已下部分保留，可续传）
                 if (dlActive) { dlCancel = true; btnCheck.Enabled = false; btnCheck.Text = T("正在取消…", "Cancelling..."); return; }
+                // 已经查到了新版本：再点就重新展开页内更新卡（不重复联网）
+                if (pendUrl.Length > 0 && pendVer.Length > 0) { UpdAsk(pendVer, pendNotes, pendUrl, pendSize, pendHash); return; }
+                pendVer = ""; pendUrl = ""; pendNotes = "";
                 CheckUpdate();
             };
             ver.Controls.Add(btnCheck);
@@ -635,12 +624,213 @@ namespace ShutdownTool
             note.Location = new Point(18, 556);
             note.AutoSize = true;
             Controls.Add(note);
+            BuildUpdCard();
             KeyDown += (s2, e2) =>
             {
                 if (e2.KeyCode != Keys.Escape) return;
                 if (logHost != null) { HideInlineLog(); e2.Handled = true; return; }
                 Close();
             };
+        }
+
+        // v20.8.3：页内更新卡。确认、进度、失败三种状态共用这一张卡，
+        // 全程不弹系统对话框——视觉上就是这一页里展开了一块更新区。
+        void BuildUpdCard()
+        {
+            updCard = new Panel();
+            updCard.Location = new Point(16, 58);
+            updCard.Size = new Size(608, 522);
+            updCard.BackColor = UiKit.A(25, 29, 37);
+            updCard.Paint += (s2, e2) => GlassCard(s2, e2, UiKit.A(42, 48, 60), UiKit.A(24, 28, 35));
+            updCard.Visible = false;
+            Controls.Add(updCard);
+
+            updTitle = new Label();
+            updTitle.Text = T("发现新版本", "New version");
+            updTitle.ForeColor = UiKit.A(242, 246, 252);
+            updTitle.Font = new Font("Microsoft YaHei UI", 14F, FontStyle.Bold);
+            updTitle.BackColor = Color.Transparent;
+            updTitle.Location = new Point(24, 20);
+            updTitle.AutoSize = true;
+            updCard.Controls.Add(updTitle);
+
+            updSub = new Label();
+            updSub.Text = "";
+            updSub.ForeColor = UiKit.A(146, 158, 176);
+            updSub.Font = new Font("Microsoft YaHei UI", 8.5F);
+            updSub.BackColor = Color.Transparent;
+            updSub.Location = new Point(25, 52);
+            updSub.AutoSize = true;
+            updCard.Controls.Add(updSub);
+
+            updNotes = new TextBox();
+            updNotes.Multiline = true;
+            updNotes.ReadOnly = true;
+            updNotes.ScrollBars = ScrollBars.Vertical;
+            updNotes.BorderStyle = BorderStyle.None;
+            updNotes.BackColor = UiKit.A(19, 23, 30);
+            updNotes.ForeColor = UiKit.A(200, 210, 224);
+            updNotes.Font = new Font("Microsoft YaHei UI", 9F);
+            updNotes.Location = new Point(24, 78);
+            updNotes.Size = new Size(560, 296);
+            try { DarkScrollBar.Attach(updNotes); DarkScrollBar.HideHorz(updNotes); }
+            catch (Exception dgNotesSb) { Diag.Swallow("UpdateForm.cs:notessb", dgNotesSb); }
+            updCard.Controls.Add(updNotes);
+
+            updBar = new DlBar();
+            updBar.Location = new Point(24, 386);
+            updBar.Size = new Size(560, 6);
+            updBar.BackColor = Color.Transparent;
+            updBar.Visible = false;
+            updCard.Controls.Add(updBar);
+
+            updState = new Label();
+            updState.Text = "";
+            updState.ForeColor = UiKit.A(200, 210, 224);
+            updState.Font = new Font("Microsoft YaHei UI", 8.5F);
+            updState.BackColor = Color.Transparent;
+            updState.Location = new Point(24, 400);
+            updState.Size = new Size(560, 42);
+            updCard.Controls.Add(updState);
+
+            updAlt = new RoundBtn(UiKit.A(44, 52, 66), UiKit.A(226, 232, 240));
+            updAlt.Font = new Font("Microsoft YaHei UI", 8.5F);
+            updAlt.Location = new Point(232, 452);
+            updAlt.Size = new Size(112, 34);
+            updAlt.Visible = false;
+            updAlt.Click += delegate { Action a = updAltAct; if (a != null) a(); };
+            updCard.Controls.Add(updAlt);
+
+            updGo = new RoundBtn(UiKit.Current.Accent, UiKit.Current.AccentInk);
+            updGo.Font = new Font("Microsoft YaHei UI", 8.5F);
+            updGo.Location = new Point(352, 452);
+            updGo.Size = new Size(112, 34);
+            updGo.Click += delegate { Action a = updGoAct; if (a != null) a(); };
+            updCard.Controls.Add(updGo);
+
+            updLater = new RoundBtn(UiKit.A(36, 42, 54), UiKit.A(190, 200, 216));
+            updLater.Text = T("稍后", "Later");
+            updLater.Font = new Font("Microsoft YaHei UI", 8.5F);
+            updLater.Location = new Point(472, 452);
+            updLater.Size = new Size(112, 34);
+            updLater.Click += delegate
+            {
+                updCard.Visible = false;
+                if (pendVer.Length > 0)
+                {
+                    lblState.ForeColor = UiKit.A(250, 190, 90);
+                    lblState.Text = T("发现新版本 v" + pendVer + "，点右侧按钮随时更新", "v" + pendVer + " available — update any time");
+                }
+                btnCheck.Text = T("下载并更新", "Download & update");
+            };
+            updCard.Controls.Add(updLater);
+        }
+
+        // 状态一：问要不要更新（说明直接展开在卡里，不用对话框）
+        void UpdAsk(string ver, string notes, string url, long size, string hash)
+        {
+            pendUrl = url ?? ""; pendVer = ver ?? ""; pendSize = size; pendHash = hash ?? "";
+            pendNotes = notes ?? "";
+            updNotes.Text = pendNotes.Trim().Length > 0 ? CrLf(pendNotes) : T("这个版本没有附带更新说明。", "No release notes for this version.");
+            updNotes.Visible = true;
+            updBar.Visible = false;
+            updTitle.Text = T("发现新版本 v" + ver, "New version v" + ver);
+            updSub.Text = T("更新包 " + Mb(size) + " · 下载完成后自动替换并重启", "Package " + Mb(size) + " · applies and restarts automatically");
+            updState.ForeColor = UiKit.A(200, 210, 224);
+            updState.Text = T("要现在下载并更新吗？", "Download and update now?");
+            updGo.Text = T("下载并更新", "Download"); updGo.Enabled = true; updGo.Visible = true;
+            updAlt.Visible = false;
+            updLater.Visible = true;
+            updGoAct = delegate { UpdBusy(); DownloadAndApply(pendUrl, pendSize, pendVer, pendHash); };
+            updAltAct = null;
+            updCard.Visible = true;
+            updCard.BringToFront();
+        }
+
+        // 状态二：下载中（进度条和文字都在卡里）
+        void UpdBusy()
+        {
+            updNotes.Visible = false;
+            updBar.Visible = true;
+            updBar.Value = 0;
+            updBar.Invalidate();
+            updTitle.Text = T("正在更新到 v" + pendVer, "Updating to v" + pendVer);
+            updSub.Text = T("下载完成后会自动替换并重启栖岚匣", "The app restarts automatically once downloaded");
+            updState.ForeColor = UiKit.A(200, 210, 224);
+            updState.Text = T("正在连接更新源…", "Connecting…");
+            updGo.Text = T("取消", "Cancel");
+            updGo.Enabled = true;
+            updGoAct = delegate
+            {
+                dlCancel = true;
+                updGo.Enabled = false;
+                updGo.Text = T("正在取消…", "Cancelling…");
+            };
+            updAlt.Visible = false;
+            updLater.Visible = false;
+            updCard.Visible = true;
+            updCard.BringToFront();
+        }
+
+        // 状态三：失败（三条退路都在卡里点，不再弹对话框）
+        void UpdFailed(string headline, string detail)
+        {
+            updNotes.Visible = true;
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine(headline);
+            if (detail != null && detail.Trim().Length > 0)
+            {
+                string d = detail.Trim();
+                if (d.Length > 1400) d = d.Substring(0, 1400) + "\n…";
+                sb.AppendLine("");
+                sb.AppendLine(d);
+            }
+            updNotes.Text = sb.ToString();
+            updBar.Visible = false;
+            updTitle.Text = T("更新没有完成", "Update did not finish");
+            updSub.Text = T("可以换本地安装包，或去发布页手动下载", "Use a local package, or grab it from Releases");
+            updState.ForeColor = UiKit.A(255, 140, 140);
+            updState.Text = headline;
+            updGo.Text = T("选本地安装包", "Local package"); updGo.Enabled = true; updGo.Visible = true;
+            updGoAct = delegate { updCard.Visible = false; LocalUpdate(); };
+            updAlt.Visible = true;
+            updAlt.Text = T("打开发布页", "Releases");
+            updAltAct = delegate { OpenReleasesPage(); };
+            updLater.Visible = true;
+            updLater.Text = T("稍后", "Later");
+            updCard.Visible = true;
+            updCard.BringToFront();
+        }
+
+        // TextBox 只认 \r\n，清单里的说明是 \n 分隔的，直接塞进去会连成一行
+        static string CrLf(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            return s.Replace("\r\n", "\n").Replace("\r", "\n").Replace("\n", "\r\n");
+        }
+
+        void OpenReleasesPage()
+        {
+            try
+            {
+                string u = "https://github.com/wj5666619/MiniToolbox/releases";
+                try
+                {
+                    string baseUrl = UpdateSourceUrl();
+                    int i = baseUrl.IndexOf("github.com/", StringComparison.OrdinalIgnoreCase);
+                    if (i > 0)
+                    {
+                        string repo = baseUrl.Substring(i);
+                        repo = repo.Replace("/tree/", "/").Replace("/blob/", "/");
+                        int cut = repo.IndexOf("/main", StringComparison.OrdinalIgnoreCase);
+                        if (cut > 0) repo = repo.Substring(0, cut);
+                        u = "https://" + repo + "/releases";
+                    }
+                }
+                catch (Exception dgRel) { Diag.Swallow("UpdateForm.cs:rel", dgRel); }
+                Process.Start(u);
+            }
+            catch (Exception ex) { Diag.Swallow("UpdateForm.cs:relopen", ex); }
         }
 
         void UpdateSourceLine(Label lb)
@@ -825,13 +1015,8 @@ namespace ShutdownTool
                         stateDot.Invalidate();
                         btnCheck.Text = T("检查更新", "Check for updates");
                         btnCheck.Enabled = true;
-                        if (autoYes || MessageBox.Show(this,
-                            T("发现新版本 v" + ver + "\n\n" + (notes.Length > 0 ? notes + "\n\n" : "") + "更新已准备就绪。现在下载并在软件内完成更新？下载完成后会自动替换并重启栖岚匣。",
-                              "New version v" + ver + " is ready.\n\n" + notes + "\n\nDownload and update in-app now? The app will restart automatically after the download."),
-                            T("软件更新", "Update"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                        {
-                            DownloadAndApply(url, expectSize, ver, expectHash);
-                        }
+                        if (autoYes) DownloadAndApply(url, expectSize, ver, expectHash);
+                        else UpdAsk(ver, notes, url, expectSize, expectHash);
                         return;
                     }
                     lblState.Text = T("在线源：当前已是最新版本", "Online: up to date");
@@ -857,11 +1042,22 @@ namespace ShutdownTool
                         lblState.ForeColor = UiKit.A(250, 190, 90);
                         stateDot.BackColor = UiKit.A(250, 190, 90);
                         stateDot.Invalidate();
-                        if (MessageBox.Show(this, T("检测到同目录的安装程序比当前程序新。\n\n更新已准备就绪。现在打开它进行覆盖安装？", "A newer installer was found next to the app.\n\nUpdate ready. Run it now?"),
-                            T("检查更新", "Check"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                        {
-                            try { Process.Start(inst); Close(); } catch (Exception dg732_1) { Diag.Swallow("UpdateForm.cs:732", dg732_1); }
-                        }
+                        // 同目录有更新的安装包：同样在页内问，不弹对话框
+                        pendUrl = ""; pendVer = ""; pendSize = 0; pendHash = "";
+                        updNotes.Visible = true;
+                        updNotes.Text = T("程序目录里有比当前程序更新的安装程序：\n" + inst,
+                            "A newer installer sits next to the app:\n" + inst);
+                        updBar.Visible = false;
+                        updTitle.Text = T("发现更新的安装包", "Newer installer found");
+                        updSub.Text = T("可以现在用它覆盖安装，原有配置会保留", "Run it now to update; your config is kept");
+                        updState.ForeColor = UiKit.A(200, 210, 224);
+                        updState.Text = T("要现在覆盖安装吗？", "Run the installer now?");
+                        updGo.Text = T("打开安装包", "Run installer"); updGo.Enabled = true; updGo.Visible = true;
+                        updGoAct = delegate { try { Process.Start(inst); Close(); } catch (Exception dgLoc) { Diag.Swallow("UpdateForm.cs:locinst", dgLoc); } };
+                        updAlt.Visible = false;
+                        updLater.Visible = true;
+                        updCard.Visible = true;
+                        updCard.BringToFront();
                     }
                     else
                     {
@@ -1293,7 +1489,12 @@ namespace ShutdownTool
 
             if (File.Exists(url))
             {
-                try { File.Copy(url, tmp, true); } catch (Exception ex) { MessageBox.Show(this, "更新文件复制失败：" + ex.Message); return; }
+                try { File.Copy(url, tmp, true); }
+                catch (Exception ex)
+                {
+                    UpdFailed("更新文件复制失败", ex.Message);
+                    return;
+                }
                 ApplyUpdate(tmp, expectSize, expectHash);
                 return;
             }
@@ -1362,6 +1563,21 @@ namespace ShutdownTool
                 lblState.ForeColor = UiKit.A(160, 172, 190);
                 lblState.Text = T("已取消下载，已下载的部分会保留，下次从断点续传。",
                                   "Cancelled — the partial download is kept and will resume next time.");
+                if (updCard != null && updCard.Visible)
+                {
+                    updNotes.Visible = true;
+                    updNotes.Text = T("已取消这次下载。已下载的部分会保留，下次点「下载并更新」从断点续传。",
+                        "Cancelled. The partial download is kept and resumes next time.");
+                    updBar.Visible = false;
+                    updState.ForeColor = UiKit.A(180, 190, 206);
+                    updState.Text = T("已取消，随时可以继续", "Cancelled — you can resume any time");
+                    updGo.Text = T("继续下载", "Resume");
+                    updGo.Enabled = true;
+                    updGo.Visible = true;
+                    updGoAct = delegate { UpdBusy(); DownloadAndApply(pendUrl, pendSize, pendVer, pendHash); };
+                    updAlt.Visible = false;
+                    updLater.Visible = true;
+                }
                 return;
             }
 
@@ -1372,12 +1588,13 @@ namespace ShutdownTool
                 string inst = Path.Combine(dir, "小工具箱_安装程序.exe");
                 if (File.Exists(inst))
                 {
-                    if (MessageBox.Show(this, T("在线下载失败（" + lastErr + "）。\n\n程序目录里有安装包，要用它覆盖安装到新版吗？",
-                        "Online download failed (" + lastErr + ").\n\nA local installer is available — run it to update?"),
-                        T("软件更新", "Update"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                    {
-                        try { Process.Start(inst); Close(); return; } catch (Exception dg1204_1) { Diag.Swallow("UpdateForm.cs:1204", dg1204_1); }
-                    }
+                    // 有本地安装包就先给卡里的那条退路（不再弹确认框）
+                    UpdFailed("在线下载失败：" + lastErr, T("程序目录里有安装包，可以直接用它覆盖安装到新版。\n\n试过的源：",
+                        "A local installer is available — use it to update.\n\nSources tried:") + "\n" + tried);
+                    updGo.Text = T("用它覆盖安装", "Run installer");
+                    updGoAct = delegate { try { Process.Start(inst); Close(); } catch (Exception dg1204_1) { Diag.Swallow("UpdateForm.cs:1204", dg1204_1); } };
+                    lblState.Text = T("下载失败，可换本地安装包更新", "Download failed — use a local installer");
+                    return;
                 }
                 HandleUpdateFail("下载失败：" + lastErr + "\n（试过的源：" + cands.Length + " 个）", tried.ToString(), ver);
             }
@@ -1402,6 +1619,15 @@ namespace ShutdownTool
                 string eta = st.EtaSeconds > 0 ? (" · " + T("剩 " + st.EtaSeconds + " 秒", st.EtaSeconds + "s left")) : "";
                 if (speed.Length > 0) body += " · " + speed;
                 lblState.Text = T("正在下载更新… ", "Downloading… ") + body + eta + " · " + idx + "/" + total;
+                if (updCard != null && updCard.Visible)
+                {
+                    if (updBar != null)
+                    {
+                        if (st.Percent >= 0) updBar.Value = st.Percent / 100.0;
+                        updBar.Invalidate();
+                    }
+                    updState.Text = T("正在下载 v" + pendVer + " · ", "Downloading v" + pendVer + " · ") + body + eta;
+                }
                 Application.DoEvents();
             }
             catch (Exception dgTick) { Diag.Swallow("UpdateForm.cs:dltick", dgTick); }
@@ -1415,6 +1641,14 @@ namespace ShutdownTool
             btnCheck.Text = T("检查更新", "Check for updates");
             lblState.ForeColor = UiKit.A(72, 208, 130);
             lblState.Text = T("更新包已下载并校验通过，正在替换…", "Downloaded and verified — applying…");
+            if (updCard != null && updCard.Visible)
+            {
+                if (updBar != null) { updBar.Value = 1; updBar.Invalidate(); }
+                updState.ForeColor = UiKit.A(72, 208, 130);
+                updState.Text = T("更新包已下载并校验通过，正在替换并重启…", "Verified — applying and restarting…");
+                updGo.Visible = false;
+                updLater.Visible = false;
+            }
             Application.DoEvents();
         }
 
@@ -1431,49 +1665,14 @@ namespace ShutdownTool
         }
 
         // 更新失败的统一出口：给出可诊断信息 + 两条退路（选本地安装包 / 打开发布页）
+        // v20.8.3：改成页内更新卡，不再弹 YesNoCancel 对话框
         void HandleUpdateFail(string headline, string detail, string ver)
         {
             StringBuilder msg = new StringBuilder();
-            msg.AppendLine(headline);
+            if (detail != null && detail.Trim().Length > 0) msg.AppendLine(detail.Trim());
             msg.AppendLine("");
-            if (detail != null && detail.Trim().Length > 0)
-            {
-                string d = detail.Trim();
-                if (d.Length > 900) d = d.Substring(0, 900) + "\n…";
-                msg.AppendLine(d);
-                msg.AppendLine("");
-            }
             msg.AppendLine("常见原因：仓库里还没发布这个版本的安装包（Release 不存在会一直 404），或当前网络连不上 GitHub。");
-            msg.AppendLine("");
-            msg.AppendLine("点「是」= 选一个本地安装包（或新版主程序）直接更新");
-            msg.AppendLine("点「否」= 打开仓库发布页，手动下载后再覆盖安装");
-            msg.AppendLine("点「取消」= 先不更新");
-            DialogResult dr = MessageBox.Show(this, msg.ToString(), T("软件更新", "Update"),
-                MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
-            if (dr == DialogResult.Yes) LocalUpdate();
-            else if (dr == DialogResult.No)
-            {
-                try
-                {
-                    string u = "https://github.com/wj5666619/MiniToolbox/releases";
-                    try
-                    {
-                        string baseUrl = UpdateSourceUrl();
-                        int i = baseUrl.IndexOf("github.com/", StringComparison.OrdinalIgnoreCase);
-                        if (i > 0)
-                        {
-                            string repo = baseUrl.Substring(i);
-                            repo = repo.Replace("/tree/", "/").Replace("/blob/", "/");
-                            int cut = repo.IndexOf("/main", StringComparison.OrdinalIgnoreCase);
-                            if (cut > 0) repo = repo.Substring(0, cut);
-                            u = "https://" + repo + "/releases";
-                        }
-                    }
-                    catch (Exception dg1253_1) { Diag.Swallow("UpdateForm.cs:1253", dg1253_1); }
-                    Process.Start(u);
-                }
-                catch (Exception dg1256_1) { Diag.Swallow("UpdateForm.cs:1256", dg1256_1); }
-            }
+            UpdFailed(headline, msg.ToString());
         }
 
         // 本地更新：挑一个新版主程序或安装包，直接覆盖

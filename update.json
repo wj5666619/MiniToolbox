@@ -1,7 +1,8 @@
 {
-  "version": "20.8.2",
-  "size": 5308688,
-  "sha256": "acdbfc8ada7fa57d2335c49a74e4727797075c132c01046503ef3f102d11961b",
-  "url": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
-  "notes": "v20.8.2：所有小工具进坞时统一收掉自带的标题条与右上角 ✕，只保留坞顶的「← 返回 / Esc / ✕」一套出口；标题条上的工具名会补给页头，不再兜底成「工具」。含 v20.8.1 的「关于 · 软件更新」整页改版。"
+  "version": "20.8.3",
+  "url": "https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.3/MiniToolbox.exe",
+  "size": 5314832,
+  "published": "2026-12-15",
+  "notes": "更新界面改回独立弹窗窗口：更新确认、下载进度与失败处理都在这张窗口里完成。",
+  "sha256": "fcc24f65e3caad297d8c7987545d13970e42fda2c0bfff8032fae6eb704fb317"
 }
