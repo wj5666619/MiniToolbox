@@ -190,6 +190,11 @@
     margin:24px 0 0; text-transform:uppercase;
   }
   .hero-lead{max-width:38em; margin:20px 0 0; font-size:15px; line-height:1.85; color:rgba(11,12,11,.70)}
+  /* 首屏正文只留判断用的三句，长的版本史交给更新日志；这一行是去往那里的门。 */
+  .hero-sub{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 16px; max-width:38em; margin:14px 0 0; font-family:var(--mono); font-size:10px; line-height:1.7; letter-spacing:.04em; color:rgba(11,12,11,.52)}
+  .hero-sub a{color:var(--ink); text-decoration:none; padding-bottom:2px; border-bottom:1px solid rgba(11,12,11,.20); transition:border-color .2s,color .2s}
+  .hero-sub a:hover{border-bottom-color:var(--ink)}
+  .hero-sub span{letter-spacing:.06em}
   .hero-actions{display:flex; gap:12px; margin-top:30px; flex-wrap:wrap}
   /* v19.17：下载决策提示。第一次来的人常在三颗按钮前停住，直接用一句话替他决定。 */
   .hero-pick{display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:16px; font-family:var(--mono); font-size:9px; letter-spacing:.06em; color:rgba(11,12,11,.55)}
