@@ -68,6 +68,7 @@
     <a href="index.html#community">07 开源</a>
     <a href="index.html#download">08 下载</a>
     <a href="release.html" class="active" aria-current="page">09 发布台</a>
+    <a href="store.html">10 开源商店</a>
   </nav>
   <button class="sfx-btn" id="sfxBtn" type="button" aria-pressed="false" aria-label="开启界面音效"><i aria-hidden="true"></i><span>SFX</span></button>
   <a class="hdr-cta" href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe" data-download-link data-track="download">下载 V<span data-ver>20.8.7</span></a>
@@ -83,6 +84,7 @@
   <a href="index.html#community"><small>07</small>开源与安全</a>
   <a href="index.html#download"><small>08</small>下载与部署</a>
   <a href="release.html"><small>09</small>发布台</a>
+  <a href="store.html"><small>10</small>开源商店</a>
 </div>
 
 <main id="main" class="rd-main">
@@ -296,6 +298,60 @@ ziyuanhuishequ/release-downloader"></textarea>
         <span class="rd-merge-tag">MERGE / 本页结论</span>
         <p>把状态、筛选与归档并入栖岚匣的编辑式界面：不新增渐变与像素装饰，只新增一层可验证的发布工作台。</p>
         <a href="#console">回到清单 ↑</a>
+      </div>
+    </section>
+
+    <section class="rd-lineage" id="store" aria-labelledby="rdStoreTitle">
+      <div class="rd-lineage-head">
+        <div>
+          <p class="rd-overline">NEW / MODULE 10 · 开源商店</p>
+          <h2 id="rdStoreTitle">再开一间店：<br>把两家代码托管，<br>摆成能逛的货架。</h2>
+        </div>
+        <p>发布台管的是“这个项目发了什么版本”，开源商店管的是“这堆开源项目里，我要挑哪个”。页面用商城那套卡片墙：一张卡一个项目，语言、星标、分叉、最近更新都摆在明面上，点开抽屉看 README，觉得行就从原站把源码 ZIP 拿走。整页是静态文件，不登录、不中转、不落库。</p>
+      </div>
+
+      <div class="rd-lineage-grid">
+        <article class="rd-lineage-card">
+          <span class="rd-num">01 / GITEE 广场</span>
+          <h3>按组织逛，一个不漏</h3>
+          <p class="rd-from">Gitee 匿名不给全站搜索，那就把大组织的仓库一次摊开。</p>
+          <p>dromara、alibaba、apache、baidu、Tencent、halo-dev、paddlepaddle 七个组织，各自一页最多一百个公开仓库，客户端统一按星标、更新时间或名称重排；贴 <code>owner/repo</code> 能精确直查任意 Gitee 项目。</p>
+          <ul>
+            <li>组织广场 + 精确直查双通道</li>
+            <li>GVP 认证、语言、许可证标注</li>
+            <li>匿名额度按 60 次/小时省着用</li>
+          </ul>
+        </article>
+
+        <article class="rd-lineage-card">
+          <span class="rd-num">02 / GITHUB 检索</span>
+          <h3>要什么，搜什么</h3>
+          <p class="rd-from">全站开放检索，任何公开仓库都能被关键词捞出来。</p>
+          <p>十种语言的胶囊筛选，关键词支持 <code>stars:&gt;5000</code> 这类限定语法；排序可在星标与最近更新之间切换，翻页增量加载，剩余请求次数实时显示在页面顶部。</p>
+          <ul>
+            <li>语言胶囊 + 关键词组合</li>
+            <li>星标 / 最近更新双排序</li>
+            <li>配额余量常驻可见</li>
+          </ul>
+        </article>
+
+        <article class="rd-lineage-card">
+          <span class="rd-num">03 / 选完就取</span>
+          <h3>抽屉里看清，再下载</h3>
+          <p class="rd-from">卡片只负责选，判断放在抽屉里做。</p>
+          <p>点开卡片是元信息网格、完整简介与 README 原文；下载按钮直接指向 gitee.com 或 github.com 的归档接口，浏览器自己取文件。GitHub 那边另外挂了 gh-proxy、ghfast、gh-proxy.org 三条加速前缀，本地拉不动就换一条。</p>
+          <ul>
+            <li>README 原文预览，不改一字</li>
+            <li>ZIP 走原站归档，不经过本站</li>
+            <li>克隆地址一键复制</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="rd-merge">
+        <span class="rd-merge-tag">MODULE 10 / 本页结论</span>
+        <p>一个纯静态的开源货架：两家平台的公开接口直连，浏览器里完成筛选与挑选，源码仍从原站取——不新增服务器，也不替你搬运文件。</p>
+        <a href="store.html">进店看看 ↗</a>
       </div>
     </section>
 

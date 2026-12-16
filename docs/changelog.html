@@ -78,6 +78,19 @@
       <div class="sec-head"><span class="idx">01<br>RELEASES</span><div><h2>近期版本。</h2><p class="sub">按时间倒序；每个版本都保留版本号、主要改动与构建结果。</p></div></div>
       <div class="timeline">
         <article class="release">
+          <div class="meta"><b>WEB</b>2026-12-16<br>官网</div>
+          <div>
+            <h3>开源商店上线 / GitHub + Gitee 商城式浏览</h3>
+            <ul>
+              <li>新增 <a href="store.html">store.html</a>（WEB MODULE 10）：用应用商城的卡片墙浏览公开开源项目，一张卡一个项目，语言、星标、分叉、许可证与最近更新都在卡面上。</li>
+              <li>双源直连：GitHub 走开放检索（关键词 + 十种语言胶囊 + 星标 / 最近更新排序），Gitee 走组织广场（dromara、alibaba、apache、baidu、Tencent、halo-dev、paddlepaddle）加 <code>owner/repo</code> 精确直查；未登录状态不提供 Gitee 全站搜索，页面里写明了这条边界。</li>
+              <li>选中即取：点开卡片是元信息网格、完整简介与 README 原文，下载按钮直接指向 gitee.com / github.com 的归档接口，ZIP 由浏览器从原站取，本站不中转；GitHub 侧另挂 gh-proxy.com、ghfast.top、gh-proxy.org 三条加速前缀。</li>
+              <li>纯静态、无登录、无后端：两家接口都返回 <code>Access-Control-Allow-Origin: *</code>，浏览器可直连，因此不需要任何服务端；本地缓存 15 分钟，Gitee 一次只取两个组织，避开匿名 60 次/小时的限制。</li>
+              <li>发布台导航、首页导航与页脚同步加上「10 开源商店」入口；本次只改网站，程序主版本仍为 v20.8.7。</li>
+            </ul>
+          </div>
+        </article>
+        <article class="release">
           <div class="meta"><b>v20.8.7</b>2026-12-16<br>最新</div>
           <div>
             <h3>更新源国内外都能连 / 并发选源</h3>

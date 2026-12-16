@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>开源商店 Open Store · 栖岚匣 PerchMist</title>
+<meta name="description" content="栖岚匣开源商店：用应用商城的卡片墙浏览 GitHub 与 Gitee 上的公开开源项目，看语言、星标、许可证与更新时间，选中即从原站下载源码 ZIP，无需登录、无需后端。" />
+<meta name="author" content="wj5666619" />
+<meta name="robots" content="index,follow" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://gitee.com; media-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+<link rel="canonical" href="https://wj5666619.github.io/MiniToolbox/store.html" />
+<link rel="license" href="https://github.com/wj5666619/MiniToolbox/blob/main/LICENSE" />
+<link rel="icon" href="assets/favicon.ico?v=1928a" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=1928a" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1928a" />
+<link rel="manifest" href="assets/site.webmanifest?v=1928a" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:site_name" content="栖岚匣 · PerchMist" />
+<meta property="og:title" content="开源商店 Open Store · 像逛应用商城一样逛开源项目" />
+<meta property="og:description" content="卡片墙浏览 GitHub 与 Gitee 公开项目，看星标、语言、许可证，选中直接下源码 ZIP。" />
+<meta property="og:url" content="https://wj5666619.github.io/MiniToolbox/store.html" />
+<meta property="og:image" content="https://wj5666619.github.io/MiniToolbox/assets/og-2086.jpg?v=2086" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="栖岚匣开源商店 Open Store" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="开源商店 Open Store · 栖岚匣" />
+<meta name="twitter:description" content="商城式卡片墙浏览 GitHub / Gitee 开源项目，选中直接下载源码。" />
+<meta name="twitter:image" content="https://wj5666619.github.io/MiniToolbox/assets/og-2086.jpg?v=2086" />
+<meta name="theme-color" content="#d9d6ce" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "开源商店 Open Store",
+  "url": "https://wj5666619.github.io/MiniToolbox/store.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isAccessibleForFree": true,
+  "isPartOf": { "@type": "WebSite", "name": "栖岚匣 PerchMist", "url": "https://wj5666619.github.io/MiniToolbox/" },
+  "description": "用应用商城的卡片墙浏览 GitHub 与 Gitee 的公开开源项目，查看语言、星标、许可证与更新时间，并直接从原站下载源码包。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+}
+</script>
+<link rel="stylesheet" href="assets/site.css?v=1930a" />
+<link rel="stylesheet" href="assets/store.css?v=10" />
+</head>
+<body class="st-page" data-theme="light">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="noise" aria-hidden="true"></div>
+<div class="progress" id="progress"></div>
+
+<header class="site-header" id="siteHeader">
+  <a class="brand" href="index.html" aria-label="栖岚匣首页">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-txt"><b>栖岚匣</b><small>PERCHMIST / TOOLS</small></span>
+  </a>
+  <nav class="navlinks" aria-label="主导航">
+    <a href="index.html#system">02 系统</a>
+    <a href="index.html#matrix">03 能力</a>
+    <a href="index.html#station">04 工具站</a>
+    <a href="index.html#skins">05 主题</a>
+    <a href="index.html#enterprise">06 企业</a>
+    <a href="index.html#community">07 开源</a>
+    <a href="index.html#download">08 下载</a>
+    <a href="release.html">09 发布台</a>
+    <a href="store.html" class="active" aria-current="page">10 开源商店</a>
+  </nav>
+  <button class="sfx-btn" id="sfxBtn" type="button" aria-pressed="false" aria-label="开启界面音效"><i aria-hidden="true"></i><span>SFX</span></button>
+  <a class="hdr-cta" href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe" data-download-link data-track="download">下载 V<span data-ver>20.8.7</span></a>
+  <button class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="index.html#system"><small>02</small>系统</a>
+  <a href="index.html#matrix"><small>03</small>能力矩阵</a>
+  <a href="index.html#station"><small>04</small>工具站 88</a>
+  <a href="index.html#skins"><small>05</small>主题</a>
+  <a href="index.html#enterprise"><small>06</small>企业管控</a>
+  <a href="index.html#community"><small>07</small>开源与安全</a>
+  <a href="index.html#download"><small>08</small>下载与部署</a>
+  <a href="release.html"><small>09</small>发布台</a>
+  <a href="store.html"><small>10</small>开源商店</a>
+</div>
+
+<main id="main" class="st-main">
+  <div class="st-wrap">
+
+    <section class="st-hero" aria-labelledby="stTitle">
+      <div class="st-breadcrumb">
+        <a href="index.html">INDEX</a>
+        <span aria-hidden="true">/</span>
+        <span>WEB MODULE 10</span>
+        <span class="st-live">● OPEN STORE</span>
+      </div>
+
+      <div class="st-hero-inner">
+        <div>
+          <p class="st-kicker">GITHUB + GITEE / STORE VIEW</p>
+          <h1 class="st-title" id="stTitle"><span>OPEN</span><span class="st-outline">STORE</span></h1>
+          <p class="st-title-cn">开源商店</p>
+        </div>
+        <div class="st-copy">
+          <p class="st-overline">CARD WALL / NO LOGIN / NO BACKEND</p>
+          <h2>像逛应用商城那样，<br>把开源项目一页页翻过去。</h2>
+          <p>左边是 Gitee 的组织广场，右边是 GitHub 的全站检索。每张卡就是一次挑选：看清语言、星标、许可证、最近提交，觉得合适就点开抽屉，从原站把源码 ZIP 拿走。整页只有静态文件，不经过任何中转服务器。</p>
+          <div class="st-hero-links">
+            <a class="st-hero-link" href="#shop">开始逛 <span aria-hidden="true">↓</span></a>
+            <a class="st-hero-link" href="release.html">09 发布台 <small>↗</small></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="st-stats" aria-label="开源商店状态概览">
+        <div class="st-stat"><small>PLATFORM / 平台</small><b id="stPlatName">GITEE</b><span>当前数据来源</span></div>
+        <div class="st-stat"><small>ITEMS / 已载入</small><b><span id="stItems">0</span><em>REPOS</em></b><span>当前视图内的项目</span></div>
+        <div class="st-stat"><small>RATE / 配额</small><b id="stRate">—</b><span>接口剩余请求次数</span></div>
+        <div class="st-stat"><small>VIEW / 筛选</small><b id="stView">全部</b><span>分类与排序</span></div>
+      </div>
+    </section>
+
+    <section class="st-shop" id="shop" aria-labelledby="stShellTitle">
+      <div class="st-shell">
+        <div class="st-shell-head">
+          <div class="st-shell-id"><i aria-hidden="true"></i><span id="stShellTitle">MT / OPEN STORE<span class="st-shell-suffix"> · MODULE 10</span></span></div>
+          <div class="st-status" id="stStatus" data-state="idle" role="status" aria-live="polite">
+            <span class="st-status-dot" aria-hidden="true"></span><span id="stStatusText">READY</span>
+          </div>
+        </div>
+
+        <div class="st-tools">
+          <div class="st-row">
+            <span class="st-row-label">平台</span>
+            <div class="st-tabs" role="tablist" aria-label="选择平台">
+              <button class="st-tab" id="stTabGitee" role="tab" aria-selected="true" type="button"><i>01</i><b>Gitee 广场</b></button>
+              <button class="st-tab" id="stTabGithub" role="tab" aria-selected="false" type="button"><i>02</i><b>GitHub 检索</b></button>
+            </div>
+            <label class="st-search">
+              <input id="stQuery" type="search" autocomplete="off" spellcheck="false" placeholder="搜关键词，或直接贴 owner/repo 回车" aria-label="搜索项目" />
+              <button id="stSearchBtn" type="button">搜索</button>
+            </label>
+            <select class="st-select" id="stSort" aria-label="排序方式">
+              <option value="mix" selected>推荐（星标 · 作者去重）</option>
+              <option value="stars">按星标</option>
+              <option value="updated">按最近更新</option>
+              <option value="name">按名称</option>
+            </select>
+          </div>
+          <div class="st-row">
+            <span class="st-row-label">分类</span>
+            <div class="st-chips" id="stChips" role="group" aria-label="分类筛选"></div>
+          </div>
+        </div>
+
+        <div class="st-grid-wrap">
+          <div class="st-grid" id="stGrid"></div>
+          <div id="stEmpty" hidden></div>
+        </div>
+
+        <div class="st-more">
+          <button class="st-btn" id="stMore" type="button" disabled>加载更多</button>
+          <span class="st-hint" id="stMoreInfo"></span>
+        </div>
+      </div>
+
+      <div class="st-howto">
+        <h2>三件事，看清再下手。</h2>
+        <div class="st-howto-grid">
+          <div class="st-howto-item">
+            <small>01 / 浏览</small>
+            <b>先按分类缩一圈</b>
+            <p>Gitee 侧按组织逛（dromara、alibaba、apache、baidu、Tencent、halo-dev、paddlepaddle），GitHub 侧按语言筛，都支持关键词与星标排序。</p>
+          </div>
+          <div class="st-howto-item">
+            <small>02 / 核对</small>
+            <b>看许可证和更新时间</b>
+            <p>卡片右下角是语言、星标、分叉与许可证；点开抽屉还有最近提交、议题数和 README 原文，够判断能不能用、敢不敢用。</p>
+          </div>
+          <div class="st-howto-item">
+            <small>03 / 取走</small>
+            <b>直接从原站下 ZIP</b>
+            <p>下载链接指向 gitee.com 或 github.com 的归档接口，浏览器直接取；GitHub 还额外给了三个加速前缀，本地拉不动时换一条。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="st-note" style="margin-top:18px">
+        <span aria-hidden="true">!</span>
+        <span><b>关于「所有项目」的边界。</b> GitHub 侧是开放检索，任何公开仓库都能搜到；Gitee 未登录状态下不提供全站搜索（站方限制），所以这里用组织广场 + 精确直查两条路覆盖：贴 <code>owner/repo</code> 能直接定位任意 Gitee 项目，组织广场则把七个大组织的公开仓库一次列全。两边接口都有匿名配额，页面右上角会实时显示剩余次数。</span>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<div class="st-scrim" id="stScrim"></div>
+<aside class="st-drawer" id="stDrawer" role="dialog" aria-modal="true" aria-labelledby="stDTitle" aria-hidden="true">
+  <div class="st-drawer-head">
+    <div class="st-drawer-title">
+      <h3 id="stDTitle">—</h3>
+      <p id="stDSub">—</p>
+    </div>
+    <button class="st-close" id="stDClose" type="button" aria-label="关闭详情">×</button>
+  </div>
+  <div class="st-drawer-body" id="stDBody"></div>
+</aside>
+
+<footer class="site-footer" data-theme="dark">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="index.html" aria-label="回到首页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-txt"><b>栖岚匣</b><small>PERCHMIST / TOOLS</small></span>
+      </a>
+      <p>一台电脑的小事，交给它就行。36 项原生工具，09 资源中枢四页签与墨海 / 霜白 / 云母三套材质，88 个网页工具按需加载，一个 5.1 MB 的 exe。</p>
+    </div>
+    <nav class="foot-nav" aria-label="页脚导航">
+      <a href="index.html#system">系统</a><a href="index.html#matrix">能力</a><a href="index.html#station">工具站</a><a href="index.html#skins">主题</a><a href="index.html#enterprise">企业</a><a href="trust.html">信任中心</a><a href="privacy.html">隐私</a><a href="security.html">安全</a><a href="changelog.html">更新日志</a><a href="index.html#community">开源</a><a href="index.html#download">下载</a><a href="release.html">发布台</a><a href="store.html">开源商店</a>
+    </nav>
+  </div>
+  <div class="foot-legal">
+    <span>© 2026 PERCHMIST / WINDOWS 10–11 / V<span data-ver>20.8.7</span> / MIT</span>
+    <span>独立作品 · 与腾讯无关 · 视觉语言参考工业游戏站点，未使用其素材</span>
+  </div>
+</footer>
+
+<script src="assets/app.js?v=duel2"></script>
+<script src="assets/store.js?v=10"></script>
+</body>
+</html>
