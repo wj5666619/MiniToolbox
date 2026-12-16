@@ -80,11 +80,26 @@
         <article class="release">
           <div class="meta"><b>WEB</b>2026-12-16<br>官网</div>
           <div>
+            <h3>开源商店 · 站内下载与体验打磨</h3>
+            <ul>
+              <li>下载不再把人送出去：抽屉里是一个完整的下载面板，源码 ZIP 与「按版本下载」都在同一处点，不用先落到 github.com / gitee.com 的页面上自己找按钮。</li>
+              <li>新增按版本下载：读各项目的发布记录，列出每个 release 的安装包名、体积与下载量（如 <code>gh_2.107.0_linux_amd64.deb · 15.2 MB</code>），并附该 tag 的源码快照；没有发布过版本的项目会直接说明只有源码。</li>
+              <li>下载通道可切：gh-proxy.com、ghfast.top、gh-proxy.org、官方直连四选一，选过会记住；套用镜像只对 GitHub 地址生效，Gitee 域名不套，避免把本来能通的链接改坏。</li>
+              <li>列表改成无限滚动，滑到底自动接下一批；保留底部按钮兜底。Gitee 首屏若撞上匿名额度用尽，页面自动切到 GitHub 并给出提示，不再停在空白页。</li>
+              <li>收藏：卡片右上角点星就存在本机，分类栏多了「我的收藏」，抽屉里也能收藏；收藏只进 localStorage，不上传任何服务器。</li>
+              <li>分类胶囊带「已载入」计数；README 改为轻量渲染（标题、粗体、行内代码、代码块、列表），仍是逐字来自上游、先转义再显示。</li>
+              <li>顺手的小件：<code>/</code> 聚焦搜索框、抽屉内 ←/→ 翻上一个下一个、地址栏记录当前项目可分享、右下角回到顶部、打字即时在已载入结果里筛。</li>
+            </ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>WEB</b>2026-12-16<br>官网</div>
+          <div>
             <h3>开源商店上线 / GitHub + Gitee 商城式浏览</h3>
             <ul>
               <li>新增 <a href="store.html">store.html</a>（WEB MODULE 10）：用应用商城的卡片墙浏览公开开源项目，一张卡一个项目，语言、星标、分叉、许可证与最近更新都在卡面上。</li>
               <li>双源直连：GitHub 走开放检索（关键词 + 十种语言胶囊 + 星标 / 最近更新排序），Gitee 走组织广场（dromara、alibaba、apache、baidu、Tencent、halo-dev、paddlepaddle）加 <code>owner/repo</code> 精确直查；未登录状态不提供 Gitee 全站搜索，页面里写明了这条边界。</li>
-              <li>选中即取：点开卡片是元信息网格、完整简介与 README 原文，下载按钮直接指向 gitee.com / github.com 的归档接口，ZIP 由浏览器从原站取，本站不中转；GitHub 侧另挂 gh-proxy.com、ghfast.top、gh-proxy.org 三条加速前缀。</li>
+              <li>选中即取：点开卡片是元信息网格、完整简介与 README 原文，下载由浏览器从上游归档接口取，本站不中转。</li>
               <li>纯静态、无登录、无后端：两家接口都返回 <code>Access-Control-Allow-Origin: *</code>，浏览器可直连，因此不需要任何服务端；本地缓存 15 分钟，Gitee 一次只取两个组织，避开匿名 60 次/小时的限制。</li>
               <li>发布台导航、首页导航与页脚同步加上「10 开源商店」入口；本次只改网站，程序主版本仍为 v20.8.7。</li>
             </ul>

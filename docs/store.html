@@ -42,7 +42,7 @@
   "inLanguage": "zh-CN",
   "isAccessibleForFree": true,
   "isPartOf": { "@type": "WebSite", "name": "栖岚匣 PerchMist", "url": "https://wj5666619.github.io/MiniToolbox/" },
-  "description": "用应用商城的卡片墙浏览 GitHub 与 Gitee 的公开开源项目，查看语言、星标、许可证与更新时间，并直接从原站下载源码包。",
+  "description": "用应用商城的卡片墙浏览 GitHub 与 Gitee 的公开开源项目，查看语言、星标、许可证与更新时间，在站内直接下载源码包，或按版本取安装包。",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
 }
 </script>
@@ -159,6 +159,7 @@
         <div class="st-grid-wrap">
           <div class="st-grid" id="stGrid"></div>
           <div id="stEmpty" hidden></div>
+          <div class="st-sentinel" id="stSentinel" aria-hidden="true"></div>
         </div>
 
         <div class="st-more">
@@ -182,8 +183,8 @@
           </div>
           <div class="st-howto-item">
             <small>03 / 取走</small>
-            <b>直接从原站下 ZIP</b>
-            <p>下载链接指向 gitee.com 或 github.com 的归档接口，浏览器直接取；GitHub 还额外给了三个加速前缀，本地拉不动时换一条。</p>
+            <b>源码和版本，都在这一页点完</b>
+            <p>展开抽屉就是下载面板：源码 ZIP 一行按钮，按版本下载再列出每个 release 的安装包、大小与下载量。文件仍由上游 CDN 直给浏览器，本站不中转；GitHub 直连不通时切一条通道即可。</p>
           </div>
         </div>
       </div>
@@ -196,6 +197,9 @@
 
   </div>
 </main>
+
+<div class="st-toast" id="stToast" role="status" aria-live="polite"></div>
+<button class="st-top" id="stTop" type="button" aria-label="回到顶部">↑ 顶部</button>
 
 <div class="st-scrim" id="stScrim"></div>
 <aside class="st-drawer" id="stDrawer" role="dialog" aria-modal="true" aria-labelledby="stDTitle" aria-hidden="true">

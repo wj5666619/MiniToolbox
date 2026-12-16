@@ -47,8 +47,108 @@
     rate: null,
     busy: false,
     geCursor: {},     // org -> 已取页码
-    sel: null
+    sel: null,
+    rendered: [],     // 当前渲染出来的列表（抽屉左右切换用）
+    favOnly: false,   // 「我的收藏」筛选
+    autoTried: false, // Gitee 首次失败是否已自动降级过，避免来回跳
+    mirror: 'ghproxy' // 下载通道，记住用户上次选的
   };
+
+  var FAV_KEY = 'st:fav:v1';
+
+  /* ---------------- 收藏（存本机，不上传） ---------------- */
+
+  function favMap() {
+    try {
+      var raw = localStorage.getItem(FAV_KEY);
+      var o = raw ? JSON.parse(raw) : {};
+      return (o && typeof o === 'object') ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function favKey(it) { return it.plat + ':' + it.full.toLowerCase(); }
+
+  function isFav(it) {
+    var m = favMap();
+    return !!m[favKey(it)];
+  }
+
+  function toggleFav(it) {
+    var m = favMap();
+    var k = favKey(it);
+    if (m[k]) { delete m[k]; toast('已取消收藏 · ' + it.full); }
+    else {
+      m[k] = { plat: it.plat, full: it.full, name: it.name, ts: Date.now() };
+      toast('已收藏 · ' + it.full);
+    }
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(m)); } catch (e) { }
+    return !!m[k];
+  }
+
+  function favCount() { return Object.keys(favMap()).length; }
+
+  /* ---------------- 轻提示 ---------------- */
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('stToast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('is-on');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('is-on'); }, 2600);
+  }
+
+  /* ---------------- 下载通道 ----------------
+     站点是纯静态，文件本身必然还在上游的 CDN 上（我们不中转、不缓存、不掏磁盘）。
+     能替用户省掉的是两件事：不让你先落到外站页面上再自己找按钮；
+     以及 GitHub 直连拉不动时，一条命令换到能通的镜像继续下。 */
+
+  var MIRROR_KEY = 'st:mirror:v2';
+
+  var MIRRORS = [
+    { id: 'ghproxy', n: 'gh-proxy.com', gh: 'https://gh-proxy.com/' },
+    { id: 'ghfast', n: 'ghfast.top', gh: 'https://ghfast.top/' },
+    { id: 'ghproxyorg', n: 'gh-proxy.org', gh: 'https://gh-proxy.org/' },
+    { id: 'direct', n: '官方直连', gh: '' }
+  ];
+
+  function mirrorById(id) {
+    for (var i = 0; i < MIRRORS.length; i++) if (MIRRORS[i].id === id) return MIRRORS[i];
+    return MIRRORS[0];
+  }
+
+  function savedMirror() {
+    try {
+      var v = localStorage.getItem(MIRROR_KEY);
+      if (v && mirrorById(v).id === v) return v;
+    } catch (e) { }
+    return 'ghproxy';
+  }
+
+  function withMirror(url, mid) {
+    var m = mirrorById(mid);
+    if (!m || !m.gh) return url;
+    // 只给 GitHub 系地址套镜像；Gitee 的域名镜像不认，套了反而打不开
+    if (url.indexOf('https://github.com/') !== 0) return url;
+    return m.gh + url;
+  }
+
+  function applyMirrorAll(root) {
+    if (!root) return;
+    var as = root.querySelectorAll('a[data-raw]');
+    for (var i = 0; i < as.length; i++) {
+      as[i].href = withMirror(as[i].getAttribute('data-raw'), S.mirror);
+    }
+  }
+
+  function fmtSize(b) {
+    var n = Number(b || 0);
+    if (!n) return '';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    if (n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' B';
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -249,10 +349,15 @@
   }
 
   function filterLocal(list) {
+    var arr = list;
+    if (S.favOnly) {
+      var m = favMap();
+      arr = arr.filter(function (it) { return !!m[favKey(it)]; });
+    }
     var q = S.q.trim().toLowerCase();
-    if (!q) return list;
+    if (!q) return arr;
     var parts = q.split(/\s+/);
-    return list.filter(function (it) {
+    return arr.filter(function (it) {
       var hay = (it.full + ' ' + it.desc + ' ' + it.lang).toLowerCase();
       for (var i = 0; i < parts.length; i++) {
         if (hay.indexOf(parts[i]) < 0) return false;
@@ -340,6 +445,14 @@
       ORGS.forEach(function (o) { if (S.geCursor[o.id]) got++; });
 
       if (errs.length && !S.items.length) {
+        // 首屏就撞额度上限，别让用户对着一片空白：自动切到 GitHub，并说明原因
+        if (!S.autoTried && S.plat === 'gitee' && !isRepoPath(S.q)) {
+          S.autoTried = true;
+          status('warn', 'FALLBACK / 转 GitHub');
+          toast('Gitee 匿名额度这会儿用完了，先给你切到 GitHub 逛；额度恢复后可以点回 GITEE');
+          switchToGithub();
+          return;
+        }
         status('err', 'QUOTA / 接口拒绝');
         renderError('Gitee 组织接口这次没给数据。',
           '匿名访问的额度是 60 次/小时，用完了要等一会儿；也可以先切到 GitHub 检索，那边是另一套额度。',
@@ -518,13 +631,18 @@
     reload();
   }
 
+  function applyFavUI(b, fav, it) {
+    var on = isFav(it);
+    b.classList.toggle('is-fav', on);
+    fav.textContent = on ? '★' : '☆';
+    fav.title = on ? '取消收藏（存在本机）' : '收藏到本机';
+  }
+
   function card(it) {
     var b = el('button', 'st-card');
     b.type = 'button';
     b.setAttribute('data-plat', it.plat);
     b.setAttribute('aria-label', it.full + (it.lang ? '，' + it.lang : ''));
-
-    b.appendChild(el('span', 'st-plat-tag', it.plat === 'gitee' ? 'GITEE' : 'GITHUB'));
 
     var top = el('div', 'st-card-top');
     var av = el('div', 'st-avatar', (it.name || '?').charAt(0).toUpperCase());
@@ -547,6 +665,7 @@
     if (!it.desc) desc.setAttribute('data-empty', '1');
 
     var foot = el('div', 'st-card-foot');
+    foot.appendChild(el('span', 'st-plat-tag', it.plat === 'gitee' ? 'GITEE' : 'GITHUB'));
     if (it.lang) {
       var lg = el('span', 'st-lang');
       var dot = el('i');
@@ -568,6 +687,27 @@
     b.appendChild(top);
     b.appendChild(desc);
     b.appendChild(foot);
+
+    // 收藏：卡片角上的小星，只点星不打开详情
+    var fav = el('span', 'st-fav');
+    fav.setAttribute('role', 'button');
+    fav.setAttribute('tabindex', '0');
+    fav.setAttribute('aria-label', '收藏 ' + it.full);
+    fav.onclick = function (e) {
+      if (e) { e.stopPropagation(); e.preventDefault(); }
+      var on = toggleFav(it);
+      fav.textContent = on ? '★' : '☆';
+      fav.title = on ? '取消收藏（存在本机）' : '收藏到本机';
+      b.classList.toggle('is-fav', on);
+      syncFavCount();
+      if (S.favOnly) renderList();   // 收藏视图里取消收藏，得把它摘掉
+    };
+    fav.onkeydown = function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); fav.onclick(); }
+    };
+    b.appendChild(fav);
+    applyFavUI(b, fav, it);
+
     b.onclick = function () { openDrawer(it); };
     return b;
   }
@@ -579,20 +719,30 @@
     var list = all.slice(0, S.show);
 
     g.innerHTML = '';
+    S.rendered = list;
     S.view = all.length;
     setCount(all.length);
+    syncFavCount();
+    updateChipCounts();
 
     if (!all.length) {
-      if (S.items.length === 0) {
-        box.hidden = false;
-        box.innerHTML = '';
+      box.hidden = false;
+      box.innerHTML = '';
+      if (S.favOnly) {
+        var wf = el('div', 'st-empty');
+        wf.appendChild(el('b', null, '收藏夹是空的'));
+        wf.appendChild(el('p', null, '在卡片右上角点一下 ☆，项目就留在你这台机器上（清浏览器数据会一起没）。'));
+        var out = el('button', 'st-btn', '看全部项目');
+        out.type = 'button';
+        out.onclick = function () { S.favOnly = false; syncChips(); S.show = 48; renderList(); };
+        wf.appendChild(out);
+        box.appendChild(wf);
+      } else if (S.items.length === 0) {
         var wrap = el('div', 'st-empty');
         wrap.appendChild(el('b', null, '这一屏是空的'));
         wrap.appendChild(el('p', null, '换个分类，或者清掉搜索词再试一次。'));
         box.appendChild(wrap);
       } else {
-        box.hidden = false;
-        box.innerHTML = '';
         var w2 = el('div', 'st-empty');
         w2.appendChild(el('b', null, '没有匹配的项目'));
         w2.appendChild(el('p', null, '当前已载入 ' + S.items.length + ' 个项目，但没有一个符合「' + S.q + '」。'));
@@ -611,6 +761,18 @@
     list.forEach(function (it) { frag.appendChild(card(it)); });
     g.appendChild(frag);
     refreshMore();
+
+    // 从 #gh/owner/repo 进来的，数据到手就把详情摊开
+    if (S.pendingOpen) {
+      var want = String(S.pendingOpen).toLowerCase();
+      for (var pi = 0; pi < S.items.length; pi++) {
+        if (String(S.items[pi].full).toLowerCase() === want) {
+          S.pendingOpen = null;
+          openDrawer(S.items[pi], true);
+          break;
+        }
+      }
+    }
   }
 
   function hasMoreOrgs() {
@@ -623,9 +785,16 @@
     var hidden = Math.max(0, S.view - S.show);
     var canFetch = S.plat === 'github' ? (S.items.length < S.total) : hasMoreOrgs();
 
+    if (S.favOnly) {
+      btn.disabled = true;
+      btn.textContent = '收藏视图';
+      info.textContent = '本机收藏 ' + favCount() + ' 个，这屏里出现 ' + S.view + ' 个';
+      return;
+    }
+
     if (hidden > 0) {
       btn.disabled = false;
-      btn.textContent = '再看 ' + Math.min(48, hidden) + ' 个';
+      btn.textContent = '继续展开（还有 ' + hidden + ' 个）';
     } else if (!S.items.length && !S.busy) {
       btn.disabled = true;
       btn.textContent = '暂无数据';
@@ -641,6 +810,26 @@
       + (S.plat === 'github'
         ? ('共 ' + num(S.total) + ' 个匹配')
         : ('已载入 ' + S.items.length + ' 个' + (S.org === 'all' ? '，' + (ORGS.length - pendingOrgs().length) + '/' + ORGS.length + ' 个组织' : '')));
+  }
+
+  /* ---------------- 无限滚动 ---------------- */
+
+  var io = null;
+  function setupInfinite() {
+    var sentinel = $('stSentinel');
+    if (!sentinel || !window.IntersectionObserver) return;
+    io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (!entries[i].isIntersecting) continue;
+        // 列表为空时不自动拉取：否则接口一失败就会原地反复请求，白烧配额
+        if (!S.rendered.length) return;
+        if (S.busy) return;
+        if (Math.max(0, S.view - S.show) > 0 || (S.plat === 'github' ? S.items.length < S.total : hasMoreOrgs())) {
+          loadMore();
+        }
+      }
+    }, { rootMargin: '700px 0px' });
+    io.observe(sentinel);
   }
 
   /* ---------------- 抽屉 ---------------- */
@@ -666,7 +855,7 @@
     return d;
   }
 
-  function openDrawer(it) {
+  function openDrawer(it, keepHash) {
     S.sel = it;
     $('stDTitle').textContent = it.full;
     $('stDSub').textContent = (it.plat === 'gitee' ? 'GITEE' : 'GITHUB') + ' · ' + (it.gvp ? 'GVP 认证 · ' : '') + (it.branch || '');
@@ -684,53 +873,102 @@
 
     body.appendChild(el('p', 'st-desc-full', it.desc || '（作者没写项目简介）'));
 
-    var acts = el('div', 'st-actions');
-    var zip = el('a', 'st-btn is-dark', '下载源码 ZIP');
-    zip.href = zipUrl(it);
+    /* ---- 下载区：源码 / 版本，都在这个面板里点完，不落到外站页面 ---- */
+    var dl = el('div', 'st-dl');
+    dl.appendChild(el('small', 'st-dl-k', 'DOWNLOAD / 源码'));
+
+    var zip = el('a', 'st-btn is-dark st-dl-main');
     zip.target = '_blank';
     zip.rel = 'noopener noreferrer';
-    acts.appendChild(zip);
+    zip.setAttribute('data-raw', zipUrl(it));
+    zip.onclick = function () {
+      toast('开始下载 · ' + (it.branch || (it.plat === 'gitee' ? 'master' : 'main')) + ' 分支源码包');
+    };
+    dl.appendChild(zip);
 
+    var chBar = el('div', 'st-ch');
+    chBar.appendChild(el('small', 'st-ch-k', '通道'));
+    MIRRORS.forEach(function (m) {
+      var b = el('button', 'st-ch-btn', m.n);
+      b.type = 'button';
+      b.setAttribute('data-m', m.id);
+      b.title = m.gh ? ('经 ' + m.n + ' 转一手，国内通常更容易通') : '直接从 github.com 取，最干净，但可能连不上';
+      b.onclick = function () {
+        S.mirror = m.id;
+        try { localStorage.setItem(MIRROR_KEY, m.id); } catch (e) { }
+        syncDl();
+        toast('下载通道：' + m.n + (m.gh ? '（GitHub 走它）' : ''));
+      };
+      chBar.appendChild(b);
+    });
+    chBar.appendChild(el('span', 'st-ch-tip', ''));
+    dl.appendChild(chBar);
+
+    dl.appendChild(el('small', 'st-dl-k', 'VERSION / 按版本下载'));
+    var relBtn = el('button', 'st-btn st-rel-btn', '载入发布版本 ▾');
+    relBtn.type = 'button';
+    var relBox = el('div', 'st-rel');
+    relBox.hidden = true;
+    relBtn.onclick = function () { toggleReleases(it, relBox, relBtn); };
+    dl.appendChild(relBtn);
+    dl.appendChild(relBox);
+
+    dl.appendChild(el('div', 'st-hint', it.plat === 'gitee'
+      ? '文件由 gitee.com 的归档 / 发布地址直接交给浏览器，本站不中转、不缓存。'
+      : '文件由 github.com 的归档 / 发布地址直接交给浏览器，本站不中转、不缓存；直连不通就换上面的通道。'));
+    body.appendChild(dl);
+
+    function syncDl() {
+      applyMirrorAll(dl);
+      var m = mirrorById(S.mirror);
+      zip.textContent = '↓ 下载源码 ZIP · ' + (m.gh ? m.n : '官方直连');
+      var tip = chBar.querySelector('.st-ch-tip');
+      if (tip) tip.textContent = it.plat === 'gitee' ? 'Gitee 国内直连，一般不用换' : '';
+      var bs = chBar.querySelectorAll('.st-ch-btn');
+      for (var i = 0; i < bs.length; i++) {
+        var on = bs[i].getAttribute('data-m') === S.mirror;
+        bs[i].classList.toggle('is-on', on);
+        bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    syncDl();
+
+    /* ---- 次要操作 ---- */
+    var acts = el('div', 'st-actions');
     var row = el('div', 'st-actions-row');
-    var home = el('a', 'st-btn', '打开项目主页');
+    var home = el('a', 'st-btn', '项目主页 ↗');
     home.href = it.html;
     home.target = '_blank';
     home.rel = 'noopener noreferrer';
+    home.title = '外站页面，国内可能打不开；下载不用去这里';
     row.appendChild(home);
 
     var cp = el('button', 'st-btn', '复制克隆地址');
     cp.type = 'button';
     cp.onclick = function () {
       var txt = cloneUrl(it);
-      var done = function () { cp.textContent = '已复制'; setTimeout(function () { cp.textContent = '复制克隆地址'; }, 1600); };
+      var done = function () { cp.textContent = '已复制'; toast('克隆地址已复制：' + txt); setTimeout(function () { cp.textContent = '复制克隆地址'; }, 1600); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt, done); });
       } else fallbackCopy(txt, done);
     };
     row.appendChild(cp);
+
+    var fv = el('button', 'st-btn', isFav(it) ? '★ 已收藏' : '☆ 收藏');
+    fv.type = 'button';
+    fv.onclick = function () {
+      var on = toggleFav(it);
+      fv.textContent = on ? '★ 已收藏' : '☆ 收藏';
+      syncFavCount();
+      if (S.favOnly) renderList();
+    };
+    row.appendChild(fv);
     acts.appendChild(row);
-
-    if (it.plat === 'github') {
-      var mir = el('div', 'st-actions-row');
-      ['gh-proxy.com', 'ghfast.top', 'gh-proxy.org'].forEach(function (host) {
-        var a = el('a', 'st-btn', host.split('.')[0]);
-        a.href = 'https://' + host + '/' + zipUrl(it);
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.title = '走 ' + host + ' 加速下载同一份 ZIP';
-        mir.appendChild(a);
-      });
-      acts.appendChild(mir);
-    }
     body.appendChild(acts);
-
-    body.appendChild(el('div', 'st-hint', it.plat === 'gitee'
-      ? 'ZIP 由 gitee.com 归档接口直接给出（' + (it.branch || 'master') + ' 分支），浏览器自己下，不经过本站。'
-      : 'ZIP 由 github.com 归档接口直接给出（' + (it.branch || 'main') + ' 分支）；国内拉不动时点下面三个加速前缀。'));
 
     var rl = el('small', 'st-hint', 'README');
     body.appendChild(rl);
-    var pre = el('pre', 'st-readme is-empty', '正在读 README…');
+    var pre = el('div', 'st-readme is-empty', '正在读 README…');
     body.appendChild(pre);
     body.appendChild(el('div', 'st-hint', '内容来自上游仓库，仅作预览，不改一字。'));
 
@@ -740,7 +978,37 @@
     $('stDrawer').setAttribute('aria-hidden', 'false');
     $('stScrim').classList.add('is-on');
     document.body.style.overflow = 'hidden';
+    $('stDBody').scrollTop = 0;
+    if (!keepHash) setHash(it);
     try { $('stDClose').focus(); } catch (e) { }
+  }
+
+  /* 地址栏记一笔，方便把某个项目直接发给别人：store.html#gh/owner/repo */
+  function setHash(it) {
+    try {
+      var h = '#' + (it.plat === 'github' ? 'gh' : 'ge') + '/' + it.full;
+      if (location.hash !== h) history.replaceState(null, '', h);
+    } catch (e) { }
+  }
+
+  function clearHash() {
+    try {
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) { }
+  }
+
+  // 抽屉里按 ← → 翻上一个 / 下一个，省得关掉再找
+  function stepDrawer(dir) {
+    if (!S.sel) return;
+    var list = S.rendered || [];
+    if (list.length < 2) return;
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (favKey(list[i]) === favKey(S.sel)) { idx = i; break; }
+    }
+    if (idx < 0) return;
+    var next = (idx + dir + list.length) % list.length;
+    openDrawer(list[next]);
   }
 
   function fallbackCopy(txt, cb) {
@@ -763,6 +1031,142 @@
     $('stScrim').classList.remove('is-on');
     document.body.style.overflow = '';
     S.sel = null;
+    clearHash();
+  }
+
+  /* ---------------- 按版本下载 ---------------- */
+
+  function tagZip(it, tag) {
+    var t = encodeURIComponent(tag || '');
+    return it.plat === 'gitee'
+      ? 'https://gitee.com/' + it.full + '/repository/archive/' + t + '.zip'
+      : 'https://github.com/' + it.full + '/archive/refs/tags/' + t + '.zip';
+  }
+
+  function assetRow(name, url, size, count, extraCls) {
+    var row = el('a', 'st-rel-asset' + (extraCls ? ' ' + extraCls : ''));
+    row.href = withMirror(url, S.mirror);
+    row.setAttribute('data-raw', url);
+    row.target = '_blank';
+    row.rel = 'noopener noreferrer';
+    row.title = '点击直接交给浏览器下载：' + name;
+    row.appendChild(el('span', 'st-rel-an', name));
+    if (size) row.appendChild(el('span', 'st-size', fmtSize(size)));
+    if (count) row.appendChild(el('span', 'st-size is-dl', '↓' + num(count)));
+    return row;
+  }
+
+  function renderReleases(it, box, list) {
+    box.innerHTML = '';
+    if (!list.length) {
+      box.appendChild(el('div', 'st-hint', '这个项目没发布过版本。上面的源码 ZIP 就是最新分支，够用。'));
+      return;
+    }
+    list.forEach(function (r, i) {
+      var item = el('div', 'st-rel-item');
+      var head = el('div', 'st-rel-head');
+      head.appendChild(el('b', null, r.tag_name || r.name || '未命名版本'));
+      if (i === 0 && !r.prerelease) head.appendChild(el('em', 'st-rel-tag', '最新'));
+      if (r.prerelease) head.appendChild(el('em', 'st-rel-tag is-pre', '预览'));
+      head.appendChild(el('span', 'st-rel-date', ago(r.published_at || r.created_at)));
+      item.appendChild(head);
+
+      var assets = r.assets || r.attach_files || [];
+      var shown = 0;
+      for (var k = 0; k < assets.length; k++) {
+        var a = assets[k] || {};
+        var u = a.browser_download_url || a.download_url || a.url || '';
+        if (!u) continue;
+        item.appendChild(assetRow(a.name || a.filename || '附件', u, a.size, a.download_count));
+        shown++;
+      }
+      if (!shown) item.appendChild(el('div', 'st-hint', '这个版本没传二进制附件，只有源码。'));
+
+      if (r.tag_name) {
+        item.appendChild(assetRow('源码 · ' + r.tag_name + '（zip）', tagZip(it, r.tag_name), 0, 0, 'is-src'));
+      }
+      box.appendChild(item);
+    });
+  }
+
+  function toggleReleases(it, box, btn) {
+    if (box.getAttribute('data-for') === favKey(it) && box.getAttribute('data-done') === '1') {
+      box.hidden = !box.hidden;
+      btn.textContent = box.hidden ? '载入发布版本 ▾' : '收起版本 ▴';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '读取版本…';
+    box.hidden = false;
+    box.innerHTML = '';
+    box.appendChild(el('div', 'st-hint', '正在读发布记录…'));
+
+    var url = it.plat === 'gitee'
+      ? GE + '/repos/' + it.full + '/releases?per_page=6'
+      : GH + '/repos/' + it.full + '/releases?per_page=6';
+    var key = 'rel:' + it.plat + ':' + it.full;
+    var c = cacheGet(key);
+    (c ? Promise.resolve(c) : api(url).then(function (d) { cacheSet(key, d); return d; }))
+      .then(function (list) {
+        btn.disabled = false;
+        btn.textContent = '收起版本 ▴';
+        box.setAttribute('data-for', favKey(it));
+        box.setAttribute('data-done', '1');
+        renderReleases(it, box, Array.isArray(list) ? list : []);
+      })
+      .catch(function (e) {
+        btn.disabled = false;
+        btn.textContent = '重试载入版本';
+        box.innerHTML = '';
+        box.appendChild(el('div', 'st-hint', '版本没读到：' + (e.message || '接口拒绝') + '。'
+          + ((e.status === 403 || e.status === 401) ? '匿名额度用完了，等一会儿再点一次。' : '')));
+      });
+  }
+
+  /* README 轻渲染：先整体转义，再只认几种最稳的语法。
+     上游内容一律当纯文本进来，标签全部是我们自己拼的，不会执行仓库里的 HTML。 */
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function mdLite(raw) {
+    var t = escHtml(raw);
+    var blocks = [];
+    // 先把代码块抽走，免得里面的 # 和 * 被当成标题/粗体
+    t = t.replace(/```[a-zA-Z0-9+#-]*\n?([\s\S]*?)```/g, function (_, code) {
+      blocks.push('<span class="md-code">' + code.replace(/\n$/, '') + '</span>');
+      return '\u0000B' + (blocks.length - 1) + '\u0000';
+    });
+
+    t = t.replace(/^\s{0,3}(#{1,6})\s+(.*)$/gm, function (_, h, txt) {
+      var lvl = h.length <= 2 ? 'h3' : (h.length === 3 ? 'h4' : 'h5');
+      return '<' + lvl + '>' + txt.replace(/\s*#+\s*$/, '') + '</' + lvl + '>';
+    });
+    t = t.replace(/\*\*([^*\n]{1,80})\*\*/g, '<b>$1</b>');
+    t = t.replace(/__([^_\n]{1,80})__/g, '<b>$1</b>');
+    t = t.replace(/`([^`\n]{1,80})`/g, '<code>$1</code>');
+    t = t.replace(/!\[[^\]]*\]\([^)]*\)/g, '');                    // 图片留白，不做外链
+    t = t.replace(/\[\s*\]\([^)]*\)/g, '');                        // 徽章被去掉后剩下的空链接，一并清掉
+    t = t.replace(/\[([^\]]{0,60})\]\(([^)]+)\)/g, '$1');           // 链接退成文字
+    t = t.replace(/^\s{0,3}[-*+]\s+(.*)$/gm, '<li>$1</li>');
+    t = t.replace(/^\s{0,3}>\s?/gm, '');
+    t = t.replace(/\[!(IMPORTANT|NOTE|WARNING|TIP|CAUTION)\]/gi, '<em class="md-call">$1</em>');
+    t = t.replace(/^\s{0,3}(?:-{3,}|\*{3,})\s*$/gm, '');           // 分隔线丢掉
+
+    // 列表项连续成串
+    t = t.replace(/(?:<li>[\s\S]*?<\/li>\s*)+/g, function (m) { return '<ul>' + m + '</ul>'; });
+
+    t = t.split(/\n{2,}/).map(function (p) {
+      p = p.trim();
+      if (!p) return '';
+      if (/^<(h3|h4|h5|ul)/.test(p) || /^\u0000B\d+\u0000$/.test(p)) return p;
+      return '<p>' + p.replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+
+    t = t.replace(/\u0000B(\d+)\u0000/g, function (_, i) { return blocks[Number(i)] || ''; });
+    return t;
   }
 
   function loadReadme(it, pre) {
@@ -782,7 +1186,7 @@
       }
       txt = txt.replace(/\r\n/g, '\n');
       if (txt.length > 3000) txt = txt.slice(0, 3000) + '\n\n…（已截断，完整内容请看项目主页）';
-      pre.textContent = txt;
+      pre.innerHTML = mdLite(txt);
       pre.classList.remove('is-empty');
     }).catch(function (e) {
       pre.textContent = 'README 没读到：' + e.message;
@@ -795,34 +1199,98 @@
   function buildChips() {
     var box = $('stChips');
     box.innerHTML = '';
+
+    // 收藏开关：两个平台都有
+    var fc = chip('★ 我的收藏', S.favOnly, function () {
+      if (!favCount() && !S.favOnly) { toast('还没收藏过项目：点卡片右上角的 ☆ 就存到本机了'); return; }
+      S.favOnly = !S.favOnly;
+      S.show = 48;
+      syncChips();
+      renderList();
+      if (S.favOnly) {
+        var n = favCount();
+        toast('只看收藏 · 本机共 ' + n + ' 个' + (S.rendered.length ? '' : '，当前这屏里没有'));
+      }
+    });
+    fc.setAttribute('data-fav', '1');
+    fc.appendChild(el('em', 'st-chip-n', String(favCount())));
+    box.appendChild(fc);
+    box.appendChild(el('i', 'st-chip-sep'));
+
+    // 每个分类后面挂「已载入」数量，不做假数据，只数手上真有的
+    var counts = {};
+    S.items.forEach(function (it) {
+      var k = S.plat === 'gitee' ? String(it.owner || '').toLowerCase() : String(it.lang || '');
+      counts[k] = (counts[k] || 0) + 1;
+    });
+
     if (S.plat === 'gitee') {
-      box.appendChild(chip('全部组织', S.org === 'all', function () {
-        S.org = 'all'; syncChips(); reload();
-      }));
+      var all = chip('全部组织', S.org === 'all', function () {
+        S.org = 'all'; S.show = 48; syncChips(); reload();
+      }, 'all');
+      box.appendChild(all);
       ORGS.forEach(function (o) {
+        var n = counts[o.id.toLowerCase()] || 0;
         var c = chip(o.n, S.org === o.id, function () {
-          S.org = o.id; syncChips(); reload();
-        });
-        c.title = o.d;
+          S.org = o.id; S.show = 48; syncChips(); reload();
+        }, o.id.toLowerCase());
+        c.title = o.d + (n ? ' · 已载入 ' + n + ' 个' : ' · 还没载入');
+        if (n) c.appendChild(el('em', 'st-chip-n', String(n)));
         box.appendChild(c);
       });
     } else {
-      box.appendChild(chip('全语言', S.lang === 'all', function () {
-        S.lang = 'all'; syncChips(); reload();
-      }));
+      var allL = chip('全语言', S.lang === 'all', function () {
+        S.lang = 'all'; S.show = 48; syncChips(); reload();
+      }, 'all');
+      box.appendChild(allL);
       LANGS.forEach(function (l) {
         if (l === 'all') return;
+        var n = counts[l] || 0;
         var c = chip(l, S.lang === l, function () {
-          S.lang = l; syncChips(); reload();
-        });
+          S.lang = l; S.show = 48; syncChips(); reload();
+        }, l);
+        if (n) c.appendChild(el('em', 'st-chip-n', String(n)));
         box.appendChild(c);
       });
     }
   }
 
-  function chip(text, on, fn) {
+  function updateChipCounts() {
+    var box = $('stChips');
+    if (!box) return;
+    var counts = {};
+    S.items.forEach(function (it) {
+      var k = S.plat === 'gitee' ? String(it.owner || '').toLowerCase() : String(it.lang || '');
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    var nodes = box.querySelectorAll('.st-chip[data-k]');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-k');
+      var n = k === 'all' ? S.items.length : (counts[k] || 0);
+      var em = nodes[i].querySelector('.st-chip-n');
+      if (n) {
+        if (!em) { em = el('em', 'st-chip-n'); nodes[i].appendChild(em); }
+        em.textContent = String(n);
+      } else if (em) {
+        em.parentNode.removeChild(em);
+      }
+    }
+  }
+
+  function syncFavCount() {
+    var c = $('stChips') && document.querySelector('#stChips .st-chip[data-fav]');
+    if (!c) return;
+    var n = favCount();
+    var em = c.querySelector('.st-chip-n');
+    if (em) em.textContent = String(n);
+    else if (n) c.appendChild(el('em', 'st-chip-n', String(n)));
+    c.setAttribute('aria-pressed', S.favOnly ? 'true' : 'false');
+  }
+
+  function chip(text, on, fn, key) {
     var b = el('button', 'st-chip', text);
     b.type = 'button';
+    if (key != null) b.setAttribute('data-k', key);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.onclick = fn;
     return b;
@@ -876,8 +1344,20 @@
       return;
     }
 
-    if (S.plat === 'gitee') loadGitee(true);
-    else loadGithub(true);
+    if (S.plat === 'gitee') {
+      // Gitee 没有匿名全站搜索：手上已经有货就只在这批里筛，别为了一次筛选再烧两次配额
+      if (S.items.length) {
+        S.busy = false;
+        S.show = 48;
+        renderList();
+        status('idle', S.q ? ('FILTER / ' + S.view + ' HIT') : ('READY / ' + S.items.length + ' REPOS'));
+        if (S.q) toast('在已载入的 ' + S.items.length + ' 个项目里筛出 ' + S.view + ' 个；要扩大范围，点下面的「加载更多」把别的组织也拉进来');
+        return;
+      }
+      loadGitee(true);
+      return;
+    }
+    loadGithub(true);
   }
 
   function loadMore() {
@@ -897,19 +1377,35 @@
   /* ---------------- 绑定 ---------------- */
 
   function boot() {
+    S.mirror = savedMirror();
+
     $('stTabGitee').onclick = function () {
       if (S.plat === 'gitee') return;
       S.plat = 'gitee'; S.q = ''; $('stQuery').value = '';
+      S.autoTried = false;
       syncTabs(); syncChips(); reload();
     };
     $('stTabGithub').onclick = function () {
       if (S.plat === 'github') return;
       S.plat = 'github'; S.q = ''; $('stQuery').value = '';
+      S.autoTried = false;
       syncTabs(); syncChips(); reload();
     };
     $('stSearchBtn').onclick = function () { reload(); };
     $('stQuery').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); reload(); }
+    });
+    var inputTimer = null;
+    $('stQuery').addEventListener('input', function () {
+      // 边打边在当前这批里筛；回车才去请求接口
+      var v = $('stQuery').value.trim();
+      if (isRepoPath(v)) return;
+      S.q = v;
+      S.show = 48;
+      if (inputTimer) clearTimeout(inputTimer);
+      inputTimer = setTimeout(function () {
+        if (S.rendered.length || S.items.length) renderList();
+      }, 120);
     });
     $('stSort').onchange = function () {
       S.sort = $('stSort').value;
@@ -919,8 +1415,33 @@
     $('stMore').onclick = function () { loadMore(); };
     $('stDClose').onclick = closeDrawer;
     $('stScrim').onclick = closeDrawer;
+
+    // 回到顶部
+    var top = $('stTop');
+    if (top) {
+      top.onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      var onScroll = function () {
+        if (window.pageYOffset > 760) top.classList.add('is-on');
+        else top.classList.remove('is-on');
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && S.sel) closeDrawer();
+      if (e.key === 'Escape' && S.sel) { closeDrawer(); return; }
+      if (S.sel && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        stepDrawer(e.key === 'ArrowRight' ? 1 : -1);
+        return;
+      }
+      var tag = (document.activeElement && document.activeElement.tagName) || '';
+      var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (e.key === '/' && !typing && !S.sel) {
+        e.preventDefault();
+        $('stQuery').focus();
+        $('stQuery').select();
+      }
     });
 
     // 可分享的地址：store.html?p=github&q=cli&sort=updated
@@ -944,8 +1465,20 @@
       }
     }
 
+    // #gh/owner/repo 这类链接直接落到那个项目
+    var hm = /^#(gh|ge)\/([\w.\-]+\/[\w.\-]+)$/.exec(location.hash || '');
+    if (hm) {
+      S.plat = hm[1] === 'ge' ? 'gitee' : 'github';
+      S.q = hm[2];
+      $('stQuery').value = hm[2];
+      S.pendingOpen = hm[2];
+    }
+
+    setupInfinite();
     syncTabs();
     buildChips();
+
+    if (isRepoPath(S.q)) { reload(); return; }
     if (S.plat === 'github') loadGithub(true);
     else loadGitee(true);
   }
