@@ -320,7 +320,7 @@
   font:inherit;
   transition:transform .18s cubic-bezier(.2,.7,.3,1), box-shadow .18s ease, background .18s ease;
   box-shadow:3px 3px 0 var(--st-hard);
-  min-height:178px;
+  min-height:168px;
 }
 .st-card:hover{
   transform:translate(-1px,-2px);
@@ -359,8 +359,10 @@
   -webkit-line-clamp:2;
   -webkit-box-orient:vertical;
   word-break:break-word;
+  padding-right:44px;
 }
-.st-name span{ color:var(--muted); font-weight:400; }
+.st-name b{ font-weight:650; color:var(--ink); }
+.st-owner{ color:var(--muted); font-weight:400; }
 
 .st-desc{
   margin:0;
@@ -562,7 +564,7 @@
 
 .st-actions{ display:grid; gap:8px; }
 .st-actions-row{ display:flex; flex-wrap:wrap; gap:8px; }
-.st-actions .st-btn{ flex:1 1 auto; text-align:center; text-decoration:none; display:inline-flex; justify-content:center; align-items:center; gap:6px; }
+.st-actions .st-btn{ flex:1 1 auto; text-align:center; text-decoration:none; display:inline-flex; justify-content:center; align-items:center; gap:6px; font-size:12px; font-weight:600; letter-spacing:.06em; }
 
 .st-hint{
   font-family:var(--mono);

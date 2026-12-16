@@ -342,7 +342,8 @@
       if (errs.length && !S.items.length) {
         status('err', 'QUOTA / 接口拒绝');
         renderError('Gitee 组织接口这次没给数据。',
-          '匿名访问的额度是 60 次/小时，用完了要等一会儿；也可以先切到 GitHub 检索，那边是另一套额度。');
+          '匿名访问的额度是 60 次/小时，用完了要等一会儿；也可以先切到 GitHub 检索，那边是另一套额度。',
+          '改逛 GitHub', switchToGithub);
       } else if (errs.length) {
         status('warn', 'PARTIAL / 已取 ' + got + ' 组织');
       } else {
@@ -439,7 +440,8 @@
       renderList();
       if (e.status === 403 || e.status === 422) {
         status('err', 'RATE LIMIT');
-        renderError('GitHub 接口配额用完了。', '未登录状态下搜索接口是 10 次/分钟，等一分钟再点一次，或者先切到 Gitee 广场。');
+        renderError('GitHub 接口配额用完了。', '未登录状态下搜索接口是 10 次/分钟，等一分钟再点一次，或者先切到 Gitee 广场。',
+          '先逛 Gitee', switchToGitee);
       } else {
         status('err', 'FAIL');
         renderError('请求失败：' + e.message, '检查网络，或者换个关键词。');
@@ -475,18 +477,45 @@
     }
   }
 
-  function renderError(title, hint) {
+  function renderError(title, hint, altText, altFn) {
     var box = $('stEmpty');
     box.hidden = false;
     box.innerHTML = '';
     var wrap = el('div', 'st-empty');
     wrap.appendChild(el('b', null, title));
     if (hint) wrap.appendChild(el('p', null, hint));
+    var row = el('div', 'st-actions-row');
+    row.style.justifyContent = 'center';
     var retry = el('button', 'st-btn', '重新加载');
     retry.type = 'button';
     retry.onclick = function () { reload(); };
-    wrap.appendChild(retry);
+    row.appendChild(retry);
+    if (altText && altFn) {
+      var alt = el('button', 'st-btn', altText);
+      alt.type = 'button';
+      alt.onclick = altFn;
+      row.appendChild(alt);
+    }
+    wrap.appendChild(row);
     box.appendChild(wrap);
+  }
+
+  function switchToGithub() {
+    S.plat = 'github';
+    S.q = '';
+    $('stQuery').value = '';
+    syncTabs();
+    syncChips();
+    reload();
+  }
+
+  function switchToGitee() {
+    S.plat = 'gitee';
+    S.q = '';
+    $('stQuery').value = '';
+    syncTabs();
+    syncChips();
+    reload();
   }
 
   function card(it) {
@@ -509,9 +538,8 @@
       av.appendChild(img);
     }
     var nm = el('span', 'st-name');
-    nm.appendChild(document.createTextNode((it.owner ? it.owner + '/' : '')));
-    var nmb = el('span', null, it.name);
-    nm.appendChild(nmb);
+    if (it.owner) nm.appendChild(el('span', 'st-owner', it.owner + '/'));
+    nm.appendChild(el('b', null, it.name));
     top.appendChild(av);
     top.appendChild(nm);
 
@@ -598,6 +626,9 @@
     if (hidden > 0) {
       btn.disabled = false;
       btn.textContent = '再看 ' + Math.min(48, hidden) + ' 个';
+    } else if (!S.items.length && !S.busy) {
+      btn.disabled = true;
+      btn.textContent = '暂无数据';
     } else if (canFetch) {
       btn.disabled = false;
       btn.textContent = '加载更多';
@@ -606,7 +637,7 @@
       btn.textContent = '已到底';
     }
 
-    info.textContent = '已显示 ' + Math.min(S.show, S.view) + ' / '
+    info.textContent = (S.items.length ? ('已显示 ' + Math.min(S.show, S.view) + ' / ') : '')
       + (S.plat === 'github'
         ? ('共 ' + num(S.total) + ' 个匹配')
         : ('已载入 ' + S.items.length + ' 个' + (S.org === 'all' ? '，' + (ORGS.length - pendingOrgs().length) + '/' + ORGS.length + ' 个组织' : '')));
