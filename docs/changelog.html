@@ -62,7 +62,7 @@
     <div class="wrap">
       <div class="kicker">VERSIONED / VERIFIABLE / REVERSIBLE</div>
       <h1>每个版本，<br><span>留下可核对的改动。</span></h1>
-      <p class="lead">这里只列近期版本的主要改动与构建信息；完整历史、破坏性变更与更早版本见仓库 CHANGELOG。下载二进制以 GitHub Releases 资产为准。</p>
+      <p class="lead">这里按版本号倒序保留每一版的主要改动与构建信息，首页只留最近 5 版，其余都在这一页；破坏性变更与更早历史见仓库 CHANGELOG。下载二进制以 GitHub Releases 资产为准。</p>
       <div class="badges">
         <span class="badge"><b>●</b> 最新 v20.8.7</span>
         <span class="badge"><b>●</b> EXE 5,322,512 字节</span>
@@ -80,11 +80,11 @@
         <article class="release">
           <div class="meta"><b>WEB</b>2026-12-16<br>官网</div>
           <div>
-            <h3>更新列表补齐 v20 全系：17 个版本各自成条</h3>
+            <h3>更新列表收口：首页只留最近 5 个版本</h3>
             <ul>
-              <li>首页「CHANGELOG / 最近版本」里 v20.1.0 – v20.8.4 原来被压成一条「维护期迭代」，v20 只剩 5 条标题；现在拆成 14 条，v20.0.0 到 v20.8.7 一共 17 条，一版一行。</li>
-              <li>每条只写这一版改了什么、为什么改，例如 v20.8.4 用实测数据说明为什么从 8 段并行退回单连接、v20.8.2 的标题条处理规则。</li>
-              <li>整块仍是默认折叠，标题行只占一行，展开才看正文，长列表不占版面。</li>
+              <li>首页「CHANGELOG / 最近版本」由 54 条收到 5 条（v20.8.7 → v20.8.3），只留最近几版，一屏看完。</li>
+              <li>其余 49 条全部并入本页时间线，按版本号倒序排；与原有详版同版本的条目合并去重，保留写得详细的那条，不丢任何一版。</li>
+              <li>列表末尾加一行「更早的版本 → 完整更新日志」，首页不必再背整部历史。</li>
             </ul>
           </div>
         </article>
@@ -184,6 +184,83 @@
           </div>
         </article>
         <article class="release">
+          <div class="meta"><b>v20.8.2</b>2026-12-15<br>历史</div>
+          <div>
+            <h3>小工具进坞收掉自带标题栏</h3>
+            <ul><li>新增 StripToolChrome：顶部带 × 的通栏标题条整条藏掉、内容整体上移；标题与 × 直接画在窗体上的只藏右上角那个 ×，布局不动。只改外观不改逻辑，Esc、坞的 ×、侧栏切页都能退出。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.8.1</b>2026-12-15<br>历史</div>
+          <div>
+            <h3>更新页变成真页面</h3>
+            <ul><li>新增页面型工具协议 IToolPage：实现它的窗体进坞后不画托底玻璃卡、不显示坞返回条，直接铺满内容区并跟随窗口重排；更新页改为 640px 内容列按页宽居中，不再像「页面里浮着一个对话框」。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.8.0</b>2026-12-15<br>历史</div>
+          <div>
+            <h3>并行下载与页面懒加载</h3>
+            <ul><li>下载队列从串行改成 1/2/3 个文件同时下（默认 2），worker 用原子索引领活，全局限速令牌桶被所有线程共享、并行不放大限速；资源中枢只建外壳与标签，内容与雷达缓存等第一次进页面再建，导航工具文案改为缓存复用。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.7.3</b>2026-12-15<br>历史</div>
+          <div>
+            <h3>坞内面包屑</h3>
+            <ul><li>工具里再开工具时，「← 返回」右侧按层显示走过的路径，点哪一级直接退回那一级；页头副标题改成实际层级，坞内标题去掉「· 栖岚匣」后缀，放不下时从左边截断补省略号。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.7.2</b>2026-12-15<br>历史</div>
+          <div>
+            <h3>下载完成即校验</h3>
+            <ul><li>合并完成后按 GitHub 资产 digest 算 SHA256，不通过就删产物、保留分片并报错——以前镜像劫持或 CDN 截断会被静默当成成功。.part.meta 升到 v=2 记录分片数，中途改过分片数判定不可续传并重下；分片数、限速档、保存目录写进 配置.json，重启读回。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.7.1</b>2026-12-15<br>历史</div>
+          <div>
+            <h3>侧栏精简</h3>
+            <ul><li>「增强工具 → 效率」去掉「快捷指令」、「系统与文件」去掉「检查更新」，侧栏不再重复占两行；功能本身没动，页头更新公告、Ctrl+Alt+Space 与指令舱条目都还在。本版同时包含 v20.7.0 的工具坞单窗化与下载限速修正。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.7.0</b>2026-12-15<br>历史</div>
+          <div>
+            <h3>工具坞单窗化</h3>
+            <ul><li>所有小工具不再各开一个窗口：已经实例化的窗体直接挂进主界面内容区当子控件，工具内部代码零改动收编几十个窗口；坞顶一条 36px 工具栏负责返回与关闭，观感是「换了一页」而不是「又开一窗」。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.6.0</b>2026-12-15<br>历史</div>
+          <div>
+            <h3>空态统一 / 指令舱最近置顶</h3>
+            <ul><li>一次打包 v20.4.0 / v20.4.1 / v20.5.0 / v20.6.0：空态收成一处绘制，所有结果列表共用「矢量图标 + 主文 + 副文」，深墨与纸感两套配色字号收在一处；按可用高度决定画几件，一百来像素的面板也能完整显示，短列表不再只剩两行字。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.3.0</b>2026-12-14<br>历史</div>
+          <div>
+            <h3>系统激活页</h3>
+            <ul><li>第 11 个页面：注册表 CurrentVersion + WMI SoftwareLicensingProduct 双路读授权，显示已激活 / 未激活 / 宽限期、版本行、渠道与部分密钥，明细表 10 行；命令面板与 Alt 直达随之生效。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.2.1</b>2026-12-14<br>历史</div>
+          <div>
+            <h3>更新下载重写</h3>
+            <ul><li>新增独立下载器 UpdFetch：.part 断点续传（校验总长、64KB 流式写盘）、下载中可取消且保留已下部分；候选源上限 14 → 18 并改为「镜像紧跟各自直链」交错排列——国内直连被墙时不再先被上限整段砍掉，这才是更新下载慢的根因。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.2.0</b>2026-12-13<br>历史</div>
+          <div>
+            <h3>侧栏分类手风琴</h3>
+            <ul><li>左侧栏由 10 项平铺改为可展开收起的分类手风琴，14 个增强工具入口并入分组并缩进分层；「增强工具中心」按钮与旧独立窗口下线（ShowPlusCenter 约 292 行），Ctrl+Alt+G 与命令面板改为直接展开该分类。</li></ul>
+          </div>
+        </article>
+        <article class="release">
           <div class="meta"><b>v20.1.0 – v20.8.4</b>2026-12-13 → 15<br>维护期</div>
           <div>
             <h3>下载中心 / 侧栏改版 / 激活页 / 工具坞单窗化 / 更新下载实测重做</h3>
@@ -195,6 +272,13 @@
               <li>v20.8.x 并行下载队列与页面懒加载、更新页改真页面、工具窗体收掉自带标题栏、更新界面改回独立弹窗窗口。</li>
               <li>v20.8.4 按实测重做更新下载：固定单连接全速（2.1~2.5 s / 2.1~2.5 MB/s）、续传遇慢通道自动回退重下（5.8 s → 1.9 s）、记住上次可用的镜像源。</li>
             </ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.1.0</b>2026-12-13<br>历史</div>
+          <div>
+            <h3>下载中心</h3>
+            <ul><li>新增独立模块：单页 + 左侧竖排导航原地换页，不弹子窗。分段并发与续传、添加链接（连接数 / Referer / UA / 镜像 / SHA-256）、视频下载（yt-dlp + ffmpeg）、网页抓取与 RSS 只入新条目、浏览器接管。</li></ul>
           </div>
         </article>
         <article class="release">
@@ -227,7 +311,7 @@
             </ul>
           </div>
         </article>
-                <article class="release">
+        <article class="release">
           <div class="meta"><b>v19.47.0</b>2026-12-06<br>桌面贴图</div>
           <div>
             <h3>桌面贴图 / 滚动长截图</h3>
@@ -241,7 +325,7 @@
             </ul>
           </div>
         </article>
-                <article class="release">
+        <article class="release">
           <div class="meta"><b>v19.46.1</b>2026-12-05<br>历史</div>
           <div>
             <h3>资源中枢「组件中心」</h3>
@@ -254,7 +338,6 @@
             <span class="tag">COMPONENTS · DOWNLOAD CHAIN · SHA256</span>
           </div>
         </article>
-
         <article class="release">
           <div class="meta"><b>v19.45.1</b>2026-12-05<br>历史</div>
           <div>
@@ -268,9 +351,7 @@
             <span class="tag">BRAND · HEADER · VERSION PILL</span>
           </div>
         </article>
-
-
-                <article class="release">
+        <article class="release">
           <div class="meta"><b>v19.44.0</b>2026-12-05<br>历史</div>
           <div>
             <h3>自动更新设置</h3>
@@ -283,7 +364,6 @@
             <span class="tag">AUTO UPDATE · CHANNEL · SCHEDULE</span>
           </div>
         </article>
-
         <article class="release">
           <div class="meta"><b>v19.43.0</b>2026-12-05<br>历史</div>
           <div>
@@ -297,7 +377,6 @@
             <span class="tag">DICTATION · LOSSLESS CUT · PDF PAGES</span>
           </div>
         </article>
-
         <article class="release">
           <div class="meta"><b>v19.42.0</b>2026-12-04<br>兼容更新</div>
           <div>
@@ -313,7 +392,6 @@
             <span class="tag">WINDOWS 10 / 11 · MANIFEST · COMPAT</span>
           </div>
         </article>
-
         <article class="release">
           <div class="meta"><b>v19.41.0</b>2026-12-04<br>功能补齐</div>
           <div>
@@ -327,7 +405,6 @@
             <span class="tag">OCR · LAN · EXIF</span>
           </div>
         </article>
-
         <article class="release">
           <div class="meta"><b>v19.40.0</b>2026-12-04<br>Steam</div>
           <div>
@@ -342,7 +419,6 @@
             <span class="tag">STEAM · ACHIEVEMENTS</span>
           </div>
         </article>
-
         <article class="release">
           <div class="meta"><b>v19.39.0</b>2026-12-04<br>Steam</div>
           <div>
@@ -357,7 +433,6 @@
             <span class="tag">STEAM · PRICING · NO EXTRAPOLATION</span>
           </div>
         </article>
-
         <article class="release">
           <div class="meta"><b>v19.38.1</b>2026-12-04<br>视频</div>
           <div>
@@ -371,7 +446,6 @@
             <span class="tag">VIDEO · SIZE GUARD</span>
           </div>
         </article>
-
         <article class="release">
           <div class="meta"><b>v19.38.0</b>2026-12-04<br>视频</div>
           <div>
@@ -385,7 +459,13 @@
             <span class="tag">VIDEO · TWO-PASS · H.264 / H.265</span>
           </div>
         </article>
-
+        <article class="release">
+          <div class="meta"><b>v19.37.1</b>2026-12-04<br>历史</div>
+          <div>
+            <h3>Office 清理时间戳收口</h3>
+            <ul><li>Office 元数据清理现在同时重置 OOXML 内部 ZIP 条目的修改时间为 2000-01-01；docProps 之外的正文、样式、关系与媒体不动。新增 ZIP 时间戳归一化测试：清理 removed=8，输出条目时间全部 2000 年，正文保留，源文件不动。主程序 4,228,496 字节，7z 1,650,942 字节；SHA256 88ec7612…b5b3d9，Authenticode Valid。</li></ul>
+          </div>
+        </article>
         <article class="release">
           <div class="meta"><b>v19.37.0</b>2026-12-04<br>效率</div>
           <div>
@@ -399,7 +479,13 @@
             <span class="tag">OFFICE · JSON / CSV / XML · TIMESTAMP</span>
           </div>
         </article>
-
+        <article class="release">
+          <div class="meta"><b>v19.36.1</b>2026-12-04<br>历史</div>
+          <div>
+            <h3>事件日志深色列表 / 自绘步进器</h3>
+            <ul><li>事件日志列表全自绘表头、行、隔行底色、选中态与空区，收起原生滚动条，滚轮仍可浏览；拆分 / 合并的每片大小改为深色圆角输入槽与自绘上下三角，保留 1–1024 MB 范围和键盘输入。只改绘制层，功能与 v19.36.0 一致。主程序 4,190,096 字节，7z 1,639,841 字节；SHA256 2c2c2eb…406801，Authenticode Valid。</li></ul>
+          </div>
+        </article>
         <article class="release">
           <div class="meta"><b>v19.36.0</b>2026-12-04<br>工具包</div>
           <div>
@@ -416,7 +502,27 @@
             <span class="tag">DIFF · SPLIT / JOIN · HASH · EXIF · EVENT LOG · ISO</span>
           </div>
         </article>
-
+        <article class="release">
+          <div class="meta"><b>v19.35.0</b>2026-12-04<br>历史</div>
+          <div>
+            <h3>B 站原生下载 / 多 P 合集 / 封面字幕</h3>
+            <ul><li>视频下载新增 B 站原生解析：粘贴 b23.tv 短链、BV / av 号或完整 bilibili.com 链接即可读取标题、作者、分 P、封面和清晰度；多 P / 合集可下拉选择，支持下载视频、SRT 字幕和封面，高清音视频分离流用 FFmpeg 合并。匿名状态最高约 480P；把浏览器 Cookie 写入本机 bilibili_cookie.txt 可读取账号有权访问的 1080P，不绕过登录、付费墙或 DRM。主程序 4,012,544 字节，7z 1,592,951 字节；SHA256 f25e40c…dccc6。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.33.0</b>2026-12-03<br>历史</div>
+          <div>
+            <h3>清理第二季 / 磁盘健康 / 全文搜索</h3>
+            <ul><li>清理第二季加入大文件、空文件夹、重复文件、临时文件扫描，删除走回收站；磁盘健康用 WMI 读取基础信息，smartctl 可选深度 SMART（NVMe 非管理员会明确提示）；全文搜索接入 ripgrep，支持忽略大小写、隐藏文件与 glob 过滤，实测 137 条匹配。主程序 3,952,128 字节，7z 1,574,222 字节；SHA256 db69916…e0952。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.31.0</b>2026-12-03<br>历史</div>
+          <div>
+            <h3>上游开源同步</h3>
+            <ul><li>KaTeX 0.16.22 升级 0.19.1，7-Zip 26.04 升级 26.06；重复文件按卷序列号 + 文件索引识别 NTFS 硬链接，不再误报可释放重复；图片压缩先纠正 EXIF Orientation 再缩放；离线工具站改为版本目录解压，避免 WebView 占用旧目录导致升级失败。exe 3,957,136 字节，7z 1,535,302 字节，ToolSite.zip 23,958,757 字节；SHA256 db56b01e…4fb90a，Authenticode Valid。</li></ul>
+          </div>
+        </article>
         <article class="release">
           <div class="meta"><b>v19.30.0</b>2026-12-03<br>加固</div>
           <div>
@@ -430,21 +536,133 @@
             <span class="tag">MTBX2 · DPI AUDIT · TOOLSITE</span>
           </div>
         </article>
-
         <article class="release">
-          <div class="meta"><b>v19.29.0</b>2026-12-02<br>视觉</div>
+          <div class="meta"><b>v19.29.0</b>2026-12-02<br>历史</div>
           <div>
             <h3>三套材质与 08「星河龙环」启动画面</h3>
-            <ul>
-              <li>界面收敛为黑色琉璃、白色琉璃、云母三套材质；各自拥有独立背景、侧栏、页头、卡片、输入、描边与强调色。</li>
-              <li>启动画面固定为 08「星河龙环」：1000×600 全幅构图，镜头缓慢推进、龙环横移、星屑上浮闪烁、赤红晶核呼吸光。</li>
-              <li>签名、SHA-256、配置目录、磁盘余量、系统时间、启动位置与运行环境自检继续驱动真实进度。</li>
-              <li>构建：EXE 3,947,408 字节；7z 1,531,055 字节；Authenticode Valid。</li>
-            </ul>
-            <span class="tag">LIQUID OBSIDIAN · LIQUID PEARL · MICA</span>
+            <ul><li>界面收敛为三套材质主题：墨海、霜白、云母。黑色为近黑蓝玻璃壳、冷青极光强调；白色为珍珠白内容区、深海军蓝玻璃壳；云母为暖白纸面、青灰玻璃与低对比描边。全界面卡片、按钮、侧栏、搜索框、列表表头、状态卡、场景卡、功能入口与资源中枢大卡统一为液态玻璃面。启动画面不再随机抽取：固定 08「星河龙环」，1000×600 全幅构图，镜头缓慢推进、龙环横移、星屑上浮闪烁、赤红晶核呼吸光；签名、SHA-256、配置目录、磁盘余量、系统时间、启动位置与运行环境自检继续驱动真实进度。外观中心改为横向三卡，95–115% 缩放跟随系统 DPI。首页按窗口宽度重排并铺满，Logo 右侧补回品牌名「栖岚匣」，顶部语言胶囊改为单次绘制以消除双影。主程序 3,947,408 字节，7z 1,531,055 字节；签名 Valid，SHA256 da04fdd8…15adbccf；7z SHA256 00104154…60a8d2。</p><details><summary>v19.28.0 · 文件指纹与大文件扫描</summary><p>电脑配置页底部新增两项只读工具：文件指纹一次读取同时计算 SHA256 / SHA1 / MD5，支持拖放、期望摘要比对与复制；大文件扫描递归定位大文件，10 MB–1 GB 阈值筛选、跳过 junction / symlink、可导出 CSV，不删除任何文件。两项工具同时接入 Ctrl+K 指令面板，不新增页面，10 套主题与 10 个页面保持不变。源码 152 → 154 个 C# 文件；主程序 4,589,968 → 4,608,912 字节，7z 2,197,064 → 2,202,048 字节。签名 Valid，SHA256 a380cd07…eaac9dc。</li></ul>
           </div>
         </article>
-      </div>
+        <article class="release">
+          <div class="meta"><b>v19.27.0</b>2026-12-01<br>历史</div>
+          <div>
+            <h3>体积精简到 4.59 MB</h3>
+            <ul><li>只压资源、不改功能：启动画面 30 帧精灵表与静态母图改用优化后的渐进式 JPEG，内存占用与解码路径不变；主程序从 5,024,656 压到 4,589,968 字节，7z 从 2,633,978 压到 2,197,064 字节。10 套主题、10 个原生页面、09 资源中枢四页签、侧栏搜索与更新验签全部保留。签名 Valid，SHA256 c296d71b…470fff3。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.26.9</b><br>历史</div>
+          <div>
+            <h3>资源中枢与右上控件收口</h3>
+            <ul><li>09 资源中枢四个页签改为同页底色分段胶囊，未选中描边浅底、选中实心强调；浅色主题不再吞字，金色底自动改用深墨字。结果区空态固定 250px，进度条、百分比读数与按钮重新对齐；Token 输入补下划线；卡片去掉旧红色强调线。右上语言切换改为深底玻璃胶囊，最小化 / 关闭改为 30×30 描边按钮并拉开 8px。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.26.8</b><br>历史</div>
+          <div>
+            <h3>侧栏分组标题与选中态</h3>
+            <ul><li>常用 / 工具 / 系统 / 资源四个分组标题改为透明 Label 并置顶，纸白与曜石黑下都能读清；选中项只保留柔光胶囊、1px 强调描边与左侧竖条，删除顶线 / 底线两道重复描边。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.26.0</b><br>历史</div>
+          <div>
+            <h3>十主题引擎与外观中心</h3>
+            <ul><li>界面从两套皮肤扩展为十套完整主题：曜石黑、深潜蓝、苔原绿、余烬橙、鸢尾紫、冷银灰、赤霞酒红、黄铜棕、冰川白、纸白。每套主题拥有独立背景、侧栏、页头、卡片、输入、描边与强调色；外观中心改为十主题画廊，支持实时预览、方向键移动、95–115% 缩放与跟随系统 DPI。页面结构收敛为 9 个功能页，版本号只在左上 Logo 下方显示。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.25.1</b>2026-11-30<br>历史</div>
+          <div>
+            <h3>资源中枢接入链接解析</h3>
+            <ul><li>把「静谧便当」第 09 页的链接解析接进 09 资源中枢，新增第 4 个页签 PARSE：公开视频、音乐与直链可解析标题、时长、来源和格式，选择后进入单 worker 顺序下载队列，显示进度、可停止，支持断点续传与分片；默认保存到「下载\链接解析」。不绕过登录、付费墙或 DRM，不接网盘、P2P、第三方解析接口。深色皮肤完成公开直链下载与 ffmpeg 解码闭环，纸感皮肤修正 PARSE 页白条与输入框白底。exe 4,991,376 字节，7z 2,605,841 字节，签名 Valid。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.25.0</b>2026-11-30<br>历史</div>
+          <div>
+            <h3>双皮肤设计系统</h3>
+            <ul><li>把双皮肤从“通用配色建议”收敛为栖岚匣自己的设计系统：新增 DesignTokens 与工作台 / 工具页 / 数据页 / 资源中枢 / 设置与关于 5 类页面模板；深色保持深青画布 + 翡翠强调，纸感明确为黑色硬壳 + 米白纸内页。统计卡、表格滚动槽、视频页字段标签与深色输入黑块一并修正，纸感资源中枢空表不再留下右缘滚动槽残带；应用与官网图标统一为「龙脊折线」。中文名改为「栖岚匣 / PerchMist」，技术标识与发行资产名保持不变。exe 4,971,408 字节，7z 2,600,460 字节，签名 Valid。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.24</b>2026-11-29<br>历史</div>
+          <div>
+            <h3>新人维护台</h3>
+            <ul><li>首启三问、首页 4 张场景任务卡、只读一键体检三件事落地：三问答案只写本机配置，跳过不保存；场景卡按痛点排序，点卡进入对应焦点的 9 项只读体检；体检窗体深色 / 纸感双皮肤，去掉白底与横向滚动条，评分、摘要、结果行不再重叠。exe 5,097,360 字节，7z 2,666,910 字节，签名 Valid。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.23.1</b>2026-11-29<br>历史</div>
+          <div>
+            <h3>图标去黑边</h3>
+            <ul><li>图标从黑色方形底改为透明圆形徽记：1536 px 母图裁圆、8× 超采样 Alpha 蒙版内缩 1.2 px，16–256 px 十档全部重做，桌面、任务栏、窗口与快捷方式不再出现黑边。启动画面仍是 30 帧动态龙：龙头、龙身、龙尾独立偏相，15 fps、2 秒无缝循环，淡入 0.32 秒、停留 2.35 秒、淡出 0.35 秒。exe 5,060,496 字节，7z 2,654,378 字节，签名 Valid。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.22</b>2026-11-29<br>历史</div>
+          <div>
+            <h3>龙主题视觉</h3>
+            <ul><li>应用图标换为“玄绿赤印”：墨绿底、朱砂圆印、象牙白龙环、暖金工具箱，任务栏 16–48 px 均可读；官网 favicon / Apple Touch / PWA / 品牌标统一为极简朱砂印；启动画面改为“单龙横贯”：水墨龙从工具箱升起、穿金色龙门、尾部化星河，文字与进度由 SplashForm 实时绘制。exe 3,685,776 字节，7z 1,501,454 字节，签名 Valid。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.21</b>2026-11-29<br>历史</div>
+          <div>
+            <h3>资源中枢</h3>
+            <ul><li>新增 09 资源中枢，十个页面：RELEASE 下载支持 4/6/8 分片、.part 断点续传、三路镜像回退；RADAR 雷达并行五源、规则分类、本地缓存；LINK 网卡枚举活动网卡、测网关与公网延迟，并检测本机 HypoMux。不复制三方代码，不依赖 Node / Docker / Go，不内置 Wintun / sing-box。exe 3,443,600 字节，7z 1,255,856 字节，签名 Valid。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.20</b>2026-11-29<br>历史</div>
+          <div>
+            <h3>企业级界面与音效审计</h3>
+            <ul><li>修复纸感皮肤 Steam 控制台整块变白、保存纸感后功能色块沿用便当冷色、九页编号与侧栏顺序不一致；修复音效关闭再开启无声、成功 / 完成试听同音；首页“取消当前任务”在无任务时改为禁用。官网与 GitHub 同步收敛为两套皮肤口径。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.18</b>2026-11-29<br>历史</div>
+          <div>
+            <h3>启动边缘光</h3>
+            <ul><li>启动瞬间页头一道约 650ms 的柔光从左侧扫到右侧后收掉，窗口左缘补 1px 低亮度收边，与页头、状态条横线接成同一个框。布局、功能与更新链路不变。exe 3.38 MB，7z 1.24 MB。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.17</b>2026-11-29<br>历史</div>
+          <div>
+            <h3>交互质感升级</h3>
+            <ul><li>首页磁贴悬停改为 16ms 缓动渐变，鼠标经过文字不再误判离开；页头按上午 / 下午 / 晚上显示问候，磁贴补充 Alt+数字直达提示。功能、皮肤系统与纸感 / 深色视觉语言不变。exe 3.38 MB，7z 1.24 MB。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.16</b>2026-11-28<br>历史</div>
+          <div>
+            <h3>移除实用工具与主题色</h3>
+            <ul><li>首页移除「实用工具」磁贴与独立小窗；托盘移除「主题色」菜单，主题色配置与同步项一并删除；工具站磁贴改为首页整行。exe 3.38 MB，7z 1.24 MB。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.15</b>2026-11-28<br>历史</div>
+          <div>
+            <h3>体积精简到 3.37 MB</h3>
+            <ul><li>整站工具包从 exe 中移出，改为同目录离线包或首次打开按需下载；清理旧版本、测试程序与临时数据，exe 由 26.08 MB 降至 3.37 MB，7z 仅 1.23 MB。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.13</b>2026-11-27<br>历史</div>
+          <div>
+            <h3>工具站 88 个</h3>
+            <ul><li>工作台新增「工具站」磁贴，整站 88 个开源工具离线内置；11 类、搜索、分类、离线可用。该版曾因整站资源使主程序增至 26 MB，v19.15 已外置。</li></ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v19.12</b>2026-11-27<br>历史</div>
+          <div>
+            <h3>反馈邮箱</h3>
+            <ul><li>诊断包导出后可自动预填邮件并打开邮箱，收件人为作者邮箱；无桌面邮件应用时打开 163 网页邮箱。</li></ul>
+          </div>
+        </article>
+</div>
       <div class="cta">
         <a class="btn primary" href="https://github.com/wj5666619/MiniToolbox/blob/main/CHANGELOG.md">完整 CHANGELOG ↗</a>
         <a class="btn" href="https://github.com/wj5666619/MiniToolbox/releases">全部版本 ↗</a>
