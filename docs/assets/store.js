@@ -1151,7 +1151,7 @@
     t = t.replace(/\[\s*\]\([^)]*\)/g, '');                        // 徽章被去掉后剩下的空链接，一并清掉
     t = t.replace(/\[([^\]]{0,60})\]\(([^)]+)\)/g, '$1');           // 链接退成文字
     t = t.replace(/^\s{0,3}[-*+]\s+(.*)$/gm, '<li>$1</li>');
-    t = t.replace(/^\s{0,3}>\s?/gm, '');
+    t = t.replace(/^\s{0,3}(?:&gt;|>)\s?/gm, '');
     t = t.replace(/\[!(IMPORTANT|NOTE|WARNING|TIP|CAUTION)\]/gi, '<em class="md-call">$1</em>');
     t = t.replace(/^\s{0,3}(?:-{3,}|\*{3,})\s*$/gm, '');           // 分隔线丢掉
 
