@@ -1274,24 +1274,25 @@ namespace ShutdownTool
                         string user = seg[0], repo = seg[1], branch = seg[2];
                         StringBuilder tail = new StringBuilder();
                         for (int i = 3; i < seg.Length; i++) { if (i > 3) tail.Append('/'); tail.Append(seg[i]); }
-                        // 国内常用镜像先走，直连与 jsDelivr 垫后（GitHub raw 在大陆经常被重置）
-                        // 直连最快（通的时候 0.5s 回），被墙时按顺序降级到 jsDelivr 与国内镜像
+                        // v20.8.7：按 2026-12 实测重排。原列表里的 raw.gitmirror.com / ghproxy.net /
+                        // gh.llkk.cc / github.moeyy.xyz 已全部不可用（DNS 无记录或 12 秒超时），
+                        // 留着只会让串行探测白等十几秒，直接删掉。
+                        // 现役 6 条：直连（海外最快）+ 3 个 GitHub 加速 + 2 个 jsDelivr 全球 CDN，
+                        // 国内外都能命中至少两条。
                         list.Add(url);
-                        list.Add("https://cdn.jsdelivr.net/gh/" + user + "/" + repo + "@" + branch + "/" + tail);
                         list.Add("https://gh-proxy.com/" + url);
-                        list.Add("https://raw.gitmirror.com/" + user + "/" + repo + "/" + branch + "/" + tail);
                         list.Add("https://ghfast.top/" + url);
-                        list.Add("https://ghproxy.net/" + url);
-                        list.Add("https://gh.llkk.cc/" + url);
-                        list.Add("https://github.moeyy.xyz/" + url);
                         list.Add("https://fastly.jsdelivr.net/gh/" + user + "/" + repo + "@" + branch + "/" + tail);
+                        list.Add("https://gh-proxy.org/" + url);
+                        list.Add("https://cdn.jsdelivr.net/gh/" + user + "/" + repo + "@" + branch + "/" + tail);
                     }
                 }
                 else if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
                 {
                     list.Add(url);
-                    list.Add("https://ghproxy.net/" + url);
                     list.Add("https://gh-proxy.com/" + url);
+                    list.Add("https://ghfast.top/" + url);
+                    list.Add("https://gh-proxy.org/" + url);
                 }
                 else list.Add(url);
             }
@@ -1307,38 +1308,113 @@ namespace ShutdownTool
             return uniq.ToArray();
         }
 
-        // 依次尝试候选源，返回第一份读到的文本；全部失败返回空，并把每个源的失败原因记进 log
+        // v20.8.7：并发拉清单。原来是串行两轮（4.5 秒 + 9 秒），只要前排有死源就要白等十几秒，
+        // 典型表现就是「检查更新」转圈半天最后提示连不上。现在所有候选同时发起、先到先用，
+        // 并对内容做基本校验——镜像返回的错误页或半截 JSON 不会再被当成更新清单。
         static string FetchTextAny(string url, out string used, out string log)
         {
             used = "";
             log = "";
-            StringBuilder lg = new StringBuilder();
             string[] cands = UpdateCandidates(url);
-            int[] tmo = new int[] { 4500, 9000 };
-            for (int round = 0; round < tmo.Length; round++)
+            if (cands.Length == 0) return "";
+            if (cands.Length == 1 && File.Exists(cands[0]))
             {
-                for (int i = 0; i < cands.Length; i++)
+                used = cands[0];
+                try { return FetchText(cands[0], 3000); } catch { return ""; }
+            }
+
+            object gate = new object();
+            string best = null, bestSrc = "";
+            string[] errs = new string[cands.Length];
+            int[] cost = new int[cands.Length];
+            for (int i = 0; i < cost.Length; i++) cost[i] = -1;
+            int pending = cands.Length;
+            ManualResetEvent done = new ManualResetEvent(false);
+
+            for (int i = 0; i < cands.Length; i++)
+            {
+                int idx = i;
+                string cu = cands[idx];
+                Thread th = new Thread(delegate ()
                 {
+                    DateTime t0 = DateTime.UtcNow;
+                    string err = "";
                     try
                     {
-                        string t = FetchText(cands[i], tmo[round]);
-                        if (t != null && t.Trim().Length > 0) { used = cands[i]; NoteUsed(used); return t; }
-                        if (round == tmo.Length - 1) lg.Append((i + 1) + ". " + cands[i] + " → 空内容；");
+                        string t = FetchText(cu, 5000);
+                        if (LooksLikePayload(t)) { lock (gate) { if (best == null) { best = t; bestSrc = cu; } } }
+                        else err = "内容为空或不是有效数据";
                     }
-                    catch (Exception ex)
+                    catch (Exception ex) { err = ShortErr(ex); }
+                    lock (gate)
                     {
-                        if (round == tmo.Length - 1)
-                        {
-                            string m = ex.Message;
-                            Exception ie = ex.InnerException;
-                            if (ie != null) m += " / " + ie.Message;
-                            lg.Append((i + 1) + ". " + cands[i] + " → " + m + "；");
-                        }
+                        errs[idx] = err;
+                        cost[idx] = (int)(DateTime.UtcNow - t0).TotalMilliseconds;
+                        pending--;
+                        if (best != null || pending <= 0) done.Set();
                     }
+                });
+                th.IsBackground = true;
+                try { th.Start(); }
+                catch (Exception exT)
+                {
+                    Diag.Swallow("UpdateForm.cs:thr", exT);
+                    lock (gate) { errs[idx] = "线程启动失败"; cost[idx] = 0; pending--; if (pending <= 0) done.Set(); }
                 }
             }
-            log = lg.ToString();
+
+            done.WaitOne(8000, false);   // 总等待上限：并发之后正常 1 秒内就有结果
+
+            lock (gate)
+            {
+                if (best != null)
+                {
+                    used = bestSrc;
+                    NoteUsed(used);
+                    try
+                    {
+                        int ms = 0;
+                        for (int i = 0; i < cands.Length; i++) if (cands[i] == bestSrc) ms = cost[i];
+                        Diag.Info("清单源命中：" + bestSrc + "（" + ms + " ms / 候选 " + cands.Length + " 条）");
+                    }
+                    catch (Exception dgLogSrc) { Diag.Swallow("UpdateForm.cs:logsrc", dgLogSrc); }
+                    return best;
+                }
+                StringBuilder lg = new StringBuilder();
+                for (int i = 0; i < cands.Length; i++)
+                {
+                    string e2 = errs[i];
+                    if (e2 == null || e2.Length == 0) e2 = "超时未返回";
+                    lg.Append((i + 1) + ". " + cands[i] + " → " + e2 + "；");
+                }
+                log = lg.ToString();
+            }
             return "";
+        }
+
+        // 镜像偶尔回 200 + 一段错误页或半截 JSON：非空之外再要求花括号/方括号首尾配对
+        static bool LooksLikePayload(string t)
+        {
+            if (t == null) return false;
+            string s = t.Trim();
+            if (s.Length < 8) return false;
+            char c0 = s[0];
+            if (c0 == '{') return s[s.Length - 1] == '}';
+            if (c0 == '[') return s[s.Length - 1] == ']';
+            return true;
+        }
+
+        static string ShortErr(Exception ex)
+        {
+            try
+            {
+                string m = ex.Message;
+                if (ex.InnerException != null) m += " / " + ex.InnerException.Message;
+                m = m.Replace("\r", " ").Replace("\n", " ").Trim();
+                if (m.Length > 60) m = m.Substring(0, 60) + "…";
+                return m;
+            }
+            catch { return "失败"; }
         }
 
         // 更新包候选：一个 404 的下载直链往往是「资产名对不上」，这里按常见资产名 + Release 版本号各试一遍
@@ -1385,11 +1461,15 @@ namespace ShutdownTool
             {
                 string b = list[i];
                 if (!b.StartsWith("http", StringComparison.OrdinalIgnoreCase)) { mix.Add(b); continue; }
+                // v20.8.7：资产镜像只保留实测能下的三条（gh-proxy.com / ghfast.top / gh-proxy.org），
+                // ghproxy.net 等已死源不再挂上候选
                 bool isMirror = b.IndexOf("ghproxy.net/", StringComparison.OrdinalIgnoreCase) >= 0
-                             || b.IndexOf("gh-proxy.com/", StringComparison.OrdinalIgnoreCase) >= 0;
+                             || b.IndexOf("gh-proxy.com/", StringComparison.OrdinalIgnoreCase) >= 0
+                             || b.IndexOf("gh-proxy.org/", StringComparison.OrdinalIgnoreCase) >= 0
+                             || b.IndexOf("ghfast.top/", StringComparison.OrdinalIgnoreCase) >= 0;
                 if (isMirror) { mix.Add(b); continue; }
-                if (MirrorFirst) { mix.Add("https://gh-proxy.com/" + b); mix.Add("https://ghfast.top/" + b); mix.Add("https://ghproxy.net/" + b); mix.Add(b); }
-                else { mix.Add(b); mix.Add("https://gh-proxy.com/" + b); mix.Add("https://ghfast.top/" + b); mix.Add("https://ghproxy.net/" + b); }
+                if (MirrorFirst) { mix.Add("https://gh-proxy.com/" + b); mix.Add("https://ghfast.top/" + b); mix.Add("https://gh-proxy.org/" + b); mix.Add(b); }
+                else { mix.Add(b); mix.Add("https://gh-proxy.com/" + b); mix.Add("https://ghfast.top/" + b); mix.Add("https://gh-proxy.org/" + b); }
             }
             List<string> uniq = new List<string>();
             for (int i = 0; i < mix.Count; i++)
@@ -1413,6 +1493,94 @@ namespace ShutdownTool
                 uniq = head;
             }
             return uniq.ToArray();
+        }
+
+        // v20.8.7：下载前并发探源。给前 10 条候选同时发 Range:0-0，能拿到长度的按耗时排到前面、
+        // 探不到的沉底。这样第一条就落在活源上，不会在最前排的死源上白耗十几秒。
+        static string[] RankByProbe(string[] cands, long expectSize)
+        {
+            if (cands == null || cands.Length <= 1) return cands;
+            int n = Math.Min(cands.Length, 10);
+            bool[] live = new bool[cands.Length];
+            int[] cost = new int[cands.Length];
+            for (int i = 0; i < cost.Length; i++) cost[i] = int.MaxValue;
+            object gate = new object();
+            int pending = n;
+            ManualResetEvent done = new ManualResetEvent(false);
+            for (int i = 0; i < n; i++)
+            {
+                int idx = i;
+                string cu = cands[idx];
+                Thread th = new Thread(delegate ()
+                {
+                    DateTime t0 = DateTime.UtcNow;
+                    try
+                    {
+                        long sz = UpdFetch.ProbeSize(cu, 3000);
+                        if (sz > 0) { live[idx] = true; cost[idx] = (int)(DateTime.UtcNow - t0).TotalMilliseconds; }
+                    }
+                    catch (Exception dgPb) { Diag.Swallow("UpdateForm.cs:probe", dgPb); }
+                    lock (gate) { pending--; if (pending <= 0) done.Set(); }
+                });
+                th.IsBackground = true;
+                try { th.Start(); }
+                catch (Exception exS)
+                {
+                    Diag.Swallow("UpdateForm.cs:probestart", exS);
+                    lock (gate) { pending--; if (pending <= 0) done.Set(); }
+                }
+            }
+            done.WaitOne(3500, false);
+
+            string memo = SrcMemo();
+            List<string> head = new List<string>(), tail = new List<string>();
+            for (int i = 0; i < cands.Length; i++)
+            {
+                if (i < n && live[i]) head.Add(cands[i]); else tail.Add(cands[i]);
+            }
+            for (int i = 1; i < head.Count; i++)
+            {
+                string k = head[i];
+                int kc = RankCostOf(k, cands, cost, memo);
+                int j = i - 1;
+                while (j >= 0 && RankCostOf(head[j], cands, cost, memo) > kc) { head[j + 1] = head[j]; j--; }
+                head[j + 1] = k;
+            }
+            head.AddRange(tail);
+            try { Diag.Info("探源结果：活 " + LiveCountOf(live, n) + "/" + n + "，首选 " + HostOf(head.Count > 0 ? head[0] : "") ); }
+            catch (Exception dgPr) { Diag.Swallow("UpdateForm.cs:probelog", dgPr); }
+            return head.ToArray();
+        }
+
+        static int LiveCountOf(bool[] live, int n)
+        {
+            int c = 0;
+            for (int i = 0; i < n && i < live.Length; i++) if (live[i]) c++;
+            return c;
+        }
+
+        static int RankCostOf(string u, string[] cands, int[] cost, string memo)
+        {
+            int c = 100000;
+            for (int i = 0; i < cands.Length; i++)
+            {
+                if (cands[i] == u) { if (cost[i] != int.MaxValue) c = cost[i]; break; }
+            }
+            if (memo.Length > 0 && u.StartsWith(memo, StringComparison.OrdinalIgnoreCase)) c -= 150;
+            return c;
+        }
+
+        static string HostOf(string u)
+        {
+            try
+            {
+                if (u == null) return "";
+                int k = u.IndexOf("://", StringComparison.Ordinal);
+                if (k < 0) return u;
+                int e = u.IndexOf('/', k + 3);
+                return e > 0 ? u.Substring(k + 3, e - k - 3) : u.Substring(k + 3);
+            }
+            catch { return u ?? ""; }
         }
 
         // 上次下载成功的源（记到程序目录的「更新源.txt」，写不进去就算了）
@@ -1477,6 +1645,12 @@ namespace ShutdownTool
             string[] dc = DownloadCandidates(murl, "6.9");
             sb.AppendLine("dl_cands=" + dc.Length);
             for (int i = 0; i < dc.Length; i++) sb.AppendLine("  d" + (i + 1) + " " + dc[i]);
+            // v20.8.7：探源排序自测——打印探完后真正会先下载的那几条
+            DateTime tp = DateTime.UtcNow;
+            string[] ranked = RankByProbe(dc, 0);
+            sb.AppendLine("dl_rank_ms=" + (int)(DateTime.UtcNow - tp).TotalMilliseconds);
+            for (int i = 0; i < Math.Min(6, ranked.Length); i++) sb.AppendLine("  r" + (i + 1) + " " + ranked[i]);
+            sb.AppendLine("dl_rank_first=" + (ranked.Length > 0 ? HostOf(ranked[0]) : "-"));
             return sb.ToString();
         }
 
@@ -1555,8 +1729,15 @@ namespace ShutdownTool
             lblState.ForeColor = UiKit.A(250, 190, 90);
             if (pbDl != null) { pbDl.Value = 0; pbDl.Visible = true; pbDl.Invalidate(); }
 
-            string[] cands = DownloadCandidates(url, ver);
+            string[] cands = RankByProbe(DownloadCandidates(url, ver), expectSize);
             Diag.Info("开始更新 v" + ver + "，期望 " + (expectSize > 0 ? expectSize + " 字节" : "长度未知") + "，候选源 " + cands.Length + " 个");
+            try
+            {
+                if (cands.Length > 0)
+                    lblState.Text = T("已选最快的源：" + HostOf(cands[0]) + "（候选 " + cands.Length + " 个）",
+                                      "Using " + HostOf(cands[0]) + " (" + cands.Length + " sources)");
+            }
+            catch (Exception dgSrcShow) { Diag.Swallow("UpdateForm.cs:srcshow", dgSrcShow); }
             StringBuilder tried = new StringBuilder();
             string lastErr = "";
             for (int i = 0; i < cands.Length; i++)

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>更新日志 · 栖岚匣 PerchMist</title>
 <meta name="description" content="栖岚匣近期版本更新日志：Windows 10/11 兼容、OCR 框选、Steam 成就库、全库核价、视频压缩、日常效率包与文件工具。" />
-<meta name="keywords" content="栖岚匣,更新日志,版本记录,CHANGELOG,v20.8.6" />
+<meta name="keywords" content="栖岚匣,更新日志,版本记录,CHANGELOG,v20.8.7" />
 <meta name="author" content="wj5666619" />
 <meta name="robots" content="index,follow" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -64,12 +64,12 @@
       <h1>每个版本，<br><span>留下可核对的改动。</span></h1>
       <p class="lead">这里只列近期版本的主要改动与构建信息；完整历史、破坏性变更与更早版本见仓库 CHANGELOG。下载二进制以 GitHub Releases 资产为准。</p>
       <div class="badges">
-        <span class="badge"><b>●</b> 最新 v20.8.6</span>
-        <span class="badge"><b>●</b> EXE 5,318,416 字节</span>
+        <span class="badge"><b>●</b> 最新 v20.8.7</span>
+        <span class="badge"><b>●</b> EXE 5,322,512 字节</span>
         <span class="badge"><b>●</b> Authenticode Valid</span>
         <span class="badge"><b>●</b> 5 个 Release 资产</span>
       </div>
-      <p class="note">v20.8.6（2026-12-15）：配色系统归一——首页 11 个功能色从随手挑的 RGB 收成一条冷色相带（190°–228°），暖色只用于状态，场景卡改按语义上色，分区标题降一档；设计约定写入 <a href="https://github.com/wj5666619/MiniToolbox/blob/main/DESIGN.md">DESIGN.md ↗</a>。v20.8.5 修掉了验签依赖 PowerShell、自签名证书被误判失败、非中文系统时间码算错等真实环境问题。</p>
+      <p class="note">v20.8.7（2026-12-16）：更新链路重做选源——删掉 4 个已关停镜像，清单源收敛为 6 条并改并发拉取（先到先用、内容校验），下载前对 10 条候选并发探源按耗时排序，界面显示当前走的源。国内实测 0.5–1.2 秒命中，海外直连更快。v20.8.6 的配色系统归一与 v20.8.5 的验签原生改造继续保留。</p>
     </div>
   </section>
 
@@ -78,7 +78,21 @@
       <div class="sec-head"><span class="idx">01<br>RELEASES</span><div><h2>近期版本。</h2><p class="sub">按时间倒序；每个版本都保留版本号、主要改动与构建结果。</p></div></div>
       <div class="timeline">
         <article class="release">
-          <div class="meta"><b>v20.8.6</b>2026-12-15<br>最新</div>
+          <div class="meta"><b>v20.8.7</b>2026-12-16<br>最新</div>
+          <div>
+            <h3>更新源国内外都能连 / 并发选源</h3>
+            <ul>
+              <li>删掉 4 个已关停镜像（<code>raw.gitmirror.com</code>、<code>ghproxy.net</code>、<code>gh.llkk.cc</code>、<code>github.moeyy.xyz</code>）：2026-12 实测 DNS 无记录或 12 秒不响应，它们原本排在候选表前面，让每次检查更新白等十几秒。</li>
+              <li>清单源收敛到 6 条并改并发拉取：GitHub 直连（海外最快）+ <code>gh-proxy.com</code> / <code>ghfast.top</code> / <code>gh-proxy.org</code>（国内加速）+ jsDelivr 的 cdn / fastly（全球 CDN）；6 条同时发起、先到先用，单源 5 秒、总上限 8 秒，实测 0.5–1.2 秒命中。</li>
+              <li>回的内容要验一遍：除非空外还要求花括号 / 方括号首尾配对，镜像返回的错误页或半截 JSON 不再被当成更新清单（原来只看「非空」，会直接解析失败）。</li>
+              <li>下载前先探源排序：对 10 条候选同时发 1 字节 Range 探测（3 秒），能拿到长度的按耗时排前、探不到的沉底，第一条就落在活源上。</li>
+              <li>界面上能看到在走哪条源：「已选最快的源：ghfast.top（候选 18 个）」，日志另记「清单源命中：…（668 ms / 候选 6 条）」，以后排查「连不上」有据可查。</li>
+              <li>主程序 5,322,512 字节，7z 1,982,723 字节；EXE SHA256 <code>0fcfdd8b…2ba874</code>；Authenticode Valid。</li>
+            </ul>
+          </div>
+        </article>
+        <article class="release">
+          <div class="meta"><b>v20.8.6</b>2026-12-15<br>配色</div>
           <div>
             <h3>配色系统归一 / 设计约定落盘</h3>
             <ul>

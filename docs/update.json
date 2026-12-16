@@ -1,8 +1,8 @@
 {
-  "url": "https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.6/MiniToolbox.exe",
-  "published": "2026-12-15",
-  "size": 5318416,
-  "sha256": "09a8a9ace344a8adccbe37053b03788b11228abb0cadadcfa63aa95726fa1d30",
-  "notes": "配色系统归一：功能色收成一条冷色相带（190°–228°），暖色只用于状态，场景卡按语义上色，分区标题降一档，并新增 DESIGN.md 设计约定。",
-  "version": "20.8.6"
+  "version": "20.8.7",
+  "url": "https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.7/MiniToolbox.exe",
+  "size": 5322512,
+  "sha256": "0fcfdd8b3f6f483e39d562e2fd87a24e66fe7ad03d12c431b5c81d88ec2ba874",
+  "notes": "更新源国内外都能连：删掉 4 个已关停镜像，清单改 6 源并发拉取（先到先用 + 内容校验），下载前并发探源按耗时排序，界面显示当前走的源。",
+  "published": "2026-12-16"
 }
