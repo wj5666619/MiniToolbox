@@ -47,7 +47,7 @@
 }
 </script>
 <link rel="stylesheet" href="assets/site.css?v=1930a" />
-<link rel="stylesheet" href="assets/store.css?v=10" />
+<link rel="stylesheet" href="assets/store.css?v=11" />
 </head>
 <body class="st-page" data-theme="light">
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -107,7 +107,8 @@
         <div class="st-copy">
           <p class="st-overline">CARD WALL / NO LOGIN / NO BACKEND</p>
           <h2>像逛应用商城那样，<br>把开源项目一页页翻过去。</h2>
-          <p>左边是 Gitee 的组织广场，右边是 GitHub 的全站检索。每张卡就是一次挑选：看清语言、星标、许可证、最近提交，觉得合适就点开抽屉，从原站把源码 ZIP 拿走。整页只有静态文件，不经过任何中转服务器。</p>
+          <p>两个站点的公开项目摊成一页卡片：语言、星标、许可证、最近提交都印在卡面上，觉得合适就在这一页里把源码或安装包拿走。</p>
+          <p class="st-tags" aria-label="页面三个要点"><span>双源</span><i aria-hidden="true"></i><span>看得清真数据</span><i aria-hidden="true"></i><span>就地下载</span></p>
           <div class="st-hero-links">
             <a class="st-hero-link" href="#shop">开始逛 <span aria-hidden="true">↓</span></a>
             <a class="st-hero-link" href="release.html">09 发布台 <small>↗</small></a>
@@ -120,6 +121,24 @@
         <div class="st-stat"><small>ITEMS / 已载入</small><b><span id="stItems">0</span><em>REPOS</em></b><span>当前视图内的项目</span></div>
         <div class="st-stat"><small>RATE / 配额</small><b id="stRate">N/A</b><span>接口剩余请求次数</span></div>
         <div class="st-stat"><small>VIEW / 筛选</small><b id="stView">全部</b><span>分类与排序</span></div>
+      </div>
+
+      <div class="st-steps" aria-label="三步用法">
+        <div class="st-step">
+          <span class="st-step-n" aria-hidden="true">01</span>
+          <b>挑一个来源</b>
+          <p>Gitee 按组织逛七个大厂，GitHub 按语言和关键词全站搜。</p>
+        </div>
+        <div class="st-step">
+          <span class="st-step-n" aria-hidden="true">02</span>
+          <b>在卡面上看清</b>
+          <p>语言、星标、分叉、许可证、最近提交，不用点开就有。</p>
+        </div>
+        <div class="st-step">
+          <span class="st-step-n" aria-hidden="true">03</span>
+          <b>就地拿走</b>
+          <p>卡片上点 ↓ 直接下源码；抽屉里还能按版本挑安装包。</p>
+        </div>
       </div>
     </section>
 
@@ -136,8 +155,8 @@
           <div class="st-row">
             <span class="st-row-label">平台</span>
             <div class="st-tabs" role="tablist" aria-label="选择平台">
-              <button class="st-tab" id="stTabGitee" role="tab" aria-selected="true" type="button"><i>01</i><b>Gitee 广场</b></button>
-              <button class="st-tab" id="stTabGithub" role="tab" aria-selected="false" type="button"><i>02</i><b>GitHub 检索</b></button>
+              <button class="st-tab" id="stTabGitee" role="tab" aria-selected="true" type="button"><i>01</i><b>Gitee 广场</b><small>七个组织</small></button>
+              <button class="st-tab" id="stTabGithub" role="tab" aria-selected="false" type="button"><i>02</i><b>GitHub 检索</b><small>全站关键词</small></button>
             </div>
             <label class="st-search">
               <input id="stQuery" type="search" autocomplete="off" spellcheck="false" placeholder="搜关键词，或直接贴 owner/repo 回车" aria-label="搜索项目" />
@@ -165,27 +184,6 @@
         <div class="st-more">
           <button class="st-btn" id="stMore" type="button" disabled>加载更多</button>
           <span class="st-hint" id="stMoreInfo"></span>
-        </div>
-      </div>
-
-      <div class="st-howto">
-        <h2>三件事，看清再下手。</h2>
-        <div class="st-howto-grid">
-          <div class="st-howto-item">
-            <small>01 / 浏览</small>
-            <b>先按分类缩一圈</b>
-            <p>Gitee 侧按组织逛（dromara、alibaba、apache、baidu、Tencent、halo-dev、paddlepaddle），GitHub 侧按语言筛，都支持关键词与星标排序。</p>
-          </div>
-          <div class="st-howto-item">
-            <small>02 / 核对</small>
-            <b>看许可证和更新时间</b>
-            <p>卡片右下角是语言、星标、分叉与许可证；点开抽屉还有最近提交、议题数和 README 原文，够判断能不能用、敢不敢用。</p>
-          </div>
-          <div class="st-howto-item">
-            <small>03 / 取走</small>
-            <b>源码和版本，都在这一页点完</b>
-            <p>展开抽屉就是下载面板：源码 ZIP 一行按钮，按版本下载再列出每个 release 的安装包、大小与下载量。文件仍由上游 CDN 直给浏览器，本站不中转；GitHub 直连不通时切一条通道即可。</p>
-          </div>
         </div>
       </div>
 
@@ -233,6 +231,6 @@
 </footer>
 
 <script src="assets/app.js?v=duel2"></script>
-<script src="assets/store.js?v=10"></script>
+<script src="assets/store.js?v=11"></script>
 </body>
 </html>

@@ -142,6 +142,16 @@
     }
   }
 
+  // 通道换了以后，卡片下沿那条下载提示也要跟着换字
+  function updateCardDlLabels() {
+    var mm = mirrorById(S.mirror);
+    var nodes = document.querySelectorAll('#stGrid .st-card-dl');
+    for (var i = 0; i < nodes.length; i++) {
+      var p = nodes[i].getAttribute('data-plat');
+      nodes[i].textContent = '↓ 源码 ZIP' + (p === 'github' && mm.gh ? ' · ' + mm.n : '');
+    }
+  }
+
   function fmtSize(b) {
     var n = Number(b || 0);
     if (!n) return '';
@@ -708,8 +718,41 @@
     b.appendChild(fav);
     applyFavUI(b, fav, it);
 
+    // 卡片下沿的下载条：不点开抽屉也能把源码拿走
+    var dlBar = el('span', 'st-card-dl');
+    dlBar.setAttribute('role', 'button');
+    dlBar.setAttribute('tabindex', '0');
+    dlBar.setAttribute('data-plat', it.plat);
+    dlBar.setAttribute('aria-label', '下载 ' + it.full + ' 的源码 ZIP');
+    var mm = mirrorById(S.mirror);
+    dlBar.textContent = '↓ 源码 ZIP' + (it.plat === 'github' && mm.gh ? ' · ' + mm.n : '');
+    dlBar.onclick = function (e) {
+      if (e) { e.stopPropagation(); e.preventDefault(); }
+      startDownload(withMirror(zipUrl(it), S.mirror));
+      toast('开始下载 · ' + it.full + '（' + (it.branch || (it.plat === 'gitee' ? 'master' : 'main')) + ' 分支）');
+    };
+    dlBar.onkeydown = function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); dlBar.onclick(); }
+    };
+    b.appendChild(dlBar);
+
     b.onclick = function () { openDrawer(it); };
     return b;
+  }
+
+  // 站内点一下就开始下：借一个临时 a[download] 触发，不受弹窗拦截影响
+  function startDownload(url) {
+    try {
+      var a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { document.body.removeChild(a); } catch (e) { } }, 0);
+    } catch (e) {
+      try { window.open(url, '_blank', 'noopener'); } catch (e2) { }
+    }
   }
 
   function renderList() {
@@ -897,6 +940,7 @@
         S.mirror = m.id;
         try { localStorage.setItem(MIRROR_KEY, m.id); } catch (e) { }
         syncDl();
+        updateCardDlLabels();
         toast('下载通道：' + m.n + (m.gh ? '（GitHub 走它）' : ''));
       };
       chBar.appendChild(b);

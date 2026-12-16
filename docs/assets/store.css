@@ -108,6 +108,42 @@
   color:var(--muted);
   margin:0 0 8px;
 }
+.st-tags{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:0 0 8px;
+  padding:0;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.16em;
+  color:var(--ink-soft);
+}
+.st-tags span{
+  position:relative;
+  padding-left:13px;
+  line-height:1.2;
+}
+.st-tags span::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:50%;
+  width:7px;
+  height:1px;
+  background:var(--ink);
+  opacity:.45;
+  transform:translateY(-50%);
+}
+.st-tags span:first-child{ color:var(--ink); }
+.st-tags span:first-child::before{ opacity:1; }
+.st-tags i{
+  width:1px;
+  height:9px;
+  background:var(--line-2);
+}
+
 .st-hero-links{ display:flex; flex-wrap:wrap; gap:16px; margin-top:6px; }
 .st-hero-link{
   font-family:var(--mono);
@@ -222,13 +258,23 @@
   letter-spacing:.08em;
   padding:9px 16px;
   cursor:pointer;
+  display:inline-flex;
+  align-items:baseline;
+  gap:6px;
   transition:background .18s ease, color .18s ease;
 }
 .st-tab:last-child{ border-right:0; }
 .st-tab:hover{ background:rgba(11,12,11,.06); }
 .st-tab[aria-selected="true"]{ background:var(--ink); color:var(--paper); }
 .st-tab b{ font-weight:600; }
-.st-tab i{ font-style:normal; opacity:.55; margin-right:7px; }
+.st-tab i{ font-style:normal; opacity:.55; margin-right:2px; }
+.st-tab small{
+  font-size:10px;
+  letter-spacing:.04em;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.st-tab[aria-selected="true"] small{ color:rgba(217,214,206,.72); }
 
 .st-search{
   display:flex;
@@ -311,7 +357,7 @@
   display:flex;
   flex-direction:column;
   gap:10px;
-  padding:16px 16px 14px;
+  padding:16px 16px 34px;
   border:1px solid var(--ink);
   background:#fff;
   cursor:pointer;
@@ -327,6 +373,8 @@
   box-shadow:6px 7px 0 var(--st-hard);
   background:#fdfcf7;
 }
+.st-card[data-plat="gitee"]:hover{ box-shadow:6px 7px 0 var(--st-hard), inset 2px 0 0 var(--st-gitee); }
+.st-card[data-plat="github"]:hover{ box-shadow:6px 7px 0 var(--st-hard), inset 2px 0 0 var(--st-github); }
 .st-card:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
 .st-card[data-plat="gitee"]{ border-left:3px solid var(--st-gitee); }
 .st-card[data-plat="github"]{ border-left:3px solid var(--st-github); }
@@ -633,6 +681,43 @@
 .st-card.is-fav{ box-shadow:3px 3px 0 rgba(200,149,42,.34); }
 .st-card:focus-visible .st-fav{ opacity:1; }
 
+/* 卡片底部的直接下载条：悬停（触屏则常驻）时淡入到位
+   注：button 上的 overflow:hidden 会按内容盒裁剪绝对定位子元素，
+   所以这里不裁，靠 opacity 自身隐藏，避免被切掉半截 */
+.st-card-dl{
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  background:var(--ink);
+  color:var(--paper);
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.12em;
+  opacity:0;
+  transform:translateY(7px);
+  pointer-events:none;
+  transition:opacity .18s ease, transform .2s cubic-bezier(.2,.7,.3,1), background .16s ease;
+  z-index:3;
+}
+.st-card:hover .st-card-dl,
+.st-card:focus-within .st-card-dl{ opacity:1; transform:translateY(0); pointer-events:auto; }
+.st-card-dl:hover{ background:var(--st-gitee); }
+.st-card[data-plat="github"] .st-card-dl:hover{ background:var(--st-github); }
+@media (hover:none), (max-width:640px){
+  .st-card-dl{
+    position:static;
+    transform:none;
+    opacity:1;
+    pointer-events:auto;
+    margin-top:8px;
+    height:34px;
+  }
+}
+
 /* 轻提示 */
 .st-toast{
   position:fixed;
@@ -887,40 +972,45 @@
 }
 .st-note b{ color:var(--ink); }
 
-/* ---------- 说明区 ---------- */
+/* ---------- 三步用法 ---------- */
 
-.st-howto{
-  margin-top:26px;
-  border:1px solid var(--line);
-  background:var(--st-card-2);
-  padding:22px clamp(16px,3vw,28px);
+.st-steps{
+  margin-top:20px;
   display:grid;
-  gap:14px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1px;
+  background:var(--line-2);
+  border:1px solid var(--line-2);
 }
-.st-howto h2{
-  margin:0;
+.st-step{
+  position:relative;
+  background:var(--page);
+  padding:18px 20px 20px;
+  display:grid;
+  gap:6px;
+  align-content:start;
+}
+.st-step-n{
   font-family:var(--disp);
-  font-size:clamp(20px,2.4vw,28px);
-  letter-spacing:.01em;
+  font-size:38px;
+  line-height:.84;
+  letter-spacing:-.02em;
+  color:rgba(11,12,11,.085);
+  transition:color .24s ease;
 }
-.st-howto-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
-.st-howto-item{ border-top:1px solid var(--ink); padding-top:10px; display:grid; gap:5px; }
-.st-howto-item small{
-  font-family:var(--mono);
-  font-size:10px;
-  letter-spacing:.16em;
-  color:var(--muted);
-}
-.st-howto-item b{ font-size:13.5px; }
-.st-howto-item p{ margin:0; font-size:12.5px; line-height:1.66; color:var(--ink-soft); }
+.st-step:hover .st-step-n{ color:rgba(199,29,35,.16); }
+.st-step b{ font-size:14px; letter-spacing:0; }
+.st-step p{ margin:0; font-size:12.5px; line-height:1.66; color:var(--ink-soft); max-width:32em; }
 
 @media (max-width:960px){
   .st-hero-inner{ grid-template-columns:1fr; align-items:start; }
   .st-stats{ grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .st-howto-grid{ grid-template-columns:1fr; }
+  .st-steps{ grid-template-columns:1fr; }
+  .st-step-n{ font-size:26px; }
 }
 @media (max-width:640px){
   .st-wrap{ width:calc(100% - 32px); }
+  .st-card{ padding-bottom:14px; }
   .st-grid{ grid-template-columns:1fr; }
   .st-tools{ padding:12px; }
   .st-grid-wrap{ padding:12px; }
