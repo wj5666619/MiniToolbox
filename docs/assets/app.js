@@ -359,9 +359,8 @@
           if(/^[0-9a-f]{64}$/i.test(btn.dataset.copy || '')) btn.dataset.copy = sha;
         });
       }
-      if(u.url){
-        document.querySelectorAll('[data-download-link]').forEach(a => { a.href = u.url; });
-      }
+      const dl = u.site_url || 'download/MiniToolbox.exe';
+      document.querySelectorAll('[data-download-link]').forEach(a => { a.href = dl; });
       const notes = document.getElementById('latestNotes');
       if(notes && Array.isArray(u.notes) && u.notes.length){
         notes.replaceChildren();

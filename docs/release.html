@@ -46,7 +46,7 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
 }
 </script>
-<link rel="stylesheet" href="assets/site.css?v=1930a" />
+<link rel="stylesheet" href="assets/site.css?v=1f4c4" />
 <link rel="stylesheet" href="assets/release.css?v=1928a" />
 </head>
 <body class="rd-page" data-theme="light">
@@ -71,7 +71,7 @@
     <a href="store.html">10 开源商店</a>
   </nav>
   <button class="sfx-btn" id="sfxBtn" type="button" aria-pressed="false" aria-label="开启界面音效"><i aria-hidden="true"></i><span>SFX</span></button>
-  <a class="hdr-cta" href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe" data-download-link data-track="download">下载 V<span data-ver>20.8.7</span></a>
+  <a class="hdr-cta" href="download/MiniToolbox.exe" data-download-link data-track="download">下载 V<span data-ver>20.8.7</span></a>
   <button class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 
@@ -88,6 +88,12 @@
 </div>
 
 <main id="main" class="rd-main">
+  <div class="arch-bar" role="note">
+    <i class="arch-live" aria-hidden="true"></i>
+    <em class="arch-tag">ARCHIVED</em>
+    <span>项目已封版归档 · 源码停在 <b>V20.8.7</b>（2026-12-17），仓库转只读，<b>Star 与 Fork 仍然可用</b>。</span>
+    <a href="#archived">归档说明 →</a>
+  </div>
   <canvas id="dust" aria-hidden="true" hidden></canvas>
   <div class="rd-wrap">
 
@@ -111,6 +117,8 @@
           <p>粘贴仓库，扫描公开版本；按平台筛选，勾选需要的文件，一次提交下载。也可以把清单变成 aria2 命令或 PowerShell 归档脚本，带走慢慢下。</p>
           <div class="rd-hero-links">
             <a class="rd-hero-link" href="#console">开始扫描 <span aria-hidden="true">↓</span></a>
+            <a class="rd-hero-link" href="#archived">归档说明 <span aria-hidden="true">↓</span></a>
+            <a class="rd-hero-link" href="download/MiniToolbox.exe" data-download-link>本站下载 EXE <small>↓</small></a>
             <a class="rd-hero-link" href="https://github.com/wj5666619/MiniToolbox" target="_blank" rel="noopener noreferrer">源码仓库 <small>↗</small></a>
           </div>
         </div>
@@ -244,6 +252,60 @@ ziyuanhuishequ/release-downloader"></textarea>
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="rd-lineage" id="archived" aria-labelledby="rdArchTitle">
+      <div class="rd-lineage-head">
+        <div>
+          <p class="rd-overline">ARCHIVE / 封版说明 · 2026-12-17</p>
+          <h2 id="rdArchTitle">到这一版，<br>就停在这里。</h2>
+        </div>
+        <p>栖岚匣停在 v20.8.7：功能、文档、站点都按这一版收口，仓库转成只读归档。归档不是删除——代码还在，历史还在，想收藏点 Star、想改一份自己用 Fork，都照旧。</p>
+      </div>
+
+      <div class="rd-lineage-grid">
+        <article class="rd-lineage-card">
+          <span class="rd-num">01 / VERSION</span>
+          <h3>版本冻结</h3>
+          <p class="rd-from">最后一版是 v20.8.7，2026-12-17 收口。</p>
+          <p>不再发新版、不再改 exe、不再追加资产。以后发现的问题只记录不改动，出现的兼容差异留给 Fork 的版本处理。</p>
+          <ul>
+            <li>最终构建 5,322,512 字节</li>
+            <li>SHA256 0fcfdd8b…2ba874</li>
+            <li>更新日志停在 v20.8.7</li>
+          </ul>
+        </article>
+
+        <article class="rd-lineage-card">
+          <span class="rd-num">02 / REPO</span>
+          <h3>仓库只读，但门没锁</h3>
+          <p class="rd-from">归档后 GitHub 只关闭写入，不关闭社交动作。</p>
+          <p>Issue 与 PR 冻结，代码浏览、克隆、下载照常；<b>Star 可以点，Fork 可以拉</b>，Fork 出去之后就是你自己的仓库，随便改。</p>
+          <ul>
+            <li>Star 照点，计入收藏</li>
+            <li>Fork 照开，独立演进</li>
+            <li>clone / 下载 zip 不受影响</li>
+          </ul>
+        </article>
+
+        <article class="rd-lineage-card">
+          <span class="rd-num">03 / DOWNLOAD</span>
+          <h3>下载不断</h3>
+          <p class="rd-from">站点不依赖仓库状态，文件放在站内。</p>
+          <p>EXE、7z 离线包、源码包都在本站托管，国内直连；历史版本走镜像通道。仓库归档后这些链接继续有效。</p>
+          <ul>
+            <li><a href="download/MiniToolbox.exe" download>主程序 EXE</a></li>
+            <li><a href="download/MiniToolbox_v20.8.7.7z" download>7z 离线包</a></li>
+            <li><a href="download/MiniToolbox-v20.8.7-source.zip" download>源码包</a></li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="rd-merge">
+        <span class="rd-merge-tag">ARCHIVE / 一句话</span>
+        <p>产品线到此收尾，代码留在这里：想用就下，想改就 Fork。</p>
+        <a href="#console">回到清单 ↑</a>
       </div>
     </section>
 

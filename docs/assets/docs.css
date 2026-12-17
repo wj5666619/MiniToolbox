@@ -105,3 +105,13 @@ footer{padding:48px 0 36px;color:var(--sub)}
   .foot-links{gap:10px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* ARCHIVE BANNER */
+.arch-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:0;background:#0b0c0b;color:#f2f3ef;padding:10px clamp(16px,4vw,44px);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;letter-spacing:.03em}
+.arch-live{width:6px;height:6px;border-radius:50%;background:#8fd9a6;flex:0 0 auto;box-shadow:0 0 0 3px rgba(143,217,166,.2)}
+.arch-tag{font-style:normal;font-size:9px;letter-spacing:.2em;border:1px solid rgba(255,255,255,.42);padding:2px 7px}
+.arch-bar>span{opacity:.82}
+.arch-bar>span b{opacity:1;color:#fff;font-weight:700}
+.arch-bar>a{margin-left:auto;color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.42);padding-bottom:1px;white-space:nowrap}
+.arch-bar>a:hover{border-bottom-color:#fff}
+@media (max-width:720px){.arch-bar{font-size:10px;gap:8px;padding:9px 16px}.arch-bar>a{margin-left:0}}

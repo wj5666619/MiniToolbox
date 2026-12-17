@@ -1022,3 +1022,9 @@
 @media (prefers-reduced-motion:reduce){
   .st-card,.st-drawer,.st-scrim,.st-skel-line,.st-shell-id i{ transition:none; animation:none; }
 }
+
+/* 归档条存在时：顶部内距收到页头之下 */
+.st-main.has-arch{padding-top:90px}
+.st-main.has-arch>.arch-bar{margin-top:0}
+.st-main.has-arch>.st-wrap{padding-top:26px}
+@media (max-width:720px){.st-main.has-arch{padding-top:70px}}

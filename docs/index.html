@@ -47,7 +47,7 @@
   "isAccessibleForFree": true,
   "softwareRequirements": "Windows 10/11；.NET Framework 4.x；可选 WebView2",
   "url": "https://wj5666619.github.io/MiniToolbox/",
-  "downloadUrl": "https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe",
+  "downloadUrl": "https://wj5666619.github.io/MiniToolbox/download/MiniToolbox.exe",
   "codeRepository": "https://github.com/wj5666619/MiniToolbox",
   "sameAs": ["https://github.com/wj5666619/MiniToolbox", "https://github.com/wj5666619", "https://t.me/wj5666619"],
   "softwareHelp": "https://github.com/wj5666619/MiniToolbox/blob/main/ENTERPRISE.md",
@@ -95,7 +95,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="assets/site.css?v=1f4c3" />
+<link rel="stylesheet" href="assets/site.css?v=1f4c4" />
 
 </head>
 <body data-theme="light">
@@ -119,7 +119,7 @@
     <a href="release.html">09 发布台</a><a href="store.html">10 开源商店</a>
   </nav>
   <button class="sfx-btn" id="sfxBtn" type="button" aria-pressed="false" aria-label="开启界面音效"><i aria-hidden="true"></i><span>SFX</span></button>
-  <a class="hdr-cta" href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe" data-download-link data-track="download">下载 V<span data-ver>20.8.7</span></a>
+  <a class="hdr-cta" href="download/MiniToolbox.exe" data-download-link data-track="download">下载 V<span data-ver>20.8.7</span></a>
   <button class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 
@@ -147,26 +147,32 @@
 </aside>
 
 <main id="main">
+  <div class="arch-bar" role="note">
+    <i class="arch-live" aria-hidden="true"></i>
+    <em class="arch-tag">ARCHIVED</em>
+    <span>项目已封版归档 · 源码停在 <b>V20.8.7</b>（2026-12-17），仓库转只读，<b>Star 与 Fork 仍然可用</b>。</span>
+    <a href="release.html">归档说明 →</a>
+  </div>
   <!-- HERO -->
   <section class="hero" id="hero" data-theme="light">
     <canvas id="dust" aria-hidden="true"></canvas>
     <div class="hero-ghost" aria-hidden="true">TOOLBOX</div>
     <div class="hero-inner">
       <div class="hero-copy">
-        <div class="hero-kicker"><span>WINDOWS UTILITY SUITE / BUILD <b data-ver>20.8.7</b></span></div>
+        <div class="hero-kicker"><span>WINDOWS UTILITY SUITE / FINAL BUILD <b data-ver>20.8.7</b></span></div>
         <h1>一台电脑的<br>小事，交给它<span class="dot">。</span></h1>
         <p class="hero-manifesto">EVERY SMALL THING / BECOMES SPEED.</p>
         <p class="hero-lead">36 项原生工具装进一个 5.1&nbsp;MB 的 exe；88 个网页工具首次打开按需下载 24.0&nbsp;MB，之后本地缓存秒开。v20.8.7 把更新源换成国内外都能连的并发多源、下载前先探源排序；v20.0.0 完成全量视觉与文案重做（墨海 / 霜白 / 云母），36 项能力统一到新的页头、卡片与焦点体系。</p>
         <p class="hero-sub"><a href="changelog.html">v19.x 逐条改动 → 完整更新日志</a></p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe" data-download-link data-track="download"><span>获取 EXE</span><span class="ar">↓</span></a>
+          <a class="btn btn-primary" href="download/MiniToolbox.exe" data-download-link data-track="download"><span>直接下载 EXE</span><span class="ar">↓</span></a>
           <a class="btn btn-ghost" href="#station"><span>查看工具站</span><span class="ar">→</span></a>
           <a class="btn btn-ghost dot-entry" href="#dotplay"><span>黑点拼字</span><span class="ar">↗</span></a>
         </div>
         <div class="hero-pick" aria-label="下载选择提示">
-          <span><b>第一次来</b> 直接拿 EXE</span>
-          <span><b>要离线带走</b> 选 7z 包</span>
-          <span><b>批量部署</b> 看信任中心</span>
+          <span><b>站内直连</b> 不走外站</span>
+          <span><b>要源码</b> 打包 4.7 MB</span>
+          <span><b>要旧版本</b> 逐版清单</span>
         </div>
         <div class="hero-meta">
           <span class="brandnote"><b>体积精简</b> 栖岚匣 v20.8.7</span>
@@ -676,16 +682,45 @@
         <div class="download-word">EXE<span>.</span><small>WINDOWS 10 / 11 · X64 / X86</small></div>
       </div>
       <div class="download-card reveal" style="--d:.1s">
-        <h2>栖岚匣 V<span data-ver>20.8.7</span></h2>
-        <p>单文件主程序 5.1 MB，内置 36 项原生工具、10 个页面与墨海 / 霜白 / 云母三套材质；88 个网页工具首次打开按需下载离线包（24.0 MB），之后本地缓存秒开。当前 v20.8.7 只重做更新这一条链路：源换成国内外都能连的并发多源、下载前先探源排序，并清掉 4 个已关停镜像。更早的逐条改动收在 <a href="changelog.html">更新日志</a>。</p>
+        <h2>栖岚匣 V<span data-ver>20.8.7</span> <em class="dl-final">最终版</em></h2>
+        <p>单文件主程序 5.1 MB，内置 36 项原生工具、10 个页面与墨海 / 霜白 / 云母三套材质；88 个网页工具首次打开按需下载离线包（24.0 MB），之后本地缓存秒开。v20.8.7 是这条线的最后一版：更新源换成国内外都能连的并发多源、下载前先探源排序，并清掉 4 个已关停镜像。之后项目封版归档，不再发新版本，Star 与 Fork 仍可用。更早的逐条改动收在 <a href="changelog.html">更新日志</a>。</p>
         <div class="latest-notes">
           <h4>THIS UPDATE / 本次更新</h4>
           <ul id="latestNotes"><li><b>按场景选源：</b>删掉 raw.gitmirror.com / ghproxy.net / gh.llkk.cc / github.moeyy.xyz 四个已关停镜像，清单源收敛为直连 + 3 个 GitHub 加速 + 2 个 jsDelivr 全球 CDN，国内外都能命中。</li><li><b>并发不排队：</b>6 条清单源同时发起、先到先用（单源 5 秒 / 总 8 秒），原来串行两轮要等 13.5 秒，实测现在 0.5–1.2 秒出结果。</li><li><b>内容要过关：</b>镜像回的错误页、半截 JSON 会被判无效，不再被当成更新清单。</li><li><b>下载前探源：</b>10 条候选并发 1 字节探测、按耗时排序，第一条就落在活源上，界面显示「已选最快的源」。</li><li><b>构建：</b>主程序 5,322,512 字节，7z 1,982,723 字节；Authenticode Valid，SHA256 0fcfdd8b…2ba874。</li></ul>
         </div>
-        <p class="dl-pick"><b>不确定下哪个？</b> 普通电脑拿 EXE；要拷进离线机器或压缩传输，用 7z；多台部署先看<a href="trust.html">企业信任中心</a>。</p>
+        <p class="dl-pick"><b>不确定下哪个？</b> 普通电脑拿 EXE；要离线机器或压缩传输，用 7z；要自己编译或二次开发，下源码包。三个都在本站，不用跳外站。</p>
         <div class="download-actions">
-          <a class="btn btn-primary" href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe" data-download-link data-track="download"><span>下载 EXE</span><span class="ar">↓</span></a>
-          <a class="btn btn-ghost" href="https://github.com/wj5666619/MiniToolbox/releases" target="_blank" rel="noopener" data-track="release_history"><span>7z / 历史版本</span><span class="ar">↗</span></a>
+          <a class="btn btn-primary" href="download/MiniToolbox.exe" download data-download-link data-track="download"><span>下载 EXE</span><span class="ar">↓</span></a>
+          <a class="btn btn-ghost" href="download/MiniToolbox_v20.8.7.7z" download data-track="download_7z"><span>7z 离线包</span><span class="ar">↓</span></a>
+        </div>
+        <div class="dl-src">
+          <a href="download/MiniToolbox.exe" download>
+            <small>01 / BINARY</small>
+            <b>主程序 EXE</b>
+            <em>5.32 MB · 双击即用</em>
+          </a>
+          <a href="download/MiniToolbox-v20.8.7-source.zip" download>
+            <small>02 / SOURCE</small>
+            <b>完整源码包</b>
+            <em>Src 全部 249 个文件 · MIT</em>
+          </a>
+          <a href="#dl-vers">
+            <small>03 / HISTORY</small>
+            <b>历史版本</b>
+            <em>v20.8.7 往前 5 个版本</em>
+          </a>
+        </div>
+        <div class="dl-vers" id="dl-vers">
+          <h4>VERSIONS / 逐版下载</h4>
+          <ul>
+            <li><b>v20.8.7</b><a href="download/MiniToolbox.exe" download>本站直连 · 最终版</a><span>2026-12-17</span></li>
+            <li><b>v20.8.6</b><a href="https://gh-proxy.com/https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.6/MiniToolbox.exe">镜像通道</a><span>2026-12-15</span></li>
+            <li><b>v20.8.5</b><a href="https://gh-proxy.com/https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.5/MiniToolbox.exe">镜像通道</a><span>2026-12-15</span></li>
+            <li><b>v20.8.4</b><a href="https://gh-proxy.com/https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.4/MiniToolbox.exe">镜像通道</a><span>2026-12-15</span></li>
+            <li><b>v20.8.3</b><a href="https://gh-proxy.com/https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.3/MiniToolbox.exe">镜像通道</a><span>2026-12-15</span></li>
+            <li><b>v20.8.2</b><a href="https://gh-proxy.com/https://github.com/wj5666619/MiniToolbox/releases/download/v20.8.2/MiniToolbox.exe">镜像通道</a><span>2026-12-15</span></li>
+          </ul>
+          <p class="dl-vers-note">归档后不再打包新资产；旧版本只保留镜像通道，下载后同样对照对应版本的 SHA256SUMS 校验。</p>
         </div>
         <p style="font-size:12px;opacity:.65;margin-top:10px;">离线环境可另下 Release 资产 <a href="ToolSite.zip" style="color:inherit;text-decoration:underline;">ToolSite.zip</a>，放到程序目录即可免下载。</p>
         <div class="dl-meta">
@@ -694,6 +729,7 @@
           <div class="dl-row"><span>7Z SIZE</span><b>1,982,723 字节</b></div>
           <div class="dl-row"><span>SHA256</span><div class="hash-wrap"><b class="hash" data-sha>0fcfdd8b3f6f483e39d562e2fd87a24e66fe7ad03d12c431b5c81d88ec2ba874</b><button class="copy-btn" type="button" data-copy="0fcfdd8b3f6f483e39d562e2fd87a24e66fe7ad03d12c431b5c81d88ec2ba874" aria-label="复制 SHA256 校验值">复制</button></div></div>
           <div class="dl-row"><span>SIGNATURE</span><b>自签名 · Authenticode Valid · 请核对 SHA256</b></div>
+          <div class="dl-row"><span>SOURCE</span><b>本站直连 · 不跳 GitHub</b></div>
         </div>
         <div class="security-note">
           <span class="ico" aria-hidden="true">!</span>
@@ -719,7 +755,7 @@
         <details open><summary>需要安装吗？</summary><p>不需要。主程序单个 exe 双击就跑，退出不写注册表、不留后台服务；88 个网页工具首次打开按需下载 24.0 MB 离线包，之后本地缓存。想卸载直接删文件。</p></details>
         <details><summary>会联网吗？</summary><p>只在检查更新、查 Steam 价格、下载你指定的内容时联网；工具站与剪贴板、清理记录、配置都只存本地。</p></details>
         <details><summary>为什么提示“未知发布者”？</summary><p>当前构建已用项目自签名证书签名，Authenticode 状态 Valid；证书不在公共信任链中，SmartScreen 仍可能提示。可对照上面的 SHA256 与签名状态确认文件未被改动。</p></details>
-        <details><summary>GitHub 直链慢怎么办？</summary><p>先换 7z 包，体积更小；仍慢可换网络或 DNS，再去 Releases 页重试。无论走哪个入口，下载后都要对照同一个 SHA256。站点不放第三方镜像，避免镜像被替换后哈希对不上。</p></details>
+        <details><summary>下载慢或打不开怎么办？</summary><p>主下载不经过 GitHub：EXE、7z、源码包都放在本站，国内直接点就行，不需要代理。只有历史版本走镜像通道（gh-proxy.com），慢的话换网络或稍后重试。不管走哪条路，下完都对照同一个 SHA256。</p></details>
         <details><summary>工具站需要 WebView2 吗？</summary><p>绝大多数 Win10 / 11 已带 Edge WebView2 运行时。纯精简系统若缺失会提示重试，也可点窗口右上角「↗」用系统浏览器打开在线版。</p></details>
         <details><summary>企业级有哪些可核验的？</summary><p>分支保护、Windows CI、SHA256、SBOM、源码与发布链记录、MIT、私密漏洞披露、策略与审计都有可点开的入口；当前 v20.8.7 为自签名构建；项目不声称 ISO、SOC 2 或等保认证。详见 <a href="trust.html">企业信任中心 ↗</a>。</p></details>
       </div>
@@ -764,7 +800,7 @@
 </footer>
 
 <div class="mobile-dock" id="mobileDock" aria-label="快速下载">
-  <a href="https://github.com/wj5666619/MiniToolbox/releases/latest/download/MiniToolbox.exe" data-download-link data-track="download"><span>下载 EXE</span><small>V<span data-ver>20.8.7</span> · <span data-size-mb>5.1 MB</span></small></a>
+  <a href="download/MiniToolbox.exe" data-download-link data-track="download"><span>下载 EXE</span><small>V<span data-ver>20.8.7</span> · <span data-size-mb>5.1 MB</span></small></a>
   <button id="dockClose" type="button" aria-label="关闭快速下载">×</button>
 </div>
 <div class="chip-tip" id="chipTip" role="tooltip"></div>
@@ -774,7 +810,7 @@
   <img id="lbImg" alt="" />
 </div>
 
-<script src="assets/app.js?v=1933"></script>
+<script src="assets/app.js?v=1f4c4"></script>
 </body>
 </html>
 

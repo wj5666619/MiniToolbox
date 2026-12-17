@@ -24,7 +24,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=1928a" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1928a" />
 <link rel="manifest" href="assets/site.webmanifest?v=1928a" />
-<link rel="stylesheet" href="assets/docs.css" />
+<link rel="stylesheet" href="assets/docs.css?v=2" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -58,16 +58,22 @@
   </div>
 </header>
 <main id="main">
+  <div class="arch-bar" role="note">
+    <i class="arch-live" aria-hidden="true"></i>
+    <em class="arch-tag">ARCHIVED</em>
+    <span>更新日志停在 <b>V20.8.7</b>（2026-12-17）· 项目已封版归档，之后不再有新条目。</span>
+    <a href="release.html#archived">归档说明 →</a>
+  </div>
   <section class="hero" data-mark="CHANGELOG / 01">
     <div class="wrap">
       <div class="kicker">VERSIONED / VERIFIABLE / REVERSIBLE</div>
       <h1>每个版本，<br><span>留下可核对的改动。</span></h1>
-      <p class="lead">这里按版本号倒序保留每一版的主要改动与构建信息，首页只留最近 5 版，其余都在这一页；破坏性变更与更早历史见仓库 CHANGELOG。下载二进制以 GitHub Releases 资产为准。</p>
+      <p class="lead">这里按版本号倒序保留每一版的主要改动与构建信息，首页只留最近 5 版，其余都在这一页。v20.8.7（2026-12-17）是最后一个版本，此后项目封版归档，不再新增条目；二进制与源码改由本站直连下载，不再要求跳转 GitHub。</p>
       <div class="badges">
-        <span class="badge"><b>●</b> 最新 v20.8.7</span>
+        <span class="badge"><b>●</b> 最终版 v20.8.7</span>
         <span class="badge"><b>●</b> EXE 5,322,512 字节</span>
-        <span class="badge"><b>●</b> Authenticode Valid</span>
-        <span class="badge"><b>●</b> 5 个 Release 资产</span>
+        <span class="badge"><b>●</b> 已归档 / 只读</span>
+        <span class="badge"><b>●</b> 源码包本站可下</span>
       </div>
       <p class="note">v20.8.7（2026-12-16）：更新链路重做选源——删掉 4 个已关停镜像，清单源收敛为 6 条并改并发拉取（先到先用、内容校验），下载前对 10 条候选并发探源按耗时排序，界面显示当前走的源。国内实测 0.5–1.2 秒命中，海外直连更快。v20.8.6 的配色系统归一与 v20.8.5 的验签原生改造继续保留。</p>
     </div>
