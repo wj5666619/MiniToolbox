@@ -161,7 +161,6 @@
         <div class="hero-actions">
           <a class="btn btn-primary" href="download/MiniToolbox.exe" data-download-link data-track="download"><span>直接下载 EXE</span><span class="ar">↓</span></a>
           <a class="btn btn-ghost" href="#station"><span>查看工具站</span><span class="ar">→</span></a>
-          <a class="btn btn-ghost dot-entry" href="#dotplay"><span>黑点拼字</span><span class="ar">↗</span></a>
         </div>
         <div class="hero-pick" aria-label="下载选择提示">
           <span><b>站内直连</b> 不走外站</span>
@@ -195,87 +194,11 @@
       <div class="hstat"><b>3<em>套</em></b><span>THEMES / 黑 / 白 / 云母</span></div>
     </div>
     <div class="hero-foot">
-      <span>“环门” / THE LAUNCHER · <a href="#dotplay">黑点拼字 ↗</a></span>
+      <span>“环门” / THE LAUNCHER</span>
       <span class="mid">向下 <span class="mouse" aria-hidden="true"></span> 滑动</span>
       <span class="right"><a href="#download">最新版本 V<span data-ver>20.8.7</span></a> / <a href="https://github.com/wj5666619/MiniToolbox">查看源码</a></span>
     </div>
   </section>
-
-  <!-- DOT LAB -->
-  <section class="dotlab" id="dotplay" data-theme="light" aria-labelledby="dotlabTitle">
-    <div class="sec-head reveal">
-      <span class="idx">PLAY<br>DOT LAB</span>
-      <div>
-        <span class="kicker">INTERACTIVE / LOCAL CANVAS</span>
-        <h2 id="dotlabTitle">黑点，<br>听你的。</h2>
-      </div>
-      <p class="lead">输入 1–8 个字，黑点会排成你的句子；点一下画布或按“抖散”，它们会散开，再自己聚拢。只在本机绘制，不上传。</p>
-    </div>
-    <div class="dotlab-stage reveal">
-      <div class="dotlab-panel">
-        <span class="dotlab-kicker">TYPE / SCATTER / REPEAT</span>
-        <form class="dotlab-form" id="dotLabForm">
-          <label for="dotLabInput">让黑点拼一句</label>
-          <div class="dotlab-row">
-            <input id="dotLabInput" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="例如：下班 / 搞快点 / 88" />
-            <button type="submit">拼字 →</button>
-          </div>
-        </form>
-        <div class="dotlab-quick" aria-label="快捷短语">
-          <button type="button" data-dot-quick="88">88</button>
-          <button type="button" data-dot-quick="下班">下班</button>
-          <button type="button" data-dot-quick="清干净">清干净</button>
-          <button type="button" data-dot-quick="双击就跑">双击就跑</button>
-          <button type="button" data-dot-quick="周五">周五</button>
-        </div>
-        <div class="dotlab-actions">
-          <button type="button" id="dotLabScatter">抖散一下</button>
-          <button type="button" id="dotLabReset">还原 88</button>
-          <span class="dotlab-status" id="dotLabStatus" aria-live="polite">当前：88</span>
-        </div>
-      </div>
-      <div class="dotlab-canvas">
-        <canvas id="dotCanvas" aria-label="黑点拼字画布，点击可抖散"></canvas>
-        <span class="dotlab-hint" aria-hidden="true">CLICK / SCATTER</span>
-        <span class="dotlab-count" id="dotLabCount" aria-hidden="true">DOT / 88</span>
-      </div>
-    </div>
-
-    <div class="dotarena reveal" id="duel">
-      <div class="dotarena-head">
-        <span class="idx">LIVE<br>DUEL</span>
-        <div>
-          <span class="dotarena-kicker">DOT SPARRING / TWO FIGHTERS</span>
-          <h3>两个火柴人，<br>全用黑点。</h3>
-        </div>
-        <div class="dotarena-side">
-          <p class="dotarena-copy">三回合、八次命中，拳、腿、头轮番上场，全部由黑点组成，没有一根实线。命中处会先散成点尘，再重新凝聚。点擂台补一拳，也可以换招、开声音或直接叫停。</p>
-          <div class="dotarena-tools">
-            <button type="button" id="duelSound">声音 OFF</button>
-            <button type="button" id="duelSkip">换一招 →</button>
-            <button type="button" id="duelToggle" class="solo">停手</button>
-          </div>
-        </div>
-      </div>
-      <div class="duel-legend" aria-hidden="true">
-        <span><b>01</b> 点阵成骨</span>
-        <span><b>02</b> 命中散尘</span>
-        <span><b>03</b> 收束重聚</span>
-        <span><b>04</b> 三回合 / 八次命中</span>
-      </div>
-      <div class="dotarena-stage">
-        <canvas id="duelCanvas" aria-label="两个由黑点组成的火柴人正在对打，被击中的部位会散成点尘再重新凝聚；点击擂台可以补一拳，按钮可暂停或换招"></canvas>
-        <span class="dotarena-round" id="duelRound" aria-hidden="true">ROUND / 01</span>
-        <span class="dotarena-move" id="duelMove" aria-hidden="true">GUARD / 对峙</span>
-        <span class="dotarena-big" id="duelBig" aria-hidden="true"></span>
-        <span class="dotarena-big-zh" id="duelBigZh" aria-hidden="true"></span>
-        <span class="dotarena-combo" id="duelCombo" aria-hidden="true">COMBO / 00</span>
-        <span class="dotarena-hint" aria-hidden="true">CLICK / 补一拳</span>
-        <span class="dotarena-sig" aria-hidden="true">DOTS ONLY / NO LINES</span>
-      </div>
-    </div>
-  </section>
-
   <!-- 02 SYSTEM -->
   <section class="sec s-dark" id="system" data-theme="dark">
     <div class="sec-head reveal">
