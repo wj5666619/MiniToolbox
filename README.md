@@ -81,7 +81,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 ## 仓库结构
 
 ```text
-Src/                 219 个 C# 源文件（Core / DownloadKit / Engines）
+Src/                 C# 源文件（Core / DownloadKit / Engines 三块）
 定时关机.cs           主入口
 build.ps1            编译、签名与打包
 docs/                官网静态站点（GitHub Pages 从这里发布）+ 架构、模块图、验收与安全文档
